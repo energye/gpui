@@ -145,7 +145,7 @@
       "table": "Avatar.Group <Badge>4.5.0+</Badge>",
       "parent": "avatar.group <badge>4.5.0+</badge>",
       "desc": "已废弃，请使用 `max={{ popover: PopoverProps }}`",
-      "kit": "diff:DIFF-005"
+      "kit": "AvatarGroupProps.MaxPopoverPlacement"
     },
     {
       "name": "maxPopoverTrigger",
@@ -155,7 +155,7 @@
       "table": "Avatar.Group <Badge>4.5.0+</Badge>",
       "parent": "avatar.group <badge>4.5.0+</badge>",
       "desc": "已废弃，请使用 `max={{ popover: PopoverProps }}`",
-      "kit": "diff:DIFF-005"
+      "kit": "AvatarGroupProps.MaxPopoverTrigger"
     },
     {
       "name": "maxStyle",
@@ -773,13 +773,6 @@
       "why": "C11 等价"
     },
     {
-      "id": "DIFF-005",
-      "item": "maxPopover",
-      "official": "Popover 弹出",
-      "kit": "待 F4 Popover（C12 挂账，+N 计数已实现）",
-      "why": "依赖未建"
-    },
-    {
       "id": "DIFF-006",
       "item": "src 图像",
       "official": "URL 图片",
@@ -796,13 +789,10 @@
       "group": "overlapping=-marginXS=-8 / border=colorBorderBg lineWidth"
     },
     "interactionRules": "头像装饰性非交互；文本自适应缩放（avail=size-2gap）；Group +N popover 待 F4",
-    "demoCoverage": "6/9 official（badge 组合窗另案；toggle-debug 不入窗；fallback/dynamic-src 待图像通道；src 窗演示挂账 DIFF-006）",
+    "demoCoverage": "group：重叠 + maxCount +N + maxPopover（hover/click + 折叠头像）；src 图像窗演示受禁图纪律不入窗（SrcBuf 能力已建）；badge 组合窗另案",
     "fixtures": "19 avatar+2 group 见 main.go（单源，漂移守卫）",
     "gaps": [
-      "src 图像窗演示（禁图资产）",
-      "Group maxPopover 待 F4",
-      "ConfigProvider 待 F6",
-      "fallback onError 触发待图像通道"
+      "src 图像窗演示（禁图资产）"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",
@@ -1151,6 +1141,43 @@
                 "kind": "fact",
                 "expr": "fact:agroup#1.border",
                 "expect": "token:colorBgContainer"
+              }
+            ]
+          },
+          {
+            "name": "AV-maxPopover 折叠头像浮层",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "agroup#1-max"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "agroup#1-max",
+                  "frac": [
+                    0.5,
+                    0.5
+                  ]
+                }
+              },
+              {
+                "waitFor": "ms:800"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:avatar.max_open",
+                "expect": true
+              },
+              {
+                "kind": "exists",
+                "anchor": "agroup#1-max.popup",
+                "min": 1
               }
             ]
           }

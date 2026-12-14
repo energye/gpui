@@ -34,6 +34,8 @@ import (
 	"github.com/energye/gpui/uitest/fingerprint"
 )
 
+var avMaxOpen bool
+
 const windowW, windowH = 1200, 800
 
 const (
@@ -100,7 +102,7 @@ func groupFixtures() []struct {
 		Props kit.AvatarGroupProps
 	}{
 		{ID: "agroup#0", Props: kit.AvatarGroupProps{Avatars: []kit.AvatarProps{av("user"), av("team"), av("contacts")}}},
-		{ID: "agroup#1", Props: kit.AvatarGroupProps{Avatars: []kit.AvatarProps{av("user"), av("team"), av("contacts"), av("solution"), av("audit")}, MaxCount: 3}},
+		{ID: "agroup#1", Props: kit.AvatarGroupProps{Avatars: []kit.AvatarProps{av("user"), av("team"), av("contacts"), av("solution"), av("audit")}, MaxCount: 3, MaxPopoverTrigger: "click", OnMaxPopoverChange: func(open bool) { avMaxOpen = open }}},
 	}
 	return all
 }
@@ -128,6 +130,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("agroup#%d.overflow", i)] = float64(r.Overflow)
 		out[fmt.Sprintf("agroup#%d.border", i)] = r.BorderColor
 	}
+	out["avatar.max_open"] = avMaxOpen
 	return out
 }
 
@@ -152,7 +155,9 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type avatarPage struct{}
 
-func (avatarPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(avatarMeta()) }
+func (avatarPage) Build(ctx kit.BuildContext) kit.Widget {
+	return kit.Stack(doc.Page(avatarMeta()), kit.PopupHost{})
+}
 
 func avatarMeta() doc.Meta {
 	return doc.Meta{
@@ -162,14 +167,14 @@ func avatarMeta() doc.Meta {
 			"代表用户或事物的头像（对齐 antd Avatar 6.5.1：Avatar + Avatar.Group）",
 			"shape circle/square × size large/medium/small/自定义数值 × icon/text 形态",
 			"文本自适应缩放（容器-2×gap）；Group 重叠排列（-marginXS）+ maxCount +N",
-			"未实现：src 图像窗演示（禁图纪律无图片资产，组件 SrcBuf 能力已建）；badge 组合窗另案；Group maxPopover 待 F4；ConfigProvider 待 F6",
+			"Group maxPopover：+N 悬停展示折叠头像（Popover）；src 图像窗演示受禁图纪律不入窗，SrcBuf 能力已建；badge 组合窗另案",
 		},
 		Demos: []doc.Demo{
 			{Title: cardBasic, Note: "官方 basic：circle/square × icon/text。", Build: func(ctx kit.BuildContext) kit.Widget { return avatarRow(cardBasic) }},
 			{Title: cardType, Note: "官方 type：icon/text × large/small。", Build: func(ctx kit.BuildContext) kit.Widget { return avatarRow(cardType) }},
 			{Title: cardDynamic, Note: "官方 dynamic：长文本自适应缩放。", Build: func(ctx kit.BuildContext) kit.Widget { return avatarRow(cardDynamic) }},
 			{Title: cardResponsive, Note: "官方 responsive：三档尺寸。", Build: func(ctx kit.BuildContext) kit.Widget { return avatarRow(cardResponsive) }},
-			{Title: cardGroup, Note: "官方 group：重叠 + maxCount +N（popover 待 F4）。", Build: func(ctx kit.BuildContext) kit.Widget { return groupRow() }},
+			{Title: cardGroup, Note: "官方 group：重叠 + maxCount +N（悬停 +N 展示折叠头像）。", Build: func(ctx kit.BuildContext) kit.Widget { return groupRow() }},
 			{Title: cardCompToken, Note: "官方 component-token：自定义尺寸（ConfigProvider 待 F6）。", Build: func(ctx kit.BuildContext) kit.Widget { return avatarRow(cardCompToken) }},
 		},
 		API: avatarAPITable(),
@@ -189,6 +194,7 @@ func avatarRow(card string) kit.Widget {
 func groupRow() kit.Widget {
 	var items []kit.Widget
 	for _, g := range groupFixtures() {
+		g.Props.TrackID = g.ID
 		items = append(items, kit.TrackedRect(g.ID, kit.AvatarGroup(g.Props)))
 	}
 	return kit.RowSpacing(24, items...)

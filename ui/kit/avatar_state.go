@@ -137,7 +137,44 @@ func (s *avatarGroupState) Build(ctx BuildContext) Widget {
 			extra = *p.MaxStyle
 			extra.Children = fmt.Sprintf("+%d", res.Overflow)
 		}
-		items = append(items, Avatar(extra))
+		extraBase := Widget(Avatar(extra))
+		extraWidget := extraBase
+		// 官方 maxPopover：+N 浮层展示被折叠的头像。
+		rest := p.Avatars
+		if p.MaxCount > 0 && len(rest) > p.MaxCount {
+			rest = rest[p.MaxCount:]
+		} else {
+			rest = nil
+		}
+		if len(rest) > 0 {
+			var restItems []Widget
+			for _, ap := range rest {
+				if p.Size != "" {
+					ap.Size = p.Size
+				}
+				if p.Shape != "" {
+					ap.Shape = p.Shape
+				}
+				restItems = append(restItems, Avatar(ap))
+			}
+			trigger := p.MaxPopoverTrigger
+			if trigger == "" {
+				trigger = "hover"
+			}
+			extraWidget = Popover(PopoverProps{
+				Content:   "max",
+				Placement: p.MaxPopoverPlacement,
+				Trigger:   trigger,
+				Arrow:     false, ArrowSet: true,
+				Child:        extraBase,
+				TrackID:      p.TrackID + "-max",
+				OnOpenChange: p.OnMaxPopoverChange,
+			})
+		}
+		if p.TrackID != "" {
+			extraWidget = TrackedRect(p.TrackID+"-max", extraWidget)
+		}
+		items = append(items, extraWidget)
 	}
 	// 重叠：负 spacing（官方 marginInlineStart -marginXS）。
 	return RowSpacing(res.Overlapping, items...)

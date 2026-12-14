@@ -5259,3 +5259,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/radio` 绿；api-audit 21 implemented/8 diff/red=0；coverage/validate 绿；全窗 headless 92 窗 0 失败；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=21：既有 17 基线（16 infra/legacy + config-provider K17）+ card/cascader/menu 各 1 次 flake（单窗复跑 failed=0）+ auto-complete P-INK/B-ac1 连续失败（静态指纹 Δ=0、spec-auto facts 绿，判为 audit 取帧/滚动时序，登记 K21，非 Radio 回归）；DIFF_BACKLOG 68→63（C11-A 1 / 真实 67→62）。
 - **未做（如实标注）**：OptionType onChange/required 保持平台差异 DIFF-014；badge 组合窗不入 Radio API。
 - **提交**：本提交（`[组件] Radio 专题：wireframe/focus/name 收口`）。
+
+### 真实缺口清障：Avatar maxPopover（2026-12-10）
+
+- **实现**：`AvatarGroupProps` +`MaxPopoverPlacement`/`MaxPopoverTrigger`/`OnMaxPopoverChange`；+N 溢出头像用 Popover 包裹（默认 hover、top，内容=被折叠头像 Row），TrackedRect 包在 Popover 外层（内层会被透明测量包装吞命中）；Avatar 示例根补 `kit.PopupHost{}` 否则弹层无宿主。fallback OnError 与 ConfigProvider token 为存量已实现/已接，去账。
+- **冗余复盘**：maxPopover 复用 Popover 组件与 PopupHost，不新造浮层；折叠头像直接复用 Avatar。
+- **根因与修复层**：根因=Group 只有 +N 文本无浮层、Avatar 窗口未挂 PopupHost、TrackedRect 放错层导致命中丢失；修复在 avatar props/state 与示例根。
+- **方案取舍**：Popover 内容用折叠头像 Row；badge 仍归组合窗；src 图像演示受禁图纪律不入窗。
+- **完美形态四象限**：逻辑 Test/AV-maxPopover 真窗 Open+exists；视觉四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ≤18；交互 click 打开 +N 浮层；动态既有 Popover zoom 保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/avatar` 绿；api-audit 15 implemented/5 diff/red=0；coverage/validate 绿；AV-maxPopover 四主题 audit failed=0；DIFF_BACKLOG 63→59（C11-A 1 / 真实 62→58）。
+- **未做（如实标注）**：badge 组合窗另案；src 图像窗演示受禁图资产纪律。
+- **提交**：本提交（`[组件] Avatar maxPopover 收口`）。

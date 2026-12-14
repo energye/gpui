@@ -57,7 +57,13 @@ type AvatarGroupProps struct {
 	Size     string
 	Shape    string
 	MaxStyle *AvatarProps
-	TrackID  string
+	// MaxPopoverPlacement/Trigger configure the +N overflow popover（官方
+	// maxPopoverPlacement / maxPopoverTrigger；默认 top / hover）.
+	MaxPopoverPlacement TooltipPlacement
+	MaxPopoverTrigger   string
+	// OnMaxPopoverChange observes the +N popover state (control verb).
+	OnMaxPopoverChange func(open bool)
+	TrackID            string
 }
 
 // DefaultAvatarGroupProps returns official defaults.

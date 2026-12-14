@@ -2312,3 +2312,9 @@
 | --- | --- | --- | --- |
 | theme | `ui/theme/tokens.go` / `algorithm.go` | `Tokens.Wireframe` | seed wireframe 透传 |
 | kit | `ui/kit/radio_props.go` / `radio_state.go` / `radio_theme.go` | RadioGroupProps +Name/OnFocus/OnBlur/Controller；RadioGroupController Name/Focus/Blur；wireframe 解析 | 组焦点回调/ref、wireframe 面 |
+
+## 2026-12-10 修订（Avatar maxPopover）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/avatar_props.go` / `avatar_state.go` | AvatarGroupProps +MaxPopoverPlacement/MaxPopoverTrigger/OnMaxPopoverChange | +N 折叠头像 Popover 浮层 |
