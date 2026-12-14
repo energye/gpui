@@ -73,6 +73,10 @@ type TreeSelectProps struct {
 	// SwitcherIcon replaces the expand arrow with literal text（官方 switcherIcon
 	// 的桌面文本等价）.
 	SwitcherIcon string
+	// ShowArrow hides the trigger arrow（官方 showArrow；nil=默认显示）.
+	ShowArrow *bool
+	// SuffixIcon replaces the trigger arrow icon（官方 suffixIcon 图标名等价）.
+	SuffixIcon string
 	// LoadedKeys 受控已加载节点（官方 loadedKeys）.
 	LoadedKeys    []string
 	LoadedKeysSet bool
@@ -145,4 +149,9 @@ func TreeSelectNotFound(p TreeSelectProps) string {
 		return p.NotFoundContent
 	}
 	return "No data"
+}
+
+// TreeSelectShowArrow resolves the trigger arrow visibility (default true).
+func TreeSelectShowArrow(p TreeSelectProps) bool {
+	return p.ShowArrow == nil || *p.ShowArrow
 }

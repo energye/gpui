@@ -692,7 +692,13 @@ func (in *TreeSelectInstance) paintTrigger(pc *rendering.PaintContext, size rend
 	if TreeSelectAllowClear(in.props) && len(in.live) > 0 && !in.props.Disabled {
 		in.paintIcon(pc, "CloseCircleFilled", arrowX-r.ClearIconSize-r.AffixPadding, h/2, r.ClearIconSize-2, r.PlaceholderColor)
 	}
-	in.paintIcon(pc, "DownOutlined", arrowX, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
+	if TreeSelectShowArrow(in.props) {
+		name := in.props.SuffixIcon
+		if name == "" {
+			name = "DownOutlined"
+		}
+		in.paintIcon(pc, name, arrowX, h/2, in.ctx.Theme.FontSizeIcon, r.PlaceholderColor)
+	}
 }
 
 // contentX is the left content origin (after inline padding + optional prefix).
@@ -783,7 +789,10 @@ func (in *TreeSelectInstance) inputOriginX(w float64) float64 {
 
 // inputReserve is the right-hand space kept for clear + arrow affixes.
 func (in *TreeSelectInstance) inputReserve() float64 {
-	reserve := in.ctx.Theme.FontSizeIcon + in.r.PadInline
+	reserve := in.r.PadInline
+	if TreeSelectShowArrow(in.props) {
+		reserve += in.ctx.Theme.FontSizeIcon
+	}
 	if TreeSelectAllowClear(in.props) && len(in.live) > 0 && !in.props.Disabled {
 		reserve += in.r.ClearIconSize + in.r.AffixPadding
 	}

@@ -2286,3 +2286,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/table_props.go` / `table_state.go` / `table_render.go` / `table_model.go` | `TableColumnDefaults`/`TableLocale`/`TableScrollTo`；TableProps +ColumnDefaults/Locale/SortDirections/OnScroll/ScrollToFirstRowOnChange；TableController ScrollTo/ScrollTop/ScrollLeft/NativeElement | typed 滚动/ref 面、列默认、locale 覆盖 |
+
+## 2026-12-10 修订（TreeSelect showArrow/suffixIcon）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` | `TreeSelectProps` +ShowArrow/SuffixIcon | 触发箭头隐藏/替换，reserve 同步 |

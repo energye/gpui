@@ -5194,3 +5194,13 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/table` 绿；api-audit 104 implemented/8 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 97→93（C11-A 9→5 / 真实 88 不变），Table DIFF-003/DIFF-009 与两条重复 GAP 清。
 - **未做（如实标注）**：components/getPopupContainer/onHeaderRow 平台组合面、filterDropdownProps 全覆盖（DIFF-008）、classNames/styles（C11）保留。
 - **提交**：本提交（`[组件] Table 专项：滚动 API/列默认/locale`）。
+
+### C11-A 收尾：TreeSelect showArrow/suffixIcon + 平台面归位（2026-12-10）
+
+- **实现**：`TreeSelectProps` +`ShowArrow *bool`/`SuffixIcon string`，触发箭头隐藏/替换（inputReserve 同步收缩）；API 行映射接 Props。Steps/Tabs/Table 剩余 classNames/styles/React components/getPopupContainer/onHeaderRow 归位为平台面（无 CSS class / React 组件替换语义），不再计入 C11-A 功能化待办。
+- **冗余复盘**：箭头复用既有 paintIcon/inputReserve；平台面只调整 backlog/spec 说明，不写空壳字段。
+- **根因与修复层**：根因=TreeSelect 箭头无 typed 配置、平台面被误记为 C11-A 功能化；修复在 tree_select props/render 与差异台账。
+- **方案取舍**：fieldNames/labelInValue/tagRender/treeExpandAction 等仍保留平台/后续面；不伪造 CSS class 等价。
+- **完美形态四象限**：逻辑既有 TreeSelect 测试；视觉四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ=0；交互/动态保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tree-select` 绿；api-audit 47 implemented/24 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 93→89（C11-A 5→1 / 真实 88 不变），仅余 TreeSelect fieldNames/tagRender 等平台面 1 条 C11-A。
+- **提交**：本提交（`[组件] C11-A 收尾：TreeSelect showArrow/suffixIcon + 平台面归位`）。
