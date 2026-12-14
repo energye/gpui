@@ -141,14 +141,29 @@ func (in *StepsInstance) refresh() {
 		}
 		in.w = float64(n) * itemW
 		// 官方：图标 32（small 24）+（有描述时）正文行 22；标题行 24 居中在图标行内。
-		in.h = iconSize
-		if in.hasDesc() {
-			in.h = iconSize + in.r.ContentLine
-		}
-		if titleVert {
-			in.h = iconSize + in.r.TitleLine + in.r.ContentLine
+		switch in.props.Type {
+		case "inline":
+			seed := in.ctx.Theme
+			in.h = seed.FontSizeSM*seed.LineHeightSM + 2*(seed.PaddingXS+seed.LineWidth)
+		case "navigation":
+			seed := in.ctx.Theme
+			in.h = 2*seed.PaddingSM + in.r.TitleLine
+		case "panel":
+			seed := in.ctx.Theme
+			in.h = 2*seed.PaddingSM + in.r.TitleLine
 			if in.hasDesc() {
 				in.h += in.r.ContentLine
+			}
+		default:
+			in.h = iconSize
+			if in.hasDesc() {
+				in.h = iconSize + in.r.ContentLine
+			}
+			if titleVert {
+				in.h = iconSize + in.r.TitleLine + in.r.ContentLine
+				if in.hasDesc() {
+					in.h += in.r.ContentLine
+				}
 			}
 		}
 		for i := 0; i < n; i++ {
@@ -210,7 +225,16 @@ func (in *StepsInstance) paint(pc *rendering.PaintContext, size rendering.Size) 
 		in.paintVertical(pc, size)
 		return
 	}
-	in.paintHorizontal(pc, size)
+	switch in.props.Type {
+	case "inline":
+		in.paintInline(pc, size)
+	case "navigation":
+		in.paintNavigation(pc, size)
+	case "panel":
+		in.paintPanel(pc, size)
+	default:
+		in.paintHorizontal(pc, size)
+	}
 }
 
 func (in *StepsInstance) paintHorizontal(pc *rendering.PaintContext, size rendering.Size) {
@@ -273,6 +297,150 @@ func (in *StepsInstance) paintHorizontal(pc *rendering.PaintContext, size render
 			rendering.FillRect(pc, itemX, by, pw, 2, r.ProcessColor.R, r.ProcessColor.G, r.ProcessColor.B, r.ProcessColor.A)
 		}
 	}
+}
+
+func (in *StepsInstance) paintInline(pc *rendering.PaintContext, size rendering.Size) {
+	seed := in.ctx.Theme
+	cell := size.Width / float64(stepsMaxInt(1, len(in.items)))
+	filled := StepsVariant(in.props) != "outlined"
+	for i, it := range in.items {
+		x := float64(i) * cell
+		st := in.ItemStatus(i)
+		active := st == StepsProcess || st == StepsError
+		bg := theme.Color{}
+		border := theme.Color{}
+		if filled {
+			bg = in.r.WaitIconBg
+			if active {
+				bg = seed.ColorPrimaryBg
+			}
+		} else if active {
+			border = in.r.ProcessColor
+		} else {
+			border = in.r.RailColor
+		}
+		rr := in.ctx.Theme.RadiusSM
+		if bg.A > 0 {
+			rendering.FillRoundRect(pc, x+2, 1, cell-4, size.Height-2, rr, bg.R, bg.G, bg.B, bg.A)
+		}
+		if border.A > 0 {
+			rendering.StrokeRectBorder(pc, x+2, 1, cell-4, size.Height-2, rr, seed.LineWidth, border.R, border.G, border.B, border.A)
+		}
+		dot := 6.0
+		dotX := x + seed.PaddingXS + 2
+		dotY := size.Height/2 - dot/2
+		col := in.r.RailColor
+		if st == StepsFinish || st == StepsProcess {
+			col = in.r.FinishBorder
+		}
+		if st == StepsError {
+			col = in.r.ErrorColor
+		}
+		rendering.FillCircle(pc, dotX+dot/2, dotY+dot/2, dot/2, col.R, col.G, col.B, col.A)
+		tcol := in.r.DescColor
+		if active {
+			tcol = in.r.TitleColor
+		}
+		in.paintText(pc, it.Title, dotX+dot+seed.PaddingXS, (size.Height-seed.FontSizeSM*seed.LineHeightSM)/2, seed.FontSizeSM, tcol)
+		if i < len(in.items)-1 {
+			railX := x + cell - 2
+			rendering.FillRect(pc, railX, size.Height/2, 2, 1, in.r.RailColor.R, in.r.RailColor.G, in.r.RailColor.B, in.r.RailColor.A)
+		}
+	}
+}
+
+func (in *StepsInstance) paintNavigation(pc *rendering.PaintContext, size rendering.Size) {
+	n := stepsMaxInt(1, len(in.items))
+	cell := size.Width / float64(n)
+	for i, it := range in.items {
+		x := float64(i) * cell
+		st := in.ItemStatus(i)
+		active := st == StepsProcess || st == StepsError
+		col := in.r.TitleColor
+		if active {
+			col = in.r.ProcessColor
+		} else if st == StepsWait {
+			col = in.r.DescColor
+		}
+		if st == StepsError {
+			col = in.r.ErrorColor
+		}
+		tw := in.measureTitle(it.Title, in.r.TitleFontSize)
+		in.paintText(pc, it.Title, x+(cell-tw)/2, (size.Height-in.r.TitleLine)/2, in.r.TitleFontSize, col)
+		if active {
+			rendering.FillRect(pc, x, size.Height-2, cell, 2, col.R, col.G, col.B, col.A)
+		} else {
+			rendering.FillRect(pc, x, size.Height-1, cell, 1, in.r.RailColor.R, in.r.RailColor.G, in.r.RailColor.B, in.r.RailColor.A)
+		}
+		if i < len(in.items)-1 {
+			cx := x + cell
+			cy := size.Height / 2
+			rendering.StrokeLine(pc, cx-3, cy-4, cx+2, cy, 1, in.r.RailColor.R, in.r.RailColor.G, in.r.RailColor.B, in.r.RailColor.A)
+			rendering.StrokeLine(pc, cx+2, cy, cx-3, cy+4, 1, in.r.RailColor.R, in.r.RailColor.G, in.r.RailColor.B, in.r.RailColor.A)
+		}
+	}
+}
+
+func (in *StepsInstance) paintPanel(pc *rendering.PaintContext, size rendering.Size) {
+	seed := in.ctx.Theme
+	n := stepsMaxInt(1, len(in.items))
+	cell := size.Width / float64(n)
+	filled := StepsVariant(in.props) != "outlined"
+	for i, it := range in.items {
+		x := float64(i) * cell
+		st := in.ItemStatus(i)
+		active := st == StepsProcess || st == StepsError
+		bg := theme.Color{}
+		if active {
+			bg = seed.ColorPrimaryBg
+		} else if filled {
+			bg = in.r.WaitIconBg
+		}
+		border := in.r.RailColor
+		bw := seed.LineWidth
+		if active {
+			border = in.r.ProcessColor
+			if st == StepsError {
+				border = in.r.ErrorColor
+			}
+			bw = seed.LineWidthBold
+		}
+		rr := seed.Radius
+		if i == 0 {
+			rr = seed.Radius
+		}
+		if bg.A > 0 {
+			rendering.FillRoundRect(pc, x+1, 1, cell-2, size.Height-2, rr, bg.R, bg.G, bg.B, bg.A)
+		}
+		rendering.StrokeRectBorder(pc, x+1, 1, cell-2, size.Height-2, rr, bw, border.R, border.G, border.B, border.A)
+		col := in.r.TitleColor
+		if active {
+			col = border
+		} else if st == StepsWait {
+			col = in.r.DescColor
+		}
+		titleY := (size.Height - in.r.TitleLine) / 2
+		if it.Description != "" || it.Content != "" {
+			titleY = seed.PaddingSM
+		}
+		tw := in.measureTitle(it.Title, in.r.TitleFontSize)
+		in.paintText(pc, it.Title, x+(cell-tw)/2, titleY, in.r.TitleFontSize, col)
+		body := it.Description
+		if body == "" {
+			body = it.Content
+		}
+		if body != "" {
+			bw2 := in.measureTitle(body, in.r.ContentFont)
+			in.paintText(pc, body, x+(cell-bw2)/2, titleY+in.r.TitleLine, in.r.ContentFont, in.r.DescColor)
+		}
+	}
+}
+
+func stepsMaxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 // titleColor resolves the official title color per step status.

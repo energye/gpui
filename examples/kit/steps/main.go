@@ -40,6 +40,9 @@ const (
 	stError  = "步骤运行错误"
 	stCustom = "自定义图标"
 	stLimit  = "限量展示"
+	stInline = "内联步骤"
+	stNav    = "导航步骤"
+	stPanel  = "面板式步骤"
 )
 
 var (
@@ -105,11 +108,48 @@ func stFixtures() []stFixture {
 		f3.Items = append(f3.Items, kit.StepsItem{Title: fmt.Sprintf("Step %d", i)})
 	}
 
+	f4 := def
+	f4.TrackID = "st#4"
+	f4.Type = "inline"
+	f4.CurrentSet = true
+	f4.Current = 1
+	f4.Width = 720
+	f4.Items = stItems()
+
+	f5 := def
+	f5.TrackID = "st#5"
+	f5.Type = "inline"
+	f5.Variant = "outlined"
+	f5.CurrentSet = true
+	f5.Current = 1
+	f5.Width = 720
+	f5.Items = stItems()
+
+	f6 := def
+	f6.TrackID = "st#6"
+	f6.Type = "navigation"
+	f6.CurrentSet = true
+	f6.Current = 1
+	f6.Width = 720
+	f6.Items = stItems()
+
+	f7 := def
+	f7.TrackID = "st#7"
+	f7.Type = "panel"
+	f7.CurrentSet = true
+	f7.Current = 1
+	f7.Width = 720
+	f7.Items = stItems()
+
 	return []stFixture{
 		{ID: "st#0", Demo: stBasic, Props: f0},
 		{ID: "st#1", Demo: stError, Props: f1},
 		{ID: "st#2", Demo: stCustom, Props: f2},
 		{ID: "st#3", Demo: stLimit, Props: f3},
+		{ID: "st#4", Demo: stInline, Props: f4},
+		{ID: "st#5", Demo: stInline, Props: f5},
+		{ID: "st#6", Demo: stNav, Props: f6},
+		{ID: "st#7", Demo: stPanel, Props: f7},
 	}
 }
 
@@ -162,13 +202,16 @@ func stPageMeta() doc.Meta {
 			"步骤条（对齐 antd Steps 6.5.1：图标 + 标题/副标题 + 描述 + 连接线，水平/垂直）",
 			"官方几何：图标 32（small 24）圆形无描边、标题 16/24、副标题 14/22（左距 8）、描述 14/22、rail 1px colorSplit、完成底 colorPrimaryBg + 主色勾、进行中底主色 + 白色序号、等待底 colorFillQuaternary + 文字 0.65",
 			"有描述时容器高 = 图标 + 22（54/48）；描述在图标下方、颜色按状态（进行中正文色，其余描述色）",
-			"已实现 iconRender 自定义图标 + maxCount 折叠省略；余 outlined/navigation/panel 变体(DIFF-001)/classNames(DIFF-003)",
+			"已实现 iconRender 自定义图标 + maxCount 折叠 + inline/navigation/panel 类型与 filled/outlined variant；余 classNames(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: stBasic, Note: "官方 simple：3 步，当前第 2 步。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stBasic) }},
 			{Title: stError, Note: "官方 error：当前步运行错误。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stError) }},
 			{Title: stCustom, Note: "官方 iconRender：自定义步骤图标（finish ✓ / 其它 ★）。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stCustom) }},
 			{Title: stLimit, Note: "官方 maxCount：7 步折叠为省略号（maxCount=5）。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stLimit) }},
+			{Title: stInline, Note: "官方 inline：紧凑单行（filled/outlined variant）。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stInline) }},
+			{Title: stNav, Note: "官方 navigation：居中导航块 + 箭头分隔 + 当前主色下划线。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stNav) }},
+			{Title: stPanel, Note: "官方 panel：卡片 panel 块 + 当前主色边。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stPanel) }},
 		},
 		API: stepsAPITable(),
 	}

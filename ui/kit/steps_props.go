@@ -47,6 +47,7 @@ type StepsProps struct {
 	StatusSet      bool
 	Orientation    string // horizontal | vertical
 	Type           string // default | dot | inline | navigation | panel
+	Variant        string // filled | outlined（inline/panel 样式）
 	Size           string // medium | small
 	TitlePlacement string // horizontal | vertical
 	Percent        float64
@@ -160,6 +161,14 @@ func StepsDisplayItems(p StepsProps) ([]StepsItem, []int) {
 		origin = append(origin, -1)
 	}
 	return items, origin
+}
+
+// StepsVariant resolves the style variant (default filled).
+func StepsVariant(p StepsProps) string {
+	if p.Variant == "" {
+		return "filled"
+	}
+	return p.Variant
 }
 
 // StepsIsVertical resolves the orientation.

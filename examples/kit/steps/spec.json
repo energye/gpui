@@ -173,7 +173,7 @@
       "table": "Steps",
       "parent": "steps",
       "desc": "设置样式变体",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.Variant"
     },
     {
       "name": "onChange",
@@ -501,13 +501,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "inline/navigation/panel 类型",
-      "official": "type inline/navigation/panel",
-      "kit": "default/dot 实现",
-      "why": "导航/面板型步骤独立形态"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames",
       "official": "语义 class/自定义图标",
@@ -528,7 +521,6 @@
     "demoCoverage": "basic/error/progress-dot/vertical 全实现",
     "fixtures": "st#0 基本 / st#1 错误 / st#2 点状 / st#3 垂直",
     "gaps": [
-      "inline/navigation/panel(DIFF-001)",
       "classNames/iconRender(DIFF-003)"
     ],
     "perf": {
@@ -585,6 +577,9 @@
         "步骤运行错误",
         "自定义图标",
         "限量展示",
+        "内联步骤",
+        "导航步骤",
+        "面板式步骤",
         "功能 API 表"
       ],
       "apiRows": 25,
@@ -832,6 +827,54 @@
                 "anchor": "st#3",
                 "min": 1,
                 "note": "maxCount 折叠卡 TrackedRect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "内联步骤",
+        "cases": [
+          {
+            "name": "G-inline 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "st#4",
+                "min": 1,
+                "note": "类型 TrackedRect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "导航步骤",
+        "cases": [
+          {
+            "name": "G-navigation 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "st#6",
+                "min": 1,
+                "note": "类型 TrackedRect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "面板式步骤",
+        "cases": [
+          {
+            "name": "G-panel 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "st#7",
+                "min": 1,
+                "note": "类型 TrackedRect"
               }
             ]
           }

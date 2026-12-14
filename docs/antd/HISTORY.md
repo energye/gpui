@@ -5644,3 +5644,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；api-audit 21 implemented/5 diff/red=0；validate/coverage 绿；officialrect card 0 红；DIFF_BACKLOG 15→14（C11-A 1 / 真实 14→13）。
 - **未做（如实标注）**：cover 图像通道、Meta avatar 组合窗、bodyStyle/classNames 保留。
 - **提交**：本提交（`[组件+引擎] Card hoverable 三层阴影收口`）。
+
+### 真实缺口清障：Steps inline/navigation/panel（2026-12-14）
+
+- **实现**：StepsProps +`Variant`（filled/outlined）；`paintInline`（紧凑圆点+小字标题+filled/outlined 块）、`paintNavigation`（居中标题+箭头分隔+当前主色下划线）、`paintPanel`（panel 卡片块+当前主色边/主色底，title/content 居中）；对应高度按官方 padding/line-height 计算；示例新增内联（filled/outlined）、导航、面板三卡。
+- **冗余复盘**：三类型共用 itemRects/status/onChange/IconRender 现有管线，仅替换绘制分支与高度；variant 作为样式分支不复制布局算法。
+- **根因与修复层**：根因=Type 枚举仅 default/dot 有绘制，inline/navigation/panel 与 variant 无消费链；修复在 `ui/kit/steps_props.go` / `steps_render.go`。
+- **方案取舍**：panel 采用卡片块+主色边近似（chevron 切割/`panel-arrow` 精确多边形未做）；navigation 箭头/下划线按官方视觉；inline variant 用 filled 底/outlined 边区分。
+- **完美形态四象限**：逻辑 TestStepsTypesLayout（三类型高度/默认 variant）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（新增三卡合法重播种 Δ=0）；交互点击/折叠不变；动态 props 保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 23 implemented/2 diff/red=0；validate/coverage 绿；officialrect steps 0 红；DIFF_BACKLOG 14→13（C11-A 1 / 真实 13→12）。
+- **未做（如实标注）**：panel-arrow 精确 chevron 切割、classNames/iconRender C11 保留。
+- **提交**：本提交（`[组件] Steps inline/navigation/panel 收口`）。
