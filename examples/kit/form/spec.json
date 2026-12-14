@@ -451,7 +451,7 @@
       "table": "Form.Item",
       "parent": "form.item",
       "desc": "默认验证字段的信息，查看[详情](#messagevariables)",
-      "kit": "diff:DIFF-007"
+      "kit": "FormRule.MessageVariables"
     },
     {
       "name": "name",
@@ -534,7 +534,7 @@
       "table": "Form.Item",
       "parent": "form.item",
       "desc": "设置收集字段值变更的时机。点击[此处](#form-demo-customized-form-controls)查看示例",
-      "kit": "diff:DIFF-007"
+      "kit": "FormItemProps.Trigger"
     },
     {
       "name": "validateFirst",
@@ -563,7 +563,7 @@
       "table": "Form.Item",
       "parent": "form.item",
       "desc": "校验状态，如不设置，则会根据校验规则自动生成，可选：'success' 'warning' 'error' 'validating'",
-      "kit": "diff:DIFF-007"
+      "kit": "FormItemProps.ValidateStatus"
     },
     {
       "name": "validateTrigger",
@@ -2936,10 +2936,10 @@
     },
     {
       "id": "DIFF-007",
-      "item": "shouldUpdate/getValueProps/getValueFromEvent/validateStatus/messageVariables/trigger",
-      "official": "渲染优化与值转换钩子",
-      "kit": "全量重组+normalize；其余钩子挂账",
-      "why": "C11/渲染优化"
+      "item": "shouldUpdate/getValueProps/getValueFromEvent（React 渲染优化钩子）",
+      "official": "React 渲染优化与值转换钩子",
+      "kit": "平台机制；validateStatus/messageVariables/trigger 已交付（FormFieldState/FormRule）",
+      "why": "React 渲染模型"
     },
     {
       "id": "DIFF-009",
@@ -2971,7 +2971,7 @@
     "fixtures": "9 组联调 form（12 FormInstance）：basic/method/layout(3)/disabled/variant(4)/required(3)/size(3)/timing(2)/list",
     "performance": "mount 9.00ms / batch100 17ms（0.17ms/实例）/ 稳态 0 帧（静态窗）/ 失效重绘=表单局部重建",
     "gaps": [
-      "shouldUpdate 等钩子 DIFF-007",
+      "shouldUpdate/getValueProps/getValueFromEvent（React 渲染优化）",
       "classNames/styles DIFF-009"
     ]
   },

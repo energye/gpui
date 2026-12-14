@@ -297,6 +297,11 @@ func validateFormRules(label string, value any, rules []FormRule, values map[str
 				}
 			}
 		}
+		if msg != "" && len(r.MessageVariables) > 0 {
+			for k, v := range r.MessageVariables {
+				msg = strings.ReplaceAll(msg, "${"+k+"}", v)
+			}
+		}
 		if msg == "" {
 			continue
 		}

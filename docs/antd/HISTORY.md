@@ -5699,3 +5699,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 17 implemented/17 diff/red=0；validate/coverage 绿；officialrect color-picker 0 红；DIFF_BACKLOG 10→9（C11-A 1 / 真实 9→8）。
 - **未做（如实标注）**：EyeDropper DIFF-001、Color 方法表 DIFF-002、web 专属/panelRender DIFF-003 保留。
 - **提交**：本提交（`[组件] ColorPicker 面板绘制收口`）。
+
+### 真实缺口清障：Form validateStatus/messageVariables/trigger（2026-12-15）
+
+- **实现**：FormItemProps +`ValidateStatus`（success/warning/error/validating 强制状态，覆盖 Status/Feedback）、`Trigger`（默认 onChange）；FormFieldState +`CommitValue(event,v)` 按 Trigger 收集值；FormRule +`MessageVariables` 对消息 `${key}` 变量替换。React 渲染钩子 shouldUpdate/getValueProps/getValueFromEvent 保留平台声明。
+- **冗余复盘**：状态/反馈/消息替换挂在既有 Status/formFeedbackStatus/validateFormRules 单入口，不新建校验或反馈体系。
+- **根因与修复层**：根因=validateStatus/messageVariables/trigger 无字段或消费链；修复在 `ui/kit/form_props.go` / `form_state.go` / `form_rules.go` / `form_feedback.go`。
+- **方案取舍**：trigger 以 FormFieldState.CommitValue 显式事件收集（桌面控件 builder 模型，无 React 自动注入）；React 渲染优化钩子不模拟。
+- **完美形态四象限**：逻辑 TestFormValidateStatusAndMessageVariables/TestFormTriggerCommitValue；视觉 Form 四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互校验时机不变；动态状态/反馈保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 65 implemented/10 diff/red=0；validate/coverage 绿；officialrect form 0 红；DIFF_BACKLOG 9→8（C11-A 1 / 真实 8→7）。
+- **未做（如实标注）**：shouldUpdate/getValueProps/getValueFromEvent React 平台钩子、classNames/styles 保留。
+- **提交**：本提交（`[组件] Form validateStatus/messageVariables/trigger 收口`）。

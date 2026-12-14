@@ -29,9 +29,11 @@ type FormFieldState struct {
 	Errors []string
 	Warn   []string
 	// Touched reports whether the field was changed/blurred (error visibility).
-	Touched    bool
-	Validating bool
-	Required   bool
+	Touched        bool
+	Validating     bool
+	Required       bool
+	ValidateStatus string
+	Trigger        string
 
 	Disabled bool
 	Size     string
@@ -58,6 +60,14 @@ func (s FormFieldState) StringValue() string {
 	return v
 }
 
+// CommitValue writes v only when event matches the configured Trigger
+// （官方 trigger：自定义控件在对应事件上收集值）.
+func (s FormFieldState) CommitValue(event string, v any) {
+	if event == s.Trigger && s.SetValue != nil {
+		s.SetValue(v)
+	}
+}
+
 // FloatValue returns the field value as float64.
 func (s FormFieldState) FloatValue() float64 {
 	n, _ := formNumber(s.Value)
@@ -75,6 +85,9 @@ func (s FormFieldState) BoolValue() bool {
 
 // Status returns the semantic status string（"" / error / warning）.
 func (s FormFieldState) Status() string {
+	if s.ValidateStatus != "" {
+		return s.ValidateStatus
+	}
 	if len(s.Errors) > 0 {
 		return "error"
 	}
@@ -345,6 +358,7 @@ func (s *formItemState) Build(ctx BuildContext) Widget {
 		r.Colon = true
 		return formItemRender(ctx, r, p, FormFieldState{
 			Name: p.Name, Label: p.Label, Required: p.Required,
+			ValidateStatus: p.ValidateStatus, Trigger: p.Trigger,
 			Disabled: r.Disabled, Size: r.Size, Variant: r.Variant,
 			CtrlSize: formCtrlSize(r.Size), CtrlVariant: formCtrlVariant(r.Variant),
 			SetValue: func(any) {}, SetValueSilent: func(any) {}, Blur: func() {},
@@ -369,7 +383,12 @@ func (s *formItemState) Build(ctx BuildContext) Widget {
 		Name: p.Name, Label: p.Label, Required: required,
 		Disabled: r.Disabled, Size: r.Size, Variant: r.Variant,
 		CtrlSize: formCtrlSize(r.Size), CtrlVariant: formCtrlVariant(r.Variant),
-		Values: formNestValues(f.m.values),
+		Values:         formNestValues(f.m.values),
+		ValidateStatus: p.ValidateStatus,
+		Trigger:        p.Trigger,
+	}
+	if st.Trigger == "" {
+		st.Trigger = "onChange"
 	}
 	if len(p.Name) > 0 {
 		name := append([]string{}, p.Name...)

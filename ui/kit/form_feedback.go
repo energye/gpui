@@ -23,6 +23,9 @@ import (
 
 // formFeedbackStatus derives the official feedback status (validating > error > warning > success).
 func formFeedbackStatus(st FormFieldState) string {
+	if st.ValidateStatus != "" {
+		return st.ValidateStatus
+	}
 	if st.Validating {
 		return "validating"
 	}

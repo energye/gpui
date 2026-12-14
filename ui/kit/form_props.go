@@ -40,6 +40,8 @@ type FormRule struct {
 	WarningOnly bool
 	// DefaultField is the official array-element rule（仅 Type=array 生效）.
 	DefaultField *FormRule
+	// MessageVariables replaces ${name} placeholders in this rule's messages.
+	MessageVariables map[string]string
 }
 
 // FormValidateMessages carries文案模板 overrides（默认中文，官方 locale 镜像）.
@@ -214,6 +216,11 @@ type FormItemProps struct {
 	RequiredSet bool
 	// ValidateTrigger 覆盖 Form 级时机。
 	ValidateTrigger string
+	// ValidateStatus forces the item status（success|warning|error|validating）.
+	ValidateStatus string
+	// Trigger is the value-collection event used by custom controls
+	// （官方 trigger；通过 FormFieldState.CommitValue 消费）.
+	Trigger string
 	// Dependencies 依赖字段路径（变更时重跑本项校验）。
 	Dependencies [][]string
 	// ValuePropName value（默认）| checked（布尔控件语义标注）。

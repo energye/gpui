@@ -2538,3 +2538,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/color_picker_render.go` | 饱和度块横向白→透明/纵向透明→黑双渐变；透明度条棋盘格；色相/透明度手柄；handler hover 缩放 + panelHover | 官方面板视觉 |
+
+## 2026-12-15 修订（Form validateStatus/messageVariables/trigger）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/form_props.go` / `form_state.go` / `form_rules.go` / `form_feedback.go` | FormItemProps +ValidateStatus/Trigger；FormRule +MessageVariables；FormFieldState +Status 强制/CommitValue | 官方向可交付钩子（React 渲染钩子保留平台） |
