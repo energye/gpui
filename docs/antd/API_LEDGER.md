@@ -2313,12 +2313,6 @@
 | theme | `ui/theme/tokens.go` / `algorithm.go` | `Tokens.Wireframe` | seed wireframe 透传 |
 | kit | `ui/kit/radio_props.go` / `radio_state.go` / `radio_theme.go` | RadioGroupProps +Name/OnFocus/OnBlur/Controller；RadioGroupController Name/Focus/Blur；wireframe 解析 | 组焦点回调/ref、wireframe 面 |
 
-## 2026-12-14 修订（Checkbox RTL/focus/name）
-
-| 域 | 包 | 新增/变更 | 说明 |
-| --- | --- | --- | --- |
-| kit | `ui/kit/checkbox_props.go` / `checkbox_state.go` / `checkbox_render.go` | `CheckboxProps` +OnFocus/OnBlur/Controller；`CheckboxController`（Focus/Blur/NativeElement）；`CheckboxGroupProps` +Name；RTL 盒/文案镜像 | 官方 ref 焦点/DOM 句柄桌面等价、分组标识与 RTL；autoFocus 接线回归修复 |
-
 ## 2026-12-10 修订（Avatar maxPopover）
 
 | 域 | 包 | 新增/变更 | 说明 |
@@ -2348,3 +2342,15 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/badge_state.go` | badgeIndicatorLeft/ribbonLeft + RTL 镜像 | 指示点与 Ribbon 的 RTL 定位 |
+
+## 2026-12-14 修订（Checkbox RTL/focus/name）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/checkbox_props.go` / `checkbox_state.go` / `checkbox_render.go` | `CheckboxProps` +OnFocus/OnBlur/Controller；`CheckboxController`（Focus/Blur/NativeElement）；`CheckboxGroupProps` +Name；RTL 盒/文案镜像 | 官方 ref 焦点/DOM 句柄桌面等价、分组标识与 RTL；autoFocus 接线回归修复 |
+
+## 2026-12-14 修订（Descriptions RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/descriptions_widget.go` | bordered 分隔竖线换边 + 非 bordered 行尾内距随 ctx.Dir 镜像 | RTL 单元格行内边界 |

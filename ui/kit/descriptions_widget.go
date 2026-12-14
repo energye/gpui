@@ -65,14 +65,15 @@ func (s *descriptionsState) Build(ctx BuildContext) Widget {
 	}
 
 	rows := splitDescriptionsRows(p.Items, column, p.Screens)
+	rtl := ctx.Dir() == ScopeDirRTL
 	for ri, row := range rows {
 		last := ri == len(rows)-1
 		if r.Vertical {
 			// label 行在上、content 行在下（同列等分）。
-			items = append(items, s.rowWidgets(row, column, true, last, r, seed)...)
+			items = append(items, s.rowWidgets(row, column, true, last, r, seed, rtl)...)
 			continue
 		}
-		items = append(items, s.rowWidgets(row, column, false, last, r, seed)...)
+		items = append(items, s.rowWidgets(row, column, false, last, r, seed, rtl)...)
 	}
 
 	var root Widget = descriptionsRootWidget{children: items}
@@ -87,7 +88,7 @@ func (s *descriptionsState) Build(ctx BuildContext) Widget {
 // rowWidgets builds one visual row（horizontal：label+content 同单元；
 // vertical：label 行与 content 行两条）.
 func (s *descriptionsState) rowWidgets(row []int, column int, labelRow, last bool,
-	r ResolvedDescriptions, seed theme.Tokens) []Widget {
+	r ResolvedDescriptions, seed theme.Tokens, rtl bool) []Widget {
 	var cellWidgets []Widget
 	var flexes []int
 	p := s.props
@@ -105,7 +106,7 @@ func (s *descriptionsState) rowWidgets(row []int, column int, labelRow, last boo
 			if it.LabelStyle != nil && it.LabelStyle.Bg != nil {
 				w = DecoratedBox(PrimDecorSpec{Bg: *it.LabelStyle.Bg}, w)
 			}
-			cellWidgets = append(cellWidgets, descriptionsCell(w, true, last, r))
+			cellWidgets = append(cellWidgets, descriptionsCell(w, true, last, r, rtl))
 			flexes = append(flexes, span)
 		} else {
 			var body Widget
@@ -114,7 +115,7 @@ func (s *descriptionsState) rowWidgets(row []int, column int, labelRow, last boo
 			} else {
 				body = Text(it.Content, TextSize(r.FontSize), TextColor(colorFor(r, false)))
 			}
-			body = descriptionsCell(body, false, last, r)
+			body = descriptionsCell(body, false, last, r, rtl)
 			if !r.Bordered && r.ContentBg.A > 0 {
 				body = DecoratedBox(PrimDecorSpec{Bg: r.ContentBg}, body)
 			}
@@ -137,7 +138,7 @@ func colorFor(r ResolvedDescriptions, label bool) theme.Color {
 }
 
 // descriptionsCell wraps one cell content with its paddings/borders.
-func descriptionsCell(content Widget, label, last bool, r ResolvedDescriptions) Widget {
+func descriptionsCell(content Widget, label, last bool, r ResolvedDescriptions, rtl bool) Widget {
 	pad := EdgeInsets{
 		Top:    r.CellPadV,
 		Bottom: r.CellPadV,
@@ -155,7 +156,11 @@ func descriptionsCell(content Widget, label, last bool, r ResolvedDescriptions) 
 		if !last {
 			spec.Border = r.SplitColor
 			spec.BorderWidth = r.LineWidth
-			spec.NoSides = [4]bool{true, false, true, true} // 仅右竖线
+			if rtl {
+				spec.NoSides = [4]bool{true, true, true, false} // RTL 仅左竖线
+			} else {
+				spec.NoSides = [4]bool{true, false, true, true} // 仅右竖线
+			}
 		}
 		w = DecoratedBox(spec, w)
 	} else {
@@ -168,7 +173,11 @@ func descriptionsCell(content Widget, label, last bool, r ResolvedDescriptions) 
 		if last {
 			padEnd = 0
 		}
-		w = Padding(EdgeInsets{Bottom: bottom, Right: padEnd}, content)
+		if rtl {
+			w = Padding(EdgeInsets{Bottom: bottom, Left: padEnd}, content)
+		} else {
+			w = Padding(EdgeInsets{Bottom: bottom, Right: padEnd}, content)
+		}
 	}
 	return w
 }

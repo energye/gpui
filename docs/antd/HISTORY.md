@@ -5336,3 +5336,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit ./examples/kit/checkbox` 绿；`go test ./ui/kit` 逐文件（checkbox_theme/checkbox_children/component_token_batch）PASS；api-audit 17 implemented/4 diff/0 absent/red=0；coverage/validate 绿；`-fp restyle`（official_dom_default）42 行 0 红 0 unmatched；DIFF_BACKLOG 45→42（C11-A 1 / 真实 44→41）。
 - **未做（如实标注）**：classNames/title/className/style 平台面保留 DIFF-005。
 - **提交**：本提交（`[组件] Checkbox RTL/focus/name 收口`）。
+
+### 真实缺口清障：Descriptions RTL（2026-12-14）
+
+- **实现**：Descriptions 单元格行内边界随 `ctx.Dir` 镜像——bordered 非末列分隔竖线 LTR 右→RTL 左（`NoSides` 换边），非 bordered 行尾内距 `ItemPaddingEnd` LTR Right→RTL Left；行/表头 flex 已由 `prim.NewFlexBoxItems(ctx.Dir())` 反向，无需另做。
+- **冗余复盘**：只改 `descriptionsCell` 的 padding/边框侧，不复制行布局；方向复用既有 `ctx.Dir()` 与 PrimDecorSpec.NoSides。
+- **根因与修复层**：根因=单元格物理右内距/右竖线固定，RTL 下边框落在错误边；修复在 `ui/kit/descriptions_widget.go` 组件专属文件。
+- **方案取舍**：RTL 只镜像 inline-end 语义，不改 cell 内容对齐；colon 文本保持逻辑拼接（桌面无 CSS bidi 面）。
+- **完美形态四象限**：逻辑 TestDescriptionsRTLInlineEnd；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互无变化；API 面不变。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestDescriptionsRTLInlineEnd` PASS；api-audit 12 implemented/4 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）42 行 0 红；DIFF_BACKLOG 42→41（C11-A 1 / 真实 41→40）。
+- **未做（如实标注）**：style-class C11 平台面保留。
+- **提交**：本提交（`[组件] Descriptions RTL 收口`）。

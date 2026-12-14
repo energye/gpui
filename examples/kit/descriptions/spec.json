@@ -966,8 +966,7 @@
     "demoCoverage": "7/14 official（block/padding/text/jsx 同面不重复入窗；responsive 已实现；component-token F6；style-class C11；_semantic 工具）",
     "fixtures": "12 descriptions 见 main.go descFixtures（单源，漂移守卫）",
     "gaps": [
-      "style-class C11",
-      "RTL"
+      "style-class C11"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",

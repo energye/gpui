@@ -128,3 +128,25 @@ func TestResolveDescriptions_Tokens(t *testing.T) {
 		t.Fatalf("labelBg override broken")
 	}
 }
+
+func TestDescriptionsRTLInlineEnd(t *testing.T) {
+	seed := theme.DefaultTokens()
+	r := ResolveDescriptions(seed, DescriptionsProps{})
+	ltr := descriptionsCell(Text("c"), false, false, r, false).(paddingWidget)
+	if ltr.insets.Right != r.ItemPaddingEnd || ltr.insets.Left != 0 {
+		t.Fatalf("ltr pad = %+v", ltr.insets)
+	}
+	rtl := descriptionsCell(Text("c"), false, false, r, true).(paddingWidget)
+	if rtl.insets.Left != r.ItemPaddingEnd || rtl.insets.Right != 0 {
+		t.Fatalf("rtl pad = %+v", rtl.insets)
+	}
+	rb := ResolveDescriptions(seed, DescriptionsProps{Bordered: true})
+	rtlCell := descriptionsCell(Text("c"), true, false, rb, true).(decoratedBoxWidget)
+	if !rtlCell.spec.NoSides[1] || rtlCell.spec.NoSides[3] {
+		t.Fatalf("rtl border sides = %v", rtlCell.spec.NoSides)
+	}
+	ltrCell := descriptionsCell(Text("c"), true, false, rb, false).(decoratedBoxWidget)
+	if ltrCell.spec.NoSides[1] || !ltrCell.spec.NoSides[3] {
+		t.Fatalf("ltr border sides = %v", ltrCell.spec.NoSides)
+	}
+}
