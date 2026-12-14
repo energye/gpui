@@ -47,7 +47,7 @@
       "table": "Splitter",
       "parent": "splitter",
       "desc": "折叠图标",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.CollapsibleIcon"
     },
     {
       "name": "destroyOnHidden",
@@ -324,13 +324,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "collapsibleIcon 自定义折叠图标",
-      "official": "collapsible.icon start/end ReactNode",
-      "kit": "折叠/OnCollapse 已接；自定义折叠图标未接",
-      "why": "自定义折叠图标渲染槽"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames",
       "official": "语义 class",
@@ -350,7 +343,6 @@
     "demoCoverage": "basic/vertical/size/multiple 全实现",
     "fixtures": "sl#0 基本 / sl#1 垂直 / sl#2 阈值 / sl#3 三面板",
     "gaps": [
-      "collapsible(DIFF-001)",
       "classNames/draggerIcon(DIFF-003)"
     ],
     "perf": {

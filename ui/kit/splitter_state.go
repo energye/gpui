@@ -13,6 +13,8 @@ package kit
 // splitter_state.go — Splitter 声明式 Widget（Flutter W1-W7）。
 
 import (
+	"fmt"
+
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 )
@@ -35,8 +37,9 @@ type splitterState struct {
 	StateBase
 	props     SplitterProps
 	children  []Widget
-	inst      *SplitterInstance
-	iconTrees map[int]*elementTree
+	inst          *SplitterInstance
+	iconTrees     map[int]*elementTree
+	collapseTrees map[string]*elementTree
 }
 
 func (s *splitterState) DidUpdateWidget(old, next Widget) {
@@ -59,7 +62,13 @@ func (s *splitterState) Dispose() {
 			t.Unmount()
 		}
 	}
+	for _, t := range s.collapseTrees {
+		if t != nil {
+			t.Unmount()
+		}
+	}
 	s.iconTrees = nil
+	s.collapseTrees = nil
 	s.inst = nil
 }
 
@@ -79,6 +88,7 @@ func (w splitterBodyWidget) renderWithChildren(ctx BuildContext, children []rend
 	} else {
 		w.st.inst.Update(ctx.ScopeCtx(), w.props, children)
 	}
+	items := []rendering.StackItem{{Child: w.st.inst.Outer()}}
 	if w.props.DraggerIcon == nil {
 		for i, t := range w.st.iconTrees {
 			if t != nil {
@@ -86,31 +96,72 @@ func (w splitterBodyWidget) renderWithChildren(ctx BuildContext, children []rend
 			}
 			delete(w.st.iconTrees, i)
 		}
-		return w.st.inst.Outer()
-	}
-	if w.st.iconTrees == nil {
-		w.st.iconTrees = map[int]*elementTree{}
-	}
-	items := []rendering.StackItem{{Child: w.st.inst.Outer()}}
-	for i, bar := range w.st.inst.BarRects() {
-		root := hitTransparentWidget{child: SizedBox(w.st.inst.r.DraggableSize, w.st.inst.r.DraggableSize, w.props.DraggerIcon)}
-		// DraggerIcon widget is shared by all bars; use one element tree per
-		// bar so stateful icons do not steal one another's state.
-		if w.st.iconTrees[i] == nil {
-			w.st.iconTrees[i] = newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), nil, nil, root)
-		} else {
-			w.st.iconTrees[i].SetCtx(ctx.ScopeCtx())
-			w.st.iconTrees[i].SetRoot(root)
+	} else {
+		if w.st.iconTrees == nil {
+			w.st.iconTrees = map[int]*elementTree{}
 		}
-		icon := w.st.iconTrees[i].RenderObject()
-		if icon == nil {
+		for i, bar := range w.st.inst.BarRects() {
+			root := hitTransparentWidget{child: SizedBox(w.st.inst.r.DraggableSize, w.st.inst.r.DraggableSize, w.props.DraggerIcon)}
+			// DraggerIcon widget is shared by all bars; use one element tree per
+			// bar so stateful icons do not steal one another's state.
+			if w.st.iconTrees[i] == nil {
+				w.st.iconTrees[i] = newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), nil, nil, root)
+			} else {
+				w.st.iconTrees[i].SetCtx(ctx.ScopeCtx())
+				w.st.iconTrees[i].SetRoot(root)
+			}
+			icon := w.st.iconTrees[i].RenderObject()
+			if icon == nil {
+				continue
+			}
+			centerX := (bar.Min.X + bar.Max.X) / 2
+			centerY := (bar.Min.Y + bar.Max.Y) / 2
+			items = append(items, rendering.StackItem{Child: icon, Positioned: true,
+				X: centerX - w.st.inst.r.DraggableSize/2, Y: centerY - w.st.inst.r.DraggableSize/2,
+				Width: w.st.inst.r.DraggableSize, Height: w.st.inst.r.DraggableSize})
+		}
+	}
+	used := map[string]bool{}
+	if w.props.CollapsibleIcon != nil {
+		if w.st.collapseTrees == nil {
+			w.st.collapseTrees = map[string]*elementTree{}
+		}
+		for _, z := range w.st.inst.CollapseZones() {
+			iconW := SplitterCollapseIconFor(w.props, z.Side)
+			if iconW == nil {
+				continue
+			}
+			key := fmt.Sprintf("%d-%s", z.Index, z.Side)
+			used[key] = true
+			root := hitTransparentWidget{child: SizedBox(w.st.inst.r.DraggableSize, w.st.inst.r.DraggableSize, iconW)}
+			if w.st.collapseTrees[key] == nil {
+				w.st.collapseTrees[key] = newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), nil, nil, root)
+			} else {
+				w.st.collapseTrees[key].SetCtx(ctx.ScopeCtx())
+				w.st.collapseTrees[key].SetRoot(root)
+			}
+			icon := w.st.collapseTrees[key].RenderObject()
+			if icon == nil {
+				continue
+			}
+			cx := (z.Rect.Min.X + z.Rect.Max.X) / 2
+			cy := (z.Rect.Min.Y + z.Rect.Max.Y) / 2
+			items = append(items, rendering.StackItem{Child: icon, Positioned: true,
+				X: cx - w.st.inst.r.DraggableSize/2, Y: cy - w.st.inst.r.DraggableSize/2,
+				Width: w.st.inst.r.DraggableSize, Height: w.st.inst.r.DraggableSize})
+		}
+	}
+	for key, t := range w.st.collapseTrees {
+		if used[key] {
 			continue
 		}
-		centerX := (bar.Min.X + bar.Max.X) / 2
-		centerY := (bar.Min.Y + bar.Max.Y) / 2
-		items = append(items, rendering.StackItem{Child: icon, Positioned: true,
-			X: centerX - w.st.inst.r.DraggableSize/2, Y: centerY - w.st.inst.r.DraggableSize/2,
-			Width: w.st.inst.r.DraggableSize, Height: w.st.inst.r.DraggableSize})
+		if t != nil {
+			t.Unmount()
+		}
+		delete(w.st.collapseTrees, key)
+	}
+	if len(items) == 1 {
+		return w.st.inst.Outer()
 	}
 	return prim.NewStackBox(items)
 }

@@ -5413,3 +5413,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestRateFocusAndKeyDown` PASS；api-audit 17 implemented/0 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）24 行 0 红 0 unmatched；DIFF_BACKLOG 36→35（C11-A 1 / 真实 35→34）。
 - **未做（如实标注）**：character 函数形态 DIFF-004、classNames 剩余面 DIFF-005 保留。
 - **提交**：本提交（`[组件] Rate 焦点/键盘回调收口`）。
+
+### 真实缺口清障：Splitter collapsibleIcon（2026-12-14）
+
+- **实现**：SplitterProps +`CollapsibleIcon *SplitterCollapseIcon{Start,End Widget}`；splitterState 为每个 collapse zone 建独立 element tree 并叠层到 zone 中心，paint 侧检测到自定义图标时跳过默认 ‹/› 字形；移除图标时卸载树。
+- **冗余复盘**：复用既有 DraggerIcon 的 element-tree 叠层模式与 collapse zone 几何，不复制折叠状态机；默认字形仍走单一 paint。
+- **根因与修复层**：根因=折叠图标只有硬编码字形、无公开渲染槽；修复在 `ui/kit/splitter_props.go` / `splitter_state.go` / `splitter_render.go`。
+- **方案取舍**：Start/End 两槽 typed Widget（官方 ReactNode 桌面等价）；新 `collapsible.icon` 对象形态可通过同一槽接线，classNames DIFF-003 保留。
+- **完美形态四象限**：逻辑 TestSplitterCollapseIconSlot；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；折叠/恢复/双击交互不变；lazy/destroy 保持。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestSplitterCollapseIconSlot` PASS；api-audit 17 implemented/3 diff/red=0；validate/coverage 绿；officialrect splitter 0 红；DIFF_BACKLOG 35→34（C11-A 1 / 真实 34→33）。
+- **未做（如实标注）**：classNames DIFF-003 平台面保留。
+- **提交**：本提交（`[组件] Splitter collapsibleIcon 收口`）。

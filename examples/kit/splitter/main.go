@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Splitter 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// collapsible 折叠(DIFF-001)/lazy 延迟渲染(DIFF-002)/draggerIcon(DIFF-003) 挂账。
+// classNames(DIFF-003) 挂账；collapsible/lazy/draggerIcon/collapsibleIcon 已实现。
 //
 //	go run ./examples/kit/splitter [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 

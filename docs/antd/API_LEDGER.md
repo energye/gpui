@@ -2390,3 +2390,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/rate_props.go` / `rate_state.go` / `rate_render.go` | RateProps +OnFocus/OnBlur/OnKeyDown；RateKeyEvent | 官方焦点/键盘回调面 |
+
+## 2026-12-14 修订（Splitter collapsibleIcon）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/splitter_props.go` / `splitter_state.go` / `splitter_render.go` | SplitterProps +CollapsibleIcon；SplitterCollapseIcon{Start,End Widget}；自定义折叠图标 element tree 叠层 | 官方 collapsibleIcon 渲染槽 |

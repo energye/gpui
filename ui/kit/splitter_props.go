@@ -26,6 +26,13 @@ type SplitterPanel struct {
 	CollapsibleEnd   bool
 }
 
+// SplitterCollapseIcon is the deprecated collapsibleIcon slot（official
+// {start?, end?} ReactNode pair；对应新 collapsible.icon）.
+type SplitterCollapseIcon struct {
+	Start Widget
+	End   Widget
+}
+
 // SplitterProps configures one Splitter (official SplitterProps).
 type SplitterProps struct {
 	Panels          []SplitterPanel
@@ -35,7 +42,9 @@ type SplitterProps struct {
 	Lazy            bool
 	DestroyOnHidden bool
 	// DraggerIcon is a custom node painted on each drag bar（official draggerIcon）.
-	DraggerIcon   Widget
+	DraggerIcon Widget
+	// CollapsibleIcon customizes the collapse glyphs（official collapsibleIcon）.
+	CollapsibleIcon *SplitterCollapseIcon
 	OnResize      func(sizes []float64)
 	OnResizeEnd   func(sizes []float64)
 	OnResizeStart func(sizes []float64)
@@ -51,6 +60,17 @@ type SplitterProps struct {
 // DefaultSplitterProps returns antd 6.5.1 aligned defaults.
 func DefaultSplitterProps() SplitterProps {
 	return SplitterProps{Orientation: "horizontal", Width: 480, Height: 200}
+}
+
+// SplitterCollapseIconFor picks one side's custom collapse node.
+func SplitterCollapseIconFor(p SplitterProps, side string) Widget {
+	if p.CollapsibleIcon == nil {
+		return nil
+	}
+	if side == "end" {
+		return p.CollapsibleIcon.End
+	}
+	return p.CollapsibleIcon.Start
 }
 
 // SplitterIsVertical resolves the orientation.

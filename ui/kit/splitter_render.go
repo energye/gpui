@@ -404,6 +404,9 @@ func (in *SplitterInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 		}
 	}
 	for _, z := range in.collapseZones {
+		if SplitterCollapseIconFor(in.props, z.Side) != nil {
+			continue
+		}
 		glyph := "‹"
 		if z.Side == "end" {
 			glyph = "›"
