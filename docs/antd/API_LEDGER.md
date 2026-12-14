@@ -2247,3 +2247,11 @@
 | kit | `ui/kit/badge_props.go` / `badge_render.go` / `badge_theme.go` | `BadgeProps` +`CountWidget Widget` | count ReactNode 药丸插槽，测量后定宽 |
 | kit | `ui/kit/divider_props.go` / `divider_widget.go` | `DividerProps` +`ChildrenWidget Widget`；dividerWidget 转 Stateful | children ReactNode 两 rail 布局 |
 | kit | `ui/kit/breadcrumb_props.go` / `breadcrumb_render.go` / `breadcrumb_state.go` | `BreadcrumbProps` +`ItemRenderWidget func(item,index) Widget`；实例 SetItemWidgetWidths/ItemWidgetRect | itemRender Widget 叠加 |
+
+## 2026-12-10 修订（C 接线：Card Body/loading、Statistic loading、Tag wrap）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/card_props.go` / `card_render.go` / `card_state.go` | CardProps bodyW/bodyH 内部测量字段；CardInstance BodyRect；cardState bodyTree | Widget Body + loading Skeleton 槽 |
+| kit | `ui/kit/statistic_widget.go` | loading 内容接 Skeleton(active, paragraph rows=4) | 官方 Statistic loading |
+| kit | `ui/kit/tag_props.go` / `tag_state.go` | CheckableTagGroupProps +`Wrap`/`MaxWidth` | 官方 Flex.Wrap 等价折行 |

@@ -140,7 +140,7 @@
       "table": "API",
       "parent": "",
       "desc": "当卡片内容还在加载中时，可以用 loading 展示一个占位",
-      "kit": "diff:DIFF-005"
+      "kit": "Props.Loading"
     },
     {
       "name": "size",
@@ -1437,13 +1437,6 @@
       "why": "窗标准"
     },
     {
-      "id": "DIFF-005",
-      "item": "loading",
-      "official": "Skeleton 骨架",
-      "kit": "待 F5 Skeleton（C12 挂账）",
-      "why": "依赖未建"
-    },
-    {
       "id": "DIFF-006",
       "item": "tabs 系列",
       "official": "页签卡片",
@@ -1467,10 +1460,9 @@
       "grid": "paddingLG=24 / 33.33% 宽"
     },
     "interactionRules": "hoverable hover→cardShadow 阴影（主层近似 DIFF-007）；extra 链接 OnExtraClick；actions 图标 hover 色待交互通道",
-    "demoCoverage": "10/14 official 非 debug（loading/tabs 待 F5；no-body-debug/button-alignment-debug debug 不入窗）",
-    "fixtures": "11 card + 3 grid 见 main.go cardFixtures/gridFixtures（单源，漂移守卫）",
+    "demoCoverage": "11/14 official 非 debug（loading 已接；tabs 待 F5；no-body-debug/button-alignment-debug debug 不入窗）",
+    "fixtures": "12 card + 3 grid 见 main.go cardFixtures/gridFixtures（单源，漂移守卫）",
     "gaps": [
-      "loading Skeleton 待 F5",
       "tabs 待 F5",
       "cover 图像待图像通道",
       "Meta avatar 组合窗",
@@ -2033,6 +2025,7 @@
     "kitFiles": [
       "ui/kit/card_props.go",
       "ui/kit/card_theme.go",
+      "ui/kit/card_render.go",
       "ui/kit/card_state.go"
     ],
     "window": "card",

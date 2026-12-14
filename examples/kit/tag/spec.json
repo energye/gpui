@@ -1420,7 +1420,6 @@
       "拖拽排序（draggable demo）依赖拖拽能力未建（C12 待回填）",
       "动态添加 Input 部分待 F3",
       "ConfigProvider token 注入待 F6（Styles 等价演示）",
-      "Group wrap（复用 Flex.Wrap 接线）",
       "RTL 独立轮",
       "target（平台声明，不做）"
     ],

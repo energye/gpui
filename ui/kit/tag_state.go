@@ -239,6 +239,20 @@ func (s *groupState) Build(ctx BuildContext) Widget {
 			totalW += gap
 		}
 	}
+	if s.props.Wrap && s.props.MaxWidth > 0 {
+		box := rendering.NewAbsoluteBox(s.props.MaxWidth, h)
+		x, y := 0.0, 0.0
+		for _, in := range s.insts {
+			w, hh := in.Size()
+			if x > 0 && x+w > s.props.MaxWidth {
+				x, y = 0, y+hh+gap
+			}
+			box.Place(in.Outer(), x, y)
+			x += w + gap
+		}
+		box.FixedWidth, box.FixedHeight = s.props.MaxWidth, y+h
+		return renderObjectWidget{ro: box}
+	}
 	if s.box == nil {
 		s.box = rendering.NewAbsoluteBox(totalW, h)
 		x := 0.0

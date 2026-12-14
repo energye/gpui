@@ -104,6 +104,10 @@ type CheckableTagGroupProps struct {
 	DefaultValue []string
 	OnChange     func(value []string)
 	Disabled     bool
+	// Wrap enables flex-wrap rows; MaxWidth is the wrap width (official
+	// CheckableTagGroup flex wrap via Flex.Wrap).
+	Wrap     bool
+	MaxWidth float64
 	// TrackID registers option anchors "<TrackID>#<i>" in the measurement
 	// registry (审计定位/滚动可见共用；空=不注册).
 	TrackID string

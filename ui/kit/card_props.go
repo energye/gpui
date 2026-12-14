@@ -34,6 +34,8 @@ type CardProps struct {
 	W       float64
 	H       float64
 	TrackID string
+	// bodyW/bodyH are measured by cardState for the Widget Body/loading slot.
+	bodyW, bodyH float64
 }
 
 // CardMetaProps configures Card.Meta（avatar 组合窗另案）.

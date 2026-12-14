@@ -52,3 +52,29 @@ func TestBreadcrumbItemRenderWidgetSlot(t *testing.T) {
 		t.Fatalf("breadcrumb itemRender widget size = %vx%v", sz.Width, sz.Height)
 	}
 }
+
+func TestCardLoadingSkeleton(t *testing.T) {
+	normal := layoutWidget(t, Card(CardProps{Title: "Card", Children: "body"}))
+	loading := layoutWidget(t, Card(CardProps{Title: "Card", Loading: true}))
+	if loading.Height <= normal.Height {
+		t.Fatalf("loading card height %v <= normal %v", loading.Height, normal.Height)
+	}
+}
+
+func TestStatisticLoadingSkeleton(t *testing.T) {
+	normal := layoutWidget(t, Statistic(StatisticProps{Title: "Active", Value: 1}))
+	loading := layoutWidget(t, Statistic(StatisticProps{Title: "Active", Value: 1, Loading: true}))
+	if loading.Height <= normal.Height {
+		t.Fatalf("loading statistic height %v <= normal %v", loading.Height, normal.Height)
+	}
+}
+
+func TestCheckableTagGroupWrap(t *testing.T) {
+	p := DefaultCheckableTagGroupProps()
+	p.Wrap, p.MaxWidth = true, 120
+	p.Options = []CheckableTagOption{{Value: "a", Label: "Alpha"}, {Value: "b", Label: "Beta"}, {Value: "c", Label: "Gamma"}, {Value: "d", Label: "Delta"}}
+	sz := layoutWidget(t, CheckableTagGroup(p))
+	if sz.Width != 120 || sz.Height <= 22 {
+		t.Fatalf("tag group wrap = %vx%v want width 120 and multi-row height", sz.Width, sz.Height)
+	}
+}

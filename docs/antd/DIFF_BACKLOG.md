@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **109 条**：C11-A 待功能化 **14** 条、真实能力缺口 **95** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **104 条**：C11-A 待功能化 **14** 条、真实能力缺口 **90** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -51,11 +51,9 @@
 | button | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
 | calendar | DIFF | DIFF-003 | 完整 locale 文案 / 周起始可配 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | — |
 | calendar | GAP | — | component-token（F6） | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| card | DIFF | DIFF-005 | loading | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | card | DIFF | DIFF-006 | tabs 系列 | 焦点/键盘 | 桌面可实现的能力缺口 | — |
 | card | DIFF | DIFF-007 | hoverable 阴影 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | card | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
-| card | GAP | — | loading Skeleton 待 F5 | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | card | GAP | — | tabs 待 F5 | 焦点/键盘 | 桌面可实现的能力缺口 | — |
 | carousel | DIFF | DIFF-001 | adaptiveHeight / waitForAnimate 配置 | 其他组件能力 | 动画配套配置小件（scrollx/fade/speed/easing 已实现） | adaptiveHeight/waitForAnimate(DIFF-001) |
 | checkbox | DIFF | DIFF-006 | RTL direction | 其他组件能力 | 桌面可实现的能力缺口 | RTL DIFF-006 |
@@ -94,15 +92,12 @@
 | spin | DIFF | DIFF-002 | fullscreen 全屏遮罩 | 其他组件能力 | 窗口级遮罩/宿主尺寸；children 已接 | fullscreen(DIFF-002) |
 | splitter | DIFF | DIFF-001 | collapsibleIcon 自定义折叠图标 | 其他组件能力 | 折叠/onCollapse 已接；自定义图标渲染槽待接 | collapsibleIcon(DIFF-001) |
 | splitter | DIFF | DIFF-003 | classNames | typed styles/token | classNames 永久；draggerIcon/doubleClick 已接 | classNames(DIFF-003) |
-| statistic | DIFF | DIFF-003 | loading Skeleton | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | statistic | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| statistic | GAP | — | loading Skeleton F5 | 组件专属能力 | 桌面可实现的能力缺口 | — |
 | steps | DIFF | DIFF-001 | inline/navigation/panel 类型 | 其他组件能力 | 桌面可实现的能力缺口 | inline/navigation/panel(DIFF-001) |
 | steps | DIFF | DIFF-002 | maxCount 聚合 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | maxCount(DIFF-002) |
 | table | DIFF | DIFF-008 | filterDropdownProps（Coverable DropdownProps）+ showSorterTooltip full-header 命中面 | 数据/受控/高级配置 | filterMode/filterSearch/filterOnClose/showSorterTooltip 已实现；filterDropdownProps 全覆盖与 full-header tooltip 命中面近似 | filterDropdownProps + full-header tooltip |
 | table | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| tag | GAP | — | Group wrap（复用 Flex.Wrap 接线） | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | RTL 独立轮 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | 动态添加 Input 部分待 F3 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | 拖拽排序（draggable demo）依赖拖拽能力未建（C12 待回填） | 拖拽/排序 | 桌面可实现的能力缺口 | — |
@@ -127,13 +122,13 @@
 | alert | 0 | 4 | 3 | 2 | 0 | 0 |
 | timeline | 0 | 6 | 4 | 0 | 0 | 0 |
 | radio | 0 | 5 | 1 | 0 | 0 | 1 |
-| statistic | 0 | 4 | 3 | 0 | 2 | 0 |
+| statistic | 0 | 2 | 3 | 0 | 2 | 0 |
 | badge | 0 | 3 | 2 | 0 | 0 | 1 |
 | avatar | 0 | 4 | 0 | 3 | 3 | 0 |
-| card | 0 | 6 | 1 | 0 | 4 | 1 |
+| card | 0 | 4 | 1 | 0 | 4 | 1 |
 | calendar | 0 | 2 | 3 | 0 | 0 | 2 |
 | checkbox | 0 | 3 | 1 | 0 | 0 | 0 |
-| tag | 0 | 4 | 3 | 0 | 0 | 0 |
+| tag | 0 | 3 | 3 | 0 | 0 | 0 |
 | form | 0 | 2 | 1 | 1 | 0 | 1 |
 | image | 1 | 2 | 1 | 0 | 2 | 0 |
 | divider | 0 | 0 | 1 | 0 | 3 | 0 |

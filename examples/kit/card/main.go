@@ -74,6 +74,7 @@ func cardFixtures() []cardFixture {
 	add(cardStyleClass, kit.CardProps{Title: "Card title", Children: "Content", Styles: kit.CardStyles{HeaderBg: &hdrBg}})
 	bd := theme.Hex("#1677ff")
 	add(cardCompToken, kit.CardProps{Title: "Card title", Children: "Content", Styles: kit.CardStyles{BorderColor: &bd}})
+	add(cardBasic, kit.CardProps{Title: "Card title", Loading: true, W: 300})
 	for i := range all {
 		all[i].ID = fmt.Sprintf("card#%d", i)
 	}
@@ -109,6 +110,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("card#%d.type", i)] = r.Type
 		out[fmt.Sprintf("card#%d.inner_head_bg", i)] = r.InnerHeadBg
 		out[fmt.Sprintf("card#%d.meta_title_weight", i)] = r.MetaTitleWeight
+		out[fmt.Sprintf("card#%d.loading", i)] = f.Props.Loading
 	}
 	for i, g := range gridFixtures() {
 		r := kit.ResolveCardGrid(tokens, g.Props)
@@ -181,6 +183,9 @@ func cardCol(card string) kit.Widget {
 			}
 			if f.Props.Type == "inner" {
 				h = 200
+			}
+			if f.Props.Loading {
+				h = 240
 			}
 			f.Props.W, f.Props.H = 300, h
 			items = append(items, kit.TrackedRect(f.ID, kit.SizedBox(300, h, kit.Card(f.Props))))

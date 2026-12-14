@@ -12,6 +12,7 @@ package kit
 
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
+	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
@@ -26,8 +27,9 @@ func (w cardWidget) CreateState() State { return &cardState{props: w.props} }
 
 type cardState struct {
 	StateBase
-	props CardProps
-	inst  *CardInstance
+	props    CardProps
+	inst     *CardInstance
+	bodyTree *elementTree
 }
 
 func (s *cardState) DidUpdateWidget(old, next Widget) {
@@ -37,16 +39,64 @@ func (s *cardState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *cardState) Build(ctx BuildContext) Widget {
-	if s.inst == nil || s.inst.props.Hoverable != s.props.Hoverable {
-		// hoverable 决定根 region 存在性：开关变化重建实例；其余更新走油漆面。
-		s.inst = BuildCard(ctx.ScopeCtx(), s.props, ctx.Face())
-	} else {
-		s.inst.updateProps(s.props)
+	p := s.props
+	bodyWidget := p.Body
+	if p.Loading {
+		bodyWidget = Skeleton(SkeletonProps{
+			Loading: true, Active: true,
+			Title: false, TitleSet: true,
+			Paragraph: true, ParagraphSet: true,
+			ParagraphRows: 4, ParagraphRowsSet: true,
+		})
 	}
-	return renderObjectWidget{ro: s.inst.Outer()}
+	if bodyWidget != nil {
+		if s.bodyTree == nil {
+			s.bodyTree = newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), ctx.Window(), ctx.App(), bodyWidget)
+		} else {
+			s.bodyTree.SetCtx(ctx.ScopeCtx())
+			s.bodyTree.SetRoot(bodyWidget)
+		}
+		ro := s.bodyTree.RenderObject()
+		if ro != nil {
+			bodyW := 300.0
+			if p.W > 0 {
+				bodyW = p.W - 2*ResolveCard(ctx.Theme(), p).BodyPadding
+			}
+			sz := ro.Layout(rendering.Constraints{MinWidth: bodyW, MaxWidth: bodyW, MinHeight: 0, MaxHeight: 600})
+			p.bodyW, p.bodyH = bodyW, sz.Height
+		}
+	} else if s.bodyTree != nil {
+		s.bodyTree.Unmount()
+		s.bodyTree = nil
+	}
+	if s.inst == nil || s.inst.props.Hoverable != p.Hoverable {
+		// hoverable 决定根 region 存在性：开关变化重建实例；其余更新走油漆面。
+		s.inst = BuildCard(ctx.ScopeCtx(), p, ctx.Face())
+	} else {
+		s.inst.updateProps(p)
+	}
+	if s.bodyTree == nil {
+		return renderObjectWidget{ro: s.inst.Outer()}
+	}
+	ro := s.bodyTree.RenderObject()
+	if ro == nil {
+		return renderObjectWidget{ro: s.inst.Outer()}
+	}
+	rc := s.inst.BodyRect()
+	sz := ro.Layout(rendering.Constraints{MinWidth: rc.Max.X - rc.Min.X, MaxWidth: rc.Max.X - rc.Min.X, MinHeight: 0, MaxHeight: 600})
+	return renderObjectWidget{ro: prim.NewStackBox([]rendering.StackItem{
+		{Child: s.inst.Outer()},
+		{Child: ro, Positioned: true, X: rc.Min.X, Y: rc.Min.Y, Width: rc.Max.X - rc.Min.X, Height: sz.Height},
+	})}
 }
 
-func (s *cardState) Dispose() { s.inst = nil }
+func (s *cardState) Dispose() {
+	if s.bodyTree != nil {
+		s.bodyTree.Unmount()
+		s.bodyTree = nil
+	}
+	s.inst = nil
+}
 
 // cardHoverWidget wraps a widget-built card subtree with a hover region
 // driving shadow state（CardGrid widget 版专用；Card 本体走 render 实例）.

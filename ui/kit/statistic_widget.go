@@ -50,8 +50,15 @@ func (s *statisticState) Build(ctx BuildContext) Widget {
 	if p.Prefix != nil {
 		content = append(content, Padding(EdgeInsets{Right: r.PrefixMarginEnd}, p.Prefix))
 	}
-	if !p.Loading {
-		// F5 Skeleton 挂账（DIFF）：结构保留，不放假件。
+	if p.Loading {
+		// 官方 Statistic loading：Skeleton paragraph=4 / title=false / active.
+		content = append(content, Skeleton(SkeletonProps{
+			Loading: true, Active: true,
+			Title: false, TitleSet: true,
+			Paragraph: true, ParagraphSet: true,
+			ParagraphRows: 4, ParagraphRowsSet: true,
+		}))
+	} else {
 		content = append(content, Text(FormatStatisticValue(seed, p, r),
 			TextSize(r.ContentFontSize), TextColor(r.ValueColor)))
 	}

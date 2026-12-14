@@ -5139,3 +5139,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/{badge,divider,breadcrumb}` 绿；三组件四主题双车道+指纹绿；api-audit Badge 17/4、Divider 11/1、Breadcrumb 8/7 均 red=0；coverage/validate 绿；Breadcrumb officialcheck 四主题各 7 行 0 红 0 unmatched（Badge/Divider 无 officialcheck 配置）；DIFF_BACKLOG 112→109（C11-A 17→14 / 真实 95 不变）。
 - **未做（如实标注）**：Badge classNames/styles；Divider classNames；Breadcrumb dropdown menu、params 路由、classNames/styles 保留。
 - **提交**：本提交（`[组件] C11：Badge count / Divider children / Breadcrumb itemRender Widget 槽`）。
+
+### C 接线批：Skeleton→Card/Statistic + Tag Group wrap（2026-12-10）
+
+- **实现**：Card 增 Widget Body/loading 槽——cardState 用 detached tree 测 Body（loading 时注入官方 `Skeleton(active, paragraph rows=4, title=false)`），CardInstance 预留 bodyRect/尺寸并叠加；Statistic loading 内容区接同参 Skeleton；CheckableTagGroupProps +`Wrap`/`MaxWidth`，groupState 按行折行（官方 Flex.Wrap 语义）。Card loading fixture（card#11）+ 高度单测；Statistic loading 高度单测；Tag wrap 单测。
+- **冗余复盘**：Card/Statistic loading 直接复用 Skeleton 组件，不复制骨架绘制；Card Body 复用 detached tree 测量模式；Tag wrap 只在 groupState 折行，不新建布局组件。
+- **根因与修复层**：根因=Card/Statistic 的 Loading 字段只占位不消费、Card Body 字段无消费链、CheckableTagGroup 单行硬排；修复在组件 state/render 层。
+- **方案取舍**：Card loading 用官方 Skeleton 参数（active、title=false、paragraph 4 rows）；Tag wrap 以 typed `Wrap/MaxWidth` 表达（官方 Flex.Wrap 的桌面等价）；Card tabs（tabList/tabProps）本轮未做，保留 DIFF-006。
+- **完美形态四象限**：逻辑 TestCardLoadingSkeleton/TestStatisticLoadingSkeleton/TestCheckableTagGroupWrap；视觉 Card/Statistic/Tag 四主题 `-spec-auto`/`--audit` failed=0、Card/Statistic 指纹基线重建后 `-fp check` 0 红（Tag 静态指纹保持）；交互既有用例保持；动态不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/{card,statistic,tag}` 绿；三组件四主题双车道+指纹绿；api-audit Card 15/11、Statistic 18/3、Tag 23/4 均 red=0；coverage/validate 绿；C 清单核对：Pagination→List、Upload preview、QrCode Popover 已有实现；DIFF_BACKLOG 109→104（C11-A 14 / 真实 95→90）。
+- **未做（如实标注）**：Card tabs 系列（DIFF-006）留待下一片；Tag RTL/动态 Input/拖拽排序保留。
+- **提交**：本提交（`[组件] C 接线：Skeleton→Card/Statistic + Tag Group wrap`）。

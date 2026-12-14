@@ -19,8 +19,8 @@ import (
 
 func TestCardFixtures_DriftGuard(t *testing.T) {
 	fx := cardFixtures()
-	if len(fx) != 11 {
-		t.Fatalf("card fixtures = %d, want 11", len(fx))
+	if len(fx) != 12 {
+		t.Fatalf("card fixtures = %d, want 12", len(fx))
 	}
 	for i, f := range fx {
 		if want := fmt.Sprintf("card#%d", i); f.ID != want {

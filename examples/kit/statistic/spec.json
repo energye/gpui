@@ -101,7 +101,7 @@
       "table": "API",
       "parent": "",
       "desc": "加载态",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.Loading"
     },
     {
       "name": "valueStyle",
@@ -450,13 +450,6 @@
       "why": "C11"
     },
     {
-      "id": "DIFF-003",
-      "item": "loading Skeleton",
-      "official": "Skeleton 骨架",
-      "kit": "待 F5 Skeleton（C12 挂账；结构保留 header 有 content 空）",
-      "why": "依赖未建"
-    },
-    {
       "id": "DIFF-005",
       "item": "valueStyle 剩余 CSS 面",
       "official": "任意 CSSProperties",
@@ -483,7 +476,6 @@
     "demoCoverage": "6/8 official（animated 第三方 CountUp 挂账；component-token F6；style-class C11）",
     "fixtures": "8 statistic 见 main.go statisticFixtures（单源，漂移守卫）",
     "gaps": [
-      "loading Skeleton F5",
       "component-token F6",
       "style-class C11",
       "Card 组合另案",

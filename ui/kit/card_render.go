@@ -49,12 +49,13 @@ type CardInstance struct {
 	res   ResolvedCard
 	w, h  float64
 
-	canvas *rendering.AbsoluteBox      // 内容根（身份稳定）
-	clip   *rendering.RenderClipRRect  // 圆角裁剪（裁 border AA，同 decor 语义）
-	shadow *rendering.RenderBox        // 阴影层（clip 外：圆角裁剪会截掉卡外阴影）
-	region *behavior.InteractiveRegion // hoverable 五态机
-	outer  rendering.RenderObject
-	bg     *rendering.RenderBox // 状态解析背景油漆（fill+border）
+	canvas   *rendering.AbsoluteBox      // 内容根（身份稳定）
+	clip     *rendering.RenderClipRRect  // 圆角裁剪（裁 border AA，同 decor 语义）
+	shadow   *rendering.RenderBox        // 阴影层（clip 外：圆角裁剪会截掉卡外阴影）
+	region   *behavior.InteractiveRegion // hoverable 五态机
+	outer    rendering.RenderObject
+	bg       *rendering.RenderBox // 状态解析背景油漆（fill+border）
+	bodyRect rendering.Rect
 
 	kids []rendering.RenderObject // canvas 内容孩子（重建可摘除）
 }
@@ -151,8 +152,10 @@ func (in *CardInstance) refreshContent() {
 		bodyPadY = seed.Padding
 	}
 	bodyY := y + bodyPadY
-	if r.Loading {
-		// F5 Skeleton 挂账（C12/DIFF-005）：结构保留，不放假件。
+	if p.bodyW > 0 || p.bodyH > 0 {
+		in.bodyRect = rendering.Rect{Min: rendering.Point{X: bodyPadX, Y: bodyY}, Max: rendering.Point{X: bodyPadX + p.bodyW, Y: bodyY + p.bodyH}}
+	} else if r.Loading {
+		// 兼容：无 Skeleton 注入时保持空 body（C12 结构保留）。
 	} else if p.Meta != nil {
 		// 官方 meta margin -2px 0；section 段距 marginXS；title 单行省略。
 		my := bodyY - 2
@@ -290,6 +293,9 @@ func (in *CardInstance) intrinsicSize() {
 		if p.Extra != "" {
 			mw = maxf(mw, measure(p.Extra, seed.FontSize, 0))
 		}
+		if p.bodyW > 0 {
+			mw = maxf(mw, p.bodyW)
+		}
 		if p.Meta != nil {
 			mw = maxf(mw, measure(p.Meta.Title, r.MetaTitleSize, text.FontWeight(r.MetaTitleWeight)))
 			mw = maxf(mw, measure(p.Meta.Description, seed.FontSize, 0))
@@ -311,7 +317,9 @@ func (in *CardInstance) intrinsicSize() {
 			bodyPadY = seed.Padding
 		}
 		h += bodyPadY
-		if p.Meta != nil {
+		if p.bodyH > 0 {
+			h += p.bodyH
+		} else if p.Meta != nil {
 			h += r.MetaTitleSize*seed.LineHeightLG + seed.MarginXS +
 				intrinsicLines(p.Meta.Description, seed.FontSize, in.w-2*r.BodyPadding, measure, seed)
 		} else if p.Children != "" {
@@ -338,6 +346,9 @@ func intrinsicLines(s string, size, maxW float64,
 	}
 	return lines * size * seed.LineHeight
 }
+
+// BodyRect reports the measured Widget body slot rect (component coords).
+func (in *CardInstance) BodyRect() rendering.Rect { return in.bodyRect }
 
 // Outer returns the render root（shadow 层或 hover region）.
 func (in *CardInstance) Outer() rendering.RenderObject {
