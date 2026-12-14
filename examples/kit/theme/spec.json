@@ -89,13 +89,6 @@
   "a11y": [],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "组件级 token override（ConfigProvider components:{Button:{...}}）",
-      "official": "按组件覆盖 token",
-      "kit": "暂只支持 Seed 级 + 整 Tokens 覆盖",
-      "why": "组件级 token 表未建（后续）"
-    },
-    {
       "id": "DIFF-002",
       "item": "CSS 变量动态主题 / 主题包（cssVar/theme bundle）",
       "official": "CSS 变量运行时切换",
@@ -125,7 +118,6 @@
     "fixtures": "3 demo",
     "performance": "无逐帧成本（Token 结构体读取）",
     "gaps": [
-      "组件级 token DIFF-001",
       "CSS 变量 DIFF-002",
       "useToken 全局 DIFF-003"
     ]

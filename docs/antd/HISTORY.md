@@ -5479,3 +5479,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；api-audit 6 implemented/0 diff/red=0；validate/coverage 绿；officialrect border-beam 0 红；DIFF_BACKLOG 30→29（C11-A 1 / 真实 29→28）。
 - **未做（如实标注）**：hover 仅悬浮 DIFF-001、classNames C11、宿主 radius 自动读取 DIFF-003 保留。
 - **提交**：本提交（`[组件+引擎] BorderBeam outset 收口`）。
+
+### 台账去账：Theme 组件级 token（2026-12-14）
+
+- **实现**：无代码——A1 已落地 `theme.ComponentTokenSet` + `ConfigProvider Components` + `Tokens.WithComponentTokens`，Theme 组件级 token override 已可用；本轮删除 spec/backlog 过期挂账。
+- **冗余复盘**：不新增代码；引用 A1 owner 现有实现，避免重复造 token 覆盖框架。
+- **根因与修复层**：根因=台账停留在 A1 前置状态；修复在 `examples/kit/theme/spec.json` 与 `DIFF_BACKLOG` 去账。
+- **方案取舍**：组件级 token 按 A1 类型化映射口径；CSS 变量/useToken 全局仍保留 DIFF-002/003。
+- **完美形态四象限**：逻辑/视觉无变化；validate/coverage 绿；文档门绿；无新增交互/动态。
+- **验收证据**：theme spec validate/coverage PASS；DIFF_BACKLOG 29→28（C11-A 1 / 真实 28→27）。
+- **未做（如实标注）**：CSS 变量动态主题 DIFF-002、useToken 全局 DIFF-003、api-audit 机械面 DIFF-004 保留。
+- **提交**：本提交（`[文档] Theme 组件级 token 去账`）。
