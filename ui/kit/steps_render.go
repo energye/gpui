@@ -30,6 +30,8 @@ type StepsInstance struct {
 	face      *rendering.RenderBox
 	outer     rendering.RenderObject
 	itemRects []rendering.Rect
+	items     []StepsItem
+	origin    []int
 	w, h      float64
 }
 
@@ -41,8 +43,45 @@ func BuildSteps(ctx ScopeCtx, p StepsProps) *StepsInstance {
 	return in
 }
 
-// StepCount reports the item count (facts).
+// StepCount reports the original item count (facts).
 func (in *StepsInstance) StepCount() int { return len(in.props.Items) }
+
+// DisplayCount reports the rendered item count after maxCount collapse.
+func (in *StepsInstance) DisplayCount() int { return len(in.items) }
+
+// OriginIndex maps one displayed item to its original step index (-1=ellipsis).
+func (in *StepsInstance) OriginIndex(i int) int {
+	if i < 0 || i >= len(in.origin) {
+		return -1
+	}
+	return in.origin[i]
+}
+
+// ItemStatus resolves one displayed item's status.
+func (in *StepsInstance) ItemStatus(i int) StepsStatus {
+	if i < 0 || i >= len(in.items) {
+		return StepsWait
+	}
+	it := in.items[i]
+	if it.StatusSet {
+		return it.Status
+	}
+	orig := in.origin[i]
+	if orig < 0 {
+		return StepsWait
+	}
+	cur := in.props.Current
+	if orig < cur {
+		return StepsFinish
+	}
+	if orig == cur {
+		if in.props.StatusSet {
+			return in.props.Status
+		}
+		return StepsProcess
+	}
+	return StepsWait
+}
 
 // IconRect returns one step icon rect in steps-local coordinates.
 func (in *StepsInstance) IconRect(index int) (x, y, w, h float64) {
@@ -69,7 +108,8 @@ func (in *StepsInstance) Size() (float64, float64) { return in.w, in.h }
 // refresh rebuilds the paint face + item rects.
 func (in *StepsInstance) refresh() {
 	in.r = ResolveSteps(in.ctx.Theme)
-	n := len(in.props.Items)
+	in.items, in.origin = StepsDisplayItems(in.props)
+	n := len(in.items)
 	vertical := StepsIsVertical(in.props)
 	// responsive：小宽度（<532）自动转垂直。
 	if in.props.Responsive && in.props.Width > 0 && in.props.Width < 532 {
@@ -127,7 +167,7 @@ func (in *StepsInstance) refresh() {
 }
 
 func (in *StepsInstance) hasDesc() bool {
-	for _, it := range in.props.Items {
+	for _, it := range in.items {
 		if it.Description != "" {
 			return true
 		}
@@ -136,8 +176,8 @@ func (in *StepsInstance) hasDesc() bool {
 }
 
 func (in *StepsInstance) itemWidth() float64 {
-	if in.props.Width > 0 && len(in.props.Items) > 0 {
-		return in.props.Width / float64(len(in.props.Items))
+	if in.props.Width > 0 && len(in.items) > 0 {
+		return in.props.Width / float64(len(in.items))
 	}
 	w := 160.0
 	if in.props.Type == "navigation" || in.props.Type == "inline" {
@@ -150,11 +190,11 @@ func (in *StepsInstance) itemWidth() float64 {
 func (in *StepsInstance) onTapAt(x, y float64) {
 	for i, rc := range in.itemRects {
 		if rectContains(rc, x, y) {
-			if i < len(in.props.Items) && in.props.Items[i].Disabled {
+			if i < len(in.items) && in.items[i].Disabled {
 				return
 			}
-			if in.props.OnChange != nil {
-				in.props.OnChange(i)
+			if orig := in.OriginIndex(i); orig >= 0 && in.props.OnChange != nil {
+				in.props.OnChange(orig)
 			}
 			return
 		}
@@ -181,17 +221,17 @@ func (in *StepsInstance) paintHorizontal(pc *rendering.PaintContext, size render
 	}
 	itemW := in.itemWidth()
 	titleVert := in.props.TitlePlacement == "vertical"
-	n := len(in.props.Items)
+	n := len(in.items)
 	cy := iconSize / 2
 	titleY := (iconSize - r.TitleLine) / 2
-	for i, it := range in.props.Items {
-		st := StepsItemStatus(in.props, i)
+	for i, it := range in.items {
+		st := in.ItemStatus(i)
 		itemX := float64(i) * itemW
 		iconCX := itemX + iconSize/2
 		// 连接线（官方 rail：1px，图标右侧到下一图标）。
 		if i < n-1 {
 			railCol := r.RailColor
-			nextSt := StepsItemStatus(in.props, i+1)
+			nextSt := in.ItemStatus(i + 1)
 			if st == StepsFinish && nextSt != StepsWait {
 				railCol = r.FinishBorder
 			}
@@ -273,10 +313,10 @@ func (in *StepsInstance) paintVertical(pc *rendering.PaintContext, size renderin
 	if in.hasDesc() {
 		itemH += r.IconFontSize * 2
 	}
-	n := len(in.props.Items)
+	n := len(in.items)
 	iconCX := iconSize / 2
-	for i, it := range in.props.Items {
-		st := StepsItemStatus(in.props, i)
+	for i, it := range in.items {
+		st := in.ItemStatus(i)
 		cy := float64(i)*itemH + iconSize/2
 		// 竖直连接线（项之间）。
 		if i < n-1 {
@@ -339,11 +379,22 @@ func (in *StepsInstance) paintIcon(pc *rendering.PaintContext, cx, cy, iconSize 
 		rendering.StrokeLine(pc, cx-4, cy-4, cx+4, cy+4, 1.6, fg.R, fg.G, fg.B, fg.A)
 		rendering.StrokeLine(pc, cx+4, cy-4, cx-4, cy+4, 1.6, fg.R, fg.G, fg.B, fg.A)
 	default:
+		if it.ellipsis {
+			dot := gs * 0.11
+			for _, dx := range []float64{-gs * 0.28, 0, gs * 0.28} {
+				rendering.FillCircle(pc, cx+dx, cy, dot, fg.R, fg.G, fg.B, fg.A)
+			}
+			return
+		}
 		if it.Icon {
 			rendering.FillRect(pc, cx-gs/2, cy-gs/2, gs, gs, fg.R, fg.G, fg.B, fg.A*0.85)
 			return
 		}
-		in.paintText(pc, itoaInt(idx+1+in.props.Initial), cx-gs/2, cy-gs*in.ctx.Theme.LineHeight/2, gs, fg)
+		orig := in.OriginIndex(idx)
+		if orig < 0 {
+			orig = idx
+		}
+		in.paintText(pc, itoaInt(orig+1+in.props.Initial), cx-gs/2, cy-gs*in.ctx.Theme.LineHeight/2, gs, fg)
 	}
 }
 

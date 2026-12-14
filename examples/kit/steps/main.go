@@ -9,7 +9,7 @@
 //----------------------------------------
 
 // Steps 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// inline/navigation/panel 类型(DIFF-001)/maxCount 聚合(DIFF-002)/classNames(DIFF-003) 挂账。
+// inline/navigation/panel 类型(DIFF-001)/classNames(DIFF-003) 挂账；maxCount 聚合已接。
 //
 //	go run ./examples/kit/steps [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -39,6 +39,7 @@ const (
 	stBasic  = "基本用法"
 	stError  = "步骤运行错误"
 	stCustom = "自定义图标"
+	stLimit  = "限量展示"
 )
 
 var (
@@ -94,10 +95,21 @@ func stFixtures() []stFixture {
 		return kit.Text("★")
 	}
 
+	f3 := def
+	f3.TrackID = "st#3"
+	f3.CurrentSet = true
+	f3.Current = 3
+	f3.MaxCount = 5
+	f3.Width = 1152
+	for i := 1; i <= 7; i++ {
+		f3.Items = append(f3.Items, kit.StepsItem{Title: fmt.Sprintf("Step %d", i)})
+	}
+
 	return []stFixture{
 		{ID: "st#0", Demo: stBasic, Props: f0},
 		{ID: "st#1", Demo: stError, Props: f1},
 		{ID: "st#2", Demo: stCustom, Props: f2},
+		{ID: "st#3", Demo: stLimit, Props: f3},
 	}
 }
 
@@ -150,12 +162,13 @@ func stPageMeta() doc.Meta {
 			"步骤条（对齐 antd Steps 6.5.1：图标 + 标题/副标题 + 描述 + 连接线，水平/垂直）",
 			"官方几何：图标 32（small 24）圆形无描边、标题 16/24、副标题 14/22（左距 8）、描述 14/22、rail 1px colorSplit、完成底 colorPrimaryBg + 主色勾、进行中底主色 + 白色序号、等待底 colorFillQuaternary + 文字 0.65",
 			"有描述时容器高 = 图标 + 22（54/48）；描述在图标下方、颜色按状态（进行中正文色，其余描述色）",
-			"已实现 iconRender 自定义图标；余 outlined/navigation/panel 变体(DIFF-001)/maxCount 省略(DIFF-002)",
+			"已实现 iconRender 自定义图标 + maxCount 折叠省略；余 outlined/navigation/panel 变体(DIFF-001)/classNames(DIFF-003)",
 		},
 		Demos: []doc.Demo{
 			{Title: stBasic, Note: "官方 simple：3 步，当前第 2 步。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stBasic) }},
 			{Title: stError, Note: "官方 error：当前步运行错误。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stError) }},
 			{Title: stCustom, Note: "官方 iconRender：自定义步骤图标（finish ✓ / 其它 ★）。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stCustom) }},
+			{Title: stLimit, Note: "官方 maxCount：7 步折叠为省略号（maxCount=5）。", Build: func(ctx kit.BuildContext) kit.Widget { return stRow(stLimit) }},
 		},
 		API: stepsAPITable(),
 	}

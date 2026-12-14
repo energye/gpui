@@ -10,6 +10,8 @@
 
 package kit
 
+import "sort"
+
 // steps_props.go — Steps 配置面（官方 StepsProps + StepItem）。
 
 // StepsStatus is one step state (wait/process/finish/error).
@@ -32,6 +34,7 @@ type StepsItem struct {
 	Disabled    bool
 	Status      StepsStatus
 	StatusSet   bool
+	ellipsis    bool // internal collapsed-range marker (maxCount)
 }
 
 // StepsProps configures one Steps (official StepsProps).
@@ -66,6 +69,97 @@ func DefaultStepsProps() StepsProps {
 		TitlePlacement: "horizontal",
 		Status:         StepsProcess,
 	}
+}
+
+// StepsCollapseIndexes returns the visible original indexes for maxCount,
+// with -1 marking one collapsed ellipsis between non-contiguous neighbors
+// (official getCollapsedIndexes algorithm).
+func StepsCollapseIndexes(total, current, maxCount int) []int {
+	if total <= 0 {
+		return nil
+	}
+	safeCurrent := current
+	if safeCurrent < 0 {
+		safeCurrent = 0
+	}
+	if safeCurrent > total-1 {
+		safeCurrent = total - 1
+	}
+	target := maxCount
+	if target > total {
+		target = total
+	}
+	set := map[int]bool{0: true, safeCurrent: true, total - 1: true}
+	for distance := 1; len(set) < target && distance < total; distance++ {
+		for _, idx := range []int{safeCurrent - distance, safeCurrent + distance, distance, total - 1 - distance} {
+			if len(set) >= target {
+				break
+			}
+			if idx >= 0 && idx < total {
+				set[idx] = true
+			}
+		}
+	}
+	indexes := make([]int, 0, len(set))
+	for idx := range set {
+		indexes = append(indexes, idx)
+	}
+	sort.Ints(indexes)
+	out := make([]int, 0, len(indexes)+2)
+	for i, idx := range indexes {
+		if i > 0 && idx-indexes[i-1] > 1 {
+			out = append(out, -1)
+		}
+		out = append(out, idx)
+	}
+	return out
+}
+
+// StepsDisplayItems expands StepsCollapseIndexes into render items and
+// original-index map; ellipsis items carry status/disabled per official.
+func StepsDisplayItems(p StepsProps) ([]StepsItem, []int) {
+	if p.MaxCount < 3 || len(p.Items) <= p.MaxCount {
+		items := append([]StepsItem(nil), p.Items...)
+		origin := make([]int, len(items))
+		for i := range origin {
+			origin[i] = i
+		}
+		return items, origin
+	}
+	indexes := StepsCollapseIndexes(len(p.Items), p.Current, p.MaxCount)
+	items := make([]StepsItem, 0, len(indexes))
+	origin := make([]int, 0, len(indexes))
+	lastReal := -1
+	for pos, idx := range indexes {
+		if idx >= 0 {
+			items = append(items, p.Items[idx])
+			origin = append(origin, idx)
+			lastReal = idx
+			continue
+		}
+		nextReal := -1
+		for j := pos + 1; j < len(indexes); j++ {
+			if indexes[j] >= 0 {
+				nextReal = indexes[j]
+				break
+			}
+		}
+		status := StepsWait
+		if lastReal >= 0 && nextReal > lastReal {
+			for _, it := range p.Items[lastReal+1 : nextReal] {
+				if it.StatusSet && it.Status == StepsError {
+					status = StepsError
+					break
+				}
+			}
+			if status != StepsError && nextReal-1 < p.Current {
+				status = StepsFinish
+			}
+		}
+		items = append(items, StepsItem{Status: status, StatusSet: true, Disabled: true, ellipsis: true})
+		origin = append(origin, -1)
+	}
+	return items, origin
 }
 
 // StepsIsVertical resolves the orientation.

@@ -44,12 +44,15 @@ func (s *stepsState) Build(ctx BuildContext) Widget {
 		return renderObjectWidget{ro: s.inst.Outer()}
 	}
 	overlays := []Widget{renderObjectWidget{ro: s.inst.Outer()}}
-	for i, it := range s.props.Items {
+	for i := 0; i < s.inst.DisplayCount(); i++ {
+		orig := s.inst.OriginIndex(i)
+		if orig < 0 || orig >= len(s.props.Items) {
+			continue
+		}
 		x, y, w, h := s.inst.IconRect(i)
-		status := StepsItemStatus(s.props, i)
-		icon := Widget(hitTransparentWidget{child: SizedBox(w, h, Center(s.props.IconRender(it, i, status)))})
+		icon := Widget(hitTransparentWidget{child: SizedBox(w, h, Center(s.props.IconRender(s.props.Items[orig], orig, s.inst.ItemStatus(i))))})
 		if s.props.TrackID != "" {
-			icon = TrackedRect(s.props.TrackID+"#icustom"+itoaKit(i), icon)
+			icon = TrackedRect(s.props.TrackID+"#icustom"+itoaKit(orig), icon)
 		}
 		overlays = append(overlays, Positioned(x, y, icon))
 	}

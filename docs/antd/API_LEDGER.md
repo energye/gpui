@@ -2435,3 +2435,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/button_props.go` / `button_theme.go` | ButtonProps +Danger；ResolveButton 空 Color 时 danger→ColorDanger | 官方 danger boolean legacy 别名 |
+
+## 2026-12-14 修订（Steps maxCount）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/steps_props.go` / `steps_render.go` / `steps_state.go` | StepsCollapseIndexes/StepsDisplayItems；省略步原点映射、onChange 回原索引、IconRender 按显示项叠加 | 官方 maxCount 折叠聚合 |

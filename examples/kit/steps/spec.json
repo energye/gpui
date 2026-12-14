@@ -83,7 +83,7 @@
       "table": "Steps",
       "parent": "steps",
       "desc": "最大可见步骤项数量（`>= 3`）。超出数量的步骤区间会聚合成禁用的省略号步骤。",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.MaxCount"
     },
     {
       "name": "orientation",
@@ -508,13 +508,6 @@
       "why": "导航/面板型步骤独立形态"
     },
     {
-      "id": "DIFF-002",
-      "item": "maxCount 聚合",
-      "official": "maxCount 省略号聚合",
-      "kit": "未实现",
-      "why": "步骤聚合独立小件"
-    },
-    {
       "id": "DIFF-003",
       "item": "classNames",
       "official": "语义 class/自定义图标",
@@ -536,7 +529,6 @@
     "fixtures": "st#0 基本 / st#1 错误 / st#2 点状 / st#3 垂直",
     "gaps": [
       "inline/navigation/panel(DIFF-001)",
-      "maxCount(DIFF-002)",
       "classNames/iconRender(DIFF-003)"
     ],
     "perf": {
@@ -592,6 +584,7 @@
         "基本用法",
         "步骤运行错误",
         "自定义图标",
+        "限量展示",
         "功能 API 表"
       ],
       "apiRows": 25,
@@ -823,6 +816,22 @@
                 "kind": "text",
                 "anchor": "st#2",
                 "substr": "★"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "限量展示",
+        "cases": [
+          {
+            "name": "G-limit 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "st#3",
+                "min": 1,
+                "note": "maxCount 折叠卡 TrackedRect"
               }
             ]
           }

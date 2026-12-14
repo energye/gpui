@@ -5512,3 +5512,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：Calendar spec validate/coverage PASS；DIFF_BACKLOG 27→26（C11-A 1 / 真实 26→25）。
 - **未做（如实标注）**：classNames/styles C11、deprecated 别名 DIFF-002、头部 Select/Radio 外观 DIFF-004 保留。
 - **提交**：本提交（`[文档] Calendar locale/周起始去账`）。
+
+### 真实缺口清障：Steps maxCount 聚合（2026-12-14）
+
+- **实现**：新增 `StepsCollapseIndexes`（官方 getCollapsedIndexes 算法：首/尾/current 必留，剩余按 current 左右/first right/last left 距离补足）与 `StepsDisplayItems`（非连续索引插入 ellipsis 项）；省略项禁用、状态按隐藏区间 error/finish/wait 计算，paintIcon 画三点；StepsInstance 全渲染走 display items，点击 onChange 回原索引，IconRender 按显示项叠加。
+- **冗余复盘**：算法/显示项/状态收敛在 steps_props 单实现，paint 与 state overlay 只读实例映射，不复制折叠逻辑。
+- **根因与修复层**：根因=MaxCount 字段空壳、无折叠算法与原点映射；修复在 `ui/kit/steps_props.go` / `steps_render.go` / `steps_state.go`。
+- **方案取舍**：maxCount<3 或 items≤maxCount 不折叠（官方 warning 语义降为直接不折叠）；省略项显示三点而非图标库（无 EllipsisOutlined 依赖）；示例新增「限量展示」7 步卡。
+- **完美形态四象限**：逻辑 TestStepsCollapseMaxCount（官方 7 例 current 0..6）+ TestStepsMaxCountDisplayAndStatus（error 省略/onChange 原索引）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（新增卡片合法重播种 Δ=0）；交互点击映射正确；动态 props 更新重算 display。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run 'TestStepsCollapseMaxCount|TestStepsMaxCount'` PASS；api-audit 22 implemented/3 diff/red=0；validate/coverage 绿；officialrect steps 0 红；DIFF_BACKLOG 26→25（C11-A 1 / 真实 25→24）。
+- **未做（如实标注）**：inline/navigation/panel DIFF-001、classNames DIFF-003 保留。
+- **提交**：本提交（`[组件] Steps maxCount 聚合收口`）。
