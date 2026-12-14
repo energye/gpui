@@ -54,6 +54,9 @@ type MentionsInstance struct {
 	triggerAbs rendering.Rect
 	// scrollY 为 @ 建议列表虚拟滚动偏移（仅当内容 > 250 时生效）。
 	scrollY float64
+	// loading spinner phase（ticker 驱动；reduced-motion 冻结）。
+	loadingPhase float64
+	motionOn     bool
 }
 
 // BuildMentions constructs one Mentions render subtree.
@@ -75,6 +78,23 @@ func (in *MentionsInstance) Text() string { return in.search }
 
 // IsOpen reports the popup state.
 func (in *MentionsInstance) IsOpen() bool { return in.open }
+
+// loadingRunning reports whether the async loading arc animates.
+func (in *MentionsInstance) loadingRunning() bool {
+	return in.props.Loading && in.open && in.motionOn
+}
+
+// advanceLoading steps the spinner phase and repaints the suggestion list.
+func (in *MentionsInstance) advanceLoading(dt float64) bool {
+	if !in.loadingRunning() {
+		return false
+	}
+	in.loadingPhase += dt
+	if in.list != nil {
+		in.list.MarkNeedsPaint()
+	}
+	return true
+}
 
 func (in *MentionsInstance) width() float64 {
 	if in.props.Width > 0 {
@@ -585,12 +605,13 @@ func (in *MentionsInstance) paintList(pc *rendering.PaintContext, size rendering
 			rendering.FillRect(pc, 0, oy, w, oh, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
 		}
 		if o.Value == mentionsLoadingValue {
-			// 官方 Spin size=small：静态圆弧指示（旋转动效挂 P3）。
+			// 官方 Spin size=small：旋转圆弧（reduced-motion 冻结相位）。
 			cx := r.PadInline + r.OptionFontSize/2
 			cy := oy + oh/2
 			rad := r.OptionFontSize * 0.5
 			col := in.ctx.Theme.ColorPrimary
-			rendering.StrokeArc(pc, cx, cy, rad, 0.35, 5.4, math.Max(1.5, in.ctx.Theme.LineWidth*1.5), col.R, col.G, col.B, col.A)
+			start := in.loadingPhase * 2 * math.Pi
+			rendering.StrokeArc(pc, cx, cy, rad, start, start+5.4, math.Max(1.5, in.ctx.Theme.LineWidth*1.5), col.R, col.G, col.B, col.A)
 			continue
 		}
 		col := r.TextColor

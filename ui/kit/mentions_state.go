@@ -28,6 +28,7 @@ type mentionsState struct {
 	props          MentionsProps
 	inst           *MentionsInstance
 	registeredNode *focus.FocusNode
+	ticker         *kitMotionTicker
 }
 
 func (s *mentionsState) DidUpdateWidget(old, next Widget) {
@@ -50,6 +51,8 @@ func (s *mentionsState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.inst.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	syncKitMotionTicker(ctx, &s.ticker, s.inst.loadingRunning(), s.inst.advanceLoading)
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {
 		s.inst.popups = w.Popups()
@@ -87,6 +90,10 @@ func (s *mentionsState) Build(ctx BuildContext) Widget {
 }
 
 func (s *mentionsState) Dispose() {
+	if s.ticker != nil {
+		removeStateTicker(s.Context(), s.ticker)
+		s.ticker = nil
+	}
 	if s.inst != nil && s.registeredNode != nil {
 		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
 			if mgr := ctx.Window().FocusManager(); mgr != nil {

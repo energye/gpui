@@ -243,7 +243,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 }
 
 // ---- 异步加载（官方 async）：宿主 onSearch 触发模拟请求（帧计时 600ms 完成，
-// 无网络/图片资产），loading 期间组件显示加载行。 ----
+// 无网络/图片资产），loading 期间组件显示真实转圈加载行。 ----
 
 var menAsyncCandidates = []string{"afc163", "zombieJ", "yesmeck", "chris", "lucy"}
 

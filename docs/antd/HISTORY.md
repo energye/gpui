@@ -5655,3 +5655,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 23 implemented/2 diff/red=0；validate/coverage 绿；officialrect steps 0 红；DIFF_BACKLOG 14→13（C11-A 1 / 真实 13→12）。
 - **未做（如实标注）**：panel-arrow 精确 chevron 切割、classNames/iconRender C11 保留。
 - **提交**：本提交（`[组件] Steps inline/navigation/panel 收口`）。
+
+### 真实缺口清障：Mentions loading 转圈（2026-12-15）
+
+- **实现**：MentionsInstance +loadingPhase/motionOn；`loadingRunning/advanceLoading` 由 state 绑定 `kitMotionTicker`，paintList 的 loading 圆弧起点随 phase 旋转；reduced-motion 冻结相位。
+- **冗余复盘**：运动复用 `kitMotionTicker` 与 Spin 的圆弧绘制语义，不新建定时器；loading 行/键盘阻断逻辑不变。
+- **根因与修复层**：根因=loading 行仅静态圆弧，无 ticker/相位；修复在 `ui/kit/mentions_render.go` / `mentions_state.go`。
+- **方案取舍**：async 外部头像/网络资产仍本地候选模拟（DIFF-009 资产声明）；组件 loading 指示已真实转圈。
+- **完美形态四象限**：逻辑 TestMentionsLoadingSpinnerTicker（相位推进/冻结）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互 loading 键盘阻断不变；动态 ticker 按开合启停。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 22 implemented/9 diff/red=0；validate/coverage 绿；officialrect mentions 0 红；DIFF_BACKLOG 13→12（C11-A 1 / 真实 12→11）。
+- **未做（如实标注）**：async 外部头像/网络资产、classNames C11、autoSize/prefix/onResize 声明项保留。
+- **提交**：本提交（`[组件] Mentions loading 转圈收口`）。

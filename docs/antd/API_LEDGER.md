@@ -2514,3 +2514,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/steps_props.go` / `steps_render.go` | StepsProps +Variant；inline 紧凑圆点行、navigation 居中导航块+箭头+主色下划线、panel 卡片块+主色边；filled/outlined 分支 | 官方三类型与 variant |
+
+## 2026-12-15 修订（Mentions loading 转圈）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/mentions_render.go` / `mentions_state.go` | loading spinner phase + advanceLoading；state 绑定 kitMotionTicker | 官方 async loading 真实转圈（reduced-motion 冻结） |

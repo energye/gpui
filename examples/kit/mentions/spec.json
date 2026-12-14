@@ -823,10 +823,10 @@
     },
     {
       "id": "DIFF-009",
-      "item": "async loading 指示与官方 async demo 资产",
+      "item": "async demo 外部头像/网络资产",
       "official": "Spin 旋转 + GitHub 用户头像 <img>",
-      "kit": "loading 行圆弧为静态指示（旋转动效挂 P3）；async 卡以本地候选模拟异步（无网络/图片资产）",
-      "why": "动效 P3 + 禁图资产/外源 URL"
+      "kit": "loading 行已接真实转圈（ticker/reduced-motion 冻结）；async 卡本地候选模拟，无网络/图片资产",
+      "why": "外部资产（组件能力已交付）"
     }
   ],
   "benchmark": {
@@ -845,7 +845,7 @@
       "autoSize 自适应高度(DIFF-006)",
       "prefix 数组(DIFF-007)",
       "onResize(DIFF-008)",
-      "loading 静态圆弧 + async 头像/网络资产(DIFF-009)"
+      "async 头像/网络资产(DIFF-009)"
     ],
     "perf": {
       "mount_ms": 0.043,
