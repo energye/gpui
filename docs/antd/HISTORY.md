@@ -5347,3 +5347,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestDescriptionsRTLInlineEnd` PASS；api-audit 12 implemented/4 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）42 行 0 红；DIFF_BACKLOG 42→41（C11-A 1 / 真实 41→40）。
 - **未做（如实标注）**：style-class C11 平台面保留。
 - **提交**：本提交（`[组件] Descriptions RTL 收口`）。
+
+### 真实缺口清障：Statistic RTL（2026-12-14）
+
+- **实现**：Statistic/Statistic.Timer 的前缀/后缀内距随 `ctx.Dir` 镜像——prefix margin inline-end（LTR Right/RTL Left）、suffix margin inline-start（LTR Left/RTL Right）；prefix/value/suffix 仍由 `RowSpacing` + `FlexBox(ctx.Dir())` 自动反向。
+- **冗余复盘**：只抽 `statisticAffixPad` 复用既有 Padding/Row，不复制数值排版；方向上复用 ctx.Dir，无第二套 RTL 逻辑。
+- **根因与修复层**：根因=前后缀 margin 固定物理左右，RTL 反向后间距落在错误侧；修复在 `ui/kit/statistic_widget.go` 组件专属文件。
+- **方案取舍**：只镜像 affix 内距；数值/标题文本对齐保持官方块级 start 语义。
+- **完美形态四象限**：逻辑 TestStatisticRTLInlineEnd；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（compact 指纹首轮偶发栅格抖动，连续复跑 3/3 绿放行记档，同既有 flake 类）；交互/计时不变。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestStatisticRTLInlineEnd` PASS；api-audit 18 implemented/3 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）26 行 0 红；DIFF_BACKLOG 41→40（C11-A 1 / 真实 40→39）。
+- **未做（如实标注）**：style-class C11、Card 组合另案保留。
+- **提交**：本提交（`[组件] Statistic RTL 收口`）。

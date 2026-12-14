@@ -477,8 +477,7 @@
     "fixtures": "8 statistic 见 main.go statisticFixtures（单源，漂移守卫）",
     "gaps": [
       "style-class C11",
-      "Card 组合另案",
-      "RTL"
+      "Card 组合另案"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",

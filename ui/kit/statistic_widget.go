@@ -37,6 +37,7 @@ func (s *statisticState) Build(ctx BuildContext) Widget {
 	p := s.props
 	seed := ctx.Theme()
 	r := ResolveStatistic(seed, p)
+	rtl := ctx.Dir() == ScopeDirRTL
 
 	var items []Widget
 	// header（title；paddingBottom marginXXS）
@@ -48,7 +49,7 @@ func (s *statisticState) Build(ctx BuildContext) Widget {
 	// color colorTextHeading；prefix/suffix inline 语义 → Row cross-center）
 	content := []Widget{}
 	if p.Prefix != nil {
-		content = append(content, Padding(EdgeInsets{Right: r.PrefixMarginEnd}, p.Prefix))
+		content = append(content, Padding(statisticAffixPad(rtl, true, r.PrefixMarginEnd), p.Prefix))
 	}
 	if p.Loading {
 		// 官方 Statistic loading：Skeleton paragraph=4 / title=false / active.
@@ -63,7 +64,7 @@ func (s *statisticState) Build(ctx BuildContext) Widget {
 			TextSize(r.ContentFontSize), TextColor(r.ValueColor)))
 	}
 	if p.Suffix != nil {
-		content = append(content, Padding(EdgeInsets{Left: r.SuffixMarginStart}, p.Suffix))
+		content = append(content, Padding(statisticAffixPad(rtl, false, r.SuffixMarginStart), p.Suffix))
 	}
 	if len(content) > 0 {
 		var row Widget
@@ -75,6 +76,21 @@ func (s *statisticState) Build(ctx BuildContext) Widget {
 		items = append(items, row)
 	}
 	return statisticRootWidget{children: items}
+}
+
+// statisticAffixPad puts the prefix/suffix margin on the inline-end of the
+// affix in reading order（RTL 下前后缀随 flex 反向）。
+func statisticAffixPad(rtl, prefix bool, margin float64) EdgeInsets {
+	if prefix {
+		if rtl {
+			return EdgeInsets{Left: margin}
+		}
+		return EdgeInsets{Right: margin}
+	}
+	if rtl {
+		return EdgeInsets{Right: margin}
+	}
+	return EdgeInsets{Left: margin}
 }
 
 // statisticRootWidget is a shrink-height start-aligned column（官方块级堆叠
@@ -124,6 +140,7 @@ func (s *statisticTimerState) Build(ctx BuildContext) Widget {
 	r := ResolveStatistic(seed, StatisticProps{
 		Styles: StatisticStyles{ValueColor: p.Styles.ValueColor, TitleColor: p.Styles.TitleColor},
 	})
+	rtl := ctx.Dir() == ScopeDirRTL
 
 	if statisticTimerNeedsTicker(p, s.finished) {
 		if s.ticker == nil {
@@ -146,12 +163,12 @@ func (s *statisticTimerState) Build(ctx BuildContext) Widget {
 	}
 	content := []Widget{}
 	if p.Prefix != nil {
-		content = append(content, Padding(EdgeInsets{Right: r.PrefixMarginEnd}, p.Prefix))
+		content = append(content, Padding(statisticAffixPad(rtl, true, r.PrefixMarginEnd), p.Prefix))
 	}
 	content = append(content, Text(FormatStatisticTimer(s.remainMs, p.Format),
 		TextSize(r.ContentFontSize), TextColor(r.ValueColor)))
 	if p.Suffix != nil {
-		content = append(content, Padding(EdgeInsets{Left: r.SuffixMarginStart}, p.Suffix))
+		content = append(content, Padding(statisticAffixPad(rtl, false, r.SuffixMarginStart), p.Suffix))
 	}
 	if len(content) == 1 {
 		items = append(items, content[0])

@@ -79,3 +79,18 @@ func TestResolveStatistic_Tokens(t *testing.T) {
 		t.Fatalf("value color override broken")
 	}
 }
+
+func TestStatisticRTLInlineEnd(t *testing.T) {
+	if p := statisticAffixPad(false, true, 4); p.Right != 4 || p.Left != 0 {
+		t.Fatalf("ltr prefix pad = %+v", p)
+	}
+	if p := statisticAffixPad(true, true, 4); p.Left != 4 || p.Right != 0 {
+		t.Fatalf("rtl prefix pad = %+v", p)
+	}
+	if p := statisticAffixPad(false, false, 4); p.Left != 4 || p.Right != 0 {
+		t.Fatalf("ltr suffix pad = %+v", p)
+	}
+	if p := statisticAffixPad(true, false, 4); p.Right != 4 || p.Left != 0 {
+		t.Fatalf("rtl suffix pad = %+v", p)
+	}
+}

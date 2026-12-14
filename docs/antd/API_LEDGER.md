@@ -2354,3 +2354,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/descriptions_widget.go` | bordered 分隔竖线换边 + 非 bordered 行尾内距随 ctx.Dir 镜像 | RTL 单元格行内边界 |
+
+## 2026-12-14 修订（Statistic RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/statistic_widget.go` | prefix/suffix 内距随 ctx.Dir 镜像（statisticAffixPad） | 前缀/后缀 RTL 行内边界 |
