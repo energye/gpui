@@ -5567,3 +5567,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 10 implemented/4 diff/1 absent/red=0；validate/coverage 绿；officialrect breadcrumb 0 红；DIFF_BACKLOG 22→21（C11-A 1 / 真实 21→20）。
 - **未做（如实标注）**：滚动联动高亮、classNames DIFF-003、图标项、separator 独立间距保留。
 - **提交**：本提交（`[组件] Breadcrumb menu 下拉收口`）。
+
+### 真实缺口清障：Spin fullscreen（2026-12-14）
+
+- **实现**：`SpinInstance.SetWindow/SyncPopup`——Fullscreen 时取窗口视口尺寸建 PopupHost 全窗遮罩（Anchor=视口、Content=遮罩+居中 spinner），页内零占位；非 fullscreen/停止时清浮层；示例根加 PopupHost 并新增「全屏」控制卡（点击显示 2 秒 Loading）。
+- **冗余复盘**：复用既有 PopupHost/PopupRegistry 与 Spin 绘制，不新建全屏层；尺寸取窗口 Size，不写死 400×300。
+- **根因与修复层**：根因=fullscreen 只画固定 400×300 页内块，无窗口遮罩；修复在 `ui/kit/spin_render.go` / `spin_state.go`。
+- **方案取舍**：全屏 popup 不拦截点击（官方 Spin 遮罩可透传？此处按遮罩视觉层 + 页内零占位，无交互需求）；控制卡用 GestureBox 控制动词，示例不实现组件行为。
+- **完美形态四象限**：逻辑 TestSpinFullscreenPopup（视口尺寸/浮层登记/关闭清理）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（新增控制卡合法重播种 Δ=0）；交互控制卡可触发/自动收起；动态 spinner ticker 保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 8 implemented/3 diff/red=0；validate/coverage 绿；officialrect spin 0 红；DIFF_BACKLOG 21→20（C11-A 1 / 真实 20→19）。
+- **未做（如实标注）**：custom indicator/classNames 差异保留。
+- **提交**：本提交（`[组件] Spin fullscreen 收口`）。

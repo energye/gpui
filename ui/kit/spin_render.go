@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -33,6 +34,13 @@ type SpinInstance struct {
 	shownAt time.Time // delay 计时起点
 	// 官方旋转：45° 起始的 dot 容器 1.2s/圈线性；四点 opacity 1s alternate。
 	phase float64
+	// fullscreen PopupHost overlay.
+	popups    *PopupRegistry
+	popupID   string
+	viewportW float64
+	viewportH float64
+	scroll    float64
+	outerRO   rendering.RenderObject
 }
 
 // BuildSpin constructs one Spin render subtree.
@@ -65,8 +73,10 @@ func (in *SpinInstance) refresh() {
 	}
 	// fullscreen：铺满宿主（宽高按视口，遮罩底）。
 	if in.props.Fullscreen {
-		in.w = 400
-		in.h = 300
+		in.w, in.h = 400, 300
+		if in.viewportW > 0 && in.viewportH > 0 {
+			in.w, in.h = in.viewportW, in.viewportH
+		}
 	}
 	// delay：首次渲染时刻记录（spinning 延迟显示，防止闪烁；静态窗按首帧即显）。
 	if in.props.Delay > 0 && in.shownAt.IsZero() && SpinIsSpinning(in.props) {
@@ -75,6 +85,43 @@ func (in *SpinInstance) refresh() {
 	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
 	in.face.SetDebugName("spin-" + in.props.TrackID)
 	in.outer = in.face
+	in.outerRO = in.face
+}
+
+// SetWindow wires the PopupHost overlay for fullscreen mode.
+func (in *SpinInstance) SetWindow(w *Window) {
+	if w == nil {
+		return
+	}
+	in.popups = w.Popups()
+	if a, b := w.Size(); a > 0 && b > 0 {
+		in.viewportW, in.viewportH = float64(a), float64(b)
+	}
+	in.scroll = w.PageScrollY()
+	if in.props.Fullscreen {
+		in.refresh()
+	}
+}
+
+// SyncPopup registers/clears the fullscreen overlay.
+func (in *SpinInstance) SyncPopup() {
+	if in.popups == nil {
+		return
+	}
+	if !in.props.Fullscreen || !SpinIsSpinning(in.props) {
+		in.popups.Clear(in.popupID)
+		return
+	}
+	vw, vh := in.viewportW, in.viewportH
+	if vw <= 0 || vh <= 0 {
+		vw, vh = 1200, 800
+	}
+	in.popupID = "spin-fullscreen-" + in.props.TrackID
+	anchor := rendering.NewRect(0, in.scroll, vw, in.scroll+vh)
+	in.popups.Set(in.popupID, PopupEntry{
+		Anchor: anchor, Width: vw, Height: vh, Placement: overlay.TopLeft,
+		Content: renderObjectWidget{ro: in.outer},
+	})
 }
 
 // delayElapsed reports whether the delay window has passed (delay).

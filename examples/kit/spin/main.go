@@ -41,8 +41,11 @@ const (
 	spSize   = "尺寸"
 	spPct    = "百分比"
 	spNested = "包裹内容"
-	spCustom = "自定义指示符"
+	spCustom     = "自定义指示符"
+	spFullscreen = "全屏"
 )
+
+var spFullscreenOn bool
 
 type spFixture struct {
 	ID    string
@@ -120,9 +123,35 @@ func (c realController) ScrollY() float64                    { return c.win.Page
 func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
 func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
 
+func spFullscreenCard(ctx kit.BuildContext) kit.Widget {
+	children := []kit.Widget{kit.TrackedRect("sp-fullscreen-toggle", kit.GestureBox(kit.Text("Show fullscreen loading (2s)"),
+		kit.GestureProps{Label: "sp-fullscreen-toggle", OnTap: func() {
+			spFullscreenOn = true
+			w := ctx.Window()
+			if w == nil {
+				return
+			}
+			w.Rebuild()
+			w.Post(func() {
+				time.AfterFunc(2*time.Second, func() {
+					w.Post(func() {
+						spFullscreenOn = false
+						w.Rebuild()
+					})
+				})
+			})
+		}}))}
+	if spFullscreenOn {
+		children = append(children, kit.Spin(kit.SpinProps{Fullscreen: true, Spinning: true, TrackID: "sp#fullscreen"}))
+	}
+	return kit.ColumnSpacing(8, children...)
+}
+
 type spPage struct{}
 
-func (spPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(spPageMeta()) }
+func (spPage) Build(ctx kit.BuildContext) kit.Widget {
+	return kit.Stack(doc.Page(spPageMeta()), kit.PopupHost{})
+}
 
 func spPageMeta() doc.Meta {
 	return doc.Meta{
@@ -131,7 +160,7 @@ func spPageMeta() doc.Meta {
 			"加载指示器（对齐 antd Spin 6.5.1：旋转环 + 描述 + percent + 尺寸）",
 			"几何官方 prepareComponentToken verbatim（dotSize=controlHeightLG/2=20/dotSizeSM=controlHeightLG*0.35=14/dotSizeLG=controlHeight=32、spinDotDefault=colorTextDescription）",
 			"实例模式：圆弧环（静态表示 spinner 一帧）+ 描述文本 + percent；spinning=false 不渲染",
-			"包裹内容：Children 由 Spin 居中承载 spinner；custom indicator：Indicator Widget 槽；classNames(DIFF-004) 保留 C11",
+			"包裹内容：Children 由 Spin 居中承载 spinner；custom indicator：Indicator Widget 槽；fullscreen 走 PopupHost 窗口遮罩；classNames(DIFF-004) 保留 C11",
 		},
 		Demos: []doc.Demo{
 			{Title: spBasic, Note: "官方 basic：默认 spinner。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spBasic) }},
@@ -140,6 +169,7 @@ func spPageMeta() doc.Meta {
 			{Title: spPct, Note: "官方 percent：50% 进度。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spPct) }},
 			{Title: spNested, Note: "包裹内容：Spin 覆盖在 Content 上，spinner 居中。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spNested) }},
 			{Title: spCustom, Note: "custom indicator：Indicator Widget 槽替代内置 spinner。", Build: func(ctx kit.BuildContext) kit.Widget { return spRow(spCustom) }},
+			{Title: spFullscreen, Note: "官方 fullscreen：点击文字显示 2 秒窗口级 Loading 遮罩（PopupHost）。", Build: func(ctx kit.BuildContext) kit.Widget { return spFullscreenCard(ctx) }},
 		},
 		API: spinAPITable(),
 	}

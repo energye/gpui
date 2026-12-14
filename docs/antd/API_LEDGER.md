@@ -2465,3 +2465,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/breadcrumb_props.go` / `breadcrumb_render.go` / `breadcrumb_state.go` | BreadcrumbItem.Menu *BreadcrumbMenu；DropdownIcon 文本箭头；PopupHost 菜单浮层/点击回调 | 官方 menu 下拉面（dropdownProps 平台） |
+
+## 2026-12-14 修订（Spin fullscreen）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/spin_render.go` / `spin_state.go` | SpinInstance SetWindow/SyncPopup；fullscreen 视口尺寸+PopupHost 全窗遮罩；页内零占位 | 官方 fullscreen 面 |

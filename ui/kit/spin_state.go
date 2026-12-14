@@ -38,6 +38,10 @@ func (s *spinState) Build(ctx BuildContext) Widget {
 	} else {
 		s.inst.updateProps(s.props)
 	}
+	if w := ctx.Window(); w != nil {
+		s.inst.SetWindow(w)
+		s.inst.SyncPopup()
+	}
 	syncKitMotionTicker(ctx, &s.ticker, s.inst.motionRunning(), s.inst.advanceMotion)
 	spinning := s.inst.IsSpinning()
 	child := spinChildrenWidget(s.props.Children)
@@ -45,6 +49,10 @@ func (s *spinState) Build(ctx BuildContext) Widget {
 		if child != nil {
 			return child
 		}
+		return SizedBox(0, 0, nil)
+	}
+	if s.props.Fullscreen && ctx.Window() != nil {
+		// 全屏态由 PopupHost 出流；页内不占位。
 		return SizedBox(0, 0, nil)
 	}
 	var indicator Widget = renderObjectWidget{ro: s.inst.Outer()}
@@ -71,6 +79,9 @@ func spinChildrenWidget(children []Widget) Widget {
 }
 
 func (s *spinState) Dispose() {
+	if s.inst != nil && s.inst.popups != nil {
+		s.inst.popups.Clear(s.inst.popupID)
+	}
 	if s.ticker != nil {
 		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil

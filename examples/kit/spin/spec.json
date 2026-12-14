@@ -56,7 +56,7 @@
       "table": "API",
       "parent": "",
       "desc": "显示带有 `Spin` 组件的背景",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Fullscreen"
     },
     {
       "name": "indicator",
@@ -226,13 +226,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-002",
-      "item": "fullscreen",
-      "official": "fullscreen 全屏遮罩",
-      "kit": "固定 400×300 遮罩近似；children 已接",
-      "why": "全屏宿主面/窗口级遮罩"
-    },
-    {
       "id": "DIFF-004",
       "item": "classNames/styles",
       "official": "语义 class/行内 style",
@@ -255,7 +248,6 @@
     "demoCoverage": "basic/tip/size/percent 全实现",
     "fixtures": "sp#0 基本 / sp#1 带描述 / sp#2 尺寸 / sp#3 百分比",
     "gaps": [
-      "包裹/fullscreen(DIFF-002)",
       "custom indicator(DIFF-003)",
       "classNames(DIFF-004)"
     ],
@@ -315,6 +307,7 @@
         "百分比",
         "包裹内容",
         "自定义指示符",
+        "全屏",
         "功能 API 表"
       ],
       "apiRows": 11,
@@ -507,6 +500,22 @@
                 "kind": "exists",
                 "anchor": "sp#5.indicator",
                 "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "全屏",
+        "cases": [
+          {
+            "name": "G-fullscreen 控件",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "sp-fullscreen-toggle",
+                "min": 1,
+                "note": "fullscreen 控制动词存在"
               }
             ]
           }
