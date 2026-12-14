@@ -37,7 +37,31 @@ type TabsInstance struct {
 	addRect      rendering.Rect
 	closeRegions map[string]*behavior.InteractiveRegion
 	addRegion    *behavior.InteractiveRegion
-	w, h         float64
+	// placement（normalize 后 top|bottom|left|right）
+	placement string
+	// 溢出折叠：more 按钮 + 隐藏项弹层
+	moreRect    rendering.Rect
+	moreVisible bool
+	moreOpen    bool
+	morePopupID string
+	moreHidden  []string
+	moreFace    *rendering.RenderBox
+	morePopupW  float64
+	morePopupH  float64
+	moreRegion  *behavior.InteractiveRegion
+	popups      *PopupRegistry
+	onChanged   func()
+	// tabBarExtraContent 预留宽度（state 层测量后写入）
+	extraLeftW, extraRightW float64
+	// renderTabBar 自定义 bar：实例只画 body（state 层组合 bar）
+	customBar  bool
+	customBarH float64
+	barW       float64
+	contentX   float64
+	contentY   float64
+	bodyW      float64
+	bodyHv     float64
+	w, h       float64
 	// 官方 animated：inkBar left/width 滑动（默认开）+ tabPane opacity 交叉
 	// （animated.tabPane 显式开）；同为 motionDurationSlow/default ease。
 	inkFromX, inkFromW float64
@@ -64,6 +88,9 @@ func (in *TabsInstance) ActiveKey() string { return in.active }
 
 // TabCount reports the tab count (facts).
 func (in *TabsInstance) TabCount() int { return len(in.props.Items) }
+
+// VisibleTabCount reports laid-out tabs (overflow folds the rest).
+func (in *TabsInstance) VisibleTabCount() int { return len(in.tabRects) }
 
 // CloseCount reports visible close hot zones (editable-card facts).
 func (in *TabsInstance) CloseCount() int { return len(in.closeRects) }
@@ -95,6 +122,134 @@ func (in *TabsInstance) width() float64 {
 	return 480
 }
 
+// TabsPlacement normalizes official tabPlacement/tabPosition (start/end are
+// direction-aware aliases of left/right).
+func TabsPlacement(p TabsProps, rtl bool) string {
+	switch p.TabPlacement {
+	case "start":
+		if rtl {
+			return "right"
+		}
+		return "left"
+	case "end":
+		if rtl {
+			return "left"
+		}
+		return "right"
+	case "left", "right", "bottom":
+		return p.TabPlacement
+	}
+	return "top"
+}
+
+func (in *TabsInstance) vertical() bool {
+	return in.placement == "left" || in.placement == "right"
+}
+
+func (in *TabsInstance) bodyHeight() float64 {
+	h := in.props.ContentHeight
+	if h <= 0 {
+		h = in.r.TitleFontSize * in.ctx.Theme.LineHeight
+	}
+	return h
+}
+
+// SetBarExtras reserves left/right tabBarExtraContent widths (state layer
+// measures the Widget slots first).
+func (in *TabsInstance) SetBarExtras(leftW, rightW float64) {
+	if in.extraLeftW == leftW && in.extraRightW == rightW {
+		return
+	}
+	in.extraLeftW, in.extraRightW = leftW, rightW
+	in.refresh()
+}
+
+// BarRect reports the tab bar rect in component coordinates (extras/custom
+// bar composition uses it).
+func (in *TabsInstance) BarRect() rendering.Rect {
+	if in.vertical() {
+		barH := in.barHeight()
+		x := 0.0
+		if in.placement == "right" {
+			x = in.w - in.barW
+		}
+		return rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + in.barW, Y: barH}}
+	}
+	barH := in.barHeight()
+	y := 0.0
+	if in.placement == "bottom" {
+		y = in.h - barH
+	}
+	return rendering.Rect{Min: rendering.Point{X: 0, Y: y}, Max: rendering.Point{X: in.w, Y: y + barH}}
+}
+
+// SetCustomBar switches the instance to body-only mode for renderTabBar.
+func (in *TabsInstance) SetCustomBar(h float64) {
+	if in.customBar && in.customBarH == h {
+		return
+	}
+	in.customBar, in.customBarH = true, h
+	in.refresh()
+}
+
+// SetPopups attaches the owning window registry (more menu).
+func (in *TabsInstance) SetPopups(reg *PopupRegistry) {
+	in.popups = reg
+}
+
+// MoreOpen reports the overflow menu state (facts/tests).
+func (in *TabsInstance) MoreOpen() bool { return in.moreOpen }
+
+// Placement reports the normalized tab placement.
+func (in *TabsInstance) Placement() string { return in.placement }
+
+// MoreVisible reports whether the overflow button is shown.
+func (in *TabsInstance) MoreVisible() bool { return in.moreVisible }
+
+// MoreHiddenCount reports how many tabs are folded into the more menu.
+func (in *TabsInstance) MoreHiddenCount() int { return len(in.moreHidden) }
+
+// MoreFrac returns the more button center as a fraction of the tabs box.
+func (in *TabsInstance) MoreFrac() (x, y float64, ok bool) {
+	if in == nil || !in.moreVisible || in.moreRect.Max.X <= in.moreRect.Min.X || in.w <= 0 || in.h <= 0 {
+		return 0, 0, false
+	}
+	barH := in.barHeight()
+	barY := 0.0
+	if in.placement == "bottom" {
+		barY = in.h - barH
+	}
+	return (in.moreRect.Min.X + in.moreRect.Max.X) / 2 / in.w, (barY + barH/2) / in.h, true
+}
+
+// SelectKey switches the active tab through the same callback path as taps.
+func (in *TabsInstance) SelectKey(key string) {
+	for _, it := range in.props.Items {
+		if it.Key == key && !it.Disabled {
+			in.selectItem(it)
+			return
+		}
+	}
+}
+
+// selectItem switches active and runs the official callback/motion path.
+func (in *TabsInstance) selectItem(it TabItem) {
+	if in.props.OnTabClick != nil {
+		in.props.OnTabClick(it.Key)
+	}
+	if in.props.ActiveKeySet {
+		return // 受控：只回调
+	}
+	oldX, oldW := in.inkCurrent()
+	oldContent := in.contentOf(in.active)
+	in.active = it.Key
+	if in.props.OnChange != nil {
+		in.props.OnChange(it.Key)
+	}
+	in.refresh()
+	in.startSwech(oldX, oldW, oldContent)
+}
+
 func (in *TabsInstance) barHeight() float64 {
 	if in.props.Type == "card" || in.props.Type == "editable-card" {
 		return in.r.CardHeight
@@ -110,6 +265,43 @@ func (in *TabsInstance) refresh() {
 	if in.motionDur <= 0 {
 		in.motionDur = 0.3
 	}
+	in.placement = TabsPlacement(in.props, in.ctx.Dir == ScopeDirRTL)
+	in.tabRects = map[string]rendering.Rect{}
+	in.closeRects = map[string]rendering.Rect{}
+	in.closeRegions = map[string]*behavior.InteractiveRegion{}
+	in.addRegion = nil
+	in.moreVisible = false
+	in.moreRect = rendering.Rect{}
+	in.moreHidden = nil
+	in.moreRegion = nil
+	in.barW = 0
+	in.bodyW, in.bodyHv = in.width(), in.bodyHeight()
+	in.contentX, in.contentY = 0, 0
+	if in.customBar {
+		in.refreshCustom()
+		return
+	}
+	if in.vertical() {
+		in.refreshVertical()
+	} else {
+		in.refreshHorizontal()
+	}
+	in.finishFace()
+}
+
+// refreshCustom builds the body-only face used by renderTabBar composition.
+func (in *TabsInstance) refreshCustom() {
+	in.w, in.h = in.width(), in.bodyHeight()
+	in.bodyW, in.bodyHv = in.w, in.h
+	in.contentX, in.contentY = 0, 0
+	in.face = prim.NewCustomPaint(in.w, in.h, in.paintBody, true, nil)
+	in.face.SetDebugName("tabs-body-" + in.props.TrackID)
+	in.outer = in.face
+	in.region = nil
+}
+
+// refreshHorizontal lays out top/bottom tabs with overflow folding.
+func (in *TabsInstance) refreshHorizontal() {
 	barH := in.barHeight()
 	editable := in.props.Type == "editable-card"
 	cardType := in.props.Type == "card" || editable
@@ -117,57 +309,214 @@ func (in *TabsInstance) refresh() {
 	if cardType {
 		gutter = in.r.CardGutter
 	}
-	in.tabRects = map[string]rendering.Rect{}
-	in.closeRects = map[string]rendering.Rect{}
-	in.closeRegions = map[string]*behavior.InteractiveRegion{}
-	in.addRegion = nil
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.TitleFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	padH := 0.0
 	if cardType {
 		padH = in.r.CardPadH
 	}
-	// 先量总宽（centered 居中用）。
-	totalW := 0.0
-	for _, it := range in.props.Items {
-		totalW += probe.MeasureWidth(it.Label) + padH*2 + gutter
-		if it.Icon {
-			totalW += in.r.TitleFontSize + 4
-		}
-		if editable && tabsTabClosable(in.props, it) {
-			totalW += in.closeSlotWidth(it)
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.TitleFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	widths := make([]float64, len(in.props.Items))
+	total := 0.0
+	for i, it := range in.props.Items {
+		widths[i] = in.itemWidth(it, probe, padH, editable)
+		total += widths[i]
+		if i > 0 {
+			total += gutter
 		}
 	}
-	if len(in.props.Items) > 0 {
-		totalW -= gutter
-	}
+	addW := 0.0
 	if editable && !in.props.HideAdd {
-		if len(in.props.Items) > 0 {
-			totalW += gutter
-		}
-		totalW += in.r.CardHeight
+		addW = in.r.CardHeight
 	}
-	if in.props.Centered && totalW < in.width() {
-		x := (in.width() - totalW) / 2
-		in.layoutItems(x, barH, padH, gutter, editable, probe)
+	avail := in.width() - in.extraLeftW - in.extraRightW
+	if avail < 0 {
+		avail = 0
+	}
+	need := total
+	if addW > 0 {
+		if len(in.props.Items) > 0 {
+			need += gutter
+		}
+		need += addW
+	}
+	x := in.extraLeftW
+	if need <= avail {
+		if in.props.Centered && need < avail {
+			x += (avail - need) / 2
+		}
+		x = in.layoutHorizontalItems(x, barH, padH, gutter, editable, probe)
+		if addW > 0 {
+			in.addRect = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + addW, Y: barH}}
+		}
 	} else {
-		in.layoutItems(0, barH, padH, gutter, editable, probe)
+		in.moreVisible = true
+		moreW := in.r.MoreW
+		used := 0.0
+		vis := 0
+		for i := 0; i < len(widths); i++ {
+			step := widths[i]
+			if i > 0 {
+				step += gutter
+			}
+			if used+step+moreW+gutter > avail {
+				break
+			}
+			used += step
+			vis++
+		}
+		if vis == 0 && len(widths) > 0 && widths[0]+moreW+gutter <= avail {
+			vis = 1
+		}
+		x = in.layoutHorizontalItems(x, barH, padH, gutter, editable, probe)
+		_ = x
+		// layoutHorizontalItems above lays out all items; redo only visible.
+		in.tabRects = map[string]rendering.Rect{}
+		in.closeRects = map[string]rendering.Rect{}
+		x = in.extraLeftW
+		for i := 0; i < vis; i++ {
+			x = in.layoutOneHorizontal(in.props.Items[i], x, barH, padH, gutter, editable, probe)
+		}
+		if addW > 0 && x+addW+gutter+moreW <= avail {
+			in.addRect = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + addW, Y: barH}}
+			x += addW + gutter
+		}
+		in.moreRect = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + moreW, Y: barH}}
+		for i := vis; i < len(in.props.Items); i++ {
+			in.moreHidden = append(in.moreHidden, in.props.Items[i].Key)
+		}
+		in.morePopupID = in.props.TrackID + ".more"
+		if in.props.TrackID == "" {
+			in.morePopupID = "tabs-more"
+		}
 	}
 	in.w = in.width()
-	bodyH := in.props.ContentHeight
-	if bodyH <= 0 {
-		bodyH = in.r.TitleFontSize * in.ctx.Theme.LineHeight
+	in.bodyW = in.w
+	in.bodyHv = in.bodyHeight()
+	in.h = barH + in.r.NavGap + in.bodyHv
+	in.contentY = barH + in.r.NavGap
+	if in.placement == "bottom" {
+		in.contentY = 0
 	}
-	// 官方：标签栏下 margin（16/8）再晒内容面板。
-	in.h = barH + in.r.NavGap + bodyH
+}
+
+// layoutHorizontalItems lays out every item（非溢出 path）.
+func (in *TabsInstance) layoutHorizontalItems(x, barH, padH, gutter float64, editable bool, probe *rendering.RenderText) float64 {
+	for _, it := range in.props.Items {
+		x = in.layoutOneHorizontal(it, x, barH, padH, gutter, editable, probe)
+	}
+	return x
+}
+
+// layoutOneHorizontal lays out one tab + its close hot zone.
+func (in *TabsInstance) layoutOneHorizontal(it TabItem, x, barH, padH, gutter float64, editable bool, probe *rendering.RenderText) float64 {
+	tw := in.itemWidth(it, probe, padH, editable)
+	rc := rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + tw, Y: barH}}
+	in.tabRects[it.Key] = rc
+	if editable && tabsTabClosable(in.props, it) {
+		_, gw := in.closeGlyphSize(it)
+		cx := rc.Min.X + padH + probe.MeasureWidth(it.Label)
+		if it.Icon {
+			cx += in.r.TitleFontSize + 4
+		}
+		cx += in.r.InnerGap
+		cy := (barH - gw) / 2
+		in.closeRects[it.Key] = rendering.Rect{Min: rendering.Point{X: cx, Y: cy}, Max: rendering.Point{X: cx + gw, Y: cy + gw}}
+	}
+	return x + tw + gutter
+}
+
+// itemWidth measures one horizontal tab slot.
+func (in *TabsInstance) itemWidth(it TabItem, probe *rendering.RenderText, padH float64, editable bool) float64 {
+	tw := probe.MeasureWidth(it.Label) + padH*2
+	if it.Icon {
+		tw += in.r.TitleFontSize + 4
+	}
+	if editable && tabsTabClosable(in.props, it) {
+		tw += in.closeSlotWidth(it)
+	}
+	return tw
+}
+
+// refreshVertical lays out left/right tabs.
+func (in *TabsInstance) refreshVertical() {
+	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.TitleFontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
+	editable := in.props.Type == "editable-card"
+	itemH := in.r.TitleFontSize*in.ctx.Theme.LineHeight + in.r.VerticalPadV*2
+	barW := 0.0
+	for _, it := range in.props.Items {
+		w := probe.MeasureWidth(it.Label) + in.r.VerticalPadH*2
+		if it.Icon {
+			w += in.r.TitleFontSize + 4
+		}
+		if editable && tabsTabClosable(in.props, it) {
+			w += in.closeSlotWidth(it)
+		}
+		if w > barW {
+			barW = w
+		}
+	}
+	if barW < 80 {
+		barW = 80
+	}
+	in.barW = barW
+	navH := float64(len(in.props.Items)) * itemH
+	if len(in.props.Items) > 1 {
+		navH += float64(len(in.props.Items)-1) * in.r.VerticalGap
+	}
+	addW := 0.0
+	if editable && !in.props.HideAdd {
+		addW = in.r.CardHeight
+		if len(in.props.Items) > 0 {
+			navH += in.r.VerticalGap
+		}
+		navH += addW
+	}
+	in.w = in.width()
+	in.bodyHv = in.bodyHeight()
+	if navH > in.bodyHv {
+		in.h = navH
+	} else {
+		in.h = in.bodyHv
+	}
+	in.bodyW = in.w - barW - in.r.NavGap
+	if in.bodyW < 0 {
+		in.bodyW = 0
+	}
+	barX := 0.0
+	in.contentX = barW + in.r.NavGap
+	if in.placement == "right" {
+		barX = in.w - barW
+		in.contentX = 0
+	}
+	in.contentY = 0
+	y := 0.0
+	for _, it := range in.props.Items {
+		rc := rendering.Rect{Min: rendering.Point{X: barX, Y: y}, Max: rendering.Point{X: barX + barW, Y: y + itemH}}
+		in.tabRects[it.Key] = rc
+		if editable && tabsTabClosable(in.props, it) {
+			_, gw := in.closeGlyphSize(it)
+			cx := rc.Max.X - in.r.VerticalPadH - gw
+			cy := y + (itemH-gw)/2
+			in.closeRects[it.Key] = rendering.Rect{Min: rendering.Point{X: cx, Y: cy}, Max: rendering.Point{X: cx + gw, Y: cy + gw}}
+		}
+		y += itemH + in.r.VerticalGap
+	}
+	if addW > 0 {
+		in.addRect = rendering.Rect{Min: rendering.Point{X: barX, Y: y - in.r.VerticalGap}, Max: rendering.Point{X: barX + barW, Y: y - in.r.VerticalGap + addW}}
+	}
+}
+
+// finishFace builds the painted face + nested hot zones.
+func (in *TabsInstance) finishFace() {
+	barH := in.barHeight()
+	editable := in.props.Type == "editable-card"
 	in.face = prim.NewCustomPaint(in.w, in.h, in.paint, true, nil)
 	in.face.SetDebugName("tabs-" + in.props.TrackID)
 	in.canvas = rendering.NewAbsoluteBox(in.w, in.h)
 	in.canvas.Place(in.face, 0, 0)
 	barY := 0.0
-	if in.props.TabPlacement == "bottom" {
+	if !in.vertical() && in.placement == "bottom" {
 		barY = in.h - barH
 	}
-	// editable-card：每个关闭热点 + 加号按钮（官方 tab-remove / nav-add）。
 	if editable {
 		for _, it := range in.props.Items {
 			rc, ok := in.closeRects[it.Key]
@@ -188,47 +537,20 @@ func (in *TabsInstance) refresh() {
 			in.canvas.Place(reg, rc.Min.X, barY+rc.Min.Y)
 		}
 		if in.addRegion = in.buildAddRegion(barH); in.addRegion != nil {
-			in.canvas.Place(in.addRegion, in.addRect.Min.X, barY)
+			ay := in.addRect.Min.Y
+			in.canvas.Place(in.addRegion, in.addRect.Min.X, barY+ay)
+		}
+	}
+	if in.moreVisible {
+		if reg := in.buildMoreRegion(barH); reg != nil {
+			in.moreRegion = reg
+			in.canvas.Place(reg, in.moreRect.Min.X, barY)
 		}
 	}
 	reg := behavior.NewInteractiveRegion(behavior.InteractiveConfig{Label: in.props.TrackID}, in.canvas)
 	reg.OnTapAt = in.onTapAt
 	in.region = reg
 	in.outer = reg
-}
-
-// layoutItems fills tabRects/closeRects/addRect（shared by centered/left）.
-func (in *TabsInstance) layoutItems(x, barH, padH, gutter float64, editable bool, probe *rendering.RenderText) {
-	in.addRect = rendering.Rect{}
-	for _, it := range in.props.Items {
-		tw := probe.MeasureWidth(it.Label) + padH*2
-		if it.Icon {
-			tw += in.r.TitleFontSize + 4
-		}
-		closeW := 0.0
-		if editable && tabsTabClosable(in.props, it) {
-			closeW = in.closeSlotWidth(it)
-			tw += closeW
-		}
-		rc := rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + tw, Y: barH}}
-		in.tabRects[it.Key] = rc
-		if closeW > 0 {
-			glyph, gw := in.closeGlyphSize(it)
-			_ = glyph
-			cx := rc.Min.X + padH + probe.MeasureWidth(it.Label)
-			if it.Icon {
-				cx += in.r.TitleFontSize + 4
-			}
-			cx += in.r.InnerGap
-			cy := (barH - gw) / 2
-			in.closeRects[it.Key] = rendering.Rect{Min: rendering.Point{X: cx, Y: cy}, Max: rendering.Point{X: cx + gw, Y: cy + gw}}
-		}
-		x += tw + gutter
-	}
-	if editable && !in.props.HideAdd {
-		w := in.r.CardHeight
-		in.addRect = rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + w, Y: barH}}
-	}
 }
 
 // tabsTabClosable resolves official editable-card closable (default true).
@@ -356,20 +678,7 @@ func (in *TabsInstance) onTapAt(x, y float64) {
 		if it.Disabled {
 			return
 		}
-		if in.props.OnTabClick != nil {
-			in.props.OnTabClick(it.Key)
-		}
-		if in.props.ActiveKeySet {
-			return // 受控：只回调
-		}
-		oldX, oldW := in.inkCurrent()
-		oldContent := in.contentOf(in.active)
-		in.active = it.Key
-		if in.props.OnChange != nil {
-			in.props.OnChange(it.Key)
-		}
-		in.refresh()
-		in.startSwech(oldX, oldW, oldContent)
+		in.selectItem(it)
 		return
 	}
 }
@@ -441,27 +750,62 @@ func (in *TabsInstance) advanceSwech(dt float64) bool {
 	return in.swechRunning()
 }
 
-// paint draws the tab bar + active panel.
+// paint draws the tab bar + active panel（top/bottom/left/right）.
 func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 	if pc == nil || pc.DC == nil {
 		return
 	}
 	r := in.r
-	barH := in.barHeight()
 	cardType := in.props.Type == "card" || in.props.Type == "editable-card"
-	// tabPlacement=bottom：标签栏画在底部（内容在上）。
-	barY := 0.0
-	contentY := barH + in.r.NavGap
-	if in.props.TabPlacement == "bottom" {
-		barY = size.Height - barH
-		contentY = 0
+	if in.vertical() {
+		barH := in.barHeight()
+		_ = barH
+		for _, it := range in.props.Items {
+			rc, ok := in.tabRects[it.Key]
+			if !ok {
+				continue
+			}
+			w := rc.Max.X - rc.Min.X
+			h := rc.Max.Y - rc.Min.Y
+			selected := it.Key == in.active
+			if cardType {
+				bg := r.ContentBg
+				if !selected {
+					bg = r.CardBg
+				}
+				rendering.FillRect(pc, rc.Min.X, rc.Min.Y, w, h, bg.R, bg.G, bg.B, bg.A)
+				rendering.StrokeRectBorder(pc, rc.Min.X, rc.Min.Y, w, h, 0, 1, r.CardBorder.R, r.CardBorder.G, r.CardBorder.B, r.CardBorder.A)
+			}
+			col := r.ItemColor
+			if selected {
+				col = r.ItemSelColor
+			}
+			if it.Disabled {
+				col = in.ctx.Theme.ColorTextDisabled
+			}
+			tx := rc.Min.X + r.VerticalPadH
+			ty := rc.Min.Y + (h-r.TitleFontSize*in.ctx.Theme.LineHeight)/2
+			if it.Icon {
+				rendering.FillRect(pc, tx, rc.Min.Y+(h-r.TitleFontSize)/2, r.TitleFontSize, r.TitleFontSize, col.R, col.G, col.B, col.A*0.7)
+				tx += r.TitleFontSize + 4
+			}
+			in.paintText(pc, it.Label, tx, ty, r.TitleFontSize, col)
+		}
+		if ic := in.inkRectCurrent(); ic.Max.X > ic.Min.X && ic.Max.Y > ic.Min.Y && !cardType {
+			rendering.FillRect(pc, ic.Min.X, ic.Min.Y, ic.Max.X-ic.Min.X, ic.Max.Y-ic.Min.Y, r.InkBarColor.R, r.InkBarColor.G, r.InkBarColor.B, r.InkBarColor.A)
+		}
+		in.paintBodyAt(pc, in.contentX, in.contentY)
+		return
 	}
-	// 官方 line：标签栏底部 1px colorSplit 分隔线（整幅）。
+	barH := in.barHeight()
+	barY := 0.0
+	if in.placement == "bottom" {
+		barY = size.Height - barH
+	}
 	if !cardType {
 		b := r.CardBorder
 		rendering.FillRect(pc, 0, barY+barH-1, size.Width, 1, b.R, b.G, b.B, b.A)
 	}
-	// 标签。
 	for _, it := range in.props.Items {
 		rc, ok := in.tabRects[it.Key]
 		if !ok {
@@ -488,39 +832,52 @@ func (in *TabsInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		if cardType {
 			tx = rc.Min.X + r.CardPadH
 		}
-		// icon：标签前图标占位方块。
 		if it.Icon {
 			rendering.FillRect(pc, tx, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, r.TitleFontSize, col.R, col.G, col.B, col.A*0.7)
 			tx += r.TitleFontSize + 4
 		}
-		in.paintText(pc, it.Label, tx, barY+barH/2-r.TitleFontSize/2, r.TitleFontSize, col)
+		in.paintText(pc, it.Label, tx, barY+barH/2-r.TitleFontSize*in.ctx.Theme.LineHeight/2, r.TitleFontSize, col)
 	}
-	// line 类型 ink bar（切页 left/width 滑动；静态=当前标签）。
 	if !cardType {
 		if ix, iw := in.inkCurrent(); iw > 0 {
-			rendering.FillRect(pc, ix, barY+barH-r.InkBarHeight, iw, r.InkBarHeight, r.InkBarColor.R, r.InkBarColor.G, r.InkBarColor.B, r.InkBarColor.A)
+			ic := in.inkRectCurrent()
+			_ = ix
+			rendering.FillRect(pc, ic.Min.X, ic.Min.Y, ic.Max.X-ic.Min.X, ic.Max.Y-ic.Min.Y, r.InkBarColor.R, r.InkBarColor.G, r.InkBarColor.B, r.InkBarColor.A)
 		}
 	}
-	// 内容面板（animated.tabPane 时新旧面板 opacity 交叉）。
+	in.paintBodyAt(pc, 0, in.contentY)
+}
+
+// paintBody paints only the active body (renderTabBar body-only mode).
+func (in *TabsInstance) paintBody(pc *rendering.PaintContext, size rendering.Size) {
+	if pc == nil || pc.DC == nil {
+		return
+	}
+	in.paintBodyAt(pc, 0, 0)
+}
+
+// paintBodyAt draws the active panel content（含 animated.tabPane 交叉）.
+func (in *TabsInstance) paintBodyAt(pc *rendering.PaintContext, x, y float64) {
+	r := in.r
 	if TabsPaneAnimated(in.props) && in.swechAnimating && in.paneOld != "" {
 		e := motionEase(in.swechPhase)
 		oldCol := r.ItemColor
 		oldCol.A *= 1 - e
-		in.paintText(pc, in.paneOld, 0, contentY, in.ctx.Theme.FontSize, oldCol)
+		in.paintText(pc, in.paneOld, x, y, in.ctx.Theme.FontSize, oldCol)
 		newCol := r.ItemColor
 		newCol.A *= e
-		in.paintText(pc, in.contentOf(in.active), 0, contentY, in.ctx.Theme.FontSize, newCol)
+		in.paintText(pc, in.contentOf(in.active), x, y, in.ctx.Theme.FontSize, newCol)
 		return
 	}
 	for _, it := range in.props.Items {
 		if it.Key != in.active {
 			continue
 		}
-		// forceRender/destroyOnHidden：隐藏面板（非 active）本就不画；active 面板画内容。
 		_ = it.ForceRender
 		_ = in.props.DestroyOnHidden
+		_ = in.props.DestroyInactiveTabPane
 		if it.Children != "" {
-			in.paintText(pc, it.Children, 0, contentY, in.ctx.Theme.FontSize, r.ItemColor)
+			in.paintText(pc, it.Children, x, y, in.ctx.Theme.FontSize, r.ItemColor)
 		}
 		break
 	}

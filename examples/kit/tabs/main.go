@@ -36,9 +36,13 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	tbBasic    = "基本"
-	tbCard     = "卡片式页签"
-	tbEditable = "可编辑卡片"
+	tbBasic     = "基本"
+	tbCard      = "卡片式页签"
+	tbEditable  = "可编辑卡片"
+	tbPlace     = "位置"
+	tbOverflow  = "溢出折叠"
+	tbExtra     = "额外内容"
+	tbCustomBar = "自定义 bar"
 )
 
 var (
@@ -53,6 +57,8 @@ var (
 	tbEditAdds    int
 	tbEditRemoves int
 	tbEditRefresh func()
+	tbMoreOpen    bool
+	tbCustomLast  string
 )
 
 func tbItems() []kit.TabItem {
@@ -61,6 +67,34 @@ func tbItems() []kit.TabItem {
 		{Key: "2", Label: "Tab 2", Children: "Content of Tab Pane 2"},
 		{Key: "3", Label: "Tab 3", Children: "Content of Tab Pane 3"},
 	}
+}
+
+func tabsDemoItems(n int) []kit.TabItem {
+	out := make([]kit.TabItem, n)
+	for i := range out {
+		out[i] = kit.TabItem{Key: fmt.Sprintf("%d", i+1), Label: fmt.Sprintf("Tab %d", i+1), Children: fmt.Sprintf("Content of Tab Pane %d", i+1)}
+	}
+	return out
+}
+
+// tbCustomBarWidget is the official custom-tab-bar demo shape: a caller-built
+// bar that reads TabsBarInfo and selects through OnSelect.
+func tbCustomBarWidget(info kit.TabsBarInfo) kit.Widget {
+	var row []kit.Widget
+	for _, it := range info.Items {
+		key := it.Key
+		label := it.Label
+		col := kit.TextColor(theme.DefaultTokens().ColorText)
+		if key == info.ActiveKey {
+			col = kit.TextColor(theme.DefaultTokens().ColorPrimary)
+		}
+		row = append(row, kit.TrackedRect("tb#7.item-"+key, kit.GestureBox(
+			kit.Padding(kit.EdgeInsets{Left: 12, Right: 12, Top: 8, Bottom: 8},
+				kit.Text(label, kit.TextSize(14), col)),
+			kit.GestureProps{Label: "tb#7.bar-" + key, OnTap: func() { info.OnSelect(key) }},
+		)))
+	}
+	return kit.TrackedRect("tb#7.bar", kit.RowSpacing(8, row...))
 }
 
 type tbFixture struct {
@@ -98,10 +132,49 @@ func tbFixtures() []tbFixture {
 	}
 	f2.OnEdit = tbEdit
 
+	f3 := def
+	f3.TrackID = "tb#3"
+	f3.Width = 520
+	f3.Items = tbItems()
+	f3.TabPlacement = "left"
+
+	f4 := def
+	f4.TrackID = "tb#4"
+	f4.Width = 520
+	f4.Items = tbItems()
+	f4.TabPlacement = "right"
+
+	f5 := def
+	f5.TrackID = "tb#5"
+	f5.Width = 420
+	f5.Items = tabsDemoItems(8)
+	f5.OnMoreOpenChange = func(open bool) { tbMoreOpen = open }
+
+	f6 := def
+	f6.TrackID = "tb#6"
+	f6.Width = 800
+	f6.Items = tbItems()
+	f6.TabBarExtra = &kit.TabsBarExtra{
+		Left:  kit.TrackedRect("tb#6.extra-left", kit.Text("Left Extra", kit.TextSize(14))),
+		Right: kit.TrackedRect("tb#6.extra-right", kit.Text("Right Extra", kit.TextSize(14))),
+	}
+
+	f7 := def
+	f7.TrackID = "tb#7"
+	f7.Width = 600
+	f7.Items = tbItems()
+	f7.TabBarRender = tbCustomBarWidget
+	f7.OnChange = func(key string) { tbCustomLast = key }
+
 	return []tbFixture{
 		{ID: "tb#0", Demo: tbBasic, Props: f0},
 		{ID: "tb#1", Demo: tbCard, Props: f1},
 		{ID: "tb#2", Demo: tbEditable, Props: f2},
+		{ID: "tb#3", Demo: tbPlace, Props: f3},
+		{ID: "tb#4", Demo: tbPlace, Props: f4},
+		{ID: "tb#5", Demo: tbOverflow, Props: f5},
+		{ID: "tb#6", Demo: tbExtra, Props: f6},
+		{ID: "tb#7", Demo: tbCustomBar, Props: f7},
 	}
 }
 
@@ -179,6 +252,17 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"ink_h"] = r.InkBarHeight
 		out[id+"editable"] = f.Props.Type == "editable-card"
 		out[id+"add_visible"] = f.Props.Type == "editable-card" && !f.Props.HideAdd
+		out[id+"placement"] = inst.Placement()
+		out[id+"visible_tabs"] = float64(inst.VisibleTabCount())
+		out[id+"more_visible"] = inst.MoreVisible()
+		out[id+"more_hidden"] = float64(inst.MoreHiddenCount())
+		out[id+"more_open"] = tbMoreOpen
+		out[id+"custom_bar"] = f.Props.TabBarRender != nil
+		out[id+"extra"] = f.Props.TabBarExtra != nil
+		if x, y, ok := inst.MoreFrac(); ok {
+			out[id+"more_frac_x"] = x
+			out[id+"more_frac_y"] = y
+		}
 		if f.Props.Type == "editable-card" {
 			out[id+"close_count"] = float64(inst.CloseCount())
 			if x, y, ok := inst.AddFrac(); ok {
@@ -197,6 +281,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["tb.edit_removes"] = float64(tbEditRemoves)
 	out["tb.edit_active"] = tbEditActive
 	out["tb.edit_items"] = float64(len(tbEditItems))
+	out["tb.custom_last"] = tbCustomLast
 	return out
 }
 
@@ -229,12 +314,16 @@ func tbPageMeta() doc.Meta {
 			"官方几何：line 标签内距 12·0（高 46，compact 36）、标签间距 gutter 32、ink 2px 主色、栏底 1px colorSplit、栏下 16 再晒内容、标签 14/22（compact 12/20）；卡片间距 cardGutter 2、加号按钮 40×40（compact 32/large 48）",
 			"实例模式：点击标签切 active（受控只回调）；line/card 两型；内容面板无底色随页面背景",
 			"可编辑卡片：加号新增 / 关闭删除（官方 nav-add 40×40、tab-remove marginXS 8 负尾距 4、closable 默认 true 可显式关）",
-			"未实现：overflow 折叠/placement 自定义 bar(DIFF-003)",
+			"overflow 折叠：超出容器显示 more（省略号）菜单收纳隐藏标签；placement 支持 top/bottom/left/right（start/end 随 RTL 方向映射）；renderTabBar 以 typed TabsBarInfo + Widget 槽等价；tabBarExtraContent 左右 Widget 槽",
 		},
 		Demos: []doc.Demo{
 			{Title: tbBasic, Note: "官方 basic：3 个 line 标签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbBasic) }},
 			{Title: tbCard, Note: "官方 card：卡片式页签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbCard) }},
 			{Title: tbEditable, Note: "官方 editable-card：加号新增、关闭删除（Tab 3 不可关闭）。", Build: func(ctx kit.BuildContext) kit.Widget { return tbEditableMount{} }},
+			{Title: tbPlace, Note: "官方 placement：left/right 纵向标签。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbPlace) }},
+			{Title: tbOverflow, Note: "溢出折叠：8 个标签超出容器，末尾 more 菜单收纳。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbOverflow) }},
+			{Title: tbExtra, Note: "官方 extra：tabBarExtraContent 左右额外内容。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbExtra) }},
+			{Title: tbCustomBar, Note: "官方 custom-tab-bar：renderTabBar 由调用方构造 bar。", Build: func(ctx kit.BuildContext) kit.Widget { return tbRow(tbCustomBar) }},
 		},
 		API: tabsAPITable(),
 	}

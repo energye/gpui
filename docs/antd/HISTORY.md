@@ -5106,3 +5106,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：Upload validate OK、coverage PASS、api-audit 15 implemented/37 diff/red=0；DIFF_BACKLOG 116→115（C11-A 19 / 真实 97→96），Upload DIFF-003 清。
 - **未做**：无代码面。
 - **提交**：本提交（`[文档] W4 B2 清单归位：Upload 裁剪/OSS 去账`）。
+
+### W4 Tabs 片：overflow/placement/自定义 bar（DIFF-003 收口，2026-12-10）
+
+- **实现**：`TabsProps` +`More`/`Indicator`/`TabBarExtra`/`TabBarRender`/`DestroyInactiveTabPane`/`OnMoreOpenChange`；渲染层增 placement 归一（top/bottom/left/right，start/end 随 RTL 映射）、left/right 纵向标签布局与竖向 ink、溢出折叠（more 省略号按钮 + PopupHost 菜单收纳隐藏标签）、indicator size/align、tabBarExtraContent 左右 Widget 槽；state 层用 detached elementTree 测量/组合 extras 与 renderTabBar 自定义 bar（body-only 实例）。示例 tb#3 left/right、tb#5 溢出 8 标签、tb#6 左右 extra、tb#7 自定义 bar；spec 增 4 分区与 TB-p1/TB-o1/TB-o2/TB-x1/TB-cb1 用例。
+- **冗余复盘**：溢出菜单复用 F4 PopupHost/PopupRegistry 与 tagIconPaint；extras/custom bar 复用 Popover/Splitter 的 detached elementTree 测量与 Stack 组合；未新造弹层/图标/测量路径，未在示例实现组件行为。
+- **根因与修复层**：根因=tabRects 只覆盖 top 水平布局、无溢出判定、无 more 弹层，renderTabBar/tabBarExtraContent 只有 API 行无字段；修复在 `tabs_render.go`/`tabs_more.go`/`tabs_state.go` 组件层。
+- **方案取舍**：官方 renderTabBar 的 React render prop → typed `TabBarRender(TabsBarInfo) Widget`；tabBarExtraContent ReactNode → 左右 Widget 槽；溢出用 more 菜单而非横向滚动容器（官方 more 语义，onTabScroll 归 C11 平台）；classNames/styles/tabBarStyle/popupClassName 无 CSS class 平台面拆为 DIFF-004。
+- **完美形态四象限**：逻辑 `TestTabsVerticalPlacement/OverflowMore/IndicatorAlign/CustomBarBodyOnly/MoreToggle`；视觉四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 TB-o2 点 more 展开菜单、TB-x1 左右 extra 存在、TB-cb1 自定义 bar 存在；动态 ink/pane 动效保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tabs` 绿；四主题双车道+指纹全绿；api-audit 31 implemented/5 diff/red=0；coverage PASS（9 分区 14 用例 apiRows=36）；validate OK；officialcheck 四主题各 10 行 0 红 0 unmatched；DIFF_BACKLOG 115 维持（DIFF-003 真实缺口清，新增 C11-A DIFF-004 平台面 1 条：C11-A 19→20 / 真实 96→95）。
+- **未做（如实标注）**：DIFF-004 = classNames/styles/tabBarStyle/popupClassName（C11 无 CSS class）与 onTabScroll（无滚动容器）；TabItem dropdown 行为保留 typed 配置面。
+- **提交**：本提交（`[组件] W4 Tabs：overflow/placement/自定义 bar`）。

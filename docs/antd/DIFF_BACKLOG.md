@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **115 条**：C11-A 待功能化 **19** 条、真实能力缺口 **96** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **115 条**：C11-A 待功能化 **20** 条、真实能力缺口 **95** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -26,6 +26,8 @@
 | table | GAP | — | React 组合面 | 其他组件能力 | Widget/typed 组合面 | — |
 | table | GAP | — | 表 ref | 其他组件能力 | typed 滚动/引用面；nativeElement 平台 | — |
 | tree-select | DIFF | DIFF-003 | 自定义渲染/图标/字段映射 | Widget/渲染槽 | web 渲染表达可功能化为 Widget/typed 面 | 自定义渲染(DIFF-003) |
+
+| tabs | DIFF | DIFF-004 | classNames/styles/tabBarStyle/popupClassName + onTabScroll | C11 平台面 | 无 CSS class（C11）；overflow 以 more 折叠替代滚动容器，onTabScroll 不触发 | classNames/styles 等平台面 |
 
 ## 真实能力缺口（桌面可交付）
 
@@ -106,7 +108,6 @@
 | steps | DIFF | DIFF-002 | maxCount 聚合 | 数据/受控/高级配置 | 桌面可实现的能力缺口 | maxCount(DIFF-002) |
 | table | DIFF | DIFF-008 | filterDropdownProps（Coverable DropdownProps）+ showSorterTooltip full-header 命中面 | 数据/受控/高级配置 | filterMode/filterSearch/filterOnClose/showSorterTooltip 已实现；filterDropdownProps 全覆盖与 full-header tooltip 命中面近似 | filterDropdownProps + full-header tooltip |
 | table | GAP | — | component-token F6 | 组件级 token(F6) | 桌面可实现的能力缺口 | — |
-| tabs | DIFF | DIFF-003 | overflow 折叠/placement/自定义 bar | 浮层对齐/placement | 桌面可实现的能力缺口 | overflow/placement/自定义 bar(DIFF-003) |
 | tag | GAP | — | Group wrap（复用 Flex.Wrap 接线） | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | RTL 独立轮 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | tag | GAP | — | 动态添加 Input 部分待 F3 | 其他组件能力 | 桌面可实现的能力缺口 | — |
@@ -146,7 +147,7 @@
 | transfer | 0 | 2 | 2 | 0 | 0 | 0 |
 | anchor | 0 | 3 | 0 | 0 | 0 | 0 |
 | splitter | 0 | 2 | 0 | 0 | 0 | 0 |
-| tabs | 0 | 1 | 0 | 0 | 0 | 0 |
+| tabs | 1 | 0 | 0 | 0 | 0 | 0 |
 | float-button | 2 | 0 | 1 | 2 | 0 | 0 |
 | config-provider | 1 | 2 | 4 | 0 | 0 | 2 |
 | list | 0 | 1 | 1 | 0 | 0 | 0 |

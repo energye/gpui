@@ -2225,3 +2225,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/watermark_props.go` / `watermark_theme.go` / `watermark_state.go` | `WatermarkProps` +`ZIndex`/`ZIndexSet`；`WatermarkZIndex`；`WatermarkResolved` +`ZIndex`/`MarkBelow`；`WatermarkInstance` ZIndex/MarkBelow | 负值印层沉到内容之下，正/零保持默认上层 |
+
+## 2026-12-10 修订（W4 Tabs：overflow/placement/自定义 bar）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tabs_props.go` / `tabs_render.go` / `tabs_more.go` / `tabs_state.go` / `tabs_theme.go` | `TabsMore`/`TabsIndicator`/`TabsBarExtra`/`TabsBarInfo`；`TabsProps` +More/Indicator/TabBarExtra/TabBarRender/DestroyInactiveTabPane/OnMoreOpenChange；`TabsInstance` placement/barW/bodyW/moreRect/moreHidden/MoreOpen/MoreVisible/MoreHiddenCount/MoreFrac/SetBarExtras/SetCustomBar/SetPopups/SyncMorePopup/SelectKey | top/bottom/left/right 布局、more 折叠菜单、indicator size/align、extras 与 renderTabBar 组合 |

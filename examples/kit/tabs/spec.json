@@ -66,7 +66,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "用于自定义组件内部各语义化结构的 class，支持对象或函数",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-004"
     },
     {
       "name": "defaultActiveKey",
@@ -93,7 +93,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "自定义指示条的长度和对齐方式",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.Indicator"
     },
     {
       "name": "items",
@@ -111,7 +111,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "自定义折叠菜单属性",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.More"
     },
     {
       "name": "removeIcon",
@@ -129,7 +129,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "更多菜单的 `className`, 请使用 `classNames.popup` 替换",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-004"
     },
     {
       "name": "renderTabBar",
@@ -138,7 +138,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "替换 TabBar，用于二次封装标签头",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.TabBarRender"
     },
     {
       "name": "size",
@@ -156,7 +156,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "用于自定义组件内部各语义化结构的行内 style，支持对象或函数",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-004"
     },
     {
       "name": "tabBarExtraContent",
@@ -165,7 +165,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "tab bar 上额外的元素",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.TabBarExtra"
     },
     {
       "name": "tabBarGutter",
@@ -183,7 +183,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "tab bar 的样式对象",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-004"
     },
     {
       "name": "tabPlacement",
@@ -210,7 +210,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "被隐藏时是否销毁 DOM 结构，使用 `destroyOnHidden` 代替",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.DestroyInactiveTabPane"
     },
     {
       "name": "destroyOnHidden",
@@ -264,7 +264,7 @@
       "table": "Tabs",
       "parent": "tabs",
       "desc": "tab 滚动时触发",
-      "kit": "diff:DIFF-003"
+      "kit": "diff:DIFF-004"
     },
     {
       "name": "closeIcon",
@@ -345,7 +345,7 @@
       "table": "TabItemType",
       "parent": "",
       "desc": "下拉菜单配置",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.More"
     }
   ],
   "semanticDom": [
@@ -672,11 +672,11 @@
   ],
   "differences": [
     {
-      "id": "DIFF-003",
-      "item": "overflow 折叠/placement/自定义 bar",
-      "official": "more/placement/renderTabBar/tabBarExtraContent",
-      "kit": "top 水平实现",
-      "why": "溢出折叠+多位置+自定义 bar 独立小件"
+      "id": "DIFF-004",
+      "item": "classNames/styles/tabBarStyle/popupClassName 平台面 + onTabScroll",
+      "official": "CSS class/style 钩子与容器滚动事件",
+      "kit": "无 CSS class（C11 平台）；overflow 以 more 折叠替代滚动容器，onTabScroll 不触发",
+      "why": "C11 平台机制"
     }
   ],
   "benchmark": {
@@ -692,7 +692,7 @@
     "demoCoverage": "basic/card/centered/disabled 全实现",
     "fixtures": "tb#0 基本 / tb#1 卡片 / tb#2 居中 / tb#3 禁用",
     "gaps": [
-      "overflow/placement/自定义 bar(DIFF-003)"
+      "classNames/styles/tabBarStyle/popupClassName + onTabScroll(C11) DIFF-004"
     ],
     "perf": {
       "mount_ms": 0.02,
@@ -705,7 +705,8 @@
       "ui/kit/tabs_props.go",
       "ui/kit/tabs_theme.go",
       "ui/kit/tabs_render.go",
-      "ui/kit/tabs_state.go"
+      "ui/kit/tabs_state.go",
+      "ui/kit/tabs_more.go"
     ],
     "window": "tabs",
     "state": "spec"
@@ -713,7 +714,7 @@
   "notes": {
     "p1": [],
     "skip": [
-      "overflow/placement DIFF-003"
+      "classNames/styles/tabBarStyle/popupClassName C11 平台面"
     ]
   },
   "performance": [
@@ -745,6 +746,10 @@
         "基本",
         "卡片式页签",
         "可编辑卡片",
+        "位置",
+        "溢出折叠",
+        "额外内容",
+        "自定义 bar",
         "功能 API 表"
       ],
       "apiRows": 36,
@@ -1007,6 +1012,160 @@
                 "kind": "fact",
                 "expr": "fact:tb.edit_active",
                 "expect": "new4"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "位置",
+        "cases": [
+          {
+            "name": "TB-p1 纵向位置（left/right）",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#3.placement",
+                "expect": "left"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#3.visible_tabs",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#4.placement",
+                "expect": "right"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#4.visible_tabs",
+                "expect": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "溢出折叠",
+        "cases": [
+          {
+            "name": "TB-o1 more 折叠面",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#5.more_visible",
+                "expect": true
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#5.more_hidden",
+                "expect": 3
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tb#5.visible_tabs",
+                "expect": 5
+              }
+            ]
+          },
+          {
+            "name": "TB-o2 点 more 展开菜单",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tb#5"
+              },
+              {
+                "waitFor": "frames:1"
+              },
+              {
+                "click": {
+                  "anchor": "tb#5",
+                  "frac": [
+                    0.8869047619047619,
+                    0.12637362637362637
+                  ]
+                }
+              },
+              {
+                "waitFor": "frames:2"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#5.more_open",
+                "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "额外内容",
+        "cases": [
+          {
+            "name": "TB-x1 tabBarExtraContent 左右槽",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tb#6"
+              },
+              {
+                "waitFor": "frames:1"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#6.extra",
+                "expect": true
+              },
+              {
+                "kind": "exists",
+                "anchor": "tb#6.extra-left",
+                "min": 1
+              },
+              {
+                "kind": "exists",
+                "anchor": "tb#6.extra-right",
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "自定义 bar",
+        "cases": [
+          {
+            "name": "TB-cb1 renderTabBar 自定义 bar",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "tb#7"
+              },
+              {
+                "waitFor": "frames:1"
+              }
+            ],
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:tb#7.custom_bar",
+                "expect": true
+              },
+              {
+                "kind": "exists",
+                "anchor": "tb#7.bar",
+                "min": 1
               }
             ]
           }

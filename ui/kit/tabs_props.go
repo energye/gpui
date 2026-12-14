@@ -39,6 +39,37 @@ type TabsAnimated struct {
 	TabPaneSet bool
 }
 
+// TabsMore configures the overflow collapse menu（官方 more: MoreProps）.
+// Icon: "" = default EllipsisOutlined; antd icon name or literal text.
+// Trigger: "hover" (default, opens on pointer enter) | "click".
+type TabsMore struct {
+	Icon    string
+	Trigger string
+}
+
+// TabsIndicator configures the ink bar（官方 indicator）.
+type TabsIndicator struct {
+	// Size is the indicator thickness (default 2); 0 = default.
+	Size    float64
+	SizeSet bool
+	// Align: "" | start | center | end（默认整条=start..end）.
+	Align string
+}
+
+// TabsBarExtra is the official tabBarExtraContent left/right slot（Widget 桌面等价）.
+type TabsBarExtra struct {
+	Left  Widget
+	Right Widget
+}
+
+// TabsBarInfo is the typed equivalent of the official renderTabBar props:
+// the custom bar reads the live items/active key and calls OnSelect.
+type TabsBarInfo struct {
+	Items     []TabItem
+	ActiveKey string
+	OnSelect  func(key string)
+}
+
 // TabsProps configures one Tabs (official TabsProps).
 type TabsProps struct {
 	Items            []TabItem
@@ -58,14 +89,28 @@ type TabsProps struct {
 	AddIcon string
 	// RemoveIcon: "" = default CloseOutlined; an antd icon name or literal
 	// text（官方 removeIcon）.
-	RemoveIcon    string
-	OnChange      func(key string)
-	OnTabClick    func(key string)
-	OnEdit        func(key string, action string)
-	Animated      *TabsAnimated
-	Width         float64
-	ContentHeight float64
-	TrackID       string
+	RemoveIcon string
+	OnChange   func(key string)
+	OnTabClick func(key string)
+	OnEdit     func(key string, action string)
+	// More customizes the overflow collapse menu.
+	More *TabsMore
+	// Indicator customizes the ink bar thickness/alignment.
+	Indicator *TabsIndicator
+	// TabBarExtra renders official tabBarExtraContent left/right slots.
+	TabBarExtra *TabsBarExtra
+	// TabBarRender replaces the built-in bar with a typed custom bar
+	// (official renderTabBar 的桌面等价).
+	TabBarRender func(TabsBarInfo) Widget
+	// DestroyInactiveTabPane is the deprecated alias of DestroyOnHidden.
+	DestroyInactiveTabPane bool
+	// OnMoreOpenChange observes the overflow collapse menu open state
+	// (control verb used by windows/facts).
+	OnMoreOpenChange func(open bool)
+	Animated         *TabsAnimated
+	Width            float64
+	ContentHeight    float64
+	TrackID          string
 }
 
 // DefaultTabsProps returns antd 6.5.1 aligned defaults.

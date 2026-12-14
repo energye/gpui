@@ -29,6 +29,10 @@ type TabsResolved struct {
 	InnerGap        float64 // marginXS = 8（tab-remove marginInlineStart）
 	CloseOverhang   float64 // marginXXS = 4（tab-remove marginInlineEnd -4）
 	FontSizeSM      float64 // fontSizeSM = 12（tab-remove 图标字号）
+	VerticalPadV    float64 // paddingXS（verticalItemPadding 纵向）
+	VerticalPadH    float64 // paddingLG（verticalItemPadding 横向）
+	VerticalGap     float64 // margin（verticalItemMargin）
+	MoreW           float64 // nav-more 按钮宽（40）
 	InkBarHeight    float64 // 2
 	NavGap          float64 // horizontalMargin 下距 = margin（16/8）
 	ItemColor       theme.Color
@@ -56,6 +60,10 @@ func ResolveTabs(seed theme.Tokens, p TabsProps) TabsResolved {
 		InnerGap:        seed.MarginXS,
 		CloseOverhang:   seed.MarginXXS,
 		FontSizeSM:      seed.FontSizeSM,
+		VerticalPadV:    seed.PaddingXS,
+		VerticalPadH:    seed.PaddingLG,
+		VerticalGap:     seed.Margin,
+		MoreW:           40,
 		InkBarHeight:    2,
 		NavGap:          seed.Margin,
 		ItemColor:       seed.ColorText,
