@@ -126,7 +126,7 @@
       "table": "API",
       "parent": "",
       "desc": "点击确认的回调",
-      "kit": "PopconfirmProps.OnConfirm"
+      "kit": "Props.OnConfirm/OnConfirmAsync"
     },
     {
       "name": "onPopupClick",
@@ -429,13 +429,6 @@
       "official": "语义 class/style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "异步关闭/promise",
-      "official": "onConfirm 可返回 Promise 并保持 opening/loading",
-      "kit": "内容/Icon Widget 已接；Promise 异步 loading 未建",
-      "why": "异步宿主/Promise 属 web 机制"
     }
   ],
   "benchmark": {
@@ -453,8 +446,7 @@
     "fixtures": "popc#0 基本 / popc#1..12 十二向 / popc#13 自定义 Icon / popc#14 右缘翻转 / popc#15 贴底翻转",
     "gaps": [
       "web 专属(DIFF-002)",
-      "classNames(DIFF-003)",
-      "异步关闭/内容控件(DIFF-005)"
+      "classNames(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.14,

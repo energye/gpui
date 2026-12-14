@@ -5545,3 +5545,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：slider spec validate PASS；api-audit 27 implemented/4 diff/1 absent/red=0；DIFF_BACKLOG 24→23（C11-A 1 / 真实 23→22）。
 - **未做（如实标注）**：classNames/styles 永久 C11 保留。
 - **提交**：本提交（`[文档] Slider getPopupContainer 平台去账`）。
+
+### 真实缺口清障：Popconfirm 异步关闭（2026-12-14）
+
+- **实现**：PopconfirmProps +`OnConfirmAsync func() <-chan struct{}`；OK 点击后通道未关时气泡保持打开、OK 按钮绘制不定圆弧 spinner，ticker 轮询通道关闭后自动关泡；取消/关闭路径清理 pending。
+- **冗余复盘**：异步态复用既有 motion ticker 与气泡 paint，不新增定时器/按钮组件；同步 OnConfirm 路径不变。
+- **根因与修复层**：根因=官方 onConfirm Promise 语义无入口、无 loading/pending 状态；修复在 `ui/kit/popconfirm_props.go` / `popconfirm_render.go`。
+- **方案取舍**：桌面以 `<-chan struct{}` 作为 Promise 等价（关闭=resolve），不支持 reject；loading 用官方色弧而非图标字体。
+- **完美形态四象限**：逻辑 TestPopconfirmAsyncConfirm；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；同步确认/取消不变；动态 ticker 按需启停。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 15 implemented/19 diff/red=0；validate/coverage 绿；officialrect popconfirm 0 红；DIFF_BACKLOG 23→22（C11-A 1 / 真实 22→21）。
+- **未做（如实标注）**：web 专属 DIFF-002、classNames DIFF-003 保留。
+- **提交**：本提交（`[组件] Popconfirm 异步关闭收口`）。

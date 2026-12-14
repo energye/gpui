@@ -41,7 +41,10 @@ type PopconfirmProps struct {
 	Trigger            string
 	Child              Widget
 	OnConfirm          func()
-	OnCancel           func()
+	// OnConfirmAsync is the official promise form: while the channel is open
+	// the OK button shows a loading spinner and the bubble stays open.
+	OnConfirmAsync func() <-chan struct{}
+	OnCancel       func()
 	OnOpenChange       func(bool)
 	TrackID            string
 }

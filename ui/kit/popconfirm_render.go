@@ -16,6 +16,7 @@ package kit
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/energye/gpui/render/text"
 	"github.com/energye/gpui/ui/kit/internal/behavior"
@@ -56,6 +57,10 @@ type PopconfirmInstance struct {
 	// 入场/离场 zoom-big-fast（opacity+scale；motionDurationFast）.
 	motion        popupMotionState
 	onMotionStart func()
+	// async confirm（官方 onConfirm Promise）：通道未关时 OK 按钮 loading。
+	asyncPending <-chan struct{}
+	asyncLoading bool
+	asyncPhase   float64
 }
 
 // BuildPopconfirm constructs one Popconfirm instance（trigger 由 widget 层包裹）.
@@ -280,6 +285,23 @@ func (in *PopconfirmInstance) motionOn() bool {
 }
 
 func (in *PopconfirmInstance) advanceMotion(dt float64) bool {
+	if in.asyncPending != nil {
+		in.asyncPhase += dt * 6
+		select {
+		case <-in.asyncPending:
+			in.asyncPending = nil
+			in.asyncLoading = false
+			if in.face != nil {
+				in.face.MarkNeedsPaint()
+			}
+			in.SetOpen(false)
+			return in.motionRunning()
+		default:
+			if in.face != nil {
+				in.face.MarkNeedsPaint()
+			}
+		}
+	}
 	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
 	if dur <= 0 {
 		dur = 0.1
@@ -297,12 +319,25 @@ func (in *PopconfirmInstance) advanceMotion(dt float64) bool {
 }
 
 func (in *PopconfirmInstance) motionRunning() bool {
-	return in.motion.Running(in.motionOn())
+	return in.motion.Running(in.motionOn()) || in.asyncPending != nil
 }
 
 // onTapAt routes confirm/cancel button clicks (bubble-local coords).
 func (in *PopconfirmInstance) onTapAt(x, y float64) {
 	if rectContains(in.okRect, x, y) {
+		if in.props.OnConfirmAsync != nil {
+			in.asyncPending = in.props.OnConfirmAsync()
+			in.asyncLoading = in.asyncPending != nil
+			if in.asyncPending == nil {
+				in.SetOpen(false)
+			} else if in.onMotionStart != nil {
+				in.onMotionStart()
+			}
+			if in.face != nil {
+				in.face.MarkNeedsPaint()
+			}
+			return
+		}
 		if in.props.OnConfirm != nil {
 			in.props.OnConfirm()
 		}
@@ -313,6 +348,8 @@ func (in *PopconfirmInstance) onTapAt(x, y float64) {
 		if in.props.OnCancel != nil {
 			in.props.OnCancel()
 		}
+		in.asyncPending = nil
+		in.asyncLoading = false
 		in.SetOpen(false)
 	}
 }
@@ -388,6 +425,20 @@ func (in *PopconfirmInstance) paintButton(pc *rendering.PaintContext, rc renderi
 	tw := probe.MeasureWidth(text)
 	lbl := prim.NewLabel(prim.LabelProps{Text: text, Style: prim.TextStyle{FontSize: in.r.FontSize, Color: fg, HasColor: true, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
 	pc.PaintChildAt(lbl, rc.Min.X+(w-tw)/2, rc.Min.Y+(h-in.r.FontSize*in.r.LineHeight)/2)
+}
+
+// paintLoadingButton draws the OK button with an indeterminate arc spinner.
+func (in *PopconfirmInstance) paintLoadingButton(pc *rendering.PaintContext, rc rendering.Rect, fg, bg theme.Color) {
+	w := rc.Max.X - rc.Min.X
+	h := rc.Max.Y - rc.Min.Y
+	if bg.A > 0 {
+		rendering.FillRoundRect(pc, rc.Min.X, rc.Min.Y, w, h, in.r.BtnRadius, bg.R, bg.G, bg.B, bg.A)
+	}
+	cx := rc.Min.X + w/2
+	cy := rc.Min.Y + h/2
+	radius := in.r.FontSize * 0.32
+	start := in.asyncPhase
+	rendering.StrokeArc(pc, cx, cy, radius, start, start+math.Pi*1.5, 2, fg.R, fg.G, fg.B, fg.A)
 }
 
 func rectContains(r rendering.Rect, x, y float64) bool {

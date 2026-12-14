@@ -2453,3 +2453,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `examples/kit/slider/spec.json` | getPopupContainer → absent 平台声明 | 桌面无 DOM 挂载点，autoAdjustOverflow 已接 |
+
+## 2026-12-14 修订（Popconfirm 异步关闭）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/popconfirm_props.go` / `popconfirm_render.go` | PopconfirmProps +OnConfirmAsync；pending 通道轮询/loading 弧/成功后关闭 | 官方 onConfirm promise 语义 |

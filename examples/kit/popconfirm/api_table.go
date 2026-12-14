@@ -26,7 +26,7 @@ func popconfirmAPITable() []doc.APIRow {
 		{Name: "title", Type: "ReactNode | () => ReactNode", Default: "-", Desc: "确认框标题"},
 		{Name: "description", Type: "ReactNode | () => ReactNode", Default: "-", Desc: "确认内容的详细描述"},
 		{Name: "onCancel", Type: "function(e)", Default: "-", Desc: "点击取消的回调"},
-		{Name: "onConfirm", Type: "function(e)", Default: "-", Desc: "点击确认的回调"},
+		{Name: "onConfirm", Type: "function(e)", Default: "-", Desc: "点击确认回调（支持 Promise 异步关闭/loading）"},
 		{Name: "onPopupClick", Type: "function(e)", Default: "-", Desc: "弹出气泡点击事件"},
 		{Name: "align", Type: "object", Default: "-", Desc: "请参考 [dom-align](https://gith"},
 		{Name: "arrow", Type: "boolean | { pointAtCenter: boolean }", Default: "true", Desc: "修改箭头的显示状态以及修改箭头是否指向目标元素中心"},
