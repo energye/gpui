@@ -5611,3 +5611,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 16 implemented/2 diff/1 absent/red=0；validate/coverage 绿；officialrect anchor 0 红；DIFF_BACKLOG 18→17（C11-A 1 / 真实 17→16）。
 - **未做（如实标注）**：classNames/styles C11、getContainer 平台面、嵌套缩进精确值 DIFF-004 保留。
 - **提交**：本提交（`[组件] Anchor replace/target 收口`）。
+
+### 真实缺口清障：Menu 水平 overflow/折叠（2026-12-14）
+
+- **实现**：horizontal 模式在 `props.Width` 不足时把末尾条目收纳为 `…` 子菜单（保留原 MenuItem 顺序），`…` 行走既有 openPopup/PopupHost 浮层；示例新增「水平折叠」窄容器卡。
+- **冗余复盘**：隐藏项复用既有子菜单浮层与 Menu 渲染，不新建下拉列表/布局组件；宽度计算沿用 ItemPadH/Icon/Text 度量。
+- **根因与修复层**：根因=horizontal 布局只累计宽度、无 overflow 收纳；修复在 `ui/kit/menu_render.go`。
+- **方案取舍**：`overflowedIndicator` 自定义文案仍归 DIFF-002 web 面；收纳阈值按可视宽度减去 `...` 行宽，保持至少原顺序尾部进入浮层。
+- **完美形态四象限**：逻辑 TestMenuHorizontalOverflow；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（新增卡合法重播种 Δ=0）；交互浮层可开/选项回调；动态宽度 props 重算。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 20 implemented/25 diff/red=0；validate/coverage 绿；officialrect menu 0 红；DIFF_BACKLOG 17→16（C11-A 1 / 真实 16→15）。
+- **未做（如实标注）**：overflowedIndicator 自定义、classNames/styles、展开动效、href 保留。
+- **提交**：本提交（`[组件] Menu 水平 overflow 收口`）。

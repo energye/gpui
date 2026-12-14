@@ -1052,13 +1052,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "水平 overflow/折叠",
-      "official": "horizontal overflowedIndicator 收纳 + inlineCollapsed 折叠",
-      "kit": "顶部导航按内容原宽平铺（不收纳）；inlineCollapsed 未建",
-      "why": "折叠/收纳交互 P1"
-    },
-    {
       "id": "DIFF-002",
       "item": "web 专属面",
       "official": "popupRender/getPopupContainer/漂浮覆盖容器",
@@ -1086,7 +1079,6 @@
     "demoCoverage": "horizontal/inline/vertical 列窗；horizontal-dark/theme/inline-collapsed/tooltip/custom-popup 依赖主题切换/折叠/跨组件",
     "fixtures": "mn#0 顶部导航（含子菜单浮层）/ mn#1 内嵌菜单（默认展开 sub1、选中 Option 1）/ mn#2 垂直菜单（3 个子菜单浮层）",
     "gaps": [
-      "水平 overflow/折叠(DIFF-001)",
       "web 专属(DIFF-002)",
       "classNames(DIFF-003)"
     ],
@@ -1147,6 +1139,7 @@
         "内嵌菜单",
         "垂直菜单",
         "item 渲染槽",
+        "水平折叠",
         "功能 API 表"
       ],
       "apiRows": 45,
@@ -1667,6 +1660,22 @@
                 "kind": "text",
                 "anchor": "mn#3",
                 "substr": "EXTRA"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "水平折叠",
+        "cases": [
+          {
+            "name": "G-overflow 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "mn#4",
+                "min": 1,
+                "note": "水平折叠 Menu TrackedRect"
               }
             ]
           }

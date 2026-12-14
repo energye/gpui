@@ -10,7 +10,7 @@
 
 // Menu 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // 子菜单浮层（顶部导航/垂直菜单）经 F4 PopupHost 出流；内嵌模式就地展开。
-// 折叠 overflow/web 专属/classNames/动效 为声明差异。
+// 水平 overflow 收纳已接；overflowedIndicator/web 专属/classNames/动效 为声明差异。
 //
 //	go run ./examples/kit/menu [-spec-auto|--audit|-fp baseline|check] [-theme ...]
 
@@ -42,6 +42,7 @@ const (
 	mnInline     = "内嵌菜单"
 	mnVertical   = "垂直菜单"
 	mnItemWidget = "item 渲染槽"
+	mnOverflow   = "水平折叠"
 )
 
 var (
@@ -143,6 +144,21 @@ func mnFixtures() []mnFixture {
 	vert.OnOpenChange = func(keys []string) { mnOpen[vert.TrackID] = strings.Join(keys, ",") }
 	vert.OnClick = func(it kit.MenuItem) { mnClicked = it.Key }
 
+	over := def
+	over.TrackID = "mn#4"
+	over.Mode = kit.MenuModeHorizontal
+	over.Width = 360
+	over.Items = []kit.MenuItem{
+		{Key: "o1", Label: "Navigation One"},
+		{Key: "o2", Label: "Navigation Two"},
+		{Key: "o3", Label: "Navigation Three"},
+		{Key: "o4", Label: "Navigation Four"},
+		{Key: "o5", Label: "Navigation Five"},
+		{Key: "o6", Label: "Navigation Six"},
+	}
+	over.OnSelect = func(keys []string) { mnSel[over.TrackID] = strings.Join(keys, ",") }
+	over.OnClick = func(it kit.MenuItem) { mnClicked = it.Key }
+
 	itemW := def
 	itemW.TrackID = "mn#3"
 	itemW.Width = 260
@@ -157,6 +173,7 @@ func mnFixtures() []mnFixture {
 		{ID: "mn#1", Demo: mnInline, Props: inline},
 		{ID: "mn#2", Demo: mnVertical, Props: vert},
 		{ID: "mn#3", Demo: mnItemWidget, Props: itemW},
+		{ID: "mn#4", Demo: mnOverflow, Props: over},
 	}
 }
 
@@ -236,13 +253,14 @@ func mnPageMeta() doc.Meta {
 			"导航菜单（对齐 antd Menu 6.5.1：顶部导航/内嵌/垂直 + SubMenu/分组/分隔线/选中）",
 			"几何官方读数：纵向/内嵌行高 40、外边距 4、圆角 8、图标 14+间距 10；内嵌缩进 24（标题 24/组标题 8+24×depth/组内条目 24+24×depth）；组标题高 38；顶部导航行高 46、左右内距 16、选中下划线 2px primary",
 			"子菜单浮层（顶部导航下开/垂直右开）：朝向侧 padding 8、内层圆角 8、组标题 38（8/16）、条目高 40/外边距 4/左内距 28/圆角 4；间隙 0",
-			"已实现 item 渲染槽 LabelWidget/ExtraWidget；未实现（声明差异）：折叠 overflowedIndicator、水平 overflow 收纳、classNames/styles、展开动画、href",
+			"已实现 item 渲染槽 LabelWidget/ExtraWidget + 水平 overflow 收纳；未实现（声明差异）：overflowedIndicator 自定义、classNames/styles、展开动画、href",
 		},
 		Demos: []doc.Demo{
 			{Title: mnHorizontal, Note: "官方 horizontal：顶部导航 + 子菜单浮层。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnHorizontal) }},
 			{Title: mnInline, Note: "官方 inline：内嵌子菜单就地展开。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnInline) }},
 			{Title: mnVertical, Note: "官方 vertical：垂直菜单 + 子菜单浮层。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnVertical) }},
 			{Title: mnItemWidget, Note: "官方 item 渲染面：LabelWidget/ExtraWidget 槽（hitTransparent 保留菜单选择）。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnItemWidget) }},
+			{Title: mnOverflow, Note: "官方 horizontal overflow：窄容器末尾收纳为 … 子菜单。", Build: func(ctx kit.BuildContext) kit.Widget { return mnRow(mnOverflow) }},
 		},
 		API: menuAPITable(),
 	}

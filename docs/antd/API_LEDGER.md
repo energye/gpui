@@ -2489,3 +2489,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/anchor_props.go` / `anchor_render.go` | AnchorProps +Replace/Target/OnNavigate；AnchorItem +Target/Replace；getContainer 平台声明 | 官方 replace/target typed 导航语义 |
+
+## 2026-12-14 修订（Menu 水平 overflow）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/menu_render.go` | horizontal 宽度不足时末尾收纳 … 子菜单（隐藏项复用既有 PopupHost 子菜单） | 官方水平 overflow 折叠 |

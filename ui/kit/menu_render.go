@@ -125,15 +125,36 @@ func (in *MenuInstance) layout() {
 	switch {
 	case in.props.Mode == MenuModeHorizontal:
 		x := 0.0
+		var rows []menuRow
 		for _, it := range in.props.Items {
 			if it.Kind == MenuItemKindDivider {
 				x += 8
 				continue
 			}
 			w := r.ItemPadH*2 + iconW(it) + textW(it.Label)
-			in.rows = append(in.rows, menuRow{item: it, kind: it.Kind, x: x, y: 0, w: w, h: r.ItemH, padH: r.ItemPadH, isParent: it.Kind == MenuItemKindSubMenu})
+			rows = append(rows, menuRow{item: it, kind: it.Kind, x: x, y: 0, w: w, h: r.ItemH, padH: r.ItemPadH, isParent: it.Kind == MenuItemKindSubMenu})
 			x += w
 		}
+		// 官方水平 overflow：空间不足时末尾收纳为 ... 子菜单。
+		if in.props.Width > 0 && x > in.props.Width {
+			overflowText := "..."
+			overflowW := r.ItemPadH*2 + textW(overflowText)
+			var hidden []MenuItem
+			total := x
+			for len(rows) > 0 && total+overflowW > in.props.Width {
+				last := rows[len(rows)-1]
+				rows = rows[:len(rows)-1]
+				total -= last.w
+				hidden = append([]MenuItem{last.item}, hidden...)
+			}
+			if len(hidden) > 0 {
+				ov := MenuItem{Kind: MenuItemKindSubMenu, Key: "__menu_overflow__", Label: overflowText, Children: hidden}
+				rows = append(rows, menuRow{item: ov, kind: MenuItemKindSubMenu, x: total, y: 0, w: overflowW, h: r.ItemH, padH: r.ItemPadH, isParent: true})
+				total += overflowW
+			}
+			x = total
+		}
+		in.rows = rows
 		in.w = x
 		if in.props.Width > 0 {
 			in.w = in.props.Width
