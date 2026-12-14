@@ -5446,3 +5446,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit -run TestGridPushPullOffset` PASS；api-audit 17 implemented/0 diff/red=0；validate/coverage 绿；officialrect grid 0 红；DIFF_BACKLOG 33→32（C11-A 1 / 真实 32→31）。
 - **未做（如实标注）**：响应式对象写法 DIFF-002、classNames DIFF-003、gutter 外缘负边距 DIFF-004 保留。
 - **提交**：本提交（`[组件+引擎] Grid push/pull 相对位移`）。
+
+### 真实缺口清障：Watermark onRemove（2026-12-14）
+
+- **实现**：WatermarkProps +`OnRemove func()`；watermarkState Dispose 单次触发（removed 去重），对应官方 onRemove 生命周期（桌面等价=组件卸载；MutationObserver 归平台机制声明）。
+- **冗余复盘**：生命周期挂在既有 State.Dispose，不新建观察器/定时器；与其它组件卸载清理同通道。
+- **根因与修复层**：根因=公开 onRemove 无消费链、DIFF 混入平台 MutationObserver；修复在 `ui/kit/watermark_props.go` / `watermark_state.go`。
+- **方案取舍**：桌面无 DOM 篡改观察，onRemove 定义为卸载回调；MutationObserver 明示平台不做。
+- **完美形态四象限**：逻辑 TestWatermarkOnRemoveLifecycle（重复 Dispose 仅一次）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互/绘制无变化；动态不变。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestWatermarkOnRemoveLifecycle` PASS；api-audit 18 implemented/1 diff/red=0；validate/coverage 绿；officialrect watermark 0 红；DIFF_BACKLOG 32→31（C11-A 1 / 真实 31→30）。
+- **未做（如实标注）**：MutationObserver 平台机制、portal/inherit DIFF-001、外源 URL DIFF-004 保留。
+- **提交**：本提交（`[组件] Watermark onRemove 收口`）。

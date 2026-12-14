@@ -79,7 +79,10 @@ type WatermarkProps struct {
 	// ChildW/ChildH 容器显式尺寸（官方 div 包裹自动撑满；桌面显式尺寸
 	// 类型化等价，同 Card W/H；0 → 400/200）.
 	ChildW, ChildH float64
-	TrackID        string
+	// OnRemove fires once when the watermark is removed from the tree
+	// （官方 onRemove 生命周期；桌面等价=组件卸载）.
+	OnRemove func()
+	TrackID  string
 }
 
 // DefaultWatermarkProps returns antd 6.5.1 aligned defaults.

@@ -22,12 +22,24 @@ func (w watermarkWidget) CreateState() State { return &watermarkState{props: w.p
 
 type watermarkState struct {
 	StateBase
-	props WatermarkProps
+	props   WatermarkProps
+	removed bool
 }
 
 func (s *watermarkState) DidUpdateWidget(old, next Widget) {
 	if w, ok := next.(watermarkWidget); ok {
 		s.props = w.props
+	}
+}
+
+// Dispose fires the official onRemove lifecycle once on unmount.
+func (s *watermarkState) Dispose() {
+	if s.removed {
+		return
+	}
+	s.removed = true
+	if s.props.OnRemove != nil {
+		s.props.OnRemove()
 	}
 }
 

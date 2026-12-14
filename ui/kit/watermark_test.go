@@ -181,3 +181,13 @@ func TestComputeWatermarkTile_OfficialImageDemo(t *testing.T) {
 		t.Fatalf("image demo tile height = %v, want 176", tile.TileH)
 	}
 }
+
+func TestWatermarkOnRemoveLifecycle(t *testing.T) {
+	n := 0
+	st := &watermarkState{props: WatermarkProps{OnRemove: func() { n++ }}}
+	st.Dispose()
+	st.Dispose()
+	if n != 1 {
+		t.Fatalf("onRemove = %d want 1", n)
+	}
+}

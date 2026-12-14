@@ -120,7 +120,7 @@
       "table": "Watermark",
       "parent": "watermark",
       "desc": "水印因 DOM 变更被移除时触发的回调",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.OnRemove"
     },
     {
       "name": "font",
@@ -369,10 +369,10 @@
     },
     {
       "id": "DIFF-002",
-      "item": "onRemove / MutationObserver",
-      "official": "DOM 变更观察：印元素被移除时回调",
-      "kit": "C11：桌面无 DOM 变更观察等价物（印层随组件树存亡）",
-      "why": "C11"
+      "item": "MutationObserver（web DOM 变更观察，平台机制）",
+      "official": "监听水印节点被移除",
+      "kit": "平台声明；onRemove 生命周期已接（组件卸载）",
+      "why": "平台机制"
     },
     {
       "id": "DIFF-004",
@@ -397,7 +397,7 @@
     "performance": "mount 0.011ms / batch100 1.10ms / 稳态 0 帧（静态窗）/ 失效重绘=组件重建（无 ticker）",
     "gaps": [
       "portal/inherit 传导 DIFF-001",
-      "onRemove DIFF-002",
+      "MutationObserver 平台机制",
       "外源 URL DIFF-004"
     ]
   },

@@ -2409,3 +2409,9 @@
 | --- | --- | --- | --- |
 | rendering | `ui/rendering/transform.go` | RenderTransform +DX/DY/SetTranslation（paint/record/hit 同步） | 纯平移渲染能力 |
 | kit | `ui/kit/grid_widget.go` | Col push/pull → gridPushPullDX 平移包裹，不占布局 | 官方 push/pull 相对位移 |
+
+## 2026-12-14 修订（Watermark onRemove）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/watermark_props.go` / `watermark_state.go` | WatermarkProps +OnRemove；Dispose 单次生命周期回调 | 官方 onRemove（MutationObserver 归平台） |
