@@ -332,6 +332,9 @@ func (s *tableState) toggleSort(l tableLeaf) {
 	p := s.props
 	dirs := l.col.SortDirections
 	if len(dirs) == 0 {
+		dirs = p.SortDirections
+	}
+	if len(dirs) == 0 {
 		dirs = []string{"ascend", "descend"}
 	}
 	cur := ""
@@ -1042,3 +1045,77 @@ func (c *TableController) SetFilter(key string, values []string) {
 
 // ThemeColor alias unused guard.
 var _ = theme.RGBA
+
+// ScrollTop reports the body viewport vertical offset.
+func (c *TableController) ScrollTop() float64 {
+	if c == nil || c.state == nil || c.state.bodyVP == nil {
+		return 0
+	}
+	return c.state.bodyVP.ScrollOffset().Y
+}
+
+// ScrollLeft reports the body viewport horizontal offset.
+func (c *TableController) ScrollLeft() float64 {
+	if c == nil || c.state == nil || c.state.bodyVP == nil {
+		return 0
+	}
+	return c.state.bodyVP.ScrollOffset().X
+}
+
+// ScrollTo scrolls the body to a row/top offset（官方 TableRef scrollTo）.
+func (c *TableController) ScrollTo(cfg TableScrollTo) {
+	if c == nil || c.state == nil || c.state.bodyVP == nil {
+		return
+	}
+	st := c.state
+	rowH := st.res.RowExtent
+	y := st.bodyVP.ScrollOffset().Y
+	if cfg.TopSet {
+		y = cfg.Top
+	} else if cfg.Key != "" || cfg.IndexSet {
+		idx := cfg.Index
+		if cfg.Key != "" {
+			for i, row := range st.model.rows {
+				if row.Key == cfg.Key {
+					idx = i
+					break
+				}
+			}
+		}
+		if idx < 0 {
+			return
+		}
+		y = float64(idx) * rowH
+		if cfg.OffsetSet {
+			y += cfg.Offset
+		}
+		if vh := st.bodyVP.Size().Height; vh > 0 {
+			switch cfg.Align {
+			case "center":
+				y -= (vh - rowH) / 2
+			case "end":
+				y -= vh - rowH
+			}
+		}
+	}
+	if y < 0 {
+		y = 0
+	}
+	maxY := st.model.bodyExtent - st.bodyVP.Size().Height
+	if maxY < 0 {
+		maxY = 0
+	}
+	if y > maxY {
+		y = maxY
+	}
+	x := st.bodyVP.ScrollOffset().X
+	st.bodyVP.SetScrollOffset(x, y)
+	if st.headerVP != nil {
+		st.headerVP.SetScrollOffset(x, 0)
+	}
+	st.requestWake()
+}
+
+// NativeElement is the typed table element handle（官方 nativeElement 的桌面
+// 等价：引用即控制器本身）.
+func (c *TableController) NativeElement() *TableController { return c }

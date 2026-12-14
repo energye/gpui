@@ -181,3 +181,25 @@ func TestConfigProviderAutoInsertSpace(t *testing.T) {
 		t.Fatalf("autoInsertSpace width on=%v off=%v want on>off", on.Width, off.Width)
 	}
 }
+
+func TestTableControllerScrollTo(t *testing.T) {
+	ctl := &TableController{}
+	p := DefaultTableProps()
+	p.Controller = ctl
+	p.Scroll = TableScroll{Y: 120, Virtual: true}
+	p.Rows = make([]map[string]any, 30)
+	for i := range p.Rows {
+		p.Rows[i] = map[string]any{"name": "row"}
+	}
+	p.RowKey = func(row map[string]any) string { return "k" }
+	p.Columns = []TableColumn{{Key: "name", Title: "Name", DataIndex: "name", Width: 100}}
+	tree := newElementTree(DefaultScopeCtx(), SizedBox(400, 0, Table(p)))
+	defer tree.Unmount()
+	if ro := tree.RenderObject(); ro != nil {
+		ro.Layout(rendering.Constraints{MinWidth: 0, MaxWidth: 400, MinHeight: 0, MaxHeight: 300})
+	}
+	ctl.ScrollTo(TableScrollTo{TopSet: true, Top: 50})
+	if got := ctl.ScrollTop(); got != 50 {
+		t.Fatalf("scroll top = %v want 50", got)
+	}
+}

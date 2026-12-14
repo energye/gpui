@@ -254,11 +254,61 @@ type TableProps struct {
 	OnRowDrag func(from, to int)
 	// OnColumnDrag 列拖拽落位（官方 dragColumnSorting；from→to 叶子列索引）.
 	OnColumnDrag func(from, to int)
+	// ColumnDefaults fills common column fields（官方 column 默认列配置）.
+	ColumnDefaults *TableColumnDefaults
+	// Locale overrides table copy（官方 locale）.
+	Locale *TableLocale
+	// SortDirections is the table-level default sort cycle（官方 sortDirections）.
+	SortDirections []string
+	// OnScroll reports the body viewport scroll offset（官方 onScroll）.
+	OnScroll func(x, y float64)
+	// ScrollToFirstRowOnChange scrolls body to top on page/sort/filter change.
+	ScrollToFirstRowOnChange bool
 	// Controller 外部表格实例（facts/方法调用；可选）.
 	Controller *TableController
 	// Width 表格宽度（自动高度布局与栅格宽度基准；默认 900）.
 	Width   float64
 	TrackID string
+}
+
+// TableColumnDefaults mirrors the official Table `column` partial config.
+type TableColumnDefaults struct {
+	Align               string
+	Ellipsis            bool
+	Width               float64
+	MinWidth            float64
+	Fixed               string
+	SortDirections      []string
+	ShowSorterTooltip   *bool
+	SorterTooltipTarget string
+	FilterMultiple      *bool
+	FilterMode          string
+	FilterSearch        bool
+	FilterOnClose       *bool
+}
+
+// TableLocale is the typed official Table locale object.
+type TableLocale struct {
+	EmptyText               string
+	FilterConfirm           string
+	FilterReset             string
+	FilterSearchPlaceholder string
+	FilterEmptyText         string
+	TriggerAsc              string
+	TriggerDesc             string
+	CancelSort              string
+}
+
+// TableScrollTo is the typed official TableRef scrollTo config.
+type TableScrollTo struct {
+	Index     int
+	IndexSet  bool
+	Key       string
+	Top       float64
+	TopSet    bool
+	Offset    float64
+	OffsetSet bool
+	Align     string // start | center | end | nearest
 }
 
 // TableRowHandlers carries per-row事件（官方 onRow）.
@@ -296,6 +346,8 @@ type TableFilterState struct {
 	Search bool
 	// SearchFunc 自定义搜索匹配（官方 filterSearch function 等价）.
 	SearchFunc func(input string, filter TableFilter) bool
+	// Locale carries the Table locale override for menu copy.
+	Locale *TableLocale
 	// OnClose 关闭时应用当前勾选（官方 filterOnClose，默认 true）.
 	OnClose bool
 	// SetCloseCommit lets the default menu install its commit-on-close hook
@@ -332,4 +384,86 @@ func tableFilterOnClose(col TableColumn) bool {
 		return *col.FilterOnClose
 	}
 	return true
+}
+
+// tableApplyColumnDefaults fills unset common fields（官方 column 默认配置）.
+func tableApplyColumnDefaults(cols []TableColumn, d *TableColumnDefaults) []TableColumn {
+	if d == nil {
+		return cols
+	}
+	out := make([]TableColumn, len(cols))
+	copy(out, cols)
+	for i := range out {
+		c := &out[i]
+		if c.Align == "" {
+			c.Align = d.Align
+		}
+		if !c.Ellipsis {
+			c.Ellipsis = d.Ellipsis
+		}
+		if c.Width == 0 {
+			c.Width = d.Width
+		}
+		if c.MinWidth == 0 {
+			c.MinWidth = d.MinWidth
+		}
+		if c.Fixed == "" {
+			c.Fixed = d.Fixed
+		}
+		if len(c.SortDirections) == 0 {
+			c.SortDirections = append([]string{}, d.SortDirections...)
+		}
+		if c.ShowSorterTooltip == nil {
+			c.ShowSorterTooltip = d.ShowSorterTooltip
+		}
+		if c.SorterTooltipTarget == "" {
+			c.SorterTooltipTarget = d.SorterTooltipTarget
+		}
+		if c.FilterMultiple == nil {
+			c.FilterMultiple = d.FilterMultiple
+		}
+		if c.FilterMode == "" {
+			c.FilterMode = d.FilterMode
+		}
+		if !c.FilterSearch {
+			c.FilterSearch = d.FilterSearch
+		}
+		if c.FilterOnClose == nil {
+			c.FilterOnClose = d.FilterOnClose
+		}
+		if len(c.Children) > 0 {
+			c.Children = tableApplyColumnDefaults(c.Children, d)
+		}
+	}
+	return out
+}
+
+// TableLocaleText resolves one typed locale override, falling back to the
+// scope locale table.
+func TableLocaleText(scopeLocale string, loc *TableLocale, key string) string {
+	if loc != nil {
+		var v string
+		switch key {
+		case "Table.emptyText":
+			v = loc.EmptyText
+		case "Table.filterConfirm":
+			v = loc.FilterConfirm
+		case "Table.filterReset":
+			v = loc.FilterReset
+		case "Table.filterSearchPlaceholder":
+			v = loc.FilterSearchPlaceholder
+		case "Table.filterEmptyText":
+			v = loc.FilterEmptyText
+		case "Table.triggerAsc":
+			v = loc.TriggerAsc
+		case "Table.triggerDesc":
+			v = loc.TriggerDesc
+		case "Table.cancelSort":
+			v = loc.CancelSort
+		}
+		if v != "" {
+			return v
+		}
+	}
+	return LocaleText(scopeLocale, key)
 }

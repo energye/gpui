@@ -81,16 +81,16 @@ func TestTableSorterTooltip(t *testing.T) {
 
 func TestTableSorterTooltipText(t *testing.T) {
 	col := TableColumn{}
-	if got := tableSorterTooltipText("en-US", col, ""); got != "Click to sort ascending" {
+	if got := tableSorterTooltipText("en-US", nil, col, nil, ""); got != "Click to sort ascending" {
 		t.Fatalf("initial tooltip = %q", got)
 	}
-	if got := tableSorterTooltipText("en-US", col, "ascend"); got != "Click to sort descending" {
+	if got := tableSorterTooltipText("en-US", nil, col, nil, "ascend"); got != "Click to sort descending" {
 		t.Fatalf("asc tooltip = %q", got)
 	}
-	if got := tableSorterTooltipText("en-US", col, "descend"); got != "Click to cancel sorting" {
+	if got := tableSorterTooltipText("en-US", nil, col, nil, "descend"); got != "Click to cancel sorting" {
 		t.Fatalf("desc tooltip = %q", got)
 	}
-	if got := tableSorterTooltipText("zh-CN", col, ""); got != "点击升序" {
+	if got := tableSorterTooltipText("zh-CN", nil, col, nil, ""); got != "点击升序" {
 		t.Fatalf("zh tooltip = %q", got)
 	}
 }

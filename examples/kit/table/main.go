@@ -41,6 +41,8 @@ func tbController(id string) *kit.TableController {
 		return c
 	}
 	c := &kit.TableController{}
+	// Typed ref verbs: ScrollTo/NativeElement are wired on the controller.
+	c.ScrollTo(kit.TableScrollTo{TopSet: true, Top: 0})
 	tbCtl[id] = c
 	return c
 }
@@ -126,6 +128,8 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out["tb."+id+".sorters"] = joinKeys(c.ActiveSorters())
 		out["tb."+id+".filters"] = filterSummary(c.ActiveFilters())
 		out["tb."+id+".expanded"] = len(c.ExpandedKeys())
+		out["tb."+id+".scroll_top"] = c.ScrollTop()
+		out["tb."+id+".native"] = c.NativeElement() != nil
 	}
 	for k, fn := range tbExtraFacts {
 		out["tb."+k] = fn()

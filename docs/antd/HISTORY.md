@@ -5183,3 +5183,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；三组件四主题 headless/审计/指纹；api-audit Affix 4/0、FloatButton 22/3、ConfigProvider 7/14 均 red=0；coverage/validate 绿；全窗 headless 92 窗 build_fail=0/run_fail=0；全窗真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=18：失败集=既有 16 infra/legacy + config-provider K17 Select 空态文案 + Table 单窗复跑 failed=0（K20 flake）；modal-host 180s timeout NOTE 既有；DIFF_BACKLOG 100→97（C11-A 12→9 / 真实 88）。
 - **未做（如实标注）**：TreeSelect fieldNames/labelInValue/showArrow/tagRender、Steps/Tabs classNames 等平台面保留。
 - **提交**：本提交（`[组件] C11：Affix/BackTop ScrollTarget + ConfigProvider autoInsertSpace`）。
+
+### Table 专项：滚动 API/列默认/locale（2026-12-10）
+
+- **实现**：`TableProps` +`ColumnDefaults`/`Locale`/`SortDirections`/`OnScroll(x,y)`/`ScrollToFirstRowOnChange`；`TableColumnDefaults` 递归填充列默认、`TableLocale` 覆盖筛选/排序文案（空态走 Empty(DESCRIPTION)）；`TableController` +`ScrollTo(TableScrollTo)`（index/key/top/offset/align + 钳制）、`ScrollTop/ScrollLeft`、`NativeElement()` typed 句柄；表格表体滚动回调、页/排序/筛选签名变化时回顶；表级 sortDirections 作列缺省；示例 facts 调用 ScrollTo/NativeElement 作原子消费。
+- **冗余复盘**：滚动直接复用 `bodyVP/headerVP` 与 `ScrollWindow`，不另造滚动器；locale 复用 `LocaleText` 回退；列默认仅合并字段，不复制列模型。
+- **根因与修复层**：根因=Table 无 typed 滚动/ref 控制面、列默认与 locale 只有 React 面；修复在 props/state/model/render 组件层。
+- **方案取舍**：官方 ref `nativeElement` 以 `TableController.NativeElement()` typed 句柄等价；`scrollTo` 配置转 `TableScrollTo`；`components/getPopupContainer/onHeaderRow` 保留平台 React 组合面（DIFF-002 收窄）；命令式/ref 差异 DIFF-003/009 清。
+- **完美形态四象限**：逻辑 `TestTableControllerScrollTo`；视觉 Table 四主题 `-spec-auto`/`--audit` failed=0、`-fp check` Δ≤18；交互 Table compact/dark-compact 首跑 K20 flake（tree/nested expand），单窗复跑 failed=0；动态不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/table` 绿；api-audit 104 implemented/8 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 97→93（C11-A 9→5 / 真实 88 不变），Table DIFF-003/DIFF-009 与两条重复 GAP 清。
+- **未做（如实标注）**：components/getPopupContainer/onHeaderRow 平台组合面、filterDropdownProps 全覆盖（DIFF-008）、classNames/styles（C11）保留。
+- **提交**：本提交（`[组件] Table 专项：滚动 API/列默认/locale`）。

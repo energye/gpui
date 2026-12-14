@@ -2280,3 +2280,9 @@
 | kit | `ui/kit/affix_props.go` / `affix_state.go` | `AffixProps.Target` | 接入 scroll target 订阅/读数 |
 | kit | `ui/kit/float_button_props.go` / `float_button_group.go` | `FloatButtonBackTopProps.Target` | 接入显隐/回顶目标 |
 | kit | `ui/kit/config_provider_props.go` / `config_provider.go` / `internal/scope/ctx.go` / `button_render.go` | `ConfigProviderProps.AutoInsertSpaceInButton`；Ctx 字段 + Aspect | Button 全局相邻 CJK 空格 |
+
+## 2026-12-10 修订（Table 滚动 API/列默认/locale）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/table_props.go` / `table_state.go` / `table_render.go` / `table_model.go` | `TableColumnDefaults`/`TableLocale`/`TableScrollTo`；TableProps +ColumnDefaults/Locale/SortDirections/OnScroll/ScrollToFirstRowOnChange；TableController ScrollTo/ScrollTop/ScrollLeft/NativeElement | typed 滚动/ref 面、列默认、locale 覆盖 |

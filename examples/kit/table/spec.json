@@ -94,7 +94,7 @@
       "table": "Table",
       "parent": "table",
       "desc": "统一列配置，仅在单列未声明同名属性时生效",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.ColumnDefaults"
     },
     {
       "name": "columns",
@@ -166,7 +166,7 @@
       "table": "Table",
       "parent": "table",
       "desc": "默认文案设置，目前包括排序、过滤、空数据文案",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Locale"
     },
     {
       "name": "pagination",
@@ -258,7 +258,7 @@
       "table": "Table",
       "parent": "table",
       "desc": "支持的排序方式，取值为 `ascend` `descend`",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.SortDirections"
     },
     {
       "name": "sticky",
@@ -351,7 +351,7 @@
       "table": "Table",
       "parent": "table",
       "desc": "表单内容滚动时触发（虚拟滚动下只有垂直滚动会触发事件）",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.OnScroll"
     },
     {
       "name": "nativeElement",
@@ -360,7 +360,7 @@
       "table": "Table ref",
       "parent": "table ref",
       "desc": "最外层 div 元素",
-      "kit": "diff:DIFF-009"
+      "kit": "Func.NativeElement"
     },
     {
       "name": "scrollTo",
@@ -369,7 +369,7 @@
       "table": "Table ref",
       "parent": "table ref",
       "desc": "滚动到目标位置（设置 `key` 时为 Record 对应的 `rowKey`）。当指定 `offset` 时，表格会滚动至目标行顶部对齐并应用指定的偏移量。`offset` 对 `top` 无效。可选 `align` 参数控制对齐方式：`start` 顶部对齐、`center` 中间对齐、`end` 底部对齐、`nearest` 智能对齐（默认）。虚拟滚动模式下不支持 `center` 对齐",
-      "kit": "diff:DIFF-009"
+      "kit": "Func.ScrollTo"
     },
     {
       "name": "align",
@@ -612,7 +612,7 @@
       "table": "Column",
       "parent": "column",
       "desc": "支持的排序方式，覆盖 `Table` 中 `sortDirections`， 取值为 `ascend` `descend`",
-      "kit": "TableColumn.SortDirections"
+      "kit": "Props.SortDirections"
     },
     {
       "name": "sorter",
@@ -1061,7 +1061,7 @@
       "table": "scroll",
       "parent": "scroll",
       "desc": "当分页、排序、筛选变化后是否滚动到表格顶部",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.ScrollToFirstRowOnChange"
     },
     {
       "name": "x",
@@ -4546,16 +4546,9 @@
     },
     {
       "id": "DIFF-002",
-      "item": "React 组合面（columnDefaults/components/onHeaderRow/getPopupContainer/locale/column）",
+      "item": "React 组合面（components/getPopupContainer/onHeaderRow）",
       "official": "React 组件与容器定制",
-      "kit": "桌面类型化列/行 API 替代",
-      "why": "平台语义"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "命令式/滚动联动 API（TableRef nativeElement/scrollTo/onScroll/scrollToFirstRowOnChange/Table sortDirections）",
-      "official": "原生节点与滚动事件",
-      "kit": "组件内部滚动视口 + ScrollSticky 覆盖固定头/列",
+      "kit": "columnDefaults/locale 已接 typed 面；components React 组件替换/getPopupContainer/onHeaderRow 平台组合面保留",
       "why": "平台语义"
     },
     {
@@ -4564,13 +4557,6 @@
       "official": "树形/搜索筛选与提示",
       "kit": "filterMode/filterSearch/filterOnClose/showSorterTooltip 已实现（组件默认 tree/search/onClose + sorter icon tooltip）；filterDropdownProps 全覆盖与 full-header 命中面近似挂账",
       "why": "DropDownProps 全面覆盖 + 桌面 hover 区无 pointer-events:none"
-    },
-    {
-      "id": "DIFF-009",
-      "item": "Table ref（nativeElement/scrollTo）",
-      "official": "原生节点句柄",
-      "kit": "无 DOM 对应物",
-      "why": "平台语义"
     }
   ],
   "benchmark": {
@@ -4588,9 +4574,7 @@
     "performance": "mount 43.26ms（46 表整窗）/ batch100 22ms（0.22ms/实例）/ 稳态 0 帧（静态窗）/ 虚拟列表挂载 8 行（500 行数据）",
     "gaps": [
       "语义样式 C11",
-      "component-token F6",
-      "React 组合面",
-      "表 ref"
+      "component-token F6"
     ]
   },
   "case": {

@@ -11,6 +11,10 @@
 package kit
 
 import (
+	"fmt"
+	"sort"
+	"strings"
+
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/rendering"
 )
@@ -50,9 +54,11 @@ type tableState struct {
 	ctrl    TableController
 	mounted bool
 
-	bodyVP   *rendering.RenderViewport
-	headerVP *rendering.RenderViewport
-	window   *ScrollWindow
+	bodyVP    *rendering.RenderViewport
+	headerVP  *rendering.RenderViewport
+	window    *ScrollWindow
+	res       TableResolved
+	scrollSig string
 }
 
 func (s *tableState) DidUpdateWidget(old, next Widget) {
@@ -69,12 +75,42 @@ func (s *tableState) Build(ctx BuildContext) Widget {
 		s.mounted = true
 	}
 	s.ctrl.state = s
+	s.props.Columns = tableApplyColumnDefaults(s.props.Columns, s.props.ColumnDefaults)
 	if s.props.Controller != nil {
 		s.props.Controller.state = s
 	}
 	r := ResolveTable(ctx.Theme(), s.props)
+	s.res = r
 	s.buildModel(ctx.ScopeCtx(), r)
+	sig := s.scrollChangeSignature()
+	if s.props.ScrollToFirstRowOnChange && s.scrollSig != "" && sig != s.scrollSig && s.bodyVP != nil {
+		s.bodyVP.SetScrollOffset(s.bodyVP.ScrollOffset().X, 0)
+		s.requestWake()
+	}
+	s.scrollSig = sig
 	return s.buildTable(ctx, r)
+}
+
+func (s *tableState) scrollChangeSignature() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "p=%d", s.currentPage())
+	for _, v := range s.ctrl.ActiveSorters() {
+		b.WriteString("|s:")
+		b.WriteString(v)
+	}
+	f := s.ctrl.ActiveFilters()
+	keys := make([]string, 0, len(f))
+	for k := range f {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		b.WriteString("|f:")
+		b.WriteString(k)
+		b.WriteString("=")
+		b.WriteString(strings.Join(f[k], ","))
+	}
+	return b.String()
 }
 
 func (s *tableState) requestWake() {

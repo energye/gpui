@@ -308,7 +308,7 @@ func (s *tableState) headerCell(ctx BuildContext, r TableResolved, l tableLeaf, 
 				// Tooltip attaches to the sorter icon area: our hover region
 				// wins the tap arena, so wrapping the whole header would eat
 				// the sort click (desktop hit-testing has no pointer-events:none).
-				si = Tooltip(TooltipProps{Title: tableSorterTooltipText(ctx.Locale(), l.col, sortActive),
+				si = Tooltip(TooltipProps{Title: tableSorterTooltipText(ctx.Locale(), s.props.Locale, l.col, s.props.SortDirections, sortActive),
 					Placement: TooltipTop, Child: si, TrackID: p.TrackID + "-sort-tip-" + l.key})
 			}
 			icons = append(icons, si)
@@ -433,7 +433,11 @@ func (s *tableState) bodySection(ctx BuildContext, r TableResolved, width float6
 	if len(s.model.rows) == 0 && !p.Loading {
 		empty := p.EmptyWidget
 		if empty == nil {
-			empty = Empty(DefaultEmptyProps())
+			if p.Locale != nil && p.Locale.EmptyText != "" {
+				empty = Empty(EmptyProps{Description: p.Locale.EmptyText, DescriptionSet: true})
+			} else {
+				empty = Empty(DefaultEmptyProps())
+			}
 		}
 		return SizedBox(width, bodyH, Center(empty))
 	}
@@ -445,6 +449,9 @@ func (s *tableState) bodySection(ctx BuildContext, r TableResolved, width float6
 		}
 		if s.window != nil {
 			s.window.SetOffset(y)
+		}
+		if s.props.OnScroll != nil {
+			s.props.OnScroll(x, y)
 		}
 	}, func(v *rendering.RenderViewport) { s.bodyVP = v })
 	return SizedBox(width, bodyH, vp)
@@ -837,6 +844,7 @@ func (s *tableState) filterOverlay(ctx BuildContext, r TableResolved, width, tit
 		Mode:       mode,
 		Search:     col.FilterSearch,
 		SearchFunc: col.FilterSearchFunc,
+		Locale:     s.props.Locale,
 		OnClose:    onClose,
 		SetValues: func(vals []string) {
 			s.setFilterValues(leaf.key, vals)
@@ -901,7 +909,7 @@ func (s *tableFilterMenuState) Build(ctx BuildContext) Widget {
 	var menu []Widget
 	if s.st.Search {
 		menu = append(menu, Input(InputProps{
-			Value: s.query, ValueSet: true, Placeholder: LocaleText(ctx.Locale(), "Table.filterSearchPlaceholder"),
+			Value: s.query, ValueSet: true, Placeholder: TableLocaleText(ctx.Locale(), s.st.Locale, "Table.filterSearchPlaceholder"),
 			Width: 190,
 			OnChange: func(v string) {
 				s.query = v
@@ -920,12 +928,12 @@ func (s *tableFilterMenuState) Build(ctx BuildContext) Widget {
 			menu = append(menu, s.filterCheckbox(f, 0))
 		}
 	}
-	ok := tbAnchor(s.st.TrackID, "#fok-"+s.st.Column.Key, Button(ButtonProps{Title: LocaleText(ctx.Locale(), "Table.filterConfirm"), Color: ButtonColorPrimary, Variant: ButtonVariantSolid, Size: ButtonSizeSmall,
+	ok := tbAnchor(s.st.TrackID, "#fok-"+s.st.Column.Key, Button(ButtonProps{Title: TableLocaleText(ctx.Locale(), s.st.Locale, "Table.filterConfirm"), Color: ButtonColorPrimary, Variant: ButtonVariantSolid, Size: ButtonSizeSmall,
 		OnTap: func() {
 			s.st.SetValues(s.checkedValues())
 			s.st.Confirm()
 		}}))
-	reset := Button(ButtonProps{Title: LocaleText(ctx.Locale(), "Table.filterReset"), Color: ButtonColorDefault, Variant: ButtonVariantOutlined, Size: ButtonSizeSmall,
+	reset := Button(ButtonProps{Title: TableLocaleText(ctx.Locale(), s.st.Locale, "Table.filterReset"), Color: ButtonColorDefault, Variant: ButtonVariantOutlined, Size: ButtonSizeSmall,
 		OnTap: func() {
 			s.values = map[string]bool{}
 			s.query = ""
@@ -1132,8 +1140,11 @@ func tableSorterTooltip(p TableProps, col TableColumn) (show bool, target string
 
 // tableSorterTooltipText returns the next-action copy（官方 triggerAsc/
 // triggerDesc/cancelSort locale）.
-func tableSorterTooltipText(locale string, col TableColumn, current string) string {
+func tableSorterTooltipText(locale string, loc *TableLocale, col TableColumn, tableDirs []string, current string) string {
 	dirs := col.SortDirections
+	if len(dirs) == 0 {
+		dirs = tableDirs
+	}
 	if len(dirs) == 0 {
 		dirs = []string{"ascend", "descend"}
 	}
@@ -1155,9 +1166,9 @@ func tableSorterTooltipText(locale string, col TableColumn, current string) stri
 	}
 	switch next {
 	case "ascend":
-		return LocaleText(locale, "Table.triggerAsc")
+		return TableLocaleText(locale, loc, "Table.triggerAsc")
 	case "descend":
-		return LocaleText(locale, "Table.triggerDesc")
+		return TableLocaleText(locale, loc, "Table.triggerDesc")
 	}
-	return LocaleText(locale, "Table.cancelSort")
+	return TableLocaleText(locale, loc, "Table.cancelSort")
 }
