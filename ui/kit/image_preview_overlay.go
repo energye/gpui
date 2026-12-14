@@ -64,6 +64,7 @@ type imagePreviewOverlayBuilder struct{ props ImagePreviewOverlayProps }
 func (b imagePreviewOverlayBuilder) Build(ctx BuildContext) Widget {
 	p := b.props
 	seed := ctx.Theme()
+	rtl := ctx.Dir() == ScopeDirRTL
 	maskCol := seed.ColorBgMask
 	if p.MaskSet && !p.Mask {
 		maskCol = theme.Color{}
@@ -137,14 +138,22 @@ func (b imagePreviewOverlayBuilder) Build(ctx BuildContext) Widget {
 	kids := []Widget{
 		mask,
 		Positioned(p.Width/2-imgW/2+p.OffsetX, p.Height/2-imgH/2+p.OffsetY, img),
-		Positioned(p.Width-190, 16, tool),
+		Positioned(imagePreviewToolX(rtl, p.Width), 16, tool),
 	}
 	if len(p.Images) > 1 {
 		if current > 0 {
-			kids = append(kids, Positioned(16, p.Height/2-16, previewToolBtn(seed, "left", func() { p.OnStep(-1) })))
+			icon := "left"
+			if rtl {
+				icon = "right"
+			}
+			kids = append(kids, Positioned(imagePreviewNavX(rtl, true, p.Width), p.Height/2-16, previewToolBtn(seed, icon, func() { p.OnStep(-1) })))
 		}
 		if current < len(p.Images)-1 {
-			kids = append(kids, Positioned(p.Width-48, p.Height/2-16, previewToolBtn(seed, "right", func() { p.OnStep(1) })))
+			icon := "right"
+			if rtl {
+				icon = "left"
+			}
+			kids = append(kids, Positioned(imagePreviewNavX(rtl, false, p.Width), p.Height/2-16, previewToolBtn(seed, icon, func() { p.OnStep(1) })))
 		}
 		count := prim.NewLabel(prim.LabelProps{
 			Text:  formatSliderNumber(float64(current+1)) + " / " + formatSliderNumber(float64(len(p.Images))),
@@ -155,6 +164,29 @@ func (b imagePreviewOverlayBuilder) Build(ctx BuildContext) Widget {
 		kids = append(kids, Positioned(p.Width/2-20, p.Height-40, renderObjectWidget{ro: count}))
 	}
 	return Stack(kids...)
+}
+
+// imagePreviewToolX anchors the operations bar at the inline-start edge in
+// RTL and inline-end in LTR（官方方向感知定位）.
+func imagePreviewToolX(rtl bool, width float64) float64 {
+	if rtl {
+		return 0
+	}
+	return width - 190
+}
+
+// imagePreviewNavX swaps the physical prev/next anchors under RTL.
+func imagePreviewNavX(rtl, prev bool, width float64) float64 {
+	if prev {
+		if rtl {
+			return width - 48
+		}
+		return 16
+	}
+	if rtl {
+		return 16
+	}
+	return width - 48
 }
 
 func previewToolBtn(seed theme.Tokens, icon string, onTap func()) Widget {

@@ -2360,3 +2360,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/statistic_widget.go` | prefix/suffix 内距随 ctx.Dir 镜像（statisticAffixPad） | 前缀/后缀 RTL 行内边界 |
+
+## 2026-12-14 修订（Image RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/image_preview_overlay.go` | preview 工具条/前后切换锚点随 ctx.Dir 镜像（imagePreviewToolX/imagePreviewNavX） | 预览浮层 RTL 定位 |

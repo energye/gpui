@@ -1634,8 +1634,7 @@
     "fixtures": "7 image 见 main.go imageFixtures（单源，漂移守卫；缓冲程序生成）",
     "gaps": [
       "外源 URL",
-      "style-class C11",
-      "RTL"
+      "style-class C11"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",

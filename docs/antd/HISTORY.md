@@ -5358,3 +5358,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestStatisticRTLInlineEnd` PASS；api-audit 18 implemented/3 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）26 行 0 红；DIFF_BACKLOG 41→40（C11-A 1 / 真实 40→39）。
 - **未做（如实标注）**：style-class C11、Card 组合另案保留。
 - **提交**：本提交（`[组件] Statistic RTL 收口`）。
+
+### 真实缺口清障：Image RTL（2026-12-14）
+
+- **实现**：Image preview 浮层 RTL 镜像——operations 工具条 LTR 右缘→RTL 左缘（`imagePreviewToolX`），prev/next 导航锚点与物理箭头互换（`imagePreviewNavX` + RTL 下 prev 用 right 图标/next 用 left 图标）；工具条内部按钮顺序由 RowSpacing 的 ctx.Dir 自动反向。
+- **冗余复盘**：只改 ImagePreviewOverlay 的 Positioned 锚点与图标选择，复用既有 RowSpacing/Stack，不复制预览壳。
+- **根因与修复层**：根因=工具条与前后切换用固定物理左右坐标；修复在 `ui/kit/image_preview_overlay.go` 共享预览壳（Image/Upload 预览共用）。
+- **方案取舍**：RTL 镜像定位与导航语义；缩放/旋转/拖拽变换保持物理方向（官方 preview transform 无镜像）。
+- **完美形态四象限**：逻辑 TestImagePreviewRTLPositions；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互打开/切换/缩放链路不变；动态状态仍由 Image 实例持有。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestImagePreviewRTLPositions` PASS；api-audit 24 implemented/16 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）6 行 0 红 0 unmatched；DIFF_BACKLOG 40→39（C11-A 1 / 真实 39→38）。
+- **未做（如实标注）**：外源 URL、style-class C11、preview 面族差异保留。
+- **提交**：本提交（`[组件] Image RTL 收口`）。

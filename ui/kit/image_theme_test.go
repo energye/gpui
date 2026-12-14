@@ -129,3 +129,24 @@ func TestImagePreviewOverlaySharedShell(t *testing.T) {
 		t.Fatalf("overlay size = %v x %v", ro.Size().Width, ro.Size().Height)
 	}
 }
+
+func TestImagePreviewRTLPositions(t *testing.T) {
+	if got := imagePreviewToolX(false, 1000); got != 810 {
+		t.Fatalf("ltr tool x = %v", got)
+	}
+	if got := imagePreviewToolX(true, 1000); got != 0 {
+		t.Fatalf("rtl tool x = %v", got)
+	}
+	if got := imagePreviewNavX(false, true, 1000); got != 16 {
+		t.Fatalf("ltr prev x = %v", got)
+	}
+	if got := imagePreviewNavX(false, false, 1000); got != 952 {
+		t.Fatalf("ltr next x = %v", got)
+	}
+	if got := imagePreviewNavX(true, true, 1000); got != 952 {
+		t.Fatalf("rtl prev x = %v", got)
+	}
+	if got := imagePreviewNavX(true, false, 1000); got != 16 {
+		t.Fatalf("rtl next x = %v", got)
+	}
+}
