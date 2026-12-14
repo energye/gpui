@@ -15,6 +15,9 @@ package kit
 // 尾部保留透明过渡；默认 colorPrimary → colorPrimaryHover 70% → transparent）。
 
 import (
+	"strconv"
+	"strings"
+
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -43,7 +46,7 @@ func ResolveBorderBeam(seed theme.Tokens, p BorderBeamProps) BorderBeamResolved 
 	r := BorderBeamResolved{
 		Duration:  p.Duration,
 		LineWidth: p.LineWidth,
-		Outset:    p.Outset,
+		Outset:    borderBeamOutset(p),
 		Size:      p.Size,
 		Radius:    p.Radius,
 	}
@@ -56,11 +59,25 @@ func ResolveBorderBeam(seed theme.Tokens, p BorderBeamProps) BorderBeamResolved 
 	if r.Size <= 0 {
 		r.Size = borderBeamDefaultSize
 	}
-	if r.Outset < 0 {
-		r.Outset = 0
-	}
 	r.Stops = resolveBorderBeamStops(seed, p)
 	return r
+}
+
+// borderBeamOutset resolves number|string outset (px strings; negative =
+// outward expansion).
+func borderBeamOutset(p BorderBeamProps) float64 {
+	if p.OutsetText != "" {
+		if v, ok := parseBorderBeamPx(p.OutsetText); ok {
+			return v
+		}
+	}
+	return p.Outset
+}
+
+func parseBorderBeamPx(s string) (float64, bool) {
+	s = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(s), "px"))
+	v, err := strconv.ParseFloat(s, 64)
+	return v, err == nil
 }
 
 func mapBorderBeamPercent(pct float64) float64 {

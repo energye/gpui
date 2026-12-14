@@ -40,7 +40,8 @@ type RenderBorderBeam struct {
 	// LineWidth: ring thickness; BeamLen: visible beam length along perimeter.
 	LineWidth float64
 	BeamLen   float64
-	// Outset: distance from the box edge the ring is drawn inside (>=0).
+	// Outset: inset from the box edge; negative values expand the ring
+	// outside the box (official number|string outset).
 	Outset float64
 	// Radius: outer corner radius.
 	Radius float64
@@ -181,9 +182,6 @@ func (b *RenderBorderBeam) paintBeamSized(pc *PaintContext, w, h float64) {
 	}
 	half := lw / 2
 	o := b.Outset
-	if o < 0 {
-		o = 0
-	}
 	x0, y0 := o+half, o+half
 	x1, y1 := w-o-half, h-o-half
 	if x1-x0 <= 0 || y1-y0 <= 0 {

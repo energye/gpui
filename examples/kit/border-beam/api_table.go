@@ -19,7 +19,7 @@ func borderBeamAPITable() []doc.APIRow {
 		{Name: "color", Type: "string \\| { color: string; percent: number }[]", Default: "-", Desc: "流光颜色；单色或渐变停靠点数组，percent 用 0~100 输入区间，内部预留尾部透明过渡"},
 		{Name: "duration", Type: "number", Default: "6", Desc: "流光完成一圈动画的时间（秒）"},
 		{Name: "lineWidth", Type: "number \\| string", Default: "1px", Desc: "流光线宽，数字按像素"},
-		{Name: "outset", Type: "number \\| string", Default: "-", Desc: "流光层相对容器边缘的外扩距离（gpui 取内缩距离）"},
+		{Name: "outset", Type: "number \\| string", Default: "-", Desc: "流光层相对容器边缘的外扩距离（负值外扩/px 字符串）"},
 		{Name: "size", Type: "number \\| string", Default: "100", Desc: "流光可见段的长度，数字按像素"},
 	}
 }

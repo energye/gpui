@@ -5468,3 +5468,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；api-audit 13 implemented/2 diff/1 absent/red=0；validate/coverage 绿；officialrect space 0 红；DIFF_BACKLOG 31→30（C11-A 1 / 真实 30→29）。
 - **未做（如实标注）**：classNames/styles DIFF-001、Space.Addon 平台面保留。
 - **提交**：本提交（`[组件+引擎] Space compact 系收口`）。
+
+### 真实缺口清障：BorderBeam outset（2026-12-14）
+
+- **实现**：BorderBeamProps +`OutsetText`，`borderBeamOutset` 解析 number 与 px 字符串（如 "-2px"），负值不再钳 0；`RenderBorderBeam` 按负 outset 向外扩环几何（半径同步增大）。
+- **冗余复盘**：解析/几何都复用既有 Resolver+RenderBorderBeam 单实现，不新增边框流光节点。
+- **根因与修复层**：根因=主题 Resolve 与渲染层双重把负 outset 钳成 0，且 props 只有 float；修复在 `ui/kit/border_beam_props.go/theme.go` + `ui/rendering/border_beam.go`。
+- **方案取舍**：字符串只解析 px（桌面 typed 面）；负值=外扩、正值=内缩；hover/classNames/宿主 radius 差异保持。
+- **完美形态四象限**：逻辑 TestBorderBeamOutsetNumberStringNegative；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；动画/可见性不变；共享层全示例 build + 全窗 headless regression 92/92。
+- **验收证据**：`go build ./examples/...` 绿；api-audit 6 implemented/0 diff/red=0；validate/coverage 绿；officialrect border-beam 0 红；DIFF_BACKLOG 30→29（C11-A 1 / 真实 29→28）。
+- **未做（如实标注）**：hover 仅悬浮 DIFF-001、classNames C11、宿主 radius 自动读取 DIFF-003 保留。
+- **提交**：本提交（`[组件+引擎] BorderBeam outset 收口`）。

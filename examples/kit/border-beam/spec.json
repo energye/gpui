@@ -71,7 +71,7 @@
       "table": "BorderBeam",
       "parent": "borderbeam",
       "desc": "流光层相对容器边缘的外扩距离，遇到裁剪容器时可设为 `0`",
-      "kit": "Props.Outset"
+      "kit": "Props.Outset/OutsetText"
     },
     {
       "name": "size",
@@ -408,13 +408,6 @@
       "official": "初始化读取容器圆角/边框宽度",
       "kit": "gpui 无 DOM 内省；Radius 显式传入、outset 取内缩距离",
       "why": "Flutter 语义无 DOM"
-    },
-    {
-      "id": "DIFF-004",
-      "item": "outset 支持字符串/负值（外扩）",
-      "official": "number|string，负向外扩",
-      "kit": "取非负内缩像素",
-      "why": "裁剪语义简化"
     }
   ],
   "benchmark": {

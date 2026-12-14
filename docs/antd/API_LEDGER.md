@@ -2422,3 +2422,10 @@
 | --- | --- | --- | --- |
 | rendering | `ui/rendering/compact_box.go` | CompactBox +Vertical/RTL/FillWidth（布局/分隔线/绘制） | 垂直/方向/块级紧凑拼 |
 | kit | `ui/kit/space_props.go` / `space_compact.go` | SpaceProps +Direction；SpaceCompactProps（Direction/Orientation/Vertical/Size/Block）；SpaceCompact(props,...) | 官方 Space.Compact 配置面与 direction 别名 |
+
+## 2026-12-14 修订（BorderBeam outset）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/border_beam_props.go` / `border_beam_theme.go` | BorderBeamProps +OutsetText；borderBeamOutset 解析 number|px-string/负值 | 官方 outset 外扩语义 |
+| rendering | `ui/rendering/border_beam.go` | Outset 负值不再钳 0（向外扩绘制） | 外扩环几何 |

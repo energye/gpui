@@ -210,7 +210,7 @@ func bbPageMeta(ctx kit.BuildContext) doc.Meta {
 			"边框流光（对齐 antd BorderBeam 6.5.1：装饰层叠加在被包裹容器边框上，渐变光带沿圆角边框环持续跑圈；pointer-events:none 不参与命中）",
 			"几何/渐变官方 verbatim（duration=6/lineWidth=1px/size=100；默认 colorPrimary→colorPrimaryHover 70%→transparent；percent 0~100 映射到 0~70 可见段）",
 			"reduced-motion（减弱动效）时隐藏光带（官方 prefers-reduced-motion 语义）；动效由框架 ticker 逐帧驱动",
-			"未实现：hover 仅悬浮显示（依赖 CSS :hover 指针态，挂 DIFF-001）；classNames/styles（C11）；宿主圆角/边框 DOM 自动读取（gpui 无 DOM，显式 Radius、outset 取内缩）",
+			"未实现：hover 仅悬浮显示（依赖 CSS :hover 指针态，挂 DIFF-001）；classNames/styles（C11）；宿主圆角/边框 DOM 自动读取（gpui 无 DOM，显式 Radius；outset 支持负值外扩/px 字符串）",
 		},
 		Demos: cards,
 		API:   borderBeamAPITable(),

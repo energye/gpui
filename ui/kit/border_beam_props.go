@@ -31,8 +31,10 @@ type BorderBeamProps struct {
 	Duration float64
 	// LineWidth 流光线宽（默认 1）.
 	LineWidth float64
-	// Outset 流光层相对容器边缘外扩（gpui 取内缩距离，默认 0）.
+	// Outset 流光层相对容器边缘的外扩距离（默认 0；负值向外扩）.
 	Outset float64
+	// OutsetText 官方 number|string 的字符串形态（如 "-2px"/"1px"，优先）.
+	OutsetText string
 	// Size 流光可见段长度（默认 100）.
 	Size float64
 	// Radius 宿主容器圆角（官方由 DOM 计算读取；gpui 无 DOM 内省，
