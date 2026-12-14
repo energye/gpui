@@ -17,6 +17,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -35,6 +36,14 @@ type BreadcrumbInstance struct {
 	itemW      map[int]float64
 	customRect map[int]rendering.Rect
 	w, h       float64
+	// dropdown menu（官方 menu + dropdownIcon）.
+	popups    *PopupRegistry
+	popupID   string
+	openMenu  int
+	viewportW float64
+	viewportH float64
+	scroll    float64
+	outerRO   rendering.RenderObject
 }
 
 // BuildBreadcrumb constructs one Breadcrumb render subtree.
@@ -47,6 +56,27 @@ func BuildBreadcrumb(ctx ScopeCtx, p BreadcrumbProps) *BreadcrumbInstance {
 
 // ItemCount reports the crumb count (facts).
 func (in *BreadcrumbInstance) ItemCount() int { return len(in.props.Items) }
+
+// SetWindow wires the popup host for dropdown menus.
+func (in *BreadcrumbInstance) SetWindow(w *Window) {
+	if w == nil {
+		return
+	}
+	in.popups = w.Popups()
+	if a, b := w.Size(); a > 0 && b > 0 {
+		in.viewportW, in.viewportH = float64(a), float64(b)
+	}
+	in.scroll = w.PageScrollY()
+}
+
+// displayText appends the dropdown caret for menu crumbs.
+func (in *BreadcrumbInstance) displayText(it BreadcrumbItem) string {
+	t := in.itemText(it)
+	if it.Menu != nil && in.props.DropdownIcon {
+		return t + " ▾"
+	}
+	return t
+}
 
 // SeparatorText reports the resolved separator (facts).
 func (in *BreadcrumbInstance) SeparatorText() string { return BreadcrumbSeparator(in.props) }
@@ -64,7 +94,7 @@ func (in *BreadcrumbInstance) measure() (widths []float64, sepW, h float64) {
 		if w, ok := in.itemW[i]; ok {
 			widths = append(widths, w)
 		} else {
-			widths = append(widths, probe.MeasureWidth(in.itemText(it)))
+			widths = append(widths, probe.MeasureWidth(in.displayText(it)))
 		}
 	}
 	h = r.FontSize * in.ctx.Theme.LineHeight
@@ -101,6 +131,7 @@ func (in *BreadcrumbInstance) refresh() {
 	reg.OnTapAt = in.onTapAt
 	in.region = reg
 	in.outer = reg
+	in.outerRO = reg
 }
 
 // onTapAt routes a click to the crumb under the point.
@@ -109,7 +140,9 @@ func (in *BreadcrumbInstance) onTapAt(x, y float64) {
 		if rectContains(rc, x, y) {
 			if i < len(in.props.Items) {
 				it := in.props.Items[i]
-				if it.OnClick != nil {
+				if it.Menu != nil {
+					in.toggleMenu(i)
+				} else if it.OnClick != nil {
 					it.OnClick()
 				} else if it.Href != "" || it.Path != "" {
 					// 可导航项（href/path 作为链接标识；桌面无浏览器导航）。
@@ -145,7 +178,7 @@ func (in *BreadcrumbInstance) paint(pc *rendering.PaintContext, size rendering.S
 			col = r.LastItemColor
 		}
 		if _, custom := in.props.itemWidget(i); !custom {
-			in.paintText(pc, in.itemText(it), x, (in.h-r.FontSize*in.ctx.Theme.LineHeight)/2, r.FontSize, col)
+			in.paintText(pc, in.displayText(it), x, (in.h-r.FontSize*in.ctx.Theme.LineHeight)/2, r.FontSize, col)
 		}
 		in.itemRects = append(in.itemRects, rendering.Rect{Min: rendering.Point{X: x, Y: 0}, Max: rendering.Point{X: x + w, Y: in.h}})
 		x += w
@@ -154,6 +187,65 @@ func (in *BreadcrumbInstance) paint(pc *rendering.PaintContext, size rendering.S
 			x += sepW + r.SeparatorMargin*2
 		}
 	}
+}
+
+// toggleMenu opens/closes one crumb dropdown.
+func (in *BreadcrumbInstance) toggleMenu(index int) {
+	if in.openMenu == index {
+		in.closeMenu()
+		return
+	}
+	in.openMenu = index
+	in.syncPopup()
+}
+
+func (in *BreadcrumbInstance) closeMenu() {
+	if in.openMenu >= 0 && in.popups != nil {
+		in.popups.Clear(in.popupID)
+	}
+	in.openMenu = -1
+}
+
+// syncPopup registers the dropdown menu content through PopupHost.
+func (in *BreadcrumbInstance) syncPopup() {
+	if in.popups == nil || in.openMenu < 0 || in.openMenu >= len(in.props.Items) {
+		return
+	}
+	it := in.props.Items[in.openMenu]
+	if it.Menu == nil || in.outerRO == nil {
+		in.closeMenu()
+		return
+	}
+	rect, ok := in.itemRect(in.openMenu)
+	if !ok {
+		return
+	}
+	menuW := 160.0
+	mp := MenuProps{Items: it.Menu.Items, Mode: MenuModeVertical, Theme: "light", Popup: true, Width: menuW}
+	if it.Menu.OnClick != nil {
+		mp.OnClick = func(mi MenuItem) {
+			it.Menu.OnClick(mi)
+			in.closeMenu()
+		}
+	}
+	tmp := BuildMenu(in.ctx, mp)
+	_, mh := tmp.Size()
+	abs := AbsRenderRect(in.outerRO)
+	anchor := rendering.NewRect(abs.Min.X+rect.Min.X, abs.Min.Y, rect.Max.X-rect.Min.X, rect.Max.Y-rect.Min.Y)
+	in.popupID = in.props.TrackID + ".menu"
+	content := Padding(EdgeInsets{Top: in.r.SeparatorMargin}, Menu(mp))
+	in.popups.Set(in.popupID, PopupEntry{
+		Anchor: anchor, Width: menuW, Height: mh + in.r.SeparatorMargin, Placement: overlay.BottomLeft, Gap: 0,
+		Content: content, OnDismiss: in.closeMenu,
+	})
+}
+
+// itemRect returns one crumb's local rect after layout.
+func (in *BreadcrumbInstance) itemRect(index int) (rendering.Rect, bool) {
+	if index < 0 || index >= len(in.itemRects) {
+		return rendering.Rect{}, false
+	}
+	return in.itemRects[index], true
 }
 
 // itemWidget resolves one custom itemRender Widget slot.

@@ -13,14 +13,20 @@ package kit
 // breadcrumb_props.go — Breadcrumb 配置面（官方 BreadcrumbProps + ItemType）。
 // 声明式：Breadcrumb(BreadcrumbProps{Items: [...]})。
 
+// BreadcrumbMenu is the official menu prop（{ items: MenuItem[] }, typed）.
+type BreadcrumbMenu struct {
+	Items   []MenuItem
+	OnClick func(MenuItem)
+}
+
 // BreadcrumbItem is one crumb (official ItemType: title/href/path/menu/onClick).
 type BreadcrumbItem struct {
 	Title       string
 	Href        string
 	Path        string
 	OnClick     func()
-	Menu        bool // 有下拉菜单（显示下拉图标）
-	IsSeparator bool // type=separator 自定义分隔符项
+	Menu        *BreadcrumbMenu // 有下拉菜单（显示下拉图标）
+	IsSeparator bool            // type=separator 自定义分隔符项
 }
 
 // BreadcrumbProps configures one Breadcrumb (official BreadcrumbProps).

@@ -5556,3 +5556,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 15 implemented/19 diff/red=0；validate/coverage 绿；officialrect popconfirm 0 红；DIFF_BACKLOG 23→22（C11-A 1 / 真实 22→21）。
 - **未做（如实标注）**：web 专属 DIFF-002、classNames DIFF-003 保留。
 - **提交**：本提交（`[组件] Popconfirm 异步关闭收口`）。
+
+### 真实缺口清障：Breadcrumb menu 下拉（2026-12-14）
+
+- **实现**：BreadcrumbItem.Menu *BreadcrumbMenu（Items []MenuItem + OnClick）；点击带 menu 的条目在 PopupHost 登记 BottomLeft 菜单浮层，菜单项点击回调后关闭；DropdownIcon 为菜单条目追加 ▾ 文本并按该宽度度量。
+- **冗余复盘**：菜单内容直接复用既有 Menu 组件与 PopupHost，不新建下拉列表；条目布局/分隔符原逻辑不变。
+- **根因与修复层**：根因=menu 只有 bool 占位无内容/浮层，dropdownProps 平台项混入真实缺口；修复在 `ui/kit/breadcrumb_props.go` / `breadcrumb_render.go` / `breadcrumb_state.go`。
+- **方案取舍**：官方 hover 打开简化为点击打开（无逐项 hover 点通道）；dropdownProps 标平台；示例根加 PopupHost 并新增「下拉菜单」卡。
+- **完美形态四象限**：逻辑 TestBreadcrumbMenuToggle（开/关/▾ 文本）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（新增卡合法重播种 Δ=0）；交互点击开关/菜单回调链路通；动态 props 刷新菜单。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 10 implemented/4 diff/1 absent/red=0；validate/coverage 绿；officialrect breadcrumb 0 红；DIFF_BACKLOG 22→21（C11-A 1 / 真实 21→20）。
+- **未做（如实标注）**：滚动联动高亮、classNames DIFF-003、图标项、separator 独立间距保留。
+- **提交**：本提交（`[组件] Breadcrumb menu 下拉收口`）。

@@ -76,6 +76,10 @@ func (s *breadcrumbState) Build(ctx BuildContext) Widget {
 		}
 	}
 	s.inst.SetItemWidgetWidths(widths)
+	if w := ctx.Window(); w != nil {
+		s.inst.SetWindow(w)
+	}
+	s.inst.syncPopup()
 	if len(widths) == 0 {
 		return renderObjectWidget{ro: s.inst.Outer()}
 	}

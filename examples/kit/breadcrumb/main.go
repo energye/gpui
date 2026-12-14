@@ -38,9 +38,13 @@ const windowW, windowH = 1200, 800
 const (
 	bcBasic = "基本"
 	bcSep   = "分隔符"
+	bcMenu  = "下拉菜单"
 )
 
-var bcClick string
+var (
+	bcClick     string
+	bcMenuClick string
+)
 
 type bcFixture struct {
 	ID    string
@@ -68,9 +72,23 @@ func bcFixtures() []bcFixture {
 	f1.SeparatorSet = true
 	f1.Items = items
 
+	f2 := def
+	f2.TrackID = "bc#2"
+	f2.DropdownIcon = true
+	f2.Items = []kit.BreadcrumbItem{
+		{Title: "Home", Href: "/"},
+		{Title: "Application Center", Href: "/app"},
+		{Title: "Application List", Menu: &kit.BreadcrumbMenu{
+			Items: []kit.MenuItem{{Key: "1", Label: "General"}, {Key: "2", Label: "Layout"}, {Key: "3", Label: "Navigation"}},
+			OnClick: func(mi kit.MenuItem) { bcMenuClick = mi.Key },
+		}},
+		{Title: "An Application"},
+	}
+
 	return []bcFixture{
 		{ID: "bc#0", Demo: bcBasic, Props: f0},
 		{ID: "bc#1", Demo: bcSep, Props: f1},
+		{ID: "bc#2", Demo: bcMenu, Props: f2},
 	}
 }
 
@@ -89,6 +107,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 		out[id+"sep_color"] = r.SeparatorColor
 	}
 	out["bc.clicked_home"] = bcClick == "Home"
+	out["bc.menu_clicked"] = bcMenuClick
 	return out
 }
 
@@ -111,7 +130,9 @@ func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(e
 
 type bcPage struct{}
 
-func (bcPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(bcPageMeta()) }
+func (bcPage) Build(ctx kit.BuildContext) kit.Widget {
+	return kit.Stack(doc.Page(bcPageMeta()), kit.PopupHost{})
+}
 
 func bcPageMeta() doc.Meta {
 	return doc.Meta{
@@ -120,11 +141,12 @@ func bcPageMeta() doc.Meta {
 			"面包屑（对齐 antd Breadcrumb 6.5.1：条目 + 分隔符 + 末项当前页）",
 			"官方几何：条目 = 文字宽（链接 padding 4 由负 margin 抵消）、分隔符左右 marginXS=8、行高 22（compact 20）、条目 colorTextDescription / 末项 colorText / 分隔符 colorTextDescription",
 			"实例模式：横向条目+分隔符交替，末项深色；可点击项触发 onClick",
-			"未实现：滚动联动高亮/菜单下拉(DIFF-001)/classNames(DIFF-002)/图标项(DIFF-003)/separator 独立项精确间距(DIFF-004)",
+			"已实现菜单下拉（DropdownIcon + Menu 浮层）；未实现：滚动联动高亮/classNames(DIFF-002)/图标项(DIFF-003)/separator 独立项精确间距(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: bcBasic, Note: "官方 basic：4 级面包屑，默认 / 分隔。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcBasic) }},
 			{Title: bcSep, Note: "官方 separator：> 分隔符。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcSep) }},
+			{Title: bcMenu, Note: "官方 overlay：Breadcrumb 菜单下拉（点击菜单项回调）。", Build: func(ctx kit.BuildContext) kit.Widget { return bcRow(bcMenu) }},
 		},
 		API: breadcrumbAPITable(),
 	}

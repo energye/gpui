@@ -2459,3 +2459,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/popconfirm_props.go` / `popconfirm_render.go` | PopconfirmProps +OnConfirmAsync；pending 通道轮询/loading 弧/成功后关闭 | 官方 onConfirm promise 语义 |
+
+## 2026-12-14 修订（Breadcrumb menu 下拉）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/breadcrumb_props.go` / `breadcrumb_render.go` / `breadcrumb_state.go` | BreadcrumbItem.Menu *BreadcrumbMenu；DropdownIcon 文本箭头；PopupHost 菜单浮层/点击回调 | 官方 menu 下拉面（dropdownProps 平台） |

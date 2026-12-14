@@ -35,7 +35,7 @@
       "table": "Breadcrumb",
       "parent": "breadcrumb",
       "desc": "自定义下拉图标",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.DropdownIcon"
     },
     {
       "name": "items",
@@ -98,7 +98,7 @@
       "table": "RouteItemType",
       "parent": "routeitemtype",
       "desc": "弹出下拉菜单的自定义配置",
-      "kit": "diff:DIFF-001"
+      "kit": "absent"
     },
     {
       "name": "href",
@@ -125,7 +125,7 @@
       "table": "RouteItemType",
       "parent": "routeitemtype",
       "desc": "菜单配置项",
-      "kit": "diff:DIFF-001"
+      "kit": "BreadcrumbItem.Menu"
     },
     {
       "name": "onClick",
@@ -270,10 +270,10 @@
   "differences": [
     {
       "id": "DIFF-001",
-      "item": "dropdown menu 下拉",
-      "official": "menu/dropdownProps",
-      "kit": "下拉图标标记",
-      "why": "下拉菜单浮层独立小件"
+      "item": "dropdownProps（Dropdown 平台配置，web 面）",
+      "official": "Dropdown 组件 props 透传",
+      "kit": "平台声明；menu 下拉已接（BreadcrumbMenu + PopupHost）",
+      "why": "平台机制"
     },
     {
       "id": "DIFF-002",
@@ -303,7 +303,7 @@
     "demoCoverage": "basic/separator/withIcon/overlay 全实现",
     "fixtures": "bc#0 基本 / bc#1 分隔符 / bc#2 带图标 / bc#3 带下拉",
     "gaps": [
-      "dropdown menu(DIFF-001)",
+      "dropdownProps 平台机制",
       "classNames(DIFF-003)"
     ],
     "perf": {
@@ -358,6 +358,7 @@
         "说明",
         "基本",
         "分隔符",
+        "下拉菜单",
         "功能 API 表"
       ],
       "apiRows": 15,
@@ -500,6 +501,22 @@
                 "kind": "fact",
                 "expr": "fact:bc#1.items",
                 "expect": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "下拉菜单",
+        "cases": [
+          {
+            "name": "G-menu 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "bc#2",
+                "min": 1,
+                "note": "菜单下拉卡 TrackedRect"
               }
             ]
           }
