@@ -9,9 +9,8 @@
 //----------------------------------------
 
 // Checkbox 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
-// wave 已实现/children 图标组合（DIFF-002）/键盘切换（DIFF-003）/
-// autoFocus（DIFF-004）/classNames 剩余面（DIFF-005）/RTL（DIFF-006）/
-// onFocus/onBlur（DIFF-007）/Group name（DIFF-008）挂账。
+// wave/键盘切换/autoFocus/focus ring/RTL/ref 焦点已实现；classNames 剩余面
+// （DIFF-005）挂账。
 //
 //	go run ./examples/kit/checkbox [-spec-auto|--audit|-fp baseline|check|restyle] [-theme ...]
 
@@ -60,6 +59,9 @@ var (
 	cbAllVals = []string{"Apple", "Orange"}
 	// Checkbox 组（group demo 第一组活值镜像）。
 	cbVals7 = []string{"Apple"}
+
+	// 受控 Checkbox 的 typed ref（focus/blur/nativeElement 控制动词）。
+	cbRef kit.CheckboxController
 
 	cbWin *kit.Window
 )
@@ -112,6 +114,7 @@ func cbFixtures() []cbFixture {
 			Checked:    cbCtrlChecked,
 			CheckedSet: true,
 			Disabled:   cbCtrlDisabled,
+			Controller: &cbRef,
 			OnChange: func(v bool) {
 				cbCtrlChecked = v
 				cbRebuild()
@@ -122,7 +125,7 @@ func cbFixtures() []cbFixture {
 		{ID: "cb#6", Demo: cbDis, Props: kit.CheckboxProps{DefaultChecked: true, Disabled: true}},
 		// Checkbox 组：官方 group 三组（plain/对象 options/disabled 组）。
 		{ID: "cb#7", Demo: cbGroup,
-			Group: &kit.CheckboxGroupProps{TrackID: "cb#7", Options: cbPlain, DefaultCheckedValues: []string{"Apple"},
+			Group: &kit.CheckboxGroupProps{TrackID: "cb#7", Name: "cb-group", Options: cbPlain, DefaultCheckedValues: []string{"Apple"},
 				OnChange: func(vals []string) { cbVals7 = vals }}},
 		{ID: "cb#8", Demo: cbGroup,
 			Group: &kit.CheckboxGroupProps{TrackID: "cb#8", Options: cbPlain, DefaultCheckedValues: []string{"Pear"},
@@ -195,6 +198,7 @@ func namespacedFacts(tokens theme.Tokens) map[string]any {
 	out["cb.group7_vals"] = strings.Join(cbVals7, ",")
 	out["cb.tap_count"] = float64(cbTapCount)
 	out["cb.ctrl_label"] = cbFixtures()[3].Props.Label
+	out["cb.ctrl.native"] = cbRef.NativeElement() != nil
 	out["cb.all_vals"] = strings.Join(cbAllVals, ",")
 	return out
 }
@@ -227,7 +231,7 @@ func checkboxPageMeta() doc.Meta {
 			"多选框（对齐 antd Checkbox 6.5.1：checked/defaultChecked/indeterminate/disabled + Group 值列表）",
 			"几何全对齐官方 genCheckboxStyle：box=controlInteractiveSize=16、radius=borderRadiusSM=4、勾笔 lineWidthBold 白、半选方块 fontSizeLG/2=8",
 			"实例模式：盒底/边框/勾笔/半选方块/文案色读活态零重建；Group 值列表 toggleOption",
-			"未实现：children 图标组合/键盘切换/autoFocus/onFocus/onBlur/Group name/Grid span 布局面；wave 波纹已实现",
+			"已实现：children 图标组合/键盘切换/autoFocus/onFocus/onBlur/RTL/ref 焦点/Group name/Grid span 布局；wave 波纹已实现",
 		},
 		Demos: []doc.Demo{
 			{Title: cbBasic, Note: "官方 basic：单框+onChange。", Build: func(ctx kit.BuildContext) kit.Widget { return cbRow(cbBasic) }},

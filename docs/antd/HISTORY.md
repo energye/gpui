@@ -5325,3 +5325,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/badge` 绿；api-audit 17 implemented/4 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 47→45（C11-A 1 / 真实 46→44）。
 - **未做（如实标注）**：classNames/styles C11 平台面保留。
 - **提交**：本提交（`[组件] Badge RTL/动态控制归位`）。
+
+### 真实缺口清障：Checkbox RTL/focus/name（2026-12-14）
+
+- **实现**：Checkbox 盒/文案 RTL 镜像（`checkboxBoxX`/`checkboxLabelX`，wave/焦点环/勾笔/半选方块同步偏移）；`CheckboxProps.OnFocus/OnBlur` 接 FocusNode 焦点变化；`CheckboxController`（Focus/Blur/NativeElement typed 句柄）随 Build 绑定实例；`CheckboxGroupProps.Name` 透传为组选项焦点语义标签；修复 autoFocus 接线在共享焦点重构后丢失（`syncFocusRegistration` 传 `s.props.AutoFocus/s.autoFocused`）。
+- **冗余复盘**：RTL 复用既有 CustomPaint 内 x 偏移与 `ctx.Dir`，不复制盒绘制；焦点回调挂在现有 FocusNode，不新建焦点体系；ref 句柄对齐 TableController.NativeElement 先例。
+- **根因与修复层**：根因=盒/文案定位固定物理左、焦点回调无挂点、Group name 与 ref 面未接、autoFocus 在焦点样板收敛时被 `false,false` 参数覆盖；修复全部落在 `ui/kit/checkbox_props/state/render` 组件专属文件。
+- **方案取舍**：nativeElement 用 typed 控制器句柄等价（桌面无 DOM）；Group name 映射为组内 FocusNode DebugLabel（桌面语义标签），不改布局；classNames/styles 剩余面继续挂 DIFF-005。
+- **完美形态四象限**：逻辑 TestCheckboxRTLPositions/TestCheckboxFocusBinding + 既有 checkbox 测试；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 全绿；交互焦点/blur 可注入；动态受控语义不变。
+- **验收证据**：`go build ./ui/kit ./examples/kit/checkbox` 绿；`go test ./ui/kit` 逐文件（checkbox_theme/checkbox_children/component_token_batch）PASS；api-audit 17 implemented/4 diff/0 absent/red=0；coverage/validate 绿；`-fp restyle`（official_dom_default）42 行 0 红 0 unmatched；DIFF_BACKLOG 45→42（C11-A 1 / 真实 44→41）。
+- **未做（如实标注）**：classNames/title/className/style 平台面保留 DIFF-005。
+- **提交**：本提交（`[组件] Checkbox RTL/focus/name 收口`）。

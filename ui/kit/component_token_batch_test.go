@@ -13,6 +13,7 @@ package kit
 import (
 	"testing"
 
+	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/theme"
 )
@@ -214,5 +215,34 @@ func TestBadgeRTLPositions(t *testing.T) {
 	}
 	if got := ribbonLeft(true, 100, 40, 8, "start"); got != 68 {
 		t.Fatalf("RTL ribbon start = %v", got)
+	}
+}
+
+func TestCheckboxRTLPositions(t *testing.T) {
+	if got := checkboxBoxX(false, 120, 16); got != 0 {
+		t.Fatalf("LTR box x = %v", got)
+	}
+	if got := checkboxBoxX(true, 120, 16); got != 104 {
+		t.Fatalf("RTL box x = %v", got)
+	}
+	if got := checkboxLabelX(false, 120, 16, 8, 40); got != 24 {
+		t.Fatalf("LTR label x = %v", got)
+	}
+	if got := checkboxLabelX(true, 120, 16, 8, 40); got != 56 {
+		t.Fatalf("RTL label x = %v", got)
+	}
+}
+
+func TestCheckboxFocusBinding(t *testing.T) {
+	var focusN, blurN int
+	n := focus.NewFocusNode("")
+	bindCheckboxFocus(n, CheckboxProps{Value: "a", groupName: "agree", OnFocus: func() { focusN++ }, OnBlur: func() { blurN++ }})
+	if n.DebugLabel != "agree.a" {
+		t.Fatalf("debug label = %q", n.DebugLabel)
+	}
+	n.OnFocusChange(true)
+	n.OnFocusChange(false)
+	if focusN != 1 || blurN != 1 {
+		t.Fatalf("focus/blur = %d/%d", focusN, blurN)
 	}
 }

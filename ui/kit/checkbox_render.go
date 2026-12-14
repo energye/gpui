@@ -84,7 +84,7 @@ func (in *CheckboxInstance) refresh() {
 	w, h := checkboxWrapSize(seed, in.ctx.Face, r, p.Label)
 	canvas := rendering.NewAbsoluteBox(w, h)
 	if in.label != nil {
-		canvas.Place(in.label, r.Size+r.LabelPad, (h-seed.FontSize*seed.LineHeight)/2)
+		canvas.Place(in.label, checkboxLabelX(in.ctx.Dir == ScopeDirRTL, w, r.Size, r.LabelPad, in.label.MeasureWidth(p.Label)), (h-seed.FontSize*seed.LineHeight)/2)
 	}
 	in.box = prim.NewCustomPaint(w, h, in.paintBox, true, canvas)
 	in.box.SetDebugName("checkbox-box-" + p.TrackID)
@@ -136,6 +136,7 @@ func (in *CheckboxInstance) paintBox(pc *rendering.PaintContext, size rendering.
 	r := in.r
 	checked := in.Checked()
 	hover := in.hoverActive()
+	boxX := checkboxBoxX(in.ctx.Dir == ScopeDirRTL, size.Width, r.Size)
 
 	// 盒底+边框（官方：未选 container/colorBorder；hover 边框 primary；
 	// 已选 primary；hover 已选 primaryHover+边透明；半选 container/colorBorder；
@@ -144,7 +145,7 @@ func (in *CheckboxInstance) paintBox(pc *rendering.PaintContext, size rendering.
 	border := r.BoxBorder
 	radius := r.Radius
 	if in.wave != nil {
-		in.wave.Draw(pc, 0, 0, r.Size, r.Size, radius)
+		in.wave.Draw(pc, boxX, 0, r.Size, r.Size, radius)
 	}
 	if in.props.Disabled {
 		// 失效盒：containerDisabled 底 + colorBorder 边（勾笔/方块走 disabled 色）。
@@ -164,15 +165,15 @@ func (in *CheckboxInstance) paintBox(pc *rendering.PaintContext, size rendering.
 		border = r.BoxBorderHover
 	}
 	if bg.A > 0 {
-		rendering.FillRoundRect(pc, 0, 0, r.Size, r.Size, radius, bg.R, bg.G, bg.B, bg.A)
+		rendering.FillRoundRect(pc, boxX, 0, r.Size, r.Size, radius, bg.R, bg.G, bg.B, bg.A)
 	}
 	if border.A > 0 {
-		rendering.StrokeRectBorder(pc, 0, 0, r.Size, r.Size, radius, r.LineWidth,
+		rendering.StrokeRectBorder(pc, boxX, 0, r.Size, r.Size, radius, r.LineWidth,
 			border.R, border.G, border.B, border.A)
 	}
 	if n := in.FocusNode(); n != nil && n.HasFocus() {
 		fc := in.ctx.Theme.ColorPrimaryBorder
-		rendering.StrokeRoundRect(pc, -1, -1, r.Size+2, r.Size+2, radius+1,
+		rendering.StrokeRoundRect(pc, boxX-1, -1, r.Size+2, r.Size+2, radius+1,
 			in.ctx.Theme.LineWidthFocus, fc.R, fc.G, fc.B, fc.A)
 	}
 
@@ -184,16 +185,16 @@ func (in *CheckboxInstance) paintBox(pc *rendering.PaintContext, size rendering.
 		}
 		s := r.IndeterminateSize
 		mid := r.Size / 2
-		rendering.FillRect(pc, mid-s/2, mid-s/2, s, s, c.R, c.G, c.B, c.A)
+		rendering.FillRect(pc, boxX+mid-s/2, mid-s/2, s, s, c.R, c.G, c.B, c.A)
 	} else if checked {
 		c := r.CheckColor
 		if in.props.Disabled {
 			c = r.CheckDisabledCol
 		}
 		segs := CheckMarkSegs(r.Size)
-		rendering.StrokeLine(pc, segs[0], segs[1], (segs[0]+segs[2])/2, (segs[1]+segs[3])/2,
+		rendering.StrokeLine(pc, boxX+segs[0], segs[1], boxX+(segs[0]+segs[2])/2, (segs[1]+segs[3])/2,
 			r.LineWidthBold, c.R, c.G, c.B, c.A)
-		rendering.StrokeLine(pc, (segs[0]+segs[2])/2, (segs[1]+segs[3])/2, segs[2], segs[3],
+		rendering.StrokeLine(pc, boxX+(segs[0]+segs[2])/2, (segs[1]+segs[3])/2, boxX+segs[2], segs[3],
 			r.LineWidthBold, c.R, c.G, c.B, c.A)
 	}
 }
@@ -274,4 +275,20 @@ func (in *CheckboxInstance) updateProps(p CheckboxProps) {
 	in.props = p
 	in.r = ResolveCheckbox(in.ctx.Theme, p)
 	in.refresh()
+}
+
+// checkboxBoxX mirrors the box to the inline end under RTL.
+func checkboxBoxX(rtl bool, wrapW, box float64) float64 {
+	if rtl {
+		return wrapW - box
+	}
+	return 0
+}
+
+// checkboxLabelX places the label beside the box in reading order.
+func checkboxLabelX(rtl bool, wrapW, box, pad, labelW float64) float64 {
+	if rtl {
+		return wrapW - box - pad - labelW
+	}
+	return box + pad
 }

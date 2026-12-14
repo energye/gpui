@@ -12,8 +12,8 @@ package kit
 
 import "github.com/energye/gpui/ui/theme"
 
-// CheckboxProps configures one antd Checkbox（官方 API 基础面；autoFocus/
-// 键盘切换/wave 挂账；children ReactNode → Label 文本等价，图标组合挂账）.
+// CheckboxProps configures one antd Checkbox（官方 API 基础面；children
+// ReactNode → Label 文本等价，图标组合挂账；键盘切换/wave/autoFocus 已接线）.
 type CheckboxProps struct {
 	// Checked 三态受控值（Group 内由 Group 值列表驱动）.
 	Checked    bool
@@ -33,11 +33,45 @@ type CheckboxProps struct {
 	Children Widget
 	// Value is the group option key.
 	Value string
+	// OnFocus/OnBlur fire on focus changes（官方 onFocus/onBlur）.
+	OnFocus func()
+	OnBlur  func()
+	// Controller exposes ref focus()/blur()/nativeElement()（官方 Checkbox ref）.
+	Controller *CheckboxController
 	// OnChange fires on toggle（官方 onChange(e.target.checked)）.
 	OnChange func(checked bool)
 	Styles   CheckboxStyles
 	TrackID  string
+	// groupName carries the enclosing Group's typed identity (focus labels).
+	groupName string
 }
+
+// CheckboxController is the typed Checkbox ref（focus/blur）.
+type CheckboxController struct {
+	state *checkboxState
+}
+
+// Focus focuses the checkbox.
+func (c *CheckboxController) Focus() {
+	if c != nil && c.state != nil && c.state.inst != nil {
+		if n := c.state.inst.FocusNode(); n != nil {
+			n.RequestFocus()
+		}
+	}
+}
+
+// Blur removes focus from the checkbox.
+func (c *CheckboxController) Blur() {
+	if c != nil && c.state != nil && c.state.inst != nil {
+		if n := c.state.inst.FocusNode(); n != nil {
+			n.Unfocus()
+		}
+	}
+}
+
+// NativeElement returns the typed checkbox handle（官方 ref.nativeElement
+// 的桌面等价面，对齐 TableController.NativeElement）.
+func (c *CheckboxController) NativeElement() *CheckboxController { return c }
 
 // CheckboxStyles typed semantic overrides（C11 styles 类型化最小面；官方
 // root/icon/label 三节点——剩余面挂账 C11）.
@@ -70,7 +104,7 @@ type CheckboxGroupChild struct {
 }
 
 // CheckboxGroupProps configures one antd Checkbox.Group（官方 API；
-// name autoFocus 挂账；layout Grid 内嵌挂账 DIFF）.
+// name 已接焦点语义标签；layout Grid 内嵌 span 已落地）.
 type CheckboxGroupProps struct {
 	// Options: 选项（string 等价 {Label: s, Value: s}）.
 	Options []CheckboxOption
@@ -86,6 +120,8 @@ type CheckboxGroupProps struct {
 	Width float64
 	// Disabled 整组失效.
 	Disabled bool
+	// Name is the typed group identity（官方 Group name；焦点语义标签）.
+	Name string
 	// OnChange fires on toggle（官方 onChange(checkedValues)）.
 	OnChange func(checkedValues []string)
 	TrackID  string

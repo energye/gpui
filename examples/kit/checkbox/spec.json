@@ -87,7 +87,7 @@
       "table": "Checkbox",
       "parent": "",
       "desc": "失去焦点时的回调",
-      "kit": "diff:DIFF-007"
+      "kit": "Props.OnBlur"
     },
     {
       "name": "onFocus",
@@ -96,7 +96,7 @@
       "table": "Checkbox",
       "parent": "",
       "desc": "获得焦点时的回调",
-      "kit": "diff:DIFF-007"
+      "kit": "Props.OnFocus"
     },
     {
       "name": "styles",
@@ -132,7 +132,7 @@
       "table": "Checkbox.Group",
       "parent": "",
       "desc": "CheckboxGroup 下所有 `input[type=\"checkbox\"]` 的 `name` 属性",
-      "kit": "diff:DIFF-008"
+      "kit": "CheckboxGroupProps.Name"
     },
     {
       "name": "options",
@@ -195,7 +195,7 @@
       "table": "ref",
       "parent": "",
       "desc": "移除焦点（ref 方法表）",
-      "kit": "diff:DIFF-007"
+      "kit": "Props.Controller"
     },
     {
       "name": "focus",
@@ -204,7 +204,7 @@
       "table": "ref",
       "parent": "",
       "desc": "获取焦点（ref 方法表）",
-      "kit": "diff:DIFF-007"
+      "kit": "Props.Controller"
     },
     {
       "name": "nativeElement",
@@ -212,8 +212,8 @@
       "default": "-",
       "table": "ref",
       "parent": "",
-      "desc": "返回 DOM 节点（web 专属面）",
-      "kit": "absent"
+      "desc": "返回 Checkbox 的 typed 句柄（桌面等价面）",
+      "kit": "Func.NativeElement"
     }
   ],
   "semanticDom": [
@@ -951,27 +951,6 @@
       "official": "root/icon/label 三节点任意覆盖",
       "kit": "类型化最小面（BoxBg/BoxBorderColor/LabelColor）；剩余挂账",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "RTL direction",
-      "official": "-rtl 镜像",
-      "kit": "挂账",
-      "why": "方向系统"
-    },
-    {
-      "id": "DIFF-007",
-      "item": "onBlur/onFocus/blur()/focus()/nativeElement/名称（ref 焦点与 DOM 面）",
-      "official": "焦点回调",
-      "kit": "挂账",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-008",
-      "item": "Group name",
-      "official": "原生 name 表单提交面",
-      "kit": "挂账",
-      "why": "能力增量"
     }
   ],
   "benchmark": {
@@ -987,10 +966,7 @@
     "demoCoverage": "6/12 official 非 debug（custom-line-width/debug×3 debug 不入窗；style-class C11；_semantic 工具）",
     "fixtures": "11 checkbox 见 main.go cbFixtures（单源，漂移守卫）",
     "gaps": [
-      "classNames 剩余面 DIFF-005",
-      "RTL DIFF-006",
-      "onFocus/onBlur DIFF-007",
-      "Group name DIFF-008"
+      "classNames 剩余面 DIFF-005"
     ]
   },
   "case": {

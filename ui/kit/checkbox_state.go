@@ -38,6 +38,9 @@ func (s *checkboxState) DidUpdateWidget(old, next Widget) {
 
 func (s *checkboxState) Build(ctx BuildContext) Widget {
 	p := s.props
+	if p.Controller != nil {
+		p.Controller.state = s
+	}
 	if p.Children != nil {
 		// The instance paints only the box; the rich child renders beside it and
 		// owns the remaining width.
@@ -66,13 +69,34 @@ func (s *checkboxState) Build(ctx BuildContext) Widget {
 	return outer
 }
 
+// bindCheckboxFocus wires focus callbacks and the Group identity label.
+func bindCheckboxFocus(n *focus.FocusNode, p CheckboxProps) {
+	if n == nil {
+		return
+	}
+	if p.groupName != "" {
+		n.DebugLabel = p.groupName + "." + p.Value
+	}
+	n.OnFocusChange = func(focused bool) {
+		if focused {
+			if p.OnFocus != nil {
+				p.OnFocus()
+			}
+		} else if p.OnBlur != nil {
+			p.OnBlur()
+		}
+	}
+}
+
 // syncWaveTicker 启停 wave 波纹 ticker.
 func (s *checkboxState) syncWaveTicker(ctx BuildContext) {
 	syncKitMotionTicker(ctx, &s.ticker, s.inst != nil && s.inst.waveRunning(), s.inst.advanceWave)
 }
 
 func (s *checkboxState) registerFocus(ctx BuildContext) {
-	n, _ := syncFocusRegistration(ctx, s.inst.FocusNode(), s.node, false, false)
+	n, autoFocused := syncFocusRegistration(ctx, s.inst.FocusNode(), s.node, s.props.AutoFocus, s.autoFocused)
+	s.autoFocused = autoFocused
+	bindCheckboxFocus(n, s.props)
 	s.node = n
 }
 
@@ -144,6 +168,7 @@ func (s *checkboxGroupState) Build(ctx BuildContext) Widget {
 			Disabled:   s.props.Disabled || o.Disabled,
 			Label:      o.Label,
 			Value:      o.Value,
+			groupName:  s.props.Name,
 		}
 		id := o.Value
 		if s.props.TrackID != "" {

@@ -2,7 +2,7 @@
 
 > 地位：**可执行差异待办真源（初版）**。来源：`examples/kit/*/spec.json` 2026-12-07 工作区（余 83 个有差异组件）；方法见 [DIFF_TRIAGE.md](./DIFF_TRIAGE.md)，永久白名单见 [DIFF_WHITELIST.md](./DIFF_WHITELIST.md)。
 
-去重后待办 **45 条**：C11-A 待功能化 **1** 条、真实能力缺口 **44** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条，Tabs→Card 收口 2 条，Image/AutoComplete 渲染槽收口 2 条，Affix/BackTop target + ConfigProvider autoInsertSpace 收口 3 条，Table 滚动 API/组合面收口 4 条，Steps/Table/Tabs 平台面归位 3 条，A1 component-token 九组件接入 9 条，Button token API 行接线 1 条，A2 ConfigProvider 字段消费收口 2 条，Tag/List 第三方拖拽 demo 去账 2 条，Radio wireframe/focus/name/badge/option 面收口 5 条，Avatar maxPopover 收口 4 条；台账去重 5 条（alert banner/timeline variant/skeleton 独立子组件重复项 + badge/icon 失效 F6 旧账；Skeleton 子组件/宽度数组/RTL 收口 3 条；Alert banner/RTL 收口 2 条；Timeline variant/RTL 收口 2 条；Badge RTL/动态控制归位 2 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
+去重后待办 **42 条**：C11-A 待功能化 **1** 条、真实能力缺口 **41** 条（原始条目含 gaps 复述共 283 条；2026-12-08 W1/D2 去账 30 条，A6 收口 3 条，A3 locale 收口 3 条，A4 responsive 收口 3 条，W3 Button 收口 4 条，Table 分页位置收口 1 条，Radio 纵向/block+边框折叠收口 2 条，Descriptions span/labelStyle 收口 2 条，Statistic countup 启动 1 条，Calendar 键盘焦点 1 条，Timeline horizontal/titleSpan/placement 收口 1 条，Form scroll/List drag 收口 2 条，Form fields 受控 1 条，Alert custom slot 收口 1 条，Checkbox children/span 收口 2 条，Collapse custom icon/extra 收口 1 条，List renderItem/分页/虚拟/响应式收口 2 条，Drawer 多级/resizable 收口 1 条，Input OTP 函数分隔符/裁剪收口 1 条，InputNumber formatter info 收口 1 条，Layout 自定义 trigger/零宽收口 1 条，Masonry 自动测高/Fresh 收口 1 条，Mentions autoSize/prefix 数组收口 2 条，Tabs editable-card 收口 1 条，Switch 按压 inner 微移收口 1 条，Watermark zIndex 收口 1 条，Upload 裁剪/OSS 去账 1 条，Tabs overflow/placement/自定义 bar 收口 1 条，Button/FloatButton/Menu 宿主链接收口 3 条，Badge/Divider/Breadcrumb Widget 槽收口 3 条，Card/Statistic loading + Tag wrap 收口 5 条，Tabs→Card 收口 2 条，Image/AutoComplete 渲染槽收口 2 条，Affix/BackTop target + ConfigProvider autoInsertSpace 收口 3 条，Table 滚动 API/组合面收口 4 条，Steps/Table/Tabs 平台面归位 3 条，A1 component-token 九组件接入 9 条，Button token API 行接线 1 条，A2 ConfigProvider 字段消费收口 2 条，Tag/List 第三方拖拽 demo 去账 2 条，Radio wireframe/focus/name/badge/option 面收口 5 条，Avatar maxPopover 收口 4 条；台账去重 5 条（alert banner/timeline variant/skeleton 独立子组件重复项 + badge/icon 失效 F6 旧账；Skeleton 子组件/宽度数组/RTL 收口 3 条；Alert banner/RTL 收口 2 条；Timeline variant/RTL 收口 2 条；Badge RTL/动态控制归位 2 条；Checkbox RTL/focus/name 收口 3 条）。C11-A = web 表达可功能化为 Widget/typed Styles/Focus/A11y/宿主接口；真实缺口 = 桌面可实际交付的能力、动效、受控/高级配置。混合条目按主待办归档，并在判据注明永久子项。
 
 ## C11-A 待功能化（Widget/typed Styles/Focus/A11y/宿主接口）
 
@@ -28,9 +28,6 @@
 | card | DIFF | DIFF-007 | hoverable 阴影 | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | card | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | carousel | DIFF | DIFF-001 | adaptiveHeight / waitForAnimate 配置 | 其他组件能力 | 动画配套配置小件（scrollx/fade/speed/easing 已实现） | adaptiveHeight/waitForAnimate(DIFF-001) |
-| checkbox | DIFF | DIFF-006 | RTL direction | 其他组件能力 | 桌面可实现的能力缺口 | RTL DIFF-006 |
-| checkbox | DIFF | DIFF-007 | onBlur/onFocus/blur()/focus()/nativeElement/名称（ref 焦点与 DOM 面） | 焦点/键盘 | 焦点/blur 回调可交付；nativeElement/ref 部分平台 | onFocus/onBlur DIFF-007 |
-| checkbox | DIFF | DIFF-008 | Group name | 数据/受控/高级配置 | 桌面可实现的能力缺口 | Group name DIFF-008 |
 | color-picker | DIFF | DIFF-007 | 面板绘制近似 | 其他组件能力 | 面板绘制近似属视觉能力 | — |
 | descriptions | GAP | — | RTL | 其他组件能力 | 桌面可实现的能力缺口 | — |
 | grid | DIFF | DIFF-001 | push/pull 相对位移 | 响应式/布局 | 桌面可实现的能力缺口 | push/pull(DIFF-001) |
@@ -76,7 +73,7 @@
 | avatar | 0 | 0 | 0 | 3 | 3 | 0 |
 | card | 0 | 2 | 1 | 0 | 4 | 1 |
 | calendar | 0 | 1 | 3 | 0 | 0 | 2 |
-| checkbox | 0 | 3 | 1 | 0 | 0 | 0 |
+| checkbox | 0 | 0 | 1 | 0 | 0 | 0 |
 | tag | 0 | 2 | 3 | 0 | 0 | 0 |
 | form | 0 | 2 | 1 | 1 | 0 | 1 |
 | image | 0 | 1 | 1 | 1 | 2 | 0 |
