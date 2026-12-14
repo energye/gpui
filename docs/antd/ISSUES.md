@@ -53,6 +53,7 @@
 | # | 组件/窗口 | 现象(看到什么) | 操作/复现 | 期望(官方) | 稳定/主题 | 归位(层) | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | K21 | **AutoComplete 真窗 audit P-INK/B-ac1 连续失败（Radio 轮全窗回归发现）**：`P-INK 墨迹显形` 四主题 colorRatio 0（6400/5600 px 整框无色），`B-ac1 展开` geometry 弹层 min.y=93.7 早于触发框 max.y=277.9；静态指纹 Δ=0、spec-auto facts 全绿，单窗换 :99/:100/桌面三环境复现，补 scrollTo/waitFor settle 无效。疑 audit 快照/滚动坐标与 PopupHost anchor 时序不一致。 | `auto-complete -audit` 单窗连续复跑失败集固定两项；`-fp check` Δ=0 | audit 快照/滚动坐标机器线 | 🟡待定位（非 Radio 改动，登记跟踪） |
+| K22 | **Typography officialrect 字体环境差（W5 全库复核发现）**：officialrect default 报告 2 条 size red——`Press Esc to exit...`/`按Esc键退出阅读……` 官方 h=23.78、我方 22.00（Δ=-1.78，tol 0.75）；同轮 width-info 大量跨引擎字体/容器宽差异为报告面。officialcheck 19/19 anchor 对账 0 红。 | `officialrect --component typography --theme default --dump-rects --strict` 稳定复现 2 条 size red；`-fp check` Δ=0 | 排版/字体度量机器线 | 🟡待定位（font-env 评估） |
 | (待录入) | | | | | | | |
 
 > 录入格式说明：一条一句话，必填「组件/窗口」「现象」「操作」「期望」「是否稳定+主题」；归位与状态由组件线判定。

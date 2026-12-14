@@ -5270,3 +5270,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/avatar` 绿；api-audit 15 implemented/5 diff/red=0；coverage/validate 绿；AV-maxPopover 四主题 audit failed=0；DIFF_BACKLOG 63→59（C11-A 1 / 真实 62→58）。
 - **未做（如实标注）**：badge 组合窗另案；src 图像窗演示受禁图资产纪律。
 - **提交**：本提交（`[组件] Avatar maxPopover 收口`）。
+
+### 台账去重收敛：重复/失效旧账清理 + K22（2026-12-10）
+
+- **实现**：删 5 条账——Alert banner/loop-banner GAP 与 DIFF-005 重复、Timeline variant GAP 与 DIFF-006 重复、Skeleton 独立子组件 GAP 与 DIFF-003 重复、Badge/Icon 的 ConfigProvider token F6 失效旧账（Badge token A1 已接；Icon 官方无 component token）；新增 K22（Typography officialrect 字体环境差 2 条 h ±1.78）。
+- **冗余复盘**：同一能力只留 DIFF 行；无官方 token 面的组件不再保留 F6 空账。
+- **根因与修复层**：根因=历史逐条录入时 DIFF/GAP 双记、F6 框架完成前旧账未回扫；修复在 DIFF_BACKLOG/ISSUES。
+- **方案取舍**：RTL 等仍按组件独立保留；Typography 字体差入 ISSUES 跟踪，不在本轮伪清零。
+- **完美形态四象限**：逻辑行数重算 1 C11-A + 53 真实 =54，与头部一致；视觉/交互无代码改动。
+- **验收证据**：backlog 重算 59→54（C11-A 1 / 真实 58→53）；dockey/roundgate 绿；K22 登记。
+- **未做（如实标注）**：K22 尚未定位；其余真实缺口按组件清障。
+- **提交**：本提交（`[文档] 台账去重收敛`）。
