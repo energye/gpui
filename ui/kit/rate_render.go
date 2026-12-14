@@ -331,6 +331,9 @@ func (in *RateInstance) keyDown(e focus.KeyEvent) bool {
 	if in == nil || !e.Pressed || in.props.Disabled || !RateKeyboardEnabled(in.props) {
 		return false
 	}
+	if in.props.OnKeyDown != nil {
+		in.props.OnKeyDown(RateKeyEvent{KeyCode: e.KeyCode, Rune: e.Rune, Shift: e.Shift})
+	}
 	step := 1.0
 	if in.props.AllowHalf {
 		step = 0.5

@@ -214,3 +214,22 @@ func TestRateHoverPreviewAndScale(t *testing.T) {
 		t.Fatalf("onHoverChange = %v", hover)
 	}
 }
+
+func TestRateFocusAndKeyDown(t *testing.T) {
+	var focusN, blurN int
+	n := focus.NewFocusNode("")
+	bindRateFocus(n, RateProps{OnFocus: func() { focusN++ }, OnBlur: func() { blurN++ }})
+	n.OnFocusChange(true)
+	n.OnFocusChange(false)
+	if focusN != 1 || blurN != 1 {
+		t.Fatalf("focus/blur = %d/%d", focusN, blurN)
+	}
+	var got RateKeyEvent
+	in := BuildRate(DefaultScopeCtx(), RateProps{OnKeyDown: func(e RateKeyEvent) { got = e }})
+	if !in.keyDown(focus.KeyEvent{KeyCode: 0xFF53, Pressed: true}) {
+		t.Fatalf("right key not handled")
+	}
+	if got.KeyCode != 0xFF53 {
+		t.Fatalf("key callback = %+v", got)
+	}
+}

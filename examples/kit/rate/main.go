@@ -10,7 +10,7 @@
 
 // Rate 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // tooltips 浮层（DIFF-001 F4）/hover 预览与 scale 动效（DIFF-002）/键盘面
-// （DIFF-003）/character 函数形态（DIFF-004）/classNames 剩余面（DIFF-005）挂账。
+// character 函数形态（DIFF-004）/classNames 剩余面（DIFF-005）挂账。
 //
 //	go run ./examples/kit/rate [-spec-auto|--audit|-fp baseline|check|restyle] [-theme ...]
 

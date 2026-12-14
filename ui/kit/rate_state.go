@@ -57,6 +57,23 @@ func (s *rateState) syncMotionTicker(ctx BuildContext) {
 func (s *rateState) registerFocus(ctx BuildContext) {
 	n, focused := syncFocusRegistration(ctx, s.inst.FocusNode(), s.node, s.props.AutoFocus, s.autoFocused)
 	s.node, s.autoFocused = n, focused
+	bindRateFocus(n, s.props)
+}
+
+// bindRateFocus wires the official onFocus/onBlur callbacks.
+func bindRateFocus(n *focus.FocusNode, p RateProps) {
+	if n == nil {
+		return
+	}
+	n.OnFocusChange = func(focused bool) {
+		if focused {
+			if p.OnFocus != nil {
+				p.OnFocus()
+			}
+		} else if p.OnBlur != nil {
+			p.OnBlur()
+		}
+	}
 }
 
 func (s *rateState) Dispose() {

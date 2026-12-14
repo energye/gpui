@@ -2384,3 +2384,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/button_render.go` | resolveButtonInlineLayout：icon/text 随 ctx.Dir 读序、iconPlacement end 与 block 居中镜像 | Button 行内 RTL 布局 |
+
+## 2026-12-14 修订（Rate 焦点/键盘回调）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/rate_props.go` / `rate_state.go` / `rate_render.go` | RateProps +OnFocus/OnBlur/OnKeyDown；RateKeyEvent | 官方焦点/键盘回调面 |

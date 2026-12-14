@@ -26,7 +26,7 @@ func rateAPITable() []doc.APIRow {
 		{Name: "tooltips", Type: "string[]", Default: "-", Desc: "[Rate] 每星文案（浮层面挂账 DIFF-001 F4；desc 文字联动已实现）"},
 		{Name: "onChange", Type: "function(value: number)", Default: "-", Desc: "[Rate] 变化回调"},
 		{Name: "onHoverChange", Type: "function(value: number)", Default: "-", Desc: "[Rate] 悬停预览回调（hover 预览面挂账 DIFF-002）"},
-		{Name: "keyboard/autoFocus/onFocus/onBlur/onKeyDown", Type: "boolean/function", Default: "-", Desc: "[Rate] 键盘面（挂账 DIFF-003）"},
+		{Name: "keyboard/autoFocus/onFocus/onBlur/onKeyDown", Type: "boolean/function", Default: "-", Desc: "[Rate] 键盘面（Keyboard/AutoFocus + OnFocus/OnBlur/OnKeyDown）"},
 		{Name: "classNames/styles", Type: "Record<SemanticDOM, ...>", Default: "-", Desc: "[Rate] 语义类名/样式（类型化 StarColor/StarBg；剩余挂账 DIFF-005）"},
 		{Name: "CharacterIconsByIndex", Type: "map[int]string", Default: "-", Desc: "[扩展] per-index 图标（官方 customIcons map 桌面等价）"},
 		{Name: "CharacterTextsByIndex", Type: "map[int]string", Default: "-", Desc: "[扩展] per-index 文本（官方 character 函数数字形态桌面等价）"},

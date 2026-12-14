@@ -120,7 +120,7 @@
       "table": "API",
       "parent": "",
       "desc": "失去焦点时的回调",
-      "kit": "diff:DIFF-003"
+      "kit": "RateProps.OnBlur"
     },
     {
       "name": "onChange",
@@ -138,7 +138,7 @@
       "table": "API",
       "parent": "",
       "desc": "获取焦点时的回调",
-      "kit": "diff:DIFF-003"
+      "kit": "RateProps.OnFocus"
     },
     {
       "name": "onHoverChange",
@@ -156,7 +156,7 @@
       "table": "API",
       "parent": "",
       "desc": "按键回调",
-      "kit": "diff:DIFF-003"
+      "kit": "RateProps.OnKeyDown"
     },
     {
       "name": "CharacterIconsByIndex",
@@ -515,13 +515,6 @@
     }
   ],
   "differences": [
-    {
-      "id": "DIFF-003",
-      "item": "onFocus/onBlur/onKeyDown 回调",
-      "official": "焦点与键盘事件回调（KeyboardEvent）",
-      "kit": "键盘步进已实现；焦点/键盘回调未接（桌面事件对象差异）",
-      "why": "C11-B：React 事件对象无桌面等价"
-    },
     {
       "id": "DIFF-004",
       "item": "character 函数形态",

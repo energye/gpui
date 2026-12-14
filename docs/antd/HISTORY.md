@@ -5402,3 +5402,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestButtonInlineLayoutRTL` PASS；api-audit 19 implemented/6 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）25 行 0 红；DIFF_BACKLOG 37→36（C11-A 1 / 真实 36→35）。
 - **未做（如实标注）**：href/htmlType/prefixCls/danger legacy 差异与 style-class C11 保留。
 - **提交**：本提交（`[组件] Button RTL 收口`）。
+
+### 真实缺口清障：Rate 焦点/键盘回调（2026-12-14）
+
+- **实现**：RateProps +OnFocus/OnBlur/OnKeyDown；`bindRateFocus` 挂 FocusNode 焦点变化；`keyDown` 在方向键/Home/End 处理前投递 `RateKeyEvent{KeyCode,Rune,Shift}` 给公开回调（不改变原有步进/受控语义）。
+- **冗余复盘**：复用既有 FocusNode 与 keyDown 单一键盘入口，不新建事件体系；回调类型独立小结构，不泄漏内部 focus 包。
+- **根因与修复层**：根因=键盘值逻辑已实现但公开回调面缺失（字段/API 行挂 diff）；修复在 `ui/kit/rate_props.go` / `rate_state.go` / `rate_render.go`。
+- **方案取舍**：OnKeyDown 为桌面 typed 事件（KeyCode/Rune/Shift），回调先于内部处理且不吞事件；onFocus/onBlur 走 FocusNode.
+- **完美形态四象限**：逻辑 TestRateFocusAndKeyDown；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互键盘/点击/hover 不变；动态受控照旧。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestRateFocusAndKeyDown` PASS；api-audit 17 implemented/0 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）24 行 0 红 0 unmatched；DIFF_BACKLOG 36→35（C11-A 1 / 真实 35→34）。
+- **未做（如实标注）**：character 函数形态 DIFF-004、classNames 剩余面 DIFF-005 保留。
+- **提交**：本提交（`[组件] Rate 焦点/键盘回调收口`）。

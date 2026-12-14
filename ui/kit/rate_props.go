@@ -19,9 +19,9 @@ const (
 	RateSizeLarge  = "large"
 )
 
-// RateProps configures one antd Rate（官方 API；tooltips 浮层挂账 F4；
-// keyboard/autoFocus/onFocus/onBlur/onKeyDown 挂账；character ReactNode
-// 函数形态挂账——桌面 icon 名/文本/per-index 三态）.
+// RateProps configures one antd Rate（官方 API；tooltips 浮层与 keyboard/
+// autoFocus/onFocus/onBlur/onKeyDown 已接；character ReactNode 函数形态
+// 挂账——桌面 icon 名/文本/per-index 三态）.
 type RateProps struct {
 	// Value 三态受控值（0..Count，AllowHalf 时含 0.5 步进）.
 	Value    float64
@@ -58,8 +58,20 @@ type RateProps struct {
 	OnChange func(value float64)
 	// OnHoverChange fires with the hover preview value（官方 onHoverChange；离开=0）.
 	OnHoverChange func(value float64)
+	// OnFocus/OnBlur fire on focus changes（官方 onFocus/onBlur）.
+	OnFocus func()
+	OnBlur  func()
+	// OnKeyDown fires before the keyboard value handling（官方 onKeyDown）.
+	OnKeyDown func(RateKeyEvent)
 	Styles        RateStyles
 	TrackID       string
+}
+
+// RateKeyEvent is the desktop equivalent of React.KeyboardEvent for Rate.
+type RateKeyEvent struct {
+	KeyCode int
+	Rune    rune
+	Shift   bool
 }
 
 // RateStyles typed semantic overrides（C11 最小面；剩余面挂账 C11）.
