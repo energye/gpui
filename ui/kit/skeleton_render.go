@@ -14,6 +14,9 @@ package kit
 //相位 W3；active 脉冲动画 ticker 推进 gradient 偏移）。
 
 import (
+	"strconv"
+	"strings"
+
 	"math"
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -43,7 +46,7 @@ func BuildSkeleton(ctx ScopeCtx, p SkeletonProps) *SkeletonInstance {
 // refresh rebuilds the fill-width skeleton paint box.
 func (in *SkeletonInstance) refresh() {
 	in.r = ResolveSkeleton(in.ctx.Theme, in.props)
-	box := prim.NewCustomPaint(0, in.skeletonHeight(), in.paint, true, nil)
+	box := prim.NewCustomPaint(in.props.elementW, in.skeletonHeight(), in.paint, true, nil)
 	box.FillParent = true // 官方 .ant-skeleton width:100%（填满父宽）
 	box.SetDebugName("skeleton-" + in.props.TrackID)
 	in.face = box
@@ -60,12 +63,22 @@ func (in *SkeletonInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 	if W <= 0 {
 		return
 	}
+	mirror := func(x, w float64) float64 {
+		if in.ctx.Dir == ScopeDirRTL {
+			return W - x - w
+		}
+		return x
+	}
+	if in.props.elementH > 0 {
+		in.paintShape(pc, mirror(0, W), 0, W, in.props.elementH, in.props.elementRadius, in.props.elementCircle)
+		return
+	}
 	descX := 0.0
 	if r.HasAvatar {
 		if r.AvatarSquare {
-			in.paintShape(pc, 0, 0, r.AvatarSize, r.AvatarSize, r.BlockRadius, false)
+			in.paintShape(pc, mirror(0, r.AvatarSize), 0, r.AvatarSize, r.AvatarSize, r.BlockRadius, false)
 		} else {
-			in.paintShape(pc, 0, 0, r.AvatarSize, r.AvatarSize, r.AvatarSize/2, true)
+			in.paintShape(pc, mirror(0, r.AvatarSize), 0, r.AvatarSize, r.AvatarSize, r.AvatarSize/2, true)
 		}
 		descX = r.AvatarSize + 16 // 官方 header paddingInlineEnd=padding
 	}
@@ -79,7 +92,7 @@ func (in *SkeletonInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 		if r.TitleWidthPct > 0 {
 			tw = contentW * r.TitleWidthPct / 100
 		}
-		in.paintShape(pc, descX, y, tw, r.TitleHeight, r.BlockRadius, false)
+		in.paintShape(pc, mirror(descX, tw), y, tw, r.TitleHeight, r.BlockRadius, false)
 		y += r.TitleHeight
 		if r.HasParagraph {
 			if r.HasAvatar {
@@ -92,10 +105,12 @@ func (in *SkeletonInstance) paint(pc *rendering.PaintContext, size rendering.Siz
 	if r.HasParagraph {
 		for i := 0; i < r.ParaRows; i++ {
 			w := contentW
-			if i == r.ParaRows-1 && r.ParaLastPct > 0 {
+			if i < len(r.ParaWidths) && r.ParaWidths[i] != "" {
+				w = skeletonRowWidth(r.ParaWidths[i], contentW)
+			} else if i == r.ParaRows-1 && r.ParaLastPct > 0 {
 				w = contentW * r.ParaLastPct / 100
 			}
-			in.paintShape(pc, descX, y, w, r.ParaLiHeight, r.BlockRadius, false)
+			in.paintShape(pc, mirror(descX, w), y, w, r.ParaLiHeight, r.BlockRadius, false)
 			y += r.ParaLiHeight + r.ParaRowGap
 		}
 	}
@@ -172,8 +187,33 @@ func (in *SkeletonInstance) advanceMotion(dt float64) bool {
 	return true
 }
 
+// skeletonRowWidth parses one official paragraph width spec.
+func skeletonRowWidth(spec string, contentW float64) float64 {
+	spec = strings.TrimSpace(spec)
+	if spec == "" {
+		return contentW
+	}
+	pct := strings.HasSuffix(spec, "%")
+	spec = strings.TrimSuffix(spec, "%")
+	spec = strings.TrimSuffix(spec, "px")
+	v, err := strconv.ParseFloat(strings.TrimSpace(spec), 64)
+	if err != nil || v <= 0 {
+		return contentW
+	}
+	if pct {
+		return contentW * v / 100
+	}
+	if v > contentW {
+		return contentW
+	}
+	return v
+}
+
 // skeletonHeight computes the painted content extent (matches paint()).
 func (in *SkeletonInstance) skeletonHeight() float64 {
+	if in.props.elementH > 0 {
+		return in.props.elementH
+	}
 	r := in.r
 	y := 0.0
 	if r.HasTitle {

@@ -5281,3 +5281,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：backlog 重算 59→54（C11-A 1 / 真实 58→53）；dockey/roundgate 绿；K22 登记。
 - **未做（如实标注）**：K22 尚未定位；其余真实缺口按组件清障。
 - **提交**：本提交（`[文档] 台账去重收敛`）。
+
+### 真实缺口清障：Skeleton 子组件/宽度数组/RTL（2026-12-10）
+
+- **实现**：`ParagraphWidths []string`（百分比/px 逐行覆盖）；`SkeletonElementProps` + Avatar/Button/Input/Image/Node/Element 构造器（尺寸/形状/block/自定义宽高，复用 Skeleton 脉冲绘制）；Skeleton paint RTL 镜像（头像/条状块）。
+- **冗余复盘**：子组件复用 Skeleton 渐变/脉冲与 element fields，不新建第二套骨架绘制；宽度数组只在 paint 取值。
+- **根因与修复层**：根因=element 子组件与 paragraph.width 数组未接、RTL 未镜像；修复在 skeleton props/theme/render 与示例。
+- **方案取舍**：Node children 以 Center 覆盖；Image base=controlHeight×3（官方 imageSizeBase×2）；RTL 仅镜像块位置，不改渐变方向。
+- **完美形态四象限**：逻辑 TestSkeletonParagraphWidthArray/TestSkeletonElementSubcomponents；视觉四主题 `-spec-auto`/`--audit` failed=0、指纹基线重建后 `-fp check` Δ=0；交互 SK-el1 geometry 32/64/160/96；动态脉冲保持。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/skeleton` 绿；api-audit 16 implemented/2 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 54→51（C11-A 1 / 真实 53→50）。
+- **未做（如实标注）**：Skeleton.Node 任意装饰图形等价为 children 覆盖；classNames/styles 平台面保留。
+- **提交**：本提交（`[组件] Skeleton 子组件/宽度数组/RTL 收口`）。

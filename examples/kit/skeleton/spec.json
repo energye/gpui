@@ -103,7 +103,7 @@
       "table": "SkeletonParagraph",
       "parent": "",
       "desc": "行宽数组",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.ParagraphWidths"
     },
     {
       "name": "Avatar/Button/Input/Image/Element",
@@ -112,7 +112,7 @@
       "table": "Avatar 等",
       "parent": "",
       "desc": "独立骨架子组件",
-      "kit": "diff:DIFF-003"
+      "kit": "Func.SkeletonElement"
     },
     {
       "name": "children",
@@ -130,7 +130,7 @@
       "table": "Avatar 等",
       "parent": "",
       "desc": "[Skeleton 子组件] block",
-      "kit": "diff:DIFF-003"
+      "kit": "SkeletonElementProps.Block"
     },
     {
       "name": "rows",
@@ -139,7 +139,7 @@
       "table": "Avatar 等",
       "parent": "",
       "desc": "[Skeleton 子组件] rows",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.ParagraphRows"
     },
     {
       "name": "shape",
@@ -148,7 +148,7 @@
       "table": "Avatar 等",
       "parent": "",
       "desc": "[Skeleton 子组件] shape",
-      "kit": "diff:DIFF-003"
+      "kit": "SkeletonElementProps.Shape"
     },
     {
       "name": "size",
@@ -157,7 +157,7 @@
       "table": "Avatar 等",
       "parent": "",
       "desc": "[Skeleton 子组件] size",
-      "kit": "diff:DIFF-003"
+      "kit": "SkeletonElementProps.Size"
     },
     {
       "name": "width",
@@ -166,7 +166,7 @@
       "table": "Avatar 等",
       "parent": "",
       "desc": "[Skeleton 子组件] width",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.ParagraphWidths"
     },
     {
       "name": "classNames",
@@ -928,20 +928,6 @@
       "official": "任意 CSSProperties",
       "kit": "类型化最小面（Bg）",
       "why": "C11"
-    },
-    {
-      "id": "DIFF-003",
-      "item": "独立骨架子组件",
-      "official": "SkeletonAvatar/SkeletonButton/SkeletonInput/SkeletonImage/SkeletonNode",
-      "kit": "挂账（avatar 圆面已建；独立子组件另轮）",
-      "why": "能力增量"
-    },
-    {
-      "id": "DIFF-006",
-      "item": "paragraph.width 数组面",
-      "official": "Array<number|string> 逐行宽",
-      "kit": "rows/末行 61% 面已建；数组挂账",
-      "why": "能力增量"
     }
   ],
   "benchmark": {
@@ -958,9 +944,7 @@
     "demoCoverage": "4/10 official 非 debug（element 系 DIFF-003；children DIFF-004；style-class C11；_semantic 工具）",
     "fixtures": "6 skeleton 见 main.go skelFixtures（单源，漂移守卫）",
     "gaps": [
-      "独立子组件",
-      "style-class C11",
-      "RTL"
+      "style-class C11"
     ],
     "performance": {
       "thresholds": "DEV_MODE §11.1",
@@ -975,6 +959,7 @@
         "组合",
         "圆角",
         "脉冲",
+        "子组件",
         "功能 API 表"
       ],
       "apiRows": 17,
@@ -1207,6 +1192,63 @@
                 "kind": "fact",
                 "expr": "fact:skel#5.has_avatar",
                 "expect": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "子组件",
+        "cases": [
+          {
+            "name": "SK-el1 子组件尺寸",
+            "theme": "default",
+            "mode": "real-window",
+            "when": [
+              {
+                "scrollTo": "skel-el-avatar"
+              },
+              {
+                "waitFor": "frames:1"
+              }
+            ],
+            "then": [
+              {
+                "kind": "geometry",
+                "anchor": "skel-el-avatar",
+                "size_min": 31,
+                "size_max": 33
+              },
+              {
+                "kind": "geometry",
+                "anchor": "skel-el-button",
+                "w_min": 63,
+                "w_max": 65,
+                "h_min": 31,
+                "h_max": 33
+              },
+              {
+                "kind": "geometry",
+                "anchor": "skel-el-input",
+                "w_min": 159,
+                "w_max": 161
+              },
+              {
+                "kind": "geometry",
+                "anchor": "skel-el-image",
+                "size_min": 95,
+                "size_max": 97
+              }
+            ]
+          },
+          {
+            "name": "SK-el2 paragraph.width 数组",
+            "theme": "default",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:skel#6.para_widths",
+                "expect": "100%,120px,61%"
               }
             ]
           }

@@ -2318,3 +2318,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/avatar_props.go` / `avatar_state.go` | AvatarGroupProps +MaxPopoverPlacement/MaxPopoverTrigger/OnMaxPopoverChange | +N 折叠头像 Popover 浮层 |
+
+## 2026-12-10 修订（Skeleton 子组件/宽度数组/RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/skeleton_props.go` / `skeleton_theme.go` / `skeleton_render.go` | `ParagraphWidths`；`SkeletonElementProps` + SkeletonAvatar/Button/Input/Image/Node/Element；element fields；RTL 镜像 | 子组件与数组宽度 |

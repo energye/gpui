@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/energye/gpui/examples/internal/doc"
@@ -37,10 +38,11 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	skelBasic  = "基本"
-	skelCombo  = "组合"
-	skelRound  = "圆角"
-	skelActive = "脉冲"
+	skelBasic   = "基本"
+	skelCombo   = "组合"
+	skelRound   = "圆角"
+	skelActive  = "脉冲"
+	skelElement = "子组件"
 )
 
 type skelFixture struct {
@@ -57,6 +59,7 @@ func skelFixtures() []skelFixture {
 		{Demo: skelCombo, Props: kit.SkeletonProps{Avatar: true, ParagraphSet: true, TitleSet: true, Paragraph: false}},
 		{Demo: skelRound, Props: kit.SkeletonProps{Round: true}},
 		{Demo: skelActive, Props: kit.SkeletonProps{Active: true, Avatar: true, Title: true, Paragraph: true}},
+		{Demo: skelElement, Props: kit.SkeletonProps{ParagraphWidths: []string{"100%", "120px", "61%"}}},
 	}
 	for i := range fx {
 		fx[i].ID = fmt.Sprintf("skel#%d", i)
@@ -75,6 +78,7 @@ func skelFacts(tokens theme.Tokens) map[string]any {
 		out[fmt.Sprintf("skel#%d.para_last_pct", i)] = r.ParaLastPct
 		out[fmt.Sprintf("skel#%d.has_avatar", i)] = r.HasAvatar
 		out[fmt.Sprintf("skel#%d.gradient_from", i)] = r.GradientFrom
+		out[fmt.Sprintf("skel#%d.para_widths", i)] = strings.Join(r.ParaWidths, ",")
 	}
 	return out
 }
@@ -101,6 +105,17 @@ type skeletonPage struct{}
 func (skeletonPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(skeletonPageMeta()) }
 
 func skelCol(demo string) kit.Widget {
+	if demo == skelElement {
+		return kit.RowSpacing(16,
+			kit.TrackedRect("skel-el-avatar", kit.SkeletonAvatar(kit.SkeletonElementProps{})),
+			kit.TrackedRect("skel-el-button", kit.SkeletonButton(kit.SkeletonElementProps{})),
+			kit.TrackedRect("skel-el-input", kit.SkeletonInput(kit.SkeletonElementProps{})),
+			kit.TrackedRect("skel-el-image", kit.SkeletonImage(kit.SkeletonElementProps{})),
+			kit.TrackedRect("skel-el-node", kit.SkeletonNode(kit.SkeletonElementProps{Child: kit.Text("N", kit.TextSize(20))})),
+			kit.TrackedRect("skel-el-generic", kit.SkeletonElement(kit.SkeletonElementProps{Width: 40})),
+			kit.TrackedRect("skel-el-para", kit.SizedBox(220, 0, kit.Skeleton(kit.SkeletonProps{ParagraphWidths: []string{"100%", "120px", "61%"}}))),
+		)
+	}
 	var items []kit.Widget
 	for _, f := range skelFixtures() {
 		if f.Demo != demo {
@@ -118,13 +133,14 @@ func skeletonPageMeta() doc.Meta {
 			"骨架屏（对齐 antd Skeleton 6.5.1：title+paragraph/avatar/round 组合）",
 			"gradientFrom=colorFillContent gradientTo=colorFill；titleHeight=controlHeight/2=16",
 			"官方 defaults：avatar+para title 50% / para only 38% / 末行 61%；rows 2/3",
-			"未实现：Avatar/Button/Input/Image/Element 子组件（DIFF-003）/children 混合（DIFF-004）",
+			"子组件：Avatar/Button/Input/Image/Node/Element（尺寸/形状/block）；paragraph.width 支持数组；RTL 镜像",
 		},
 		Demos: []doc.Demo{
 			{Title: skelBasic, Note: "官方 basic：title+paragraph 38%。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelBasic) }},
 			{Title: skelCombo, Note: "官方 complex：avatar 组合三态。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelCombo) }},
 			{Title: skelRound, Note: "官方 round：圆角。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelRound) }},
 			{Title: skelActive, Note: "官方 active：400% 背景 1.4s 脉冲（指纹车道 reduced-motion 冻结）。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelActive) }},
+			{Title: skelElement, Note: "官方 element：Avatar/Button/Input/Image/Node 子组件 + paragraph.width 数组。", Build: func(ctx kit.BuildContext) kit.Widget { return skelCol(skelElement) }},
 		},
 		API: skeletonAPITable(),
 	}

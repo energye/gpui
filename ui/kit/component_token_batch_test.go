@@ -136,3 +136,37 @@ func TestConfigProviderRenderEmptyCascade(t *testing.T) {
 		t.Fatalf("renderEmpty cascade = %q set=%v", ctx.RenderEmpty("Select"), ctx.RenderEmptySet)
 	}
 }
+
+func TestSkeletonParagraphWidthArray(t *testing.T) {
+	p := DefaultSkeletonProps()
+	p.ParagraphWidths = []string{"100%", "120", "61%"}
+	r := ResolveSkeleton(theme.DefaultTokens(), p)
+	if len(r.ParaWidths) != 3 || r.ParaWidths[1] != "120" {
+		t.Fatalf("para widths = %v", r.ParaWidths)
+	}
+	if got := skeletonRowWidth("50%", 200); got != 100 {
+		t.Fatalf("50%% of 200 = %v", got)
+	}
+	if got := skeletonRowWidth("120px", 200); got != 120 {
+		t.Fatalf("120px = %v", got)
+	}
+}
+
+func TestSkeletonElementSubcomponents(t *testing.T) {
+	avatar := layoutWidget(t, SkeletonAvatar(SkeletonElementProps{}))
+	button := layoutWidget(t, SkeletonButton(SkeletonElementProps{}))
+	input := layoutWidget(t, SkeletonInput(SkeletonElementProps{}))
+	if avatar.Width != 32 || avatar.Height != 32 {
+		t.Fatalf("avatar = %vx%v", avatar.Width, avatar.Height)
+	}
+	if button.Width != 64 || button.Height != 32 {
+		t.Fatalf("button = %vx%v", button.Width, button.Height)
+	}
+	if input.Width != 160 || input.Height != 32 {
+		t.Fatalf("input = %vx%v", input.Width, input.Height)
+	}
+	image := layoutWidget(t, SkeletonImage(SkeletonElementProps{Size: "large", Shape: "circle"}))
+	if image.Width != 96 || image.Height != 96 {
+		t.Fatalf("image base = %vx%v want 96 (imageSizeBase*2)", image.Width, image.Height)
+	}
+}

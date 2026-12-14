@@ -28,6 +28,7 @@ type ResolvedSkeleton struct {
 	TitleWidthPct   float64     // 官方 defaults：avatar+para=50 / para only=38 / 0=auto(100%)
 	ParaRows        int         // 官方 defaults：no avatar+title=3 / else=2
 	ParaLastPct     float64     // 末行 61%（rows≥3 或 !avatar||!title）/ 0=100%
+	ParaWidths      []string    // 官方 paragraph.width 数组（逐行覆盖）
 	HasAvatar       bool
 	HasTitle        bool
 	HasParagraph    bool
@@ -58,6 +59,7 @@ func ResolveSkeleton(seed theme.Tokens, p SkeletonProps) ResolvedSkeleton {
 		hasPara = p.Paragraph
 	}
 	r.HasTitle, r.HasParagraph = hasTitle, hasPara
+	r.ParaWidths = append([]string{}, p.ParagraphWidths...)
 	// 官方 defaults。
 	if p.Avatar {
 		if hasTitle && !hasPara {
