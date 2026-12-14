@@ -42,15 +42,16 @@ type TreeSelectInstance struct {
 	inputSyncing bool
 	// loadingKey is the node value whose children are being fetched (official
 	// loadData). Cleared once the host appends children and updateProps runs.
-	loadingKey string
-	scrollY    float64
-	region     *behavior.InteractiveRegion
-	trigger    *rendering.RenderBox
-	list       *rendering.RenderBox
-	listH      float64
-	canvas     *rendering.AbsoluteBox
-	outer      rendering.RenderObject
-	rows       []tsRow
+	loadingKey  string
+	scrollY     float64
+	region      *behavior.InteractiveRegion
+	trigger     *rendering.RenderBox
+	list        *rendering.RenderBox
+	listH       float64
+	canvas      *rendering.AbsoluteBox
+	outer       rendering.RenderObject
+	rows        []tsRow
+	nodeOverlay Widget
 	// onChanged rebuilds the owning widget state after runtime interaction
 	// (open/expand/select/clear) so the declarative host re-renders the new
 	// row tree and popup size.
@@ -845,7 +846,9 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 			in.paintCheckbox(pc, x, row.y+(row.h-r.CheckboxSize)/2, checked, half, row.node.Disabled || row.node.DisableCheckbox)
 			x += r.CheckboxSize + r.SwitcherGap
 		}
-		in.paintText(pc, row.node.Title, x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
+		if in.props.NodeRender == nil {
+			in.paintText(pc, row.node.Title, x+r.NodePadInline, row.y+row.h/2, in.ctx.Theme.FontSize, col)
+		}
 	}
 }
 
@@ -936,9 +939,40 @@ func (in *TreeSelectInstance) syncPopup() {
 }
 
 func (in *TreeSelectInstance) popupContent() Widget {
-	return GestureBox(renderObjectWidget{ro: in.list},
+	base := GestureBox(renderObjectWidget{ro: in.list},
 		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnWheel: in.onListWheel})
+	if in.nodeOverlay != nil {
+		return Stack(base, in.nodeOverlay)
+	}
+	return base
 }
+
+// NodeOverlayRect is one treeTitleRender slot in popup coords.
+type NodeOverlayRect struct {
+	Node TreeSelectNode
+	X, Y float64
+	W, H float64
+}
+
+// NodeOverlayRects computes visible NodeRender slots.
+func (in *TreeSelectInstance) NodeOverlayRects() []NodeOverlayRect {
+	if in.props.NodeRender == nil || !in.open || len(in.rows) == 0 || in.listH <= 0 {
+		return nil
+	}
+	w := in.width()
+	out := make([]NodeOverlayRect, 0, len(in.rows))
+	for _, row := range in.rows {
+		y := row.y - in.scrollY
+		if y+row.h <= 0 || y >= in.listH {
+			continue
+		}
+		out = append(out, NodeOverlayRect{Node: row.node, X: 0, Y: y, W: w, H: row.h})
+	}
+	return out
+}
+
+// SetNodeOverlay installs the state-built treeTitleRender layer.
+func (in *TreeSelectInstance) SetNodeOverlay(w Widget) { in.nodeOverlay = w }
 
 // onListWheel scrolls the virtual tree list.
 func (in *TreeSelectInstance) onListWheel(ev input.PointerEvent) bool {

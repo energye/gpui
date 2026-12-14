@@ -2262,3 +2262,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/card_props.go` / `card_state.go` / `card_render.go` | `CardTabItem`；`CardProps` +TabList/TabProps/ActiveTabKey/ActiveTabKeySet/DefaultActiveTabKey/OnTabChange/TabBarExtraContent；CardInstance HeadTabsRect；cardState tabsTree | tabList 头部 Tabs 薄适配 |
 | kit | `ui/kit/tabs_props.go` / `tabs_render.go` | `TabsProps` 内部 `barOnly` | 仅画标签栏供 Card 头部复用 |
+
+## 2026-12-10 修订（Image/AutoComplete/TreeSelect 渲染槽）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/image_props.go` / `image_preview_overlay.go` / `image_widget.go` | `ImagePreviewConfig` +Cover/Actions/CloseIcon/ImageRender；`ImageRenderInfo` | 预览蒙层/工具栏/关闭/图像包裹 |
+| kit | `ui/kit/auto_complete_props.go` / `auto_complete_render.go` / `auto_complete_state.go` | `AutoCompleteProps.OptionRender`；实例 OptionOverlayRects/SetOptionOverlay | 建议行 Widget 槽 |
+| kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` / `tree_select_state.go` | `TreeSelectProps.NodeRender`；实例 NodeOverlayRects/SetNodeOverlay | 树标题行 Widget 槽 |

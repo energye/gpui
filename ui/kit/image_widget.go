@@ -266,6 +266,7 @@ func (s *imageState) previewWidget(vw, vh float64) Widget {
 		OffsetX: s.tx, OffsetY: s.ty,
 		Mask: cfg.Mask, MaskSet: cfg.MaskSet,
 		Movable: cfg.Movable, MovableSet: cfg.MovableSet,
+		Cover: cfg.Cover, Actions: cfg.Actions, CloseIcon: cfg.CloseIcon, ImageRender: cfg.ImageRender,
 		OnClose:  s.closePreview,
 		OnZoom:   s.zoomBy,
 		OnRotate: s.rotateBy,

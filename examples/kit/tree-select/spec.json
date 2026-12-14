@@ -506,7 +506,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "自定义渲染节点",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.NodeRender"
     },
     {
       "name": "value",
@@ -811,7 +811,7 @@
       "id": "DIFF-003",
       "item": "自定义渲染/图标/字段映射",
       "official": "fieldNames/tagRender/titleRender/switcherIcon",
-      "kit": "部分实现",
+      "kit": "treeTitleRender 已接 Widget 槽；图标/字段映射/其余渲染面保留",
       "why": "自定义渲染独立小件"
     }
   ],
@@ -828,7 +828,7 @@
     "fixtures": "ts#0 基本 / ts#1 勾选 / ts#2 多选 / ts#3 全展开 / ts#5 搜索 / ts#6 空态 + ts#7 异步宿主",
     "gaps": [
       "classNames/portal(DIFF-002)",
-      "自定义渲染(DIFF-003)"
+      "自定义渲染（treeTitleRender 已接，其余图标/字段映射 DIFF-003）"
     ],
     "perf": {
       "mount_ms": 0.14,

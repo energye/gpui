@@ -47,6 +47,11 @@ type ImagePreviewOverlayProps struct {
 	OnRotate func(direction int)
 	OnStep   func(delta int)
 	OnDrag   func(dx, dy float64)
+	// Custom preview slots（官方 cover/actionsRender/closeIcon/imageRender）.
+	Cover       Widget
+	Actions     Widget
+	CloseIcon   Widget
+	ImageRender func(original Widget, info ImageRenderInfo) Widget
 }
 
 // ImagePreviewOverlay builds the full-window preview layer.
@@ -64,7 +69,9 @@ func (b imagePreviewOverlayBuilder) Build(ctx BuildContext) Widget {
 		maskCol = theme.Color{}
 	}
 	var mask Widget = SizedBox(p.Width, p.Height, nil)
-	if maskCol.A > 0 {
+	if p.Cover != nil {
+		mask = p.Cover
+	} else if maskCol.A > 0 {
 		mc := maskCol
 		mp := prim.NewCustomPaint(p.Width, p.Height, func(pc *rendering.PaintContext, size rendering.Size) {
 			rendering.FillRect(pc, 0, 0, size.Width, size.Height, mc.R, mc.G, mc.B, mc.A)

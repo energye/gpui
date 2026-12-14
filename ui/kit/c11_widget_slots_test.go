@@ -92,3 +92,40 @@ func TestCardTabsAdapter(t *testing.T) {
 		t.Fatalf("tabs card height %v unexpectedly close to base %v", b.Height, a.Height)
 	}
 }
+
+func TestAutoCompleteOptionRenderRects(t *testing.T) {
+	p := DefaultAutoCompleteProps()
+	p.Options = []SelectOption{{Label: "Alpha", Value: "a"}, {Label: "Beta", Value: "b"}}
+	p.OptionRender = func(option SelectOption, index int) Widget { return Text(option.Label) }
+	in := BuildAutoComplete(DefaultScopeCtx(), p)
+	in.open = true
+	in.refresh()
+	if got := len(in.OptionOverlayRects()); got != 2 {
+		t.Fatalf("option render rects = %d want 2", got)
+	}
+}
+
+func TestTreeSelectNodeRenderRects(t *testing.T) {
+	p := DefaultTreeSelectProps()
+	p.TreeDefaultExpandAll = true
+	p.TreeData = []TreeSelectNode{{Value: "1", Title: "Node 1"}, {Value: "2", Title: "Node 2"}}
+	p.NodeRender = func(node TreeSelectNode) Widget { return Text(node.Title) }
+	in := BuildTreeSelect(DefaultScopeCtx(), p)
+	in.open = true
+	in.refresh()
+	if got := len(in.NodeOverlayRects()); got == 0 {
+		t.Fatal("node render rects missing")
+	}
+}
+
+func TestImagePreviewRenderSlots(t *testing.T) {
+	p := ImagePreviewOverlayProps{Width: 800, Height: 600, Images: nil,
+		Cover:       Text("cover"),
+		Actions:     Text("actions"),
+		CloseIcon:   Text("x"),
+		ImageRender: func(original Widget, info ImageRenderInfo) Widget { return original },
+	}
+	if sz := layoutWidget(t, ImagePreviewOverlay(p)); sz.Width <= 0 || sz.Height <= 0 {
+		t.Fatalf("image preview slots size = %vx%v", sz.Width, sz.Height)
+	}
+}

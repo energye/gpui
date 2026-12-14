@@ -10,6 +10,11 @@
 
 package kit
 
+import (
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/rendering"
+)
+
 // tree_select_state.go — TreeSelect 声明式 Widget（Flutter W1-W7）。
 
 // TreeSelect builds one antd TreeSelect（声明式入口）.
@@ -21,9 +26,10 @@ func (w treeSelectWidget) CreateState() State { return &treeSelectState{props: w
 
 type treeSelectState struct {
 	StateBase
-	props TreeSelectProps
-	inst  *TreeSelectInstance
-	win   *Window
+	props     TreeSelectProps
+	inst      *TreeSelectInstance
+	win       *Window
+	nodeTrees map[string]*elementTree
 }
 
 func (s *treeSelectState) DidUpdateWidget(old, next Widget) {
@@ -46,6 +52,7 @@ func (s *treeSelectState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.buildNodeOverlay(ctx)
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {
 		s.win = w
@@ -68,11 +75,62 @@ func (s *treeSelectState) Build(ctx BuildContext) Widget {
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
+// buildNodeOverlay builds treeTitleRender Widget rows.
+func (s *treeSelectState) buildNodeOverlay(ctx BuildContext) {
+	if s.props.NodeRender == nil || !s.inst.IsOpen() {
+		for k, t := range s.nodeTrees {
+			t.Unmount()
+			delete(s.nodeTrees, k)
+		}
+		s.inst.SetNodeOverlay(nil)
+		return
+	}
+	if s.nodeTrees == nil {
+		s.nodeTrees = map[string]*elementTree{}
+	}
+	rects := s.inst.NodeOverlayRects()
+	seen := map[string]bool{}
+	var items []rendering.StackItem
+	for _, rc := range rects {
+		key := rc.Node.Value
+		seen[key] = true
+		slot := hitTransparentWidget{child: SizedBox(rc.W, rc.H, s.props.NodeRender(rc.Node))}
+		t := s.nodeTrees[key]
+		if t == nil {
+			t = newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), ctx.Window(), ctx.App(), slot)
+			s.nodeTrees[key] = t
+		} else {
+			t.SetCtx(ctx.ScopeCtx())
+			t.SetRoot(slot)
+		}
+		ro := t.RenderObject()
+		if ro == nil {
+			continue
+		}
+		items = append(items, rendering.StackItem{Child: ro, Positioned: true, X: rc.X, Y: rc.Y, Width: rc.W, Height: rc.H})
+	}
+	for k, t := range s.nodeTrees {
+		if !seen[k] {
+			t.Unmount()
+			delete(s.nodeTrees, k)
+		}
+	}
+	if len(items) == 0 {
+		s.inst.SetNodeOverlay(nil)
+		return
+	}
+	s.inst.SetNodeOverlay(renderObjectWidget{ro: prim.NewStackBox(items)})
+}
+
 func (s *treeSelectState) Dispose() {
 	if s.win != nil && s.inst != nil {
 		if n := s.inst.SearchFocusNode(); n != nil {
 			s.win.FocusManager().Unregister(n)
 		}
+	}
+	for k, t := range s.nodeTrees {
+		t.Unmount()
+		delete(s.nodeTrees, k)
 	}
 	s.inst = nil
 }

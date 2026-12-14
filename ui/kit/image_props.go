@@ -75,6 +75,22 @@ type ImagePreviewConfig struct {
 	OnOpenChange func(open bool)
 	// OnTransform 缩放/旋转/拖动回调（官方 onTransform）。
 	OnTransform func(ImageTransform)
+	// Cover replaces the preview mask（官方 cover ReactNode）.
+	Cover Widget
+	// Actions replaces the preview toolbar（官方 actionsRender/toolbarRender）.
+	Actions Widget
+	// CloseIcon replaces the close toolbar button（官方 closeIcon）.
+	CloseIcon Widget
+	// ImageRender wraps the preview image node（官方 imageRender）.
+	ImageRender func(original Widget, info ImageRenderInfo) Widget
+}
+
+// ImageRenderInfo is the typed imageRender info snapshot.
+type ImageRenderInfo struct {
+	Scale   float64
+	Rotate  int
+	Current int
+	Total   int
 }
 
 // ImageTransform is one preview transform snapshot（官方 onTransform）.

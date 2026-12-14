@@ -15,6 +15,8 @@ package kit
 import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/kit/internal/prim"
+	"github.com/energye/gpui/ui/rendering"
 )
 
 // AutoComplete builds one antd AutoComplete（声明式入口）.
@@ -29,6 +31,7 @@ type autoCompleteState struct {
 	props          AutoCompleteProps
 	inst           *AutoCompleteInstance
 	registeredNode *focus.FocusNode
+	optTrees       map[int]*elementTree
 }
 
 func (s *autoCompleteState) DidUpdateWidget(old, next Widget) {
@@ -51,9 +54,11 @@ func (s *autoCompleteState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
+	s.buildOptionOverlay(ctx)
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {
 		s.inst.popups = w.Popups()
+		s.inst.syncPopup()
 	}
 	if w := ctx.Window(); w != nil {
 		if mgr := w.FocusManager(); mgr != nil {
@@ -99,6 +104,52 @@ func (s *autoCompleteState) Build(ctx BuildContext) Widget {
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})
 }
 
+// buildOptionOverlay builds the optionRender Widget rows (official optionRender).
+func (s *autoCompleteState) buildOptionOverlay(ctx BuildContext) {
+	if s.props.OptionRender == nil || !s.inst.IsOpen() {
+		for i, t := range s.optTrees {
+			t.Unmount()
+			delete(s.optTrees, i)
+		}
+		s.inst.SetOptionOverlay(nil)
+		return
+	}
+	if s.optTrees == nil {
+		s.optTrees = map[int]*elementTree{}
+	}
+	rects := s.inst.OptionOverlayRects()
+	seen := map[int]bool{}
+	var items []rendering.StackItem
+	for _, rc := range rects {
+		seen[rc.Index] = true
+		slot := hitTransparentWidget{child: SizedBox(rc.W, rc.H, s.props.OptionRender(rc.Option, rc.Index))}
+		t := s.optTrees[rc.Index]
+		if t == nil {
+			t = newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), ctx.Window(), ctx.App(), slot)
+			s.optTrees[rc.Index] = t
+		} else {
+			t.SetCtx(ctx.ScopeCtx())
+			t.SetRoot(slot)
+		}
+		ro := t.RenderObject()
+		if ro == nil {
+			continue
+		}
+		items = append(items, rendering.StackItem{Child: ro, Positioned: true, X: rc.X, Y: rc.Y, Width: rc.W, Height: rc.H})
+	}
+	for i, t := range s.optTrees {
+		if !seen[i] {
+			t.Unmount()
+			delete(s.optTrees, i)
+		}
+	}
+	if len(items) == 0 {
+		s.inst.SetOptionOverlay(nil)
+		return
+	}
+	s.inst.SetOptionOverlay(renderObjectWidget{ro: prim.NewStackBox(items)})
+}
+
 func (s *autoCompleteState) Dispose() {
 	if s.inst != nil && s.registeredNode != nil {
 		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
@@ -108,6 +159,10 @@ func (s *autoCompleteState) Dispose() {
 		}
 	}
 	s.registeredNode = nil
+	for i, t := range s.optTrees {
+		t.Unmount()
+		delete(s.optTrees, i)
+	}
 	s.inst = nil
 }
 

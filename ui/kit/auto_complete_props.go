@@ -83,7 +83,10 @@ type AutoCompleteProps struct {
 	// C11-A). Receives the default content (suggestion list) and returns the
 	// content mounted by the window popup host.
 	PopupRender func(defaultContent Widget) Widget
-	TrackID     string
+	// OptionRender renders one option row as a Widget（官方 optionRender;
+	// 行内文字/图标由调用方提供，命中仍路由到建议列表）.
+	OptionRender func(option SelectOption, index int) Widget
+	TrackID      string
 }
 
 // DefaultAutoCompleteProps returns antd 6.5.1 aligned defaults.

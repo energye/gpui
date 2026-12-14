@@ -64,6 +64,8 @@ type TreeSelectProps struct {
 	VirtualSet bool
 	// OnPopupScroll 滚动回调（官方 onPopupScroll；逻辑像素 offset）.
 	OnPopupScroll func(offset float64)
+	// NodeRender renders one dropdown node title as a Widget（官方 treeTitleRender）.
+	NodeRender func(node TreeSelectNode) Widget
 	// LoadedKeys 受控已加载节点（官方 loadedKeys）.
 	LoadedKeys    []string
 	LoadedKeysSet bool

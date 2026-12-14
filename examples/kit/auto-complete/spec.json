@@ -665,9 +665,9 @@
     },
     {
       "id": "DIFF-004",
-      "item": "自定义渲染面（children 任意元素/optionRender/富文本 label/dataSource）",
+      "item": "children 任意输入元素 / 富文本 label / dataSource",
       "official": "children 任意自定义输入元素 / optionRender / 富文本 label 节点 / dataSource",
-      "kit": "children=custom 以 MultiLine/TriggerHeight 等价；富文本 Node label 降为 Label 文本 + Extra 计数（可读内容等价，装饰图标/链接不做，同 Segmented DIFF-005 口径）；popupRender/dropdownRender 已以 Widget 插槽 PopupRender 实现；dataSource 官方已弃用（options 取代）；per-option optionRender 函数渲染仍为宿主插槽待回填",
+      "kit": "optionRender 已接 Widget 槽；children 任意元素以 MultiLine/TriggerHeight 等价；富文本 Node label 降为 Label 文本+Extra，dataSource 官方已弃用；popupRender 已实现",
       "why": "桌面无 DOM/任意函数渲染；官方 demo 的可读内容由文本+Extra 等价承载"
     },
     {
@@ -690,7 +690,7 @@
     "demoCoverage": "basic/options/non-case-sensitive/allowClear/status/variant/certain-category/uncertain-category/custom(TextArea 多行) 全实现；style-class(C11-B)/render-panel(内部 debug 面板)/AutoComplete-and-Select(组合窗) 按规则不验收",
     "fixtures": "ac#0 基本 / ac#1 options / ac#2 不区分大小写 / ac#3 清除 / ac#4 disabled / ac#11 确定类目(分组+Extra) / 不确定类目=动态 onSearch 演示",
     "gaps": [
-      "富文本 Node label/optionRender/dataSource 弃用别名(DIFF-004；可读内容以文本+Extra 等价，popupRender 已以 PopupRender 实现)",
+      "富文本 Node label/dataSource 弃用别名(DIFF-004；optionRender/popupRender 已实现，可读内容以文本+Extra 等价)",
       "IME 组合(DIFF-005；宿主/编辑器能力，键盘导航已实现)"
     ],
     "perf": {

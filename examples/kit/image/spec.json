@@ -147,7 +147,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.PreviewCfg.Actions"
     },
     {
       "name": "closeIcon",
@@ -156,7 +156,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.PreviewCfg.CloseIcon"
     },
     {
       "name": "cover",
@@ -165,7 +165,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.PreviewCfg.Cover"
     },
     {
       "name": "current",
@@ -219,7 +219,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.PreviewCfg.ImageRender"
     },
     {
       "name": "items",
@@ -372,7 +372,7 @@
       "table": "Preview/PreviewGroup",
       "parent": "",
       "desc": "预览浮层面（F4 挂账）",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.PreviewCfg.Actions"
     },
     {
       "name": "visible",
@@ -1617,9 +1617,9 @@
     },
     {
       "id": "DIFF-002",
-      "item": "classNames / React 渲染函数族",
+      "item": "classNames / PreviewGroup 面族 / 显示控制",
       "official": "语义类名 + actionsRender/closeIcon/imageRender/toolbarRender/render/cover/countRender/destroyOnClose/focusTrap/forceRender/maskClassName/getContainer/percent/progress/rootClassName/visible/onVisibleChange/onChange",
-      "kit": "C11 不入面；React 渲染函数无桌面等价（类型化 props 承载）",
+      "kit": "预览渲染槽 cover/actionsRender/closeIcon/imageRender 已接；classNames/PreviewGroup/destroyOnClose/focusTrap/getContainer/visible 等平台面保留",
       "why": "C11-B：web 纯机制/React 渲染函数"
     }
   ],

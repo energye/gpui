@@ -5161,3 +5161,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/card` 绿；Card 四主题双车道+指纹绿；api-audit 21 implemented/5 diff/red=0；coverage/validate 绿；DIFF_BACKLOG 104→102（C11-A 14 / 真实 90→88），Card DIFF-006 清；C 接线复用 10 类全部核对/接通。
 - **未做（如实标注）**：Card hoverable 阴影主层近似 DIFF-007、cover 图像通道、Meta avatar 组合窗保留。
 - **提交**：本提交（`[组件] C 接线收尾：Tabs→Card 薄适配`）。
+
+### C11 Widget 槽批：Image 预览渲染 / AutoComplete optionRender / TreeSelect treeTitleRender（2026-12-10）
+
+- **实现**：`ImagePreviewConfig` +`Cover`/`Actions`/`CloseIcon`/`ImageRender`（预览蒙层、工具栏、关闭按钮、图像包裹），`ImagePreviewOverlayProps` 同名槽；`AutoCompleteProps.OptionRender(option,index) Widget`——state 用 detached tree 逐可见选项建 Widget 叠在建议列表上，命中透传列表；`TreeSelectProps.NodeRender(node) Widget` 同理叠在树面板行上。单测 `TestAutoCompleteOptionRenderRects/TestTreeSelectNodeRenderRects/TestImagePreviewRenderSlots`。
+- **冗余复盘**：三个槽复用 Popover/Splitter 的 detached elementTree 测量+Stack 叠加，未复制弹层/行绘制；命中统一走 hitTransparentWidget 透传既有列表手势。
+- **根因与修复层**：根因=三处 React 渲染函数只有文字等价或未接；修复在各自 props/render/state 组件层。
+- **方案取舍**：optionRender/treeTitleRender 以 Widget 槽等价（行文字默认绘制在槽存在时关闭）；Image 预览 cover/actionsRender/closeIcon/imageRender 以 Widget/typed info 承载；classNames/PreviewGroup/显示控制、TreeSelect 图标/字段映射仍保留声明差异。
+- **完美形态四象限**：逻辑三个渲染槽单测；视觉三组件四主题 `-spec-auto`/`--audit` failed=0、指纹 check 0 红（AutoComplete 存量基线重建）；交互既有建议/树面板命中保持；动态不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/{image,auto-complete,tree-select}` 绿；三组件四主题双车道+指纹绿；api-audit Image 24/16、AutoComplete 32/9、TreeSelect 43/28 均 red=0；coverage/validate 绿；DIFF_BACKLOG 102→100（C11-A 14→12 / 真实 88 不变）。
+- **未做（如实标注）**：Image classNames/PreviewGroup/visible 等平台面；TreeSelect 图标/字段映射/其余渲染面。
+- **提交**：本提交（`[组件] C11：Image/AutoComplete/TreeSelect 渲染槽`）。

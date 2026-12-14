@@ -48,9 +48,10 @@ type AutoCompleteInstance struct {
 	// F4 out-of-flow popup: registry handle + id + trigger absolute anchor
 	// (recorded in paintTrigger from pc.Origin). When open the suggestion list
 	// is rendered by the window PopupHost, not inside this widget's canvas.
-	popups     *PopupRegistry
-	popupID    string
-	triggerAbs rendering.Rect
+	popups        *PopupRegistry
+	popupID       string
+	triggerAbs    rendering.Rect
+	optionOverlay Widget
 }
 
 // acRowKind marks one flattened dropdown row: a group title or an option.
@@ -358,10 +359,59 @@ func (in *AutoCompleteInstance) syncPopup() {
 func (in *AutoCompleteInstance) popupContent() Widget {
 	base := GestureBox(renderObjectWidget{ro: in.list},
 		GestureProps{Label: in.popupID, OnTapAt: in.onListTapAt, OnWheel: in.onListWheel})
-	if in.props.PopupRender != nil {
-		return in.props.PopupRender(base)
+	content := Widget(base)
+	if in.optionOverlay != nil {
+		content = Stack(base, in.optionOverlay)
 	}
-	return base
+	if in.props.PopupRender != nil {
+		return in.props.PopupRender(content)
+	}
+	return content
+}
+
+// OptionOverlayRect is one optionRender slot position in popup coords.
+type OptionOverlayRect struct {
+	Option SelectOption
+	Index  int
+	X, Y   float64
+	W, H   float64
+}
+
+// OptionOverlayRects computes visible optionRender slots from live rows/scroll.
+func (in *AutoCompleteInstance) OptionOverlayRects() []OptionOverlayRect {
+	if in.props.OptionRender == nil || !in.open {
+		return nil
+	}
+	rows := in.rows()
+	if len(rows) == 0 {
+		return nil
+	}
+	height, ok := in.popupHeight()
+	if !ok || height <= 0 {
+		return nil
+	}
+	w := in.popupWidth()
+	oh := in.r.OptionHeight
+	flatIndex := 0
+	out := make([]OptionOverlayRect, 0, len(rows))
+	for i, row := range rows {
+		if row.kind != acRowOption {
+			continue
+		}
+		idx := flatIndex
+		flatIndex++
+		y := float64(i)*oh - in.scrollY
+		if y+oh <= 0 || y >= height {
+			continue
+		}
+		out = append(out, OptionOverlayRect{Option: row.opt, Index: idx, X: 0, Y: y, W: w, H: oh})
+	}
+	return out
+}
+
+// SetOptionOverlay installs the state-built optionRender layer.
+func (in *AutoCompleteInstance) SetOptionOverlay(w Widget) {
+	in.optionOverlay = w
 }
 
 // dismiss closes the popup on outside-click (window pointer hook).
@@ -631,6 +681,9 @@ func (in *AutoCompleteInstance) paintList(pc *rendering.PaintContext, size rende
 		}
 		if optIndex == in.active {
 			rendering.FillRect(pc, 0, y, w, oh, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
+		}
+		if in.props.OptionRender != nil {
+			continue
 		}
 		col := r.TextColor
 		if row.opt.Disabled {
