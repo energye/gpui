@@ -5501,3 +5501,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 20 implemented/3 diff/2 absent/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）25 行 0 红；DIFF_BACKLOG 28→27（C11-A 1 / 真实 27→26）。
 - **未做（如实标注）**：preset 色阶 DIFF-004、style-class C11 保留。
 - **提交**：本提交（`[组件] Button danger legacy 收口`）。
+
+### 台账去账：Calendar locale/周起始（2026-12-14）
+
+- **实现**：无代码——A3 已落地 72 语言包（`ResolveDateEngineLocale`）+ `CalendarProps.LocaleName` 周起始解析（zh=周一/en=周日，`CalendarWeekStart` 有消费与真窗 facts），「完整 locale 文案/周起始可配」已可交付；本轮删除 spec/backlog 过期挂账。
+- **冗余复盘**：不新增 Calendar 私有文案表，统一走 `LocaleText` 语言包 owner。
+- **根因与修复层**：根因=台账停留在 A3 前置状态；修复在 `examples/kit/calendar/spec.json` 与 `DIFF_BACKLOG`。
+- **方案取舍**：周起始跟随 locale（与官方 Calendar 语义一致），不新增非官方 weekStart prop。
+- **完美形态四象限**：逻辑/视觉无变化；validate/coverage 绿；文档门绿。
+- **验收证据**：Calendar spec validate/coverage PASS；DIFF_BACKLOG 27→26（C11-A 1 / 真实 26→25）。
+- **未做（如实标注）**：classNames/styles C11、deprecated 别名 DIFF-002、头部 Select/Radio 外观 DIFF-004 保留。
+- **提交**：本提交（`[文档] Calendar locale/周起始去账`）。

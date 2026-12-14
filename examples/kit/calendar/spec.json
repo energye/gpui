@@ -1195,13 +1195,6 @@
       "why": "deprecated"
     },
     {
-      "id": "DIFF-003",
-      "item": "完整 locale 文案 / 周起始可配",
-      "official": "dayjs.locale 周起始与全套文案",
-      "kit": "文案走 72 官方语言包；周起始仍仅 zh=周一/en=周日，dayjs 月/日名表未移植（非 zh/en 包无数组时回退英文）",
-      "why": "dayjs locale 名称表移植挂账"
-    },
-    {
       "id": "DIFF-004",
       "item": "头部 Select/Radio.Group 外观",
       "official": "Select + Radio.Button 模式切换",
