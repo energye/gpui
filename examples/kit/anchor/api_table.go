@@ -18,7 +18,7 @@ func anchorAPITable() []doc.APIRow {
 		{Name: "affix", Type: "boolean | Omit<AffixProps, 'offsetTop' | 'target' ", Default: "true", Desc: "固定模式"},
 		{Name: "bounds", Type: "number", Default: "5", Desc: "锚点区域边界"},
 		{Name: "classNames", Type: "Record<[SemanticDOM](#semantic-dom), string> | (in", Default: "-", Desc: "用于自定义组件内部各语义化结构的 class，支持对象或函数"},
-		{Name: "getContainer", Type: "() => HTMLElement", Default: "() => window", Desc: "指定滚动的容器"},
+		{Name: "getContainer", Type: "() => HTMLElement", Default: "() => window", Desc: "指定滚动的容器（桌面 Window 滚动，平台面）"},
 		{Name: "getCurrentAnchor", Type: "(activeLink: string) => string", Default: "-", Desc: "自定义高亮的锚点"},
 		{Name: "offsetTop", Type: "number", Default: "0", Desc: "距离窗口顶部达到指定偏移量后触发"},
 		{Name: "showInkInFixed", Type: "boolean", Default: "false", Desc: "`affix={false}` 时是否显示小方块"},

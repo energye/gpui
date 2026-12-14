@@ -54,3 +54,15 @@ func TestAnchorAffixDefaults(t *testing.T) {
 		t.Fatalf("must affix after threshold")
 	}
 }
+
+func TestAnchorNavigationTargetReplace(t *testing.T) {
+	var href, target string
+	var replace bool
+	p := AnchorProps{TrackID: "a", Items: []AnchorItem{{Key: "1", Href: "#p1", Title: "P1", Target: "_blank", Replace: true}},
+		OnNavigate: func(h, tg string, rp bool) { href, target, replace = h, tg, rp }}
+	in := BuildAnchor(DefaultScopeCtx(), p)
+	in.onTapAt(1, in.rows[0].y+1)
+	if href != "#p1" || target != "_blank" || !replace {
+		t.Fatalf("navigate = %q/%q/%v", href, target, replace)
+	}
+}

@@ -161,6 +161,14 @@ func (in *AnchorInstance) refresh() {
 func (in *AnchorInstance) onTapAt(x, y float64) {
 	for _, row := range in.rows {
 		if y >= row.y && y < row.y+row.h {
+			target := row.item.Target
+			if target == "" {
+				target = in.props.Target
+			}
+			replace := row.item.Replace || in.props.Replace
+			if in.props.OnNavigate != nil {
+				in.props.OnNavigate(row.href, target, replace)
+			}
 			if in.props.OnClick != nil {
 				in.props.OnClick(row.href)
 			}

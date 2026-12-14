@@ -5600,3 +5600,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 14 implemented/5 diff/red=0；validate/coverage 绿；officialrect anchor 0 红；DIFF_BACKLOG 19→18（C11-A 1 / 真实 18→17）。
 - **未做（如实标注）**：horizontal/replace/target DIFF-003、嵌套缩进精确值 DIFF-004 保留。
 - **提交**：本提交（`[组件] Anchor affix 固定收口`）。
+
+### 真实缺口清障：Anchor replace/target（2026-12-14）
+
+- **实现**：AnchorProps +Replace/Target/OnNavigate；AnchorItem +Target/Replace；点击时目标取 item 优先、replace=item||全局，调用 `OnNavigate(href,target,replace)` 后走既有 OnClick/ScrollToTracked；getContainer 标 absent 平台声明。
+- **冗余复盘**：导航只扩展现有 onTap 单入口，不新建历史栈；target/replace 仅作为 typed 导航参数，不复制滚动逻辑。
+- **根因与修复层**：根因=replace/target 无入口、getContainer 平台项混入真实缺口；修复在 `ui/kit/anchor_props.go` / `anchor_render.go` 与 spec/backlog。
+- **方案取舍**：桌面无浏览器 history；replace 作为 OnNavigate 布尔语义交给宿主路由；getContainer 明示平台（Window 滚动）。
+- **完美形态四象限**：逻辑 TestAnchorNavigationTargetReplace；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（说明文案更新后重播种 Δ=0）；点击滚动/高亮不变；动态 props 保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 16 implemented/2 diff/1 absent/red=0；validate/coverage 绿；officialrect anchor 0 红；DIFF_BACKLOG 18→17（C11-A 1 / 真实 17→16）。
+- **未做（如实标注）**：classNames/styles C11、getContainer 平台面、嵌套缩进精确值 DIFF-004 保留。
+- **提交**：本提交（`[组件] Anchor replace/target 收口`）。

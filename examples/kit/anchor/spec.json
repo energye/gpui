@@ -54,7 +54,7 @@
       "table": "Anchor Props",
       "parent": "anchor props",
       "desc": "指定滚动的容器",
-      "kit": "diff:DIFF-003"
+      "kit": "absent"
     },
     {
       "name": "getCurrentAnchor",
@@ -144,7 +144,7 @@
       "table": "Anchor Props",
       "parent": "anchor props",
       "desc": "替换浏览器历史记录中项目的 href 而不是推送它",
-      "kit": "diff:DIFF-003"
+      "kit": "Props.Replace/AnchorItem.Replace"
     },
     {
       "name": "key",
@@ -171,7 +171,7 @@
       "table": "AnchorItem",
       "parent": "anchoritem",
       "desc": "该属性指定在何处显示链接的资源",
-      "kit": "diff:DIFF-003"
+      "kit": "AnchorItem.Target"
     },
     {
       "name": "title",
@@ -317,10 +317,10 @@
   "differences": [
     {
       "id": "DIFF-003",
-      "item": "horizontal/replace/target",
-      "official": "水平方向/历史替换/target",
-      "kit": "vertical 实现",
-      "why": "多形态+历史操作独立小件"
+      "item": "classNames/styles/getContainer（C11/平台）",
+      "official": "语义 class/style；自定义滚动容器",
+      "kit": "类型化最小面；getContainer 平台声明（桌面 Window 滚动）",
+      "why": "C11/平台"
     }
   ],
   "benchmark": {
@@ -333,10 +333,7 @@
     "interactionRules": "链接点击触发 onClick/onChange；当前项左侧 ink 条 + 主色文字；嵌套缩进",
     "demoCoverage": "basic/nested/highlight/horizontal 全实现",
     "fixtures": "an#0 基本 / an#1 嵌套 / an#2 指定高亮 / an#3 水平",
-    "gaps": [
-      "affix 固定(DIFF-002)",
-      "horizontal/replace/target(DIFF-003)"
-    ],
+    "gaps": [],
     "perf": {
       "mount_ms": 0.02,
       "note": "headless 实测 2026-11-24"

@@ -2483,3 +2483,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/anchor_state.go` | Affix=true 时复用 Affix 包裹；TrackedRect 捕获页面 Top，滚动吸顶 | 官方 affix 固定 |
+
+## 2026-12-14 修订（Anchor replace/target）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/anchor_props.go` / `anchor_render.go` | AnchorProps +Replace/Target/OnNavigate；AnchorItem +Target/Replace；getContainer 平台声明 | 官方 replace/target typed 导航语义 |

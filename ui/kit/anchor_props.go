@@ -19,6 +19,10 @@ type AnchorItem struct {
 	Title    string
 	// TargetID is the tracked-rect id to scroll to（空=href 去 # 前缀）.
 	TargetID string
+	// Target mirrors HTML target（desktop passes it to OnNavigate）.
+	Target string
+	// Replace selects replace semantics for this link（overrides AnchorProps）.
+	Replace bool
 	Children []AnchorItem
 }
 
@@ -34,8 +38,11 @@ type AnchorProps struct {
 	TargetOffsetSet  bool
 	CurrentAnchor    string // 当前高亮（受控 / 给定）
 	ShowInkInFixed   bool
+	Replace          bool // 替换语义（桌面无浏览器历史，交给 OnNavigate）
+	Target           string
 	OnChange         func(link string)
 	OnClick          func(href string)
+	OnNavigate       func(href, target string, replace bool)
 	Width            float64
 	TrackID          string
 }
