@@ -21,9 +21,12 @@ func (w anchorWidget) CreateState() State { return &anchorState{props: w.props} 
 
 type anchorState struct {
 	StateBase
-	props        AnchorProps
-	inst         *AnchorInstance
-	removeScroll func()
+	props         AnchorProps
+	inst          *AnchorInstance
+	removeScroll  func()
+	anchorTop     float64
+	anchorTopRead bool
+	topProbe      bool
 }
 
 func (s *anchorState) DidUpdateWidget(old, next Widget) {
@@ -47,7 +50,30 @@ func (s *anchorState) Build(ctx BuildContext) Widget {
 			s.removeScroll = w.AddScrollHandler(func(y float64) { s.inst.updateScroll(y) })
 		}
 	}
-	return renderObjectWidget{ro: s.inst.Outer()}
+	content := Widget(renderObjectWidget{ro: s.inst.Outer()})
+	if AnchorAffix(s.props) {
+		id := s.props.TrackID + "#affix-self"
+		content = TrackedRect(id, content)
+		if w := ctx.Window(); w != nil && !s.anchorTopRead && !s.topProbe {
+			s.topProbe = true
+			w.Post(func() {
+				s.topProbe = false
+				if rc, ok := TrackedRects(w.RootNode())[id]; ok {
+					s.anchorTop = rc.Min.Y
+					s.anchorTopRead = true
+					s.SetState(func() {})
+				}
+			})
+		}
+		return Affix(AffixProps{
+			OffsetTop:   s.props.OffsetTop,
+			Top:         s.anchorTop,
+			Width:       s.props.Width,
+			ChildHeight: s.inst.h,
+			TrackID:     s.props.TrackID + "#affix",
+		}, content)
+	}
+	return content
 }
 
 func (s *anchorState) Dispose() {

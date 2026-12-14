@@ -82,7 +82,7 @@ func anFixtures() []anFixture {
 	f2 := def
 	f2.TrackID = "an#2"
 	f2.AffixSet = true
-	f2.Affix = false
+	f2.Affix = true
 	f2.Width = 680
 	f2.Items = anItems()
 	f2.OnChange = func(href string) { anChangeCount++; anChangeHref = href }
@@ -145,7 +145,7 @@ func anPageMeta() doc.Meta {
 			"锚点导航（对齐 antd Anchor 6.5.1：链接列表 + 当前高亮 + 点击 + 水平/垂直）",
 			"官方几何：容器左线 lineWidthBold=2（colorSplit）、链接内距 4/16、行高 30（compact 28）、标题 14/22（12/20）、嵌套链接上下内距 paddingXXS/2=2、组标题下边距 fontSize/14×3=3；竖直 ink 2px 主色 / 水平底线 1px",
 			"初始无高亮（官方行为），点击链接触发 onClick/onChange；滚动联动高亮挂账",
-			"已实现滚动联动高亮（窗口滚动监听 + TrackedRect 目标；点击滚动到目标）；未实现：affix 固定(DIFF-002)/replace(DIFF-003)/嵌套缩进精确值(DIFF-004)",
+			"已实现滚动联动高亮（窗口滚动监听 + TrackedRect 目标；点击滚动到目标）与 affix 吸顶；未实现：replace(DIFF-003)/嵌套缩进精确值(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: anBasic, Note: "官方 basic：3 个锚点链接（竖直）。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anBasic) }},

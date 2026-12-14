@@ -27,7 +27,7 @@
       "table": "Anchor Props",
       "parent": "anchor props",
       "desc": "固定模式",
-      "kit": "diff:DIFF-002"
+      "kit": "Props.Affix"
     },
     {
       "name": "bounds",
@@ -315,13 +315,6 @@
     }
   ],
   "differences": [
-    {
-      "id": "DIFF-002",
-      "item": "affix 固定",
-      "official": "affix 固定导航",
-      "kit": "静态列表",
-      "why": "affix 联动（依赖滚动）"
-    },
     {
       "id": "DIFF-003",
       "item": "horizontal/replace/target",

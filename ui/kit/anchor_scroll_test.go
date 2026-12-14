@@ -36,3 +36,21 @@ func TestAnchorScrollActive(t *testing.T) {
 		t.Fatalf("c active = %q", got)
 	}
 }
+
+func TestAnchorAffixDefaults(t *testing.T) {
+	if !AnchorAffix(DefaultAnchorProps()) {
+		t.Fatalf("affix should default true")
+	}
+	if AnchorAffix(AnchorProps{AffixSet: true, Affix: false}) {
+		t.Fatalf("explicit affix=false")
+	}
+	// Affix 组件本身的吸顶判定沿用既有 owner。
+	ap := AffixProps{OffsetTop: 10, OffsetTopSet: true, Top: 100, ScrollY: 80, ChildHeight: 40, ViewportH: 800}
+	if AffixAffixed(ap) {
+		t.Fatalf("must not affix before threshold")
+	}
+	ap.ScrollY = 95
+	if !AffixAffixed(ap) {
+		t.Fatalf("must affix after threshold")
+	}
+}

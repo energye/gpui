@@ -5589,3 +5589,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 13 implemented/6 diff/red=0；validate/coverage 绿；officialrect anchor 0 红；DIFF_BACKLOG 20→19（C11-A 1 / 真实 19→18）。
 - **未做（如实标注）**：affix 固定 DIFF-002、horizontal/replace/target DIFF-003、嵌套缩进精确值 DIFF-004 保留。
 - **提交**：本提交（`[组件] Anchor 滚动联动收口`）。
+
+### 真实缺口清障：Anchor affix 固定（2026-12-14）
+
+- **实现**：Anchor 默认 `Affix=true` 时用既有 `Affix` 组件包裹渲染内容；用 TrackedRect 捕获 Anchor 页面 Top（首帧 Post 读取），滚动时由 Affix 自身滚动监听计算吸顶/归位；滚动联动示例启用 affix。
+- **冗余复盘**：不复制吸顶逻辑，完全复用 `Affix`（ScrollTarget/OffsetTop/OnChange/ZIndex）；Anchor 只做 Top 捕获与包裹。
+- **根因与修复层**：根因=Anchor.Affix 字段空壳、未接 Affix owner；修复在 `ui/kit/anchor_state.go`。
+- **方案取舍**：Affix 默认 true（官方），Top 用 TrackedRect 页面坐标捕获；`ShowInkInFixed` 的 ink 显隐已由既有绘制分支处理；滚动高亮与吸顶共用窗口滚动。
+- **完美形态四象限**：逻辑 TestAnchorAffixDefaults（默认/显式关闭/阈值判定）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；滚动/点击链路不变；动态 props 更新保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 14 implemented/5 diff/red=0；validate/coverage 绿；officialrect anchor 0 红；DIFF_BACKLOG 19→18（C11-A 1 / 真实 18→17）。
+- **未做（如实标注）**：horizontal/replace/target DIFF-003、嵌套缩进精确值 DIFF-004 保留。
+- **提交**：本提交（`[组件] Anchor affix 固定收口`）。

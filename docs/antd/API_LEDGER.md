@@ -2477,3 +2477,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/anchor_props.go` / `anchor_render.go` / `anchor_state.go` | AnchorItem +TargetID；AnchorTargetID/AnchorScrollActive；AddScrollHandler 滚动高亮；点击 ScrollToTracked | 官方滚动联动/点击滚动 |
+
+## 2026-12-14 修订（Anchor affix）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/anchor_state.go` | Affix=true 时复用 Affix 包裹；TrackedRect 捕获页面 Top，滚动吸顶 | 官方 affix 固定 |
