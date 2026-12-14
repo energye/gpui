@@ -2471,3 +2471,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/spin_render.go` / `spin_state.go` | SpinInstance SetWindow/SyncPopup；fullscreen 视口尺寸+PopupHost 全窗遮罩；页内零占位 | 官方 fullscreen 面 |
+
+## 2026-12-14 修订（Anchor 滚动联动）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/anchor_props.go` / `anchor_render.go` / `anchor_state.go` | AnchorItem +TargetID；AnchorTargetID/AnchorScrollActive；AddScrollHandler 滚动高亮；点击 ScrollToTracked | 官方滚动联动/点击滚动 |

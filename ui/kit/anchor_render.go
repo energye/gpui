@@ -31,6 +31,7 @@ type AnchorInstance struct {
 	outer  rendering.RenderObject
 	rows   []anchorRow
 	w, h   float64
+	win    *Window
 }
 
 type anchorRow struct {
@@ -51,6 +52,34 @@ func BuildAnchor(ctx ScopeCtx, p AnchorProps) *AnchorInstance {
 
 // ActiveLink reports the live active link (facts).
 func (in *AnchorInstance) ActiveLink() string { return in.active }
+
+// SetWindow wires page scrolling for click/scrollspy.
+func (in *AnchorInstance) SetWindow(w *Window) { in.win = w }
+
+// updateScroll recomputes the active link from page scroll and tracked targets.
+func (in *AnchorInstance) updateScroll(y float64) {
+	if in.props.CurrentAnchor != "" || in.win == nil {
+		return
+	}
+	rects := TrackedRects(in.win.RootNode())
+	offset := AnchorTargetOffset(in.props)
+	targets := make([]AnchorScrollTarget, 0, len(in.rows))
+	for _, row := range in.rows {
+		id := AnchorTargetID(row.item)
+		if rc, ok := rects[id]; ok && id != "" {
+			targets = append(targets, AnchorScrollTarget{Href: row.href, Y: rc.Min.Y})
+		}
+	}
+	next := AnchorScrollActive(y, offset, in.props.Bounds, targets)
+	if next == in.active {
+		return
+	}
+	in.active = next
+	in.repaint()
+	if in.props.OnChange != nil {
+		in.props.OnChange(next)
+	}
+}
 
 // LinkCount reports the total link count (facts).
 func (in *AnchorInstance) LinkCount() int {
@@ -134,6 +163,9 @@ func (in *AnchorInstance) onTapAt(x, y float64) {
 		if y >= row.y && y < row.y+row.h {
 			if in.props.OnClick != nil {
 				in.props.OnClick(row.href)
+			}
+			if in.win != nil {
+				in.win.ScrollToTracked(AnchorTargetID(row.item), AnchorTargetOffset(in.props))
 			}
 			in.active = row.href
 			if in.props.OnChange != nil {

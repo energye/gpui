@@ -5578,3 +5578,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 8 implemented/3 diff/red=0；validate/coverage 绿；officialrect spin 0 红；DIFF_BACKLOG 21→20（C11-A 1 / 真实 20→19）。
 - **未做（如实标注）**：custom indicator/classNames 差异保留。
 - **提交**：本提交（`[组件] Spin fullscreen 收口`）。
+
+### 真实缺口清障：Anchor 滚动联动高亮（2026-12-14）
+
+- **实现**：AnchorItem +TargetID（默认 href 去 #）；`AnchorScrollActive` 按 scrollY/offset/bounds 取目标 Y 之前最后一个 link；`anchorState` 在窗口 AddScrollHandler 上监听滚动并更新 active/OnChange；点击链接 `ScrollToTracked(target, TargetOffset)` 滚动到目标。
+- **冗余复盘**：滚动监听复用 Window.AddScrollHandler/ScrollToTracked，目标定位复用 TrackedRect 注册表，不新建滚动容器。
+- **根因与修复层**：根因=Anchor 只有静态 active 点击态，无滚动监听/目标解析；修复在 `ui/kit/anchor_props.go` / `anchor_render.go` / `anchor_state.go`。
+- **方案取舍**：目标用 TrackedRect id typed 映射（官方 DOM href→元素，桌面无 DOM）；滚动高亮按 last-above 阈值（bounds=5/targetOffset），受控 CurrentAnchor 优先；示例新增滚动联动长内容卡。
+- **完美形态四象限**：逻辑 TestAnchorTargetID/TestAnchorScrollActive；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（长内容卡合法重播种 Δ=0）；点击滚动/滚动回调链路接；动态 props 更新保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 13 implemented/6 diff/red=0；validate/coverage 绿；officialrect anchor 0 红；DIFF_BACKLOG 20→19（C11-A 1 / 真实 19→18）。
+- **未做（如实标注）**：affix 固定 DIFF-002、horizontal/replace/target DIFF-003、嵌套缩进精确值 DIFF-004 保留。
+- **提交**：本提交（`[组件] Anchor 滚动联动收口`）。

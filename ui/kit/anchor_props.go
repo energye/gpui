@@ -17,6 +17,8 @@ type AnchorItem struct {
 	Key      string
 	Href     string
 	Title    string
+	// TargetID is the tracked-rect id to scroll to（空=href 去 # 前缀）.
+	TargetID string
 	Children []AnchorItem
 }
 
@@ -63,4 +65,36 @@ func AnchorTargetOffset(p AnchorProps) float64 {
 // （官方初始无高亮，滚动进入区域后才设置）。
 func AnchorActiveKey(p AnchorProps) string {
 	return p.CurrentAnchor
+}
+
+// AnchorScrollTarget pairs one link href with its page Y.
+type AnchorScrollTarget struct {
+	Href string
+	Y    float64
+}
+
+// AnchorScrollActive picks the last target above scroll+offset+bounds.
+func AnchorScrollActive(scrollY, offset, bounds float64, targets []AnchorScrollTarget) string {
+	next := ""
+	for _, t := range targets {
+		if t.Y-offset <= scrollY+bounds {
+			next = t.Href
+		}
+	}
+	return next
+}
+
+// AnchorTargetID resolves one item's scroll target id.
+func AnchorTargetID(it AnchorItem) string {
+	if it.TargetID != "" {
+		return it.TargetID
+	}
+	href := it.Href
+	if len(href) > 0 && href[0] == '#' {
+		href = href[1:]
+	}
+	if href != "" {
+		return href
+	}
+	return it.Key
 }

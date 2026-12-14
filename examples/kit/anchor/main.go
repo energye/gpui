@@ -36,8 +36,9 @@ import (
 const windowW, windowH = 1200, 800
 
 const (
-	anBasic = "基本"
-	anHoriz = "横向 Anchor"
+	anBasic  = "基本"
+	anHoriz  = "横向 Anchor"
+	anScroll = "滚动联动"
 )
 
 var (
@@ -78,9 +79,18 @@ func anFixtures() []anFixture {
 	f1.OnClick = func(href string) { anClickHref = href }
 	f1.OnChange = func(href string) { anChangeCount++; anChangeHref = href }
 
+	f2 := def
+	f2.TrackID = "an#2"
+	f2.AffixSet = true
+	f2.Affix = false
+	f2.Width = 680
+	f2.Items = anItems()
+	f2.OnChange = func(href string) { anChangeCount++; anChangeHref = href }
+
 	return []anFixture{
 		{ID: "an#0", Demo: anBasic, Props: f0},
 		{ID: "an#1", Demo: anHoriz, Props: f1},
+		{ID: "an#2", Demo: anScroll, Props: f2},
 	}
 }
 
@@ -135,14 +145,27 @@ func anPageMeta() doc.Meta {
 			"锚点导航（对齐 antd Anchor 6.5.1：链接列表 + 当前高亮 + 点击 + 水平/垂直）",
 			"官方几何：容器左线 lineWidthBold=2（colorSplit）、链接内距 4/16、行高 30（compact 28）、标题 14/22（12/20）、嵌套链接上下内距 paddingXXS/2=2、组标题下边距 fontSize/14×3=3；竖直 ink 2px 主色 / 水平底线 1px",
 			"初始无高亮（官方行为），点击链接触发 onClick/onChange；滚动联动高亮挂账",
-			"未实现：滚动联动高亮(DIFF-001)/affix 固定(DIFF-002)/replace(DIFF-003)/嵌套缩进精确值(DIFF-004)",
+			"已实现滚动联动高亮（窗口滚动监听 + TrackedRect 目标；点击滚动到目标）；未实现：affix 固定(DIFF-002)/replace(DIFF-003)/嵌套缩进精确值(DIFF-004)",
 		},
 		Demos: []doc.Demo{
 			{Title: anBasic, Note: "官方 basic：3 个锚点链接（竖直）。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anBasic) }},
 			{Title: anHoriz, Note: "官方 horizontal：横向锚点。", Build: func(ctx kit.BuildContext) kit.Widget { return anRow(anHoriz) }},
+			{Title: anScroll, Note: "滚动联动：点击锚点滚动到目标区块，滚动时高亮跟随。", Build: func(ctx kit.BuildContext) kit.Widget { return anScrollCard() }},
 		},
 		API: anchorAPITable(),
 	}
+}
+
+func anScrollCard() kit.Widget {
+	anchor := kit.TrackedRect("an#2", kit.Anchor(anFixtures()[2].Props))
+	sections := []kit.Widget{}
+	t := theme.DefaultTokens()
+	for i := 1; i <= 3; i++ {
+		sections = append(sections, kit.TrackedRect(fmt.Sprintf("part-%d", i),
+			kit.SizedBox(680, 220, kit.DecoratedBox(kit.PrimDecorSpec{Bg: t.ColorFillAlter, Radius: 8},
+				kit.Padding(kit.EdgeInsetsAll(16), kit.Text(fmt.Sprintf("Part %d section", i), kit.TextSize(16)))))))
+	}
+	return kit.ColumnSpacing(16, append([]kit.Widget{anchor}, sections...)...)
 }
 
 func anRow(demo string) kit.Widget {

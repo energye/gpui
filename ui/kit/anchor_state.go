@@ -21,8 +21,9 @@ func (w anchorWidget) CreateState() State { return &anchorState{props: w.props} 
 
 type anchorState struct {
 	StateBase
-	props AnchorProps
-	inst  *AnchorInstance
+	props        AnchorProps
+	inst         *AnchorInstance
+	removeScroll func()
 }
 
 func (s *anchorState) DidUpdateWidget(old, next Widget) {
@@ -40,7 +41,19 @@ func (s *anchorState) Build(ctx BuildContext) Widget {
 	if len(s.props.Items) == 0 {
 		return SizedBox(0, 0, nil)
 	}
+	if w := ctx.Window(); w != nil {
+		s.inst.SetWindow(w)
+		if s.removeScroll == nil {
+			s.removeScroll = w.AddScrollHandler(func(y float64) { s.inst.updateScroll(y) })
+		}
+	}
 	return renderObjectWidget{ro: s.inst.Outer()}
 }
 
-func (s *anchorState) Dispose() { s.inst = nil }
+func (s *anchorState) Dispose() {
+	if s.removeScroll != nil {
+		s.removeScroll()
+		s.removeScroll = nil
+	}
+	s.inst = nil
+}

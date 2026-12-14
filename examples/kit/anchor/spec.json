@@ -36,7 +36,7 @@
       "table": "Anchor Props",
       "parent": "anchor props",
       "desc": "锚点区域边界",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.Bounds"
     },
     {
       "name": "classNames",
@@ -63,7 +63,7 @@
       "table": "Anchor Props",
       "parent": "anchor props",
       "desc": "自定义高亮的锚点",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.CurrentAnchor"
     },
     {
       "name": "offsetTop",
@@ -316,13 +316,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "滚动联动高亮",
-      "official": "滚动监听高亮当前锚点",
-      "kit": "点击/给定高亮",
-      "why": "实时滚动联动需窗口滚动事件通道"
-    },
-    {
       "id": "DIFF-002",
       "item": "affix 固定",
       "official": "affix 固定导航",
@@ -348,7 +341,6 @@
     "demoCoverage": "basic/nested/highlight/horizontal 全实现",
     "fixtures": "an#0 基本 / an#1 嵌套 / an#2 指定高亮 / an#3 水平",
     "gaps": [
-      "滚动联动高亮(DIFF-001)",
       "affix 固定(DIFF-002)",
       "horizontal/replace/target(DIFF-003)"
     ],
@@ -404,6 +396,7 @@
         "说明",
         "基本",
         "横向 Anchor",
+        "滚动联动",
         "功能 API 表"
       ],
       "apiRows": 19,
@@ -571,6 +564,22 @@
                 "kind": "fact",
                 "expr": "fact:an#1.active",
                 "expect": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "滚动联动",
+        "cases": [
+          {
+            "name": "G-scroll 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "an#2",
+                "min": 1,
+                "note": "滚动联动 Anchor TrackedRect"
               }
             ]
           }
