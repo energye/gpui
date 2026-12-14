@@ -209,7 +209,7 @@
       "table": "Tree props",
       "parent": "tree props",
       "desc": "指定可选中的最多 items 数量，仅在 `multiple=true` 时生效。如果此时 (`showCheckedStrategy = 'SHOW_ALL'` 且未开启 `treeCheckStrictly`)，或使用 `showCheckedStrategy = 'SHOW_PARENT'`，则maxCount无效。",
-      "kit": "diff:DIFF-001"
+      "kit": "Props.MaxCount"
     },
     {
       "name": "maxTagCount",
@@ -794,13 +794,6 @@
   ],
   "differences": [
     {
-      "id": "DIFF-001",
-      "item": "maxCount 聚合限制",
-      "official": "maxCount 折叠为 +N 标签",
-      "kit": "virtual/loadedKeys/onPopupScroll 已实现；maxCount 聚合未做",
-      "why": "maxCount 聚合待后续"
-    },
-    {
       "id": "DIFF-002",
       "item": "classNames/styles/portal/placement",
       "official": "语义 class/portal",
@@ -893,6 +886,7 @@
         "默认展开",
         "搜索",
         "空态",
+        "数量限制",
         "功能 API 表"
       ],
       "apiRows": 71,
@@ -1385,6 +1379,22 @@
                 "anchor": "ts-popup-ts#6",
                 "in_view": true,
                 "note": "F4 空态面板（一行高）below 触发框 + 视口内"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "数量限制",
+        "cases": [
+          {
+            "name": "G-maxcount 存在",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "ts#9",
+                "min": 1,
+                "note": "maxCount 卡 TrackedRect"
               }
             ]
           }

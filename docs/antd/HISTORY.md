@@ -5622,3 +5622,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 20 implemented/25 diff/red=0；validate/coverage 绿；officialrect menu 0 红；DIFF_BACKLOG 17→16（C11-A 1 / 真实 16→15）。
 - **未做（如实标注）**：overflowedIndicator 自定义、classNames/styles、展开动效、href 保留。
 - **提交**：本提交（`[组件] Menu 水平 overflow 收口`）。
+
+### 真实缺口清障：TreeSelect maxCount（2026-12-14）
+
+- **实现**：TreeSelectProps +`MaxCount`；`TreeSelectMaxCountActive` 按官方生效条件（multiple/treeCheckable、非 SHOW_PARENT、SHOW_ALL 需 treeCheckStrictly）；`selectNode` 追加超限忽略、`toggleCheck` 勾选/父子级联结果超限整体忽略；示例新增「数量限制」卡。
+- **冗余复盘**：限制只挂在现有 selectNode/toggleCheck 单一选择入口，不新建状态；生效条件集中一个 helper。
+- **根因与修复层**：根因=MaxCount API 行无字段/无选择链；修复在 `ui/kit/tree_select_props.go` / `tree_select_render.go`。
+- **方案取舍**：maxCount 为上限（取消/移除不受限）；SHOW_PARENT / SHOW_ALL non-strict 明示无效；treeCheckable 级联超限整次忽略（不回滚部分）。
+- **完美形态四象限**：逻辑 TestTreeSelectMaxCount（上限/忽略/取消/无效条件）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（新增卡合法重播种 Δ=0）；交互上限生效；动态 props 保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 48 implemented/23 diff/red=0；validate/coverage 绿；officialrect tree-select 0 红；DIFF_BACKLOG 16→15（C11-A 1 / 真实 15→14）。
+- **未做（如实标注）**：classNames/portal DIFF-002、自定义渲染 DIFF-003 保留。
+- **提交**：本提交（`[组件] TreeSelect maxCount 收口`）。

@@ -10,7 +10,7 @@
 
 // TreeSelect 示例窗：doc 标准窗 + fixtures 单源 + 审计接线。
 // 已实现 搜索 showSearch / 异步加载 loadData / 空态 notFoundContent；
-// 挂账 虚拟滚动/受控 treeLoadedKeys/onPopupScroll(DIFF-001)、classNames(DIFF-002)、
+// 挂账 classNames/portal(DIFF-002)、
 // 自定义渲染(DIFF-003)、动效(DIFF-004)。
 //
 //	go run ./examples/kit/tree-select [-spec-auto|--audit|-fp baseline|check] [-theme ...]
@@ -45,6 +45,7 @@ const (
 	tsSearch   = "搜索"
 	tsEmpty    = "空态"
 	tsLazy     = "异步加载"
+	tsLimit    = "数量限制"
 )
 
 var (
@@ -140,6 +141,15 @@ func tsFixtures() []tsFixture {
 	f7.OnSearch = func(t string) { tsLive8Query = t }
 	f7.OnOpenChange = func(o bool) { tsLive8Open = o }
 
+	f8 := def
+	f8.TrackID = "ts#9"
+	f8.TreeData = tsTreeData()
+	f8.Multiple = true
+	f8.MaxCount = 2
+	f8.DefaultValue = []string{"leaf1"}
+	f8.TreeDefaultExpandAll = true
+	f8.Placeholder = "max 2"
+
 	return []tsFixture{
 		{ID: "ts#0", Demo: tsBasic, Props: f0},
 		{ID: "ts#1", Demo: tsCheck, Props: f1},
@@ -149,6 +159,7 @@ func tsFixtures() []tsFixture {
 		{ID: "ts#5", Demo: tsSearch, Props: f5},
 		{ID: "ts#6", Demo: tsEmpty, Props: f6},
 		{ID: "ts#8", Demo: tsSearch, Props: f7},
+		{ID: "ts#9", Demo: tsLimit, Props: f8},
 	}
 }
 
@@ -225,6 +236,7 @@ func tsPageMeta() doc.Meta {
 			{Title: tsExpand, Note: "官方 treeDefaultExpandAll：全展开。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsExpand) }},
 			{Title: tsSearch, Note: "官方 basic/showSearch：输入过滤，命中叶子保留祖先链。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsSearch) }},
 			{Title: tsEmpty, Note: "官方 notFoundContent：无命中时显示空态。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsEmpty) }},
+			{Title: tsLimit, Note: "官方 maxCount：最多选 2 项，超出选择被忽略。", Build: func(ctx kit.BuildContext) kit.Widget { return tsRow(tsLimit) }},
 		},
 		API: treeSelectAPITable(),
 	}

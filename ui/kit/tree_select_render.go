@@ -406,6 +406,9 @@ func (in *TreeSelectInstance) beginLoad(n TreeSelectNode) {
 
 func (in *TreeSelectInstance) toggleCheck(key string) {
 	check := !treeContainsStr(in.checked, key)
+	if check && TreeSelectMaxCountActive(in.props) && len(in.checked) >= in.props.MaxCount {
+		return
+	}
 	if in.props.TreeCheckStrictly {
 		if check {
 			in.checked = append(in.checked, key)
@@ -413,7 +416,11 @@ func (in *TreeSelectInstance) toggleCheck(key string) {
 			in.checked = treeRemoveStr(in.checked, key)
 		}
 	} else {
-		in.checked = tsComputeChecked(in.props.TreeData, in.checked, key, check)
+		next := tsComputeChecked(in.props.TreeData, in.checked, key, check)
+		if check && TreeSelectMaxCountActive(in.props) && len(next) > in.props.MaxCount {
+			return
+		}
+		in.checked = next
 	}
 	if !in.props.ValueSet {
 		in.live = append([]string(nil), in.checked...)
@@ -431,6 +438,9 @@ func (in *TreeSelectInstance) selectNode(n TreeSelectNode) {
 		if treeContainsStr(in.live, n.Value) {
 			in.live = treeRemoveStr(in.live, n.Value)
 		} else {
+			if TreeSelectMaxCountActive(in.props) && len(in.live) >= in.props.MaxCount {
+				return
+			}
 			in.live = append(in.live, n.Value)
 		}
 		if !in.props.ValueSet {

@@ -82,6 +82,7 @@ type TreeSelectProps struct {
 	LoadedKeysSet bool
 	// OnLoad 节点加载完成回调（官方 onLoad；keys 为加载完成后的集合）.
 	OnLoad                  func(keys []string)
+	MaxCount                int    // 最多可选数量（multiple 生效）
 	MaxTagCount             int
 	MaxTagTextLength        int    // 单个 tag 文本最大字符数（超出截断加 "..."）
 	MaxTagPlaceholder       string // 溢出 tag 占位文案（空="+N"）
@@ -149,6 +150,21 @@ func TreeSelectNotFound(p TreeSelectProps) string {
 		return p.NotFoundContent
 	}
 	return "No data"
+}
+
+// TreeSelectMaxCountActive reports whether maxCount applies: multiple,
+// not SHOW_PARENT, and not (SHOW_ALL without treeCheckStrictly).
+func TreeSelectMaxCountActive(p TreeSelectProps) bool {
+	if p.MaxCount <= 0 || !TreeSelectIsMultiple(p) {
+		return false
+	}
+	if p.ShowCheckedStrategy == "SHOW_PARENT" {
+		return false
+	}
+	if p.ShowCheckedStrategy == "SHOW_ALL" && !p.TreeCheckStrictly {
+		return false
+	}
+	return true
 }
 
 // TreeSelectShowArrow resolves the trigger arrow visibility (default true).

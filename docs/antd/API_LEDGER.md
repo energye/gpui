@@ -2495,3 +2495,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/menu_render.go` | horizontal 宽度不足时末尾收纳 … 子菜单（隐藏项复用既有 PopupHost 子菜单） | 官方水平 overflow 折叠 |
+
+## 2026-12-14 修订（TreeSelect maxCount）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` | TreeSelectProps +MaxCount；TreeSelectMaxCountActive；selectNode/toggleCheck 超限忽略 | 官方 maxCount 选数上限 |
