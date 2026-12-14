@@ -35,7 +35,7 @@ func (c spin_minController) InjectPointer(input.PointerEvent) {
 func (c spin_minController) InjectKey(input.KeyEvent) {}
 
 func runspin_minSpecAuto(themeName string, out io.Writer) int {
-	specPath := "examples/kit/spin_min/spec.json"
+	specPath := "examples/kit/spin-min/spec.json"
 	return uitest.RunHeadless(spin_minController{tokens: uitest.ThemeTokens(themeName)},
 		func() (rendering.RenderObject, func()) {
 			return rendering.NewAbsoluteBox(1, 1), func() {}

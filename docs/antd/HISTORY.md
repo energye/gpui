@@ -5237,3 +5237,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go test ./ui/kit` 绿；Tag/List validate OK、api-audit red=0（Tag 23/4、List 30/2）；DIFF_BACKLOG 77→75（C11-A 1 / 真实 76→74），drag-sorting 行清。
 - **未做（如实标注）**：Tag/List 公开排序 API 不新增。
 - **提交**：本提交（`[文档] A5 收尾：Sortable 尾巴核对与第三方拖拽去账`）。
+
+### W5 全库复核（2026-12-10）
+
+- **实现**：清理 validate 存量红——`spin_min` 目录按组件命名规则 `git mv` 到 `examples/kit/spin-min`（spec component=spin-min、specauto 路径同步、dockey 白名单更新）；backlog 按当前行重算：头部总数与每组件 C11-A/真实缺口两列全部对齐；计划工作表 A1–A7/B2/C/D/W5 全勾完成。
+- **冗余复盘**：不新增组件能力/不改视觉；复核只修台账、目录名与测量产物（our_rects）。
+- **根因与修复层**：根因=存量目录名/组件名约束冲突与台账手工漂移；修复在示例归位与差异台账。
+- **方案取舍**：官方读数分两类执行——expect 模式 162 份直接对账；5 份 anchor 模式用 `--ours` 的 our_rects 对账；officialrect 的 width-info/font-env 与 typography h ±1.78 作为报告面记录，不伪造 0。
+- **完美形态四象限**：逻辑全库 validate 91/91、coverage 91/91、api-audit 74 组件 red=0；视觉官方读数 167 份 0 红/0 unmatched（anchor 用 ours）；backlog 重算 68 条；最终全窗 headless 92 窗 build_fail=0/run_fail=0；真窗（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17，失败集=既有 16 infra/legacy（含归位后的 spin-min）+ config-provider K17；modal-host 180s NOTE 既有；无新增。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；`spectools regression --mode headless` 92 窗 build_fail=0/run_fail=0；`--mode real`（Xephyr :99 隔离）92 窗 build_fail=0/run_fail=17：失败集与既有基线完全一致（16 infra/legacy + config-provider K17），无新增 flake；officialrect 27 matched / 2 typography h red（font-env，报告面）/ 370 unmatched width-info（跨引擎字体/容器宽，报告面）。
+- **未做（如实标注）**：剩余 68 条声明差异（C11-A 1：TreeSelect fieldNames/tagRender 等平台面；真实 67）保持公开台账，不隐藏、不伪造清零；officialrect 字体环境宽度差为报告面。
+- **提交**：本提交（`[文档] W5 全库复核收尾`）。

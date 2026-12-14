@@ -1,6 +1,6 @@
 {
   "specVersion": 2,
-  "component": "spin_min",
+  "component": "spin-min",
   "behaviorPrefix": "SPINMI",
   "antd": {
     "version": "6.5.1",

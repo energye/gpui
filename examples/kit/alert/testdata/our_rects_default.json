@@ -118,11 +118,32 @@
     "h": 22,
     "text": "Close Now"
   },
+  "alert-custom#0": {
+    "x": 24,
+    "y": 1517.8571428571431,
+    "w": 600,
+    "h": 40,
+    "text": "Custom icon"
+  },
+  "alert-custom#1": {
+    "x": 24,
+    "y": 1569.8571428571431,
+    "w": 600,
+    "h": 40,
+    "text": "Rich Title"
+  },
+  "alert-custom#2": {
+    "x": 24,
+    "y": 1621.8571428571431,
+    "w": 600,
+    "h": 97.14285714285711,
+    "text": "Long alert title wraps when the container is narrow enough.Alignment styles: root flex-start, icon/close margin-top.Action"
+  },
   "api-table": {
     "x": 24,
-    "y": 1468.1428571428573,
+    "y": 1741,
     "w": 1152,
-    "h": 595.4285714285711,
+    "h": 595.4285714285716,
     "text": "功能 API 表本组件功能 API 全表（逐行镜像 antd 6.5.1 官方 API；行数 = official.json API 数，audit L1 apiRows 断言数据源）。参数类型默认值说明typestringinfo（banner 下 warning）[Alert] 类型titleReactNode-[Alert] 主文案（官方 message/title）descriptionReactNode-[Alert] 描述（with-description 双段面）showIconbooleanfalse（banner true）[Alert] 显示图标iconReactNode-[Alert] 自定义图标（桌面类型化：图标名 filled）successIconReactNodeCheckCircleFilled[Alert] success 默认图标infoIconReactNodeInfoCircleFilled[Alert] info 默认图标warningIconReactNodeExclamationCircleFilled[Alert] warning 默认图标errorIconReactNodeCloseCircleFilled[Alert] error 默认图标closableboolean | ClosableTypefalse[Alert] 可关闭closeIconReactNode-[Alert] 关闭图标（CloseOutlined 默认）closeTextReactNode-[Alert] 关闭文本onClose(e)=\u003evoid-[Alert] 关闭回调afterClose()=\u003evoid-[Alert] 关闭动画完成回调（动效挂账 DIFF-007）variantoutlined | filledoutlined[Alert] 变体（filled 边框透明）actionReactNode-[Alert] 操作区（marginInlineStart marginXS）bannerbooleanfalse[Alert] 顶部横幅模式（DIFF-005 挂账）classNamesRecord\u003cSemanticDOM,string\u003e-[Alert] 语义类名（DIFF-002 C11）stylesRecord\u003cSemanticDOM,CSSProperties\u003e-[Alert] 语义样式（类型化 Bg/IconColor）"
   },
   "sec-demo-0": {
@@ -153,11 +174,18 @@
     "h": 87.71428571428578,
     "text": "无边框官方 filled：填充变体。Info Text"
   },
+  "sec-demo-4": {
+    "x": 24,
+    "y": 1468.1428571428573,
+    "w": 616.78955078125,
+    "h": 250.8571428571429,
+    "text": "自定义标题/图标与对齐官方 custom-icon/custom-title-alignment：TitleWidget/IconWidget 槽 + root/icon/close/action 对齐 typed styles。Custom iconRich TitleLong alert title wraps when the container is narrow enough.Alignment styles: root flex-start, icon/close margin-top.Action"
+  },
   "sec-what": {
     "x": 24,
     "y": 24,
-    "w": 635.56689453125,
+    "w": 526.28125,
     "h": 107.57142857142856,
-    "text": "说明· 警告提示（对齐 antd Alert 6.5.1：success/info/warning/error 四态 × outlined/filled）· icon 四态 filled 图标 + 自定义；title/description 双段（with-description 大图标+fontSizeLG）· closable 关闭交互（CloseOutlined/closeText；点击移除+OnClose）· 未实现：banner/loop-banner（DIFF-005）/error-boundary（DIFF-006）/smooth-closed 动效/component-token（F6）"
+    "text": "说明· 警告提示（对齐 antd Alert 6.5.1：success/info/warning/error 四态 × outlined/filled）· icon 四态 filled 图标 + 自定义；title/description 双段（with-description 大图标+fontSizeLG）· closable 关闭交互（CloseOutlined/closeText；点击移除+OnClose）· 未实现：banner/loop-banner（DIFF-005）/error-boundary（DIFF-006）/component-token（F6）"
   }
 }
