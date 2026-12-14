@@ -2378,3 +2378,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/card_render.go` / `card_state.go` | cardTextX/cardExtraX/cardActionX 方向感知；CardGrid 文本随 RowSpacing 方向 | head/body/actions/Grid 的 RTL 布局 |
+
+## 2026-12-14 修订（Button RTL）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/button_render.go` | resolveButtonInlineLayout：icon/text 随 ctx.Dir 读序、iconPlacement end 与 block 居中镜像 | Button 行内 RTL 布局 |

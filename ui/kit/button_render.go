@@ -125,41 +125,21 @@ func (in *ButtonInstance) refresh() {
 		icon = buildStatefulIcon(in, p.Icon)
 	}
 
-	// 行：icon + text（gap iconGap；iconPlacement end 反排）。
-	canvas := rendering.NewAbsoluteBox(buttonWidth(in), r.Height)
-	var cx float64
-	if icon != nil {
-		ix := r.PadH
-		if p.IconPlacement == "end" && title != "" {
-			ix = buttonWidth(in) - r.PadH - r.FontSize
+	// 行：icon + text（gap iconGap；iconPlacement end 反排；RTL 读序镜像）。
+	bw := buttonWidth(in)
+	canvas := rendering.NewAbsoluteBox(bw, r.Height)
+	if icon != nil || title != "" {
+		tw := 0.0
+		if title != "" {
+			tw = in.text.MeasureWidth(title)
 		}
-		canvas.Place(icon, ix, (r.Height-r.FontSize)/2)
-		cx = ix + r.FontSize + r.IconGap
-	}
-	if title != "" {
-		tx := r.PadH
+		iconX, textX := resolveButtonInlineLayout(in.ctx.Dir == ScopeDirRTL, bw, r.PadH,
+			r.FontSize, r.IconGap, tw, icon != nil, p.IconPlacement == "end", p.Block)
 		if icon != nil {
-			if p.IconPlacement == "end" {
-				tx = r.PadH
-			} else {
-				tx = cx
-			}
+			canvas.Place(icon, iconX, (r.Height-r.FontSize)/2)
 		}
-		canvas.Place(in.text, tx, (r.Height-textHeight(seed, r.FontSize))/2)
-	}
-	if p.Block {
-		// block：文字居中（内容宽<容器时）
-		if in.text != nil {
-			tw := in.text.MeasureWidth(title)
-			cx := (buttonWidth(in) - tw) / 2
-			if icon != nil && p.IconPlacement != "end" {
-				total := r.FontSize + r.IconGap + tw
-				cx = (buttonWidth(in) - total) / 2
-				canvas.Place(in.text, cx+r.FontSize+r.IconGap, (r.Height-textHeight(seed, r.FontSize))/2)
-				canvas.Place(icon, cx, (r.Height-r.FontSize)/2)
-			} else {
-				canvas.Place(in.text, cx, (r.Height-textHeight(seed, r.FontSize))/2)
-			}
+		if title != "" {
+			canvas.Place(in.text, textX, (r.Height-textHeight(seed, r.FontSize))/2)
 		}
 	}
 
@@ -189,6 +169,42 @@ func (in *ButtonInstance) refresh() {
 		outer = in.region
 	}
 	in.outer = outer
+}
+
+// resolveButtonInlineLayout places icon/text under LTR/RTL and block centering.
+func resolveButtonInlineLayout(rtl bool, w, padH, iconSize, gap, textW float64, hasIcon, iconEnd, block bool) (iconX, textX float64) {
+	if block {
+		total := textW
+		if hasIcon {
+			total += iconSize + gap
+		}
+		start := (w - total) / 2
+		if !hasIcon {
+			return 0, start
+		}
+		if rtl != iconEnd {
+			// LTR start / RTL end：icon 在左，text 在右。
+			return start, start + iconSize + gap
+		}
+		// LTR end / RTL start：text 在左，icon 在右。
+		return start + textW + gap, start
+	}
+	if !hasIcon {
+		if rtl {
+			return 0, w - padH - textW
+		}
+		return 0, padH
+	}
+	if !rtl {
+		if iconEnd {
+			return w - padH - iconSize, padH
+		}
+		return padH, padH + iconSize + gap
+	}
+	if iconEnd {
+		return padH, w - padH - textW
+	}
+	return w - padH - iconSize, w - padH - iconSize - gap - textW
 }
 
 // buttonWidth computes the row width（内容宽+2×padH；icon-only=height；block=）.

@@ -5391,3 +5391,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestCardRTLPositions` PASS；api-audit 21 implemented/5 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）22 行 0 红；DIFF_BACKLOG 38→37（C11-A 1 / 真实 37→36）。
 - **未做（如实标注）**：hoverable 多层阴影 DIFF-007（主层近似保留）、cover 图像通道、Meta avatar 组合窗保留。
 - **提交**：本提交（`[组件] Card RTL 收口`）。
+
+### 真实缺口清障：Button RTL（2026-12-14）
+
+- **实现**：Button 内容行随 `ctx.Dir` 镜像——`resolveButtonInlineLayout` 统一处理非 block 的 iconPlacement start/end 与 block 居中：RTL 下 start 图标贴右缘、end 图标贴左缘，纯文字按 inline-start 右对齐，block 内容整体居中且 icon/text 视觉次序对调。
+- **冗余复盘**：抽一个布局函数复用到普通/block 两路径，不复制按钮绘制与状态机；尺寸 `buttonWidth` 不变。
+- **根因与修复层**：根因=icon/text 全部物理左锚点、block 重摆位只按 LTR；修复在 `ui/kit/button_render.go` 组件专属文件。
+- **方案取舍**：RTL 只镜像内容行读序与对齐，loading delay/Group/wave/渐变全部不动；文字宽度仍走实测。
+- **完美形态四象限**：逻辑 TestButtonInlineLayoutRTL；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿；交互点击/loading/Group 不变；动态状态读活态不变。
+- **验收证据**：`go build ./ui/kit` 绿；`go test ./ui/kit -run TestButtonInlineLayoutRTL` PASS；api-audit 19 implemented/6 diff/red=0；validate/coverage 绿；`-fp restyle`（official_dom_default）25 行 0 红；DIFF_BACKLOG 37→36（C11-A 1 / 真实 36→35）。
+- **未做（如实标注）**：href/htmlType/prefixCls/danger legacy 差异与 style-class C11 保留。
+- **提交**：本提交（`[组件] Button RTL 收口`）。

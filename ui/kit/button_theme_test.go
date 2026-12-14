@@ -211,3 +211,26 @@ func TestButtonLoadingDelay(t *testing.T) {
 		t.Fatalf("loading state = %+v, want reset", s)
 	}
 }
+
+func TestButtonInlineLayoutRTL(t *testing.T) {
+	ix, tx := resolveButtonInlineLayout(false, 120, 16, 14, 4, 40, true, false, false)
+	if ix != 16 || tx != 34 {
+		t.Fatalf("ltr start = %v/%v", ix, tx)
+	}
+	ix, tx = resolveButtonInlineLayout(true, 120, 16, 14, 4, 40, true, false, false)
+	if ix != 90 || tx != 46 {
+		t.Fatalf("rtl start = %v/%v", ix, tx)
+	}
+	ix, tx = resolveButtonInlineLayout(false, 120, 16, 14, 4, 40, true, true, false)
+	if ix != 90 || tx != 16 {
+		t.Fatalf("ltr end = %v/%v", ix, tx)
+	}
+	ix, tx = resolveButtonInlineLayout(true, 120, 16, 14, 4, 40, true, true, false)
+	if ix != 16 || tx != 64 {
+		t.Fatalf("rtl end = %v/%v", ix, tx)
+	}
+	ix, tx = resolveButtonInlineLayout(true, 120, 16, 14, 4, 40, false, false, false)
+	if ix != 0 || tx != 64 {
+		t.Fatalf("rtl text-only = %v/%v", ix, tx)
+	}
+}
