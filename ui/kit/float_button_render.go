@@ -77,6 +77,9 @@ func (in *FloatButtonInstance) fireClick() {
 	if in.props.OnClick != nil {
 		in.props.OnClick()
 	}
+	if in.props.Href != "" && in.props.OnLinkClick != nil {
+		in.props.OnLinkClick(in.props.Href, in.props.Target)
+	}
 }
 
 func (in *FloatButtonInstance) repaint() {

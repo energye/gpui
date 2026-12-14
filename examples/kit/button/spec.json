@@ -143,7 +143,7 @@
       "table": "API",
       "parent": "",
       "desc": "链接",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.Href/OnLinkClick"
     },
     {
       "name": "danger",
@@ -251,7 +251,7 @@
       "table": "API",
       "parent": "",
       "desc": "[Button] legacy/扩展面",
-      "kit": "diff:DIFF-006"
+      "kit": "Props.Target"
     },
     {
       "name": "type",
@@ -1218,9 +1218,9 @@
     },
     {
       "id": "DIFF-006",
-      "item": "href/htmlType/prefixCls/danger legacy",
+      "item": "htmlType/prefixCls/danger legacy",
       "official": "a 标签/按钮组/延迟加载",
-      "kit": "href 宿主打开 URL typed 回调；htmlType/prefixCls 平台/C11；danger legacy 别名映射 danger",
+      "kit": "htmlType/prefixCls 平台/C11；danger legacy 别名映射 danger",
       "why": "平台/宿主面"
     }
   ],
@@ -1236,7 +1236,6 @@
     "demoCoverage": "6/23 official 非 debug（color-variant/style/linear-gradient/multiple 随 preset/样式面挂账；banner 系列 debug 不入窗；_semantic 工具）",
     "fixtures": "15 button 见 main.go btnFixtures（单源，漂移守卫）",
     "gaps": [
-      "href",
       "component-token F6",
       "style-class C11",
       "RTL"

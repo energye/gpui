@@ -115,7 +115,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "点击跳转的地址，指定此属性 button 的行为和 a 链接一致",
-      "kit": "diff:DIFF-004"
+      "kit": "Props.Href/OnLinkClick"
     },
     {
       "name": "target",
@@ -124,7 +124,7 @@
       "table": "共同的 API",
       "parent": "共同的 api",
       "desc": "相当于 a 标签的 target 属性，href 存在时生效",
-      "kit": "diff:DIFF-004"
+      "kit": "Props.Target"
     },
     {
       "name": "htmlType",
@@ -694,13 +694,6 @@
       "why": "桌面无 CSS class 语义（C11）"
     },
     {
-      "id": "DIFF-004",
-      "item": "href/target 链接",
-      "official": "href 存在时渲染 <a>",
-      "kit": "无 a 语义，点击回调等价",
-      "why": "桌面无 DOM <a>"
-    },
-    {
       "id": "DIFF-005",
       "item": "htmlType 原生类型",
       "official": "button type=submit/reset",
@@ -734,7 +727,6 @@
     "gaps": [
       "draggable(DIFF-002)",
       "classNames(DIFF-003)",
-      "href(DIFF-004)",
       "htmlType(DIFF-005)",
       "BackTop target(DIFF-006)"
     ],
@@ -1330,7 +1322,6 @@
     "skip": [
       "draggable 第三方 DIFF-002",
       "classNames C11 DIFF-003",
-      "href DIFF-004",
       "htmlType DIFF-005",
       "BackTop target DIFF-006",
       "style-class/_semantic 工具不入窗"

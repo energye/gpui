@@ -69,6 +69,11 @@ type ButtonProps struct {
 	// AutoInsertSpace inserts a space between two CJK chars（默认 true）.
 	AutoInsertSpace    bool
 	AutoInsertSpaceSet bool
+	// Href/Target mirror official anchor props; desktop fires OnLinkClick
+	// instead of navigating（宿主打开 URL 的 typed 回调）.
+	Href        string
+	Target      string
+	OnLinkClick func(url, target string)
 	// Shape: 圆形/圆角（官方 circle/round 挂账 DIFF-006）.
 	OnTap   func()
 	Styles  ButtonStyles

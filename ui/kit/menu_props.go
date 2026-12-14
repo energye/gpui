@@ -42,8 +42,10 @@ type MenuItem struct {
 	// ExtraWidget renders a trailing extra node (official extra ReactNode).
 	ExtraWidget Widget
 	Icon        string
-	Disabled    bool
-	Children    []MenuItem // SubMenu/Group 子项
+	// Href marks an anchor item; desktop fires MenuProps.OnLinkClick.
+	Href     string
+	Disabled bool
+	Children []MenuItem // SubMenu/Group 子项
 }
 
 // MenuProps configures one Menu.
@@ -64,9 +66,11 @@ type MenuProps struct {
 	Width               float64
 	Popup               bool // 子菜单浮层内的纵向菜单（浮层内距/圆角/缩进口径）
 	OnClick             func(MenuItem)
-	OnSelect            func([]string)
-	OnOpenChange        func([]string)
-	TrackID             string
+	// OnLinkClick receives the href when an anchor item is selected.
+	OnLinkClick  func(url string)
+	OnSelect     func([]string)
+	OnOpenChange func([]string)
+	TrackID      string
 }
 
 // DefaultMenuProps returns antd 6.5.1 aligned defaults.

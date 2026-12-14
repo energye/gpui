@@ -298,6 +298,9 @@ func (in *MenuInstance) onTapAt(x, y float64) {
 		if in.props.OnClick != nil {
 			in.props.OnClick(row.item)
 		}
+		if row.item.Href != "" && in.props.OnLinkClick != nil {
+			in.props.OnLinkClick(row.item.Href)
+		}
 		in.face.MarkNeedsPaint()
 		return
 	}

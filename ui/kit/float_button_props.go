@@ -56,18 +56,22 @@ type FloatButtonBadge struct {
 
 // FloatButtonProps configures one FloatButton.
 type FloatButtonProps struct {
-	Type      FloatButtonType
-	Shape     FloatButtonShape
-	Icon      string // 图标名（禁图资产：图标名等价面）
-	Content   string // 文字内容（shape=square 时显示）
-	Disabled  bool
+	Type     FloatButtonType
+	Shape    FloatButtonShape
+	Icon     string // 图标名（禁图资产：图标名等价面）
+	Content  string // 文字内容（shape=square 时显示）
+	Disabled bool
 	// Tooltip shows a hover tooltip with this text (official tooltip; composited
 	// via the Tooltip component).
-	Tooltip   string
-	Badge     *FloatButtonBadge
-	OnClick   func()
-	AriaLabel string
-	TrackID   string
+	Tooltip string
+	Badge   *FloatButtonBadge
+	// Href/Target mirror official anchor props; desktop fires OnLinkClick.
+	Href        string
+	Target      string
+	OnLinkClick func(url, target string)
+	OnClick     func()
+	AriaLabel   string
+	TrackID     string
 }
 
 // DefaultFloatButtonProps returns antd 6.5.1 defaults.

@@ -2231,3 +2231,11 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/tabs_props.go` / `tabs_render.go` / `tabs_more.go` / `tabs_state.go` / `tabs_theme.go` | `TabsMore`/`TabsIndicator`/`TabsBarExtra`/`TabsBarInfo`；`TabsProps` +More/Indicator/TabBarExtra/TabBarRender/DestroyInactiveTabPane/OnMoreOpenChange；`TabsInstance` placement/barW/bodyW/moreRect/moreHidden/MoreOpen/MoreVisible/MoreHiddenCount/MoreFrac/SetBarExtras/SetCustomBar/SetPopups/SyncMorePopup/SelectKey | top/bottom/left/right 布局、more 折叠菜单、indicator size/align、extras 与 renderTabBar 组合 |
+
+## 2026-12-10 修订（C11 宿主链接：Button/FloatButton/Menu）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/button_props.go` / `button_render.go` | `ButtonProps` +Href/Target/OnLinkClick(url,target) | 点击先 OnTap 后宿主打开 URL |
+| kit | `ui/kit/float_button_props.go` / `float_button_render.go` | `FloatButtonProps` +Href/Target/OnLinkClick(url,target) | 同上 |
+| kit | `ui/kit/menu_props.go` / `menu_render.go` | `MenuItem` +Href；`MenuProps` +OnLinkClick(url) | 选中锚点项触发宿主回调 |

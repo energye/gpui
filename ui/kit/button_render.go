@@ -164,8 +164,14 @@ func (in *ButtonInstance) refresh() {
 		in.region.SetDebugName("button-" + p.TrackID)
 		in.region.OnTap = func() {
 			in.startWave()
-			if p.OnTap != nil && !p.Loading {
+			if p.Loading {
+				return
+			}
+			if p.OnTap != nil {
 				p.OnTap()
+			}
+			if p.Href != "" && p.OnLinkClick != nil {
+				p.OnLinkClick(p.Href, p.Target)
 			}
 		}
 		in.region.OnStateChange = in.repaintState

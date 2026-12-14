@@ -1071,13 +1071,6 @@
       "official": "语义 class/style",
       "kit": "无 CSS class（C11）",
       "why": "桌面无 CSS class"
-    },
-    {
-      "id": "DIFF-005",
-      "item": "href",
-      "official": "label 为 ReactNode（链接/extra/自定义）+ item.title/危险项等",
-      "kit": "label/extra Widget 已实现；href 平台链接面挂账",
-      "why": "宿主打开 URL"
     }
   ],
   "benchmark": {
@@ -1095,8 +1088,7 @@
     "gaps": [
       "水平 overflow/折叠(DIFF-001)",
       "web 专属(DIFF-002)",
-      "classNames(DIFF-003)",
-      "item 渲染面 extra/href(DIFF-005)"
+      "classNames(DIFF-003)"
     ],
     "perf": {
       "mount_ms": 0.07,
@@ -1122,8 +1114,7 @@
     "skip": [
       "水平 overflow/折叠 DIFF-001",
       "web 专属 DIFF-002",
-      "classNames DIFF-003",
-      "item 渲染面 extra/href DIFF-005"
+      "classNames DIFF-003"
     ]
   },
   "performance": [

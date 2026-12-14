@@ -5117,3 +5117,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit ./examples/kit/tabs` 绿；四主题双车道+指纹全绿；api-audit 31 implemented/5 diff/red=0；coverage PASS（9 分区 14 用例 apiRows=36）；validate OK；officialcheck 四主题各 10 行 0 红 0 unmatched；DIFF_BACKLOG 115 维持（DIFF-003 真实缺口清，新增 C11-A DIFF-004 平台面 1 条：C11-A 19→20 / 真实 96→95）。
 - **未做（如实标注）**：DIFF-004 = classNames/styles/tabBarStyle/popupClassName（C11 无 CSS class）与 onTabScroll（无滚动容器）；TabItem dropdown 行为保留 typed 配置面。
 - **提交**：本提交（`[组件] W4 Tabs：overflow/placement/自定义 bar`）。
+
+### C11 平台面片：Button/FloatButton/Menu 宿主链接回调（2026-12-10）
+
+- **实现**：`ButtonProps` +`Href`/`Target`/`OnLinkClick(url,target)`（点击先 OnTap 后宿主回调）；`FloatButtonProps` 同；`MenuItem` +`Href`、`MenuProps.OnLinkClick(url)`（选中时触发）。示例 API 行映射改为 Props 消费；api-audit 三组件 red=0。
+- **冗余复盘**：链接语义复用 Tag 已建的 Href/OnLinkClick 模式，不新增渲染节点；仅把已有点击路径补回调分流。
+- **根因与修复层**：根因=Button/FloatButton/Menu item 缺 href 宿主字段，平台链接面只挂账；修复在各自 props/render 组件层。
+- **方案取舍**：桌面无 DOM `<a>`，以 typed `OnLinkClick(url,target)` 交给宿主打开；`htmlType`/`prefixCls`/danger legacy 仍归平台/C11（Button DIFF-006 收窄）。
+- **完美形态四象限**：逻辑 `TestButtonHrefCallback/TestFloatButtonHrefCallback/TestMenuHrefCallback`；视觉三组件四主题 `-spec-auto`/`--audit` failed=0、指纹 check 0 红（Button 存量基线重建）；交互回调单测；动态不变。
+- **验收证据**：`go build ./examples/...` 绿；`go test ./ui/kit` 绿；三组件四主题双车道+指纹绿；api-audit Button 18/7、FloatButton 21/4、Menu 20/25 均 red=0；coverage/validate 绿；Menu officialcheck 四主题各 24 行 0 红 0 unmatched（Button/FloatButton 无 officialcheck 配置沿用既有 DOM 基线）；DIFF_BACKLOG 115→112（C11-A 20→17 / 真实 95 不变）。
+- **未做（如实标注）**：Button htmlType/prefixCls/danger legacy、FloatButton BackTop target、Menu 水平 overflow/classNames 等其余声明差异保留。
+- **提交**：本提交（`[组件] C11：Button/FloatButton/Menu 宿主链接回调`）。
