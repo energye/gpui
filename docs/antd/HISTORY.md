@@ -5798,3 +5798,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go test ./ui/kit -count=1` 绿；`go test -race ./ui/kit -run 'TestTimePicker|TestDateEngine'` 绿；time-picker 四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线后 check Δ=0、officialcheck 11/11/0、officialrect red=0；`-rtl-check` pass；date-picker default `--audit` failed=0（DP-t1/DP-mask1 回窗）；TP-g1 八条 fact 全部真实断言（含 tp#11 `h:mm:ss A`、tp#12 `h:mm a` 三列）。
 - **未做（如实标注）**：K23 硬件隔离真窗全量回归仍阻塞（环境）；officialrect 的 8 unmatched 为官方 demo 文本与我方多卡布局无法唯一配对（报告面，不判红）。
 - **提交**：本提交（`[组件] K11 结案：TimePicker use12Hours 默认格式 + A 令牌`）。
+
+### 组件轮：K17 结案 —— ConfigProvider 窗补 PopupHost，Select 空态真实可读（2026-12-15）
+
+- **实现**：`examples/kit/config-provider` 的 `cpPage.Build` 由裸 `doc.Page(...)` 改为 `kit.Stack(doc.Page(...), kit.PopupHost{})`；`cc-locale-select` 的 Select 固定 `TrackID=cc-locale-select-sel`（弹层 TrackedRect id=`sel-popup-cc-locale-select-sel`）；用例 text 锚从触发器改到弹层节点，并新增 `cp.popup_count=1` 前置断言。
+- **冗余复盘**：复用既有 `PopupHost`/PopupRegistry/TrackedRect，不新增弹层实现；`realController.Facts` 只补一个 popup_count 探针，复用窗口已有 `win.Popups().Len()`，不复制状态。
+- **根因与修复层**：根因是 ConfigProvider 窗没有弹层宿主——`popup_count=1` 但 `popup_tracked=0`，Select 空态已登记却无人渲染；原用例还把 text 断言锚在触发器上（触发器子树不含弹层文本）。修复落在示例窗口层（补 PopupHost + 锚点改弹层），组件层无需改动。
+- **方案取舍**：不在 `doc.Page` 统一塞 PopupHost（避免所有无弹层窗口多一层、且现有弹层窗已显式 Stack），按窗口实际需要挂载；Select 用专属 TrackID 让弹层 id 稳定唯一，不用空 TrackID 的 `sel-popup-` 共享 id。
+- **完美形态四象限**：逻辑=修后 text 实读 `No data`、`cp.popup_count=1`；官方数值=四主题 officialrect red=0（unmatched 388 为官方 API 文本与多卡布局报告面）、officialcheck 本组件无映射（不配置）；视觉=四主题 audit failed=0、`-fp check` 四主题 pass（Δ6/9/3/6 ≤24）；回归=config-provider 四主题 spec-auto failed=0 + `go build` 绿。
+- **验收证据**：修前 `/tmp/gpui-cp-audit3729085932/audit_report.json`（popup_count=1/popup_tracked=0/text=""）；修后 `/tmp/gpui-cp-audit1403945887/audit_report.json` 用例 pass；四主题 `--audit` 全 pass；validate/coverage PASS；api-audit red=0（11 implemented/10 diff）；fp check 四主题 pass。
+- **未做（如实标注）**：K18 Upload 指纹 Δ39 仍红（下一项）；K23 硬件隔离真窗全量回归仍待用户切会话；officialcheck 无 config-provider 映射，按 officialrect 报告面。
+- **提交**：本提交（`[组件] K17 结案：ConfigProvider 窗补 PopupHost，Select 空态可读`）。

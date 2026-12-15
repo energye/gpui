@@ -163,14 +163,22 @@ type realController struct {
 	tokens theme.Tokens
 }
 
-func (c realController) Facts() map[string]any               { return namespacedFacts() }
+func (c realController) Facts() map[string]any {
+	out := namespacedFacts()
+	if c.win != nil {
+		out["cp.popup_count"] = float64(c.win.Popups().Len())
+	}
+	return out
+}
 func (c realController) ScrollY() float64                    { return c.win.PageScrollY() }
 func (c realController) InjectPointer(ev input.PointerEvent) { c.win.InjectPointer(ev) }
 func (c realController) InjectKey(ev input.KeyEvent)         { c.win.InjectKey(ev) }
 
 type cpPage struct{}
 
-func (cpPage) Build(ctx kit.BuildContext) kit.Widget { return doc.Page(cpPageMeta(ctx)) }
+func (cpPage) Build(ctx kit.BuildContext) kit.Widget {
+	return kit.Stack(doc.Page(cpPageMeta(ctx)), kit.PopupHost{})
+}
 
 func cpPageMeta(ctx kit.BuildContext) doc.Meta {
 	var cards []doc.Demo

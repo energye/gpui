@@ -84,7 +84,7 @@ func ccLocaleDemo() kit.Widget {
 		})),
 		kit.Text("Select locale=en-US"),
 		kit.TrackedRect("cc-locale-select", kit.ConfigProvider(kit.ConfigProviderProps{
-			Child:  kit.Select(kit.SelectProps{Width: 200}),
+			Child:  kit.Select(kit.SelectProps{TrackID: "cc-locale-select-sel", Width: 200}),
 			Locale: "en-US", LocaleSet: true,
 		})),
 	)

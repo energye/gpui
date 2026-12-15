@@ -1983,8 +1983,14 @@
             ],
             "then": [
               {
+                "kind": "fact",
+                "expr": "fact:cp.popup_count",
+                "expect": 1,
+                "note": "点击后 Select 空态下拉已登记出流弹层"
+              },
+              {
                 "kind": "text",
-                "anchor": "cc-locale-select",
+                "anchor": "sel-popup-cc-locale-select-sel",
                 "substr": "No data",
                 "note": "ConfigProvider Locale=en-US → Select 空态走 Empty.description(en)"
               }
