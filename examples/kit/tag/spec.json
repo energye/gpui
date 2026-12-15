@@ -1417,7 +1417,6 @@
     "demoCoverage": "11/12 official demo（draggable 官方 demo 用 @dnd-kit 第三方组合，不做组件 API；_semantic×2 不入窗；control/animation 的 Input 添加部分待 F3 回填，关闭/动画真实可交互）",
     "fixtures": "94 tag + 7 checkable + 3 group（12 选项锚）见 examples/kit/tag/main.go tagFixtures/chkFixtures（单源表，漂移守卫）",
     "gaps": [
-      "动态添加 Input 部分待 F3",
       "ConfigProvider token 注入待 F6（Styles 等价演示）",
       "target（平台声明，不做）"
     ],

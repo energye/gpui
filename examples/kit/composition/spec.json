@@ -54,7 +54,8 @@
         "表单区",
         "弹层",
         "规模",
-        "Form×Mentions"
+        "Form×Mentions",
+        "Tag 动态添加（官方 animation 组合）"
       ],
       "apiRows": 3,
       "minElements": 30
@@ -345,6 +346,32 @@
                 "anchor": "cp-form",
                 "substr": "Please input bio!",
                 "note": "Bio 必填错误"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Tag 动态添加（官方 animation 组合）",
+        "cases": [
+          {
+            "name": "CP-tag 结构",
+            "then": [
+              {
+                "kind": "exists",
+                "anchor": "cp-tag-demo",
+                "min": 1,
+                "note": "Tag 动态添加组合 TrackedRect"
+              }
+            ]
+          },
+          {
+            "name": "CP-tag 初始数量",
+            "then": [
+              {
+                "kind": "fact",
+                "expr": "fact:cp.tags",
+                "expect": 3
               }
             ]
           }

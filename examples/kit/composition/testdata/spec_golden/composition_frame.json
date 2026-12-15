@@ -153,7 +153,7 @@
    "#fcfcfc",
    "#fbfbfb",
    "#fefefe",
-   "#fcfcfc",
+   "#fdfdfd",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -193,7 +193,7 @@
    "#ffffff",
    "#ffffff",
    "#ffffff",
-   "#f9f9f9",
+   "#fafafa",
    "#ffffff",
    "#fbfbfb",
    "#f8f8f8",
@@ -209,7 +209,7 @@
    "#ffffff",
    "#ffffff",
    "#ffffff",
-   "#fafafa",
+   "#fdfdfd",
    "#ffffff",
    "#ffffff",
    "#f9f9f9",
@@ -229,8 +229,8 @@
    "#ffffff",
    "#ffffff",
    "#f3f8ff",
-   "#d5e6fe",
-   "#fefefe",
+   "#deebfe",
+   "#fdfdfd",
    "#fefefe",
    "#fefefe",
    "#fefefe",
@@ -244,10 +244,10 @@
    "#fdfdfd",
    "#ffffff",
    "#ffffff",
-   "#e1eeff",
-   "#9ec6ff",
+   "#e2eeff",
+   "#b3d3ff",
    "#f7f7f7",
-   "#fefefe",
+   "#ffffff",
    "#ffffff",
    "#ffffff",
    "#ffffff",
@@ -263,8 +263,23 @@
  "ink_bands": [
   {
    "start": 5,
-   "end": 635,
-   "ratio": 0.005000755235215853
+   "end": 581,
+   "ratio": 0.008262125828853375
+  },
+  {
+   "start": 587,
+   "end": 588,
+   "ratio": 0.3933333333333333
+  },
+  {
+   "start": 596,
+   "end": 609,
+   "ratio": 0.016311848958333333
+  },
+  {
+   "start": 616,
+   "end": 617,
+   "ratio": 0.3933333333333333
   },
   {
    "start": 643,
@@ -284,7 +299,7 @@
   {
    "start": 741,
    "end": 773,
-   "ratio": 0.1100035323947668
+   "ratio": 0.09000353238855799
   }
  ],
  "ink_tolerance": 24

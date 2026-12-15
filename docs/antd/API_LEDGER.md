@@ -2562,3 +2562,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `examples/kit/modal-host|notice-queue|tour-mask/spec.json` | DIFF-001 渲染树集成移除；保留真窗 audit/指纹声明 | ModalHost Build+实例渲染；Message/Notification/Tour 消费者接线 |
+
+## 2026-12-15 修订（Tag 动态添加归组合窗）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 示例 | `examples/kit/composition/` | 新增「Tag 动态添加（官方 animation 组合）」演示：关闭删除 + New Tag 展开 Input，Enter/失焦新增 | 组合验证窗口径，不扩 Tag 组件 API |

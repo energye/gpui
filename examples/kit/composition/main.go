@@ -40,13 +40,81 @@ const (
 	cpInputs = "表单区：20 个输入同时使用"
 	cpMixed  = "混合控件：弹层/焦点/状态"
 	cpForm   = "Form×Mentions（官方 form 组合）"
+	cpTag    = "Tag 动态添加（官方 animation 组合）"
 	cpApi    = "组合契约"
 )
 
 var (
 	cpVals = map[string]string{}
 	cpWin  *kit.Window
+
+	cpTags           = []string{"Tag 1", "Tag 2", "Tag 3"}
+	cpTagInputShown  bool
+	cpTagInputValue  string
 )
+
+func cpTagRebuild(ctx kit.BuildContext) {
+	if w := ctx.Window(); w != nil {
+		w.Rebuild()
+	}
+}
+
+func cpTagDemo(ctx kit.BuildContext) kit.Widget {
+	row := []kit.Widget{}
+	for _, t := range cpTags {
+		tag := t
+		row = append(row, kit.Tag(kit.TagProps{
+			Children: tag,
+			Closable: true,
+			OnClose: func() bool {
+				out := cpTags[:0]
+				for _, v := range cpTags {
+					if v != tag {
+						out = append(out, v)
+					}
+				}
+				cpTags = out
+				cpTagRebuild(ctx)
+				return true
+			},
+		}))
+	}
+	if cpTagInputShown {
+		ip := kit.DefaultInputProps()
+		ip.Size = kit.InputSizeSmall
+		ip.Width = 78
+		ip.Value = cpTagInputValue
+		ip.ValueSet = true
+		commit := func() {
+			v := cpTagInputValue
+			if v != "" {
+				exists := false
+				for _, t := range cpTags {
+					if t == v {
+						exists = true
+					}
+				}
+				if !exists {
+					cpTags = append(cpTags, v)
+				}
+			}
+			cpTagInputShown = false
+			cpTagInputValue = ""
+			cpTagRebuild(ctx)
+		}
+		ip.OnChange = func(v string) { cpTagInputValue = v }
+		ip.OnPressEnter = commit
+		ip.OnBlur = commit
+		row = append(row, kit.Input(ip))
+	} else {
+		row = append(row, kit.GestureBox(kit.Tag(kit.TagProps{Children: "+ New Tag"}),
+			kit.GestureProps{Label: "cp-tag-add", OnTap: func() {
+				cpTagInputShown = true
+				cpTagRebuild(ctx)
+			}}))
+	}
+	return kit.TrackedRect("cp-tag-demo", kit.RowSpacing(8, row...))
+}
 
 func cpRecord(id string) func(string) {
 	return func(v string) { cpVals[id] = v }
@@ -206,6 +274,7 @@ func cpMeta() doc.Meta {
 			{Title: cpInputs, Note: "20 个输入同屏：点击切换焦点后各自独立编辑。", Build: func(ctx kit.BuildContext) kit.Widget { return cpInputsDemo() }},
 			{Title: cpMixed, Note: "焦点目标 + 两个弹层控件 + 状态控件同屏。", Build: func(ctx kit.BuildContext) kit.Widget { return cpMixedDemo() }},
 			{Title: cpForm, Note: "官方 Mentions form 组合：Form.Item 字段控件 + getMentions 校验 + 必填。", Build: func(ctx kit.BuildContext) kit.Widget { return cpFormDemo() }},
+			{Title: cpTag, Note: "官方 Tag animation 组合：关闭删除、+ New Tag 展开 Input，Enter/失焦新增。", Build: func(ctx kit.BuildContext) kit.Widget { return cpTagDemo(ctx) }},
 		},
 		API: []doc.APIRow{
 			{Name: "组合契约：焦点单一", Type: "行为", Default: "-", Desc: "同屏多输入切换焦点后，编辑只作用于当前焦点控件，既往前值不丢"},
@@ -229,6 +298,8 @@ func cpFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 	}
 	out["cp.in.cp-focus-in"] = cpVals["cp-focus-in"]
 	out["cp.value.ac"] = cpVals["cp-ac"]
+	out["cp.tags"] = float64(len(cpTags))
+	out["cp.tag_input"] = cpTagInputShown
 	if win != nil {
 		if reg := win.Popups(); reg != nil {
 			out["cp.popup_count"] = float64(reg.Len())

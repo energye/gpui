@@ -5743,3 +5743,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：modal-host 1 implemented/4 diff、notice-queue 1/4、tour-mask 0/5，red=0；DIFF_BACKLOG 4→1（C11-A 0 / 真实 1）。
 - **未做（如实标注）**：真窗 audit wrkit 适配、像素指纹声明项保留。
 - **提交**：本提交（`[文档] 宿主三件套渲染集成去账`）。
+
+### 真实缺口清障：Tag 动态添加 Input（2026-12-15）
+
+- **实现**：无组件 API——官方 animation demo 属 Tag×Input 组合场景；在 `examples/kit/composition` 新增「Tag 动态添加（官方 animation 组合）」演示：Tag 关闭删除、`+ New Tag` 展开 Input，Enter/失焦去重新增；Tag spec/backlog 对应 GAP 去账。
+- **冗余复盘**：复用既有 Tag/Input 与组合验证窗口径，不给 Tag 组件加编辑/输入槽（一窗一种）；不加新组件能力。
+- **根因与修复层**：根因=组合 demo 被登记为 Tag 组件真实缺口（待 F3）；修复在 composition 演示 + spec/backlog 归口。
+- **方案取舍**：动态添加归组合验证窗（DEV_MODE §6.7-6），不占组件真窗白名单；Tag 组件 API 保持无输入编辑面。
+- **完美形态四象限**：逻辑/视觉 composition 四主题 `-spec-auto`/`--audit`/`-fp check` 绿（新增演示合法重播种 Δ=0）；交互关闭/新增链路真窗可操作；动态列表状态保持。
+- **验收证据**：composition validate/coverage 绿、四主题双车道全绿；Tag validate/coverage 绿；DIFF_BACKLOG 1→**0**（C11-A 0 / 真实缺口 0）。
+- **未做（如实标注）**：无。
+- **提交**：本提交（`[示例] Tag 动态添加组合演示 + 真实缺口清零`）。
