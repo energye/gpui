@@ -440,7 +440,7 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 	case op.Wheel != nil:
 		ev := input.PointerEvent{Kind: input.PointerScroll, ScrollY: op.Wheel.Dy}
 		if op.Wheel.Target != nil {
-			pt, ok, err := d.resolvePoint(*op.Wheel.Target)
+			pt, ok, err := d.resolvePointSettled(*op.Wheel.Target)
 			if err != nil {
 				return err
 			}
@@ -506,9 +506,28 @@ func (d *genericRealDriver) resolvePoint(t audit.TargetRef) (rendering.Point, bo
 	return p, found, err
 }
 
+// resolvePointSettled retries anchor resolution while pumping frames:新开
+// 弹层的锚点在 rebuild/present 后才进入 TrackedRects，单次解析会随机 miss
+// （K20 ColorPicker CP-i2 / Table 交互 flake）。
+func (d *genericRealDriver) resolvePointSettled(t audit.TargetRef) (rendering.Point, bool, error) {
+	var p rendering.Point
+	var ok bool
+	var err error
+	for i := 0; i < 20; i++ {
+		p, ok, err = d.resolvePoint(t)
+		if err != nil || ok {
+			return p, ok, err
+		}
+		if i < 19 {
+			_ = d.waitForFrames(1, 2*time.Second)
+		}
+	}
+	return p, ok, err
+}
+
 func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	d.lastHover = true
-	p, ok, err := d.resolvePoint(t)
+	p, ok, err := d.resolvePointSettled(t)
 	if err != nil {
 		return err
 	}
@@ -542,14 +561,14 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 // injectDrag 一次 press-drag-release（from→to 帧间 8 步插值——每步等一帧
 // present，拖动吸附语义按真实 move 序列驱动；up 走 down-time path）.
 func (d *genericRealDriver) injectDrag(t audit.DragRef) error {
-	from, ok, err := d.resolvePoint(t.From)
+	from, ok, err := d.resolvePointSettled(t.From)
 	if err != nil {
 		return err
 	}
 	if !ok {
 		return fmt.Errorf("drag from anchor %q not found", t.From.Anchor)
 	}
-	to, ok, err := d.resolvePoint(t.To)
+	to, ok, err := d.resolvePointSettled(t.To)
 	if err != nil {
 		return err
 	}

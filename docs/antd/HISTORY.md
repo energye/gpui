@@ -5765,3 +5765,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./examples/...` 绿；`spectools validate/coverage --dir examples/kit` 91/91；api-audit 91 组件 red=0；officialcheck 167 文件 0 红/0 unmatched；`spectools regression` headless 92/92；DIFF_BACKLOG 0 条；真窗结果与阻塞见 K23。
 - **未做（如实标注）**：真窗全量功能回归未取得有效结果（K23 环境阻塞）；真窗 audit wrkit/像素指纹等声明项保留。
 - **提交**：本提交（`[文档] W5 全库复核二轮：真实缺口清零`）。
+
+### 审计 flake 定位：K20/K21（2026-12-15）
+
+- **实现**：`genericRealDriver.resolvePointSettled`——click/drag/hover/wheel 的锚点解析失败时泵帧重试（最多 20 帧），修 K20 CP-i2 “anchor not found”与表交互锚点 miss；新增 `TestPopupHostTrackedRectPlaced` 锁 PopupHost 定位与 TrackedRect 一致。K21 仅收窄根因（见 ISSUES，未修）。
+- **冗余复盘**：不改组件行为；复用 driver 既有 waitForFrames/resolvePoint，不在用例层复制等待逻辑。
+- **根因与修复层**：K20 根因=新开弹层 TrackedRect 在 rebuild/present 前单次解析 miss；修复在 `uitest/run.go`。K21 失败帧显示首用例读到 `ac#0` x=0/y49.7 的半量布局、popup tracked rect 与 trigger 不同源；帧重试/稳定签名/墙钟/scroll 监听/rebuild 实验均不能消除，回退实验仅保留 K20 修复与单测。
+- **方案取舍**：K20 采用解析重试；K21 不伪造修复，保留 🟠 并登记证据，后续按“首帧 ElementTree 重建/PopupHost tracked 旧节点”专项处理。
+- **完美形态四象限**：逻辑 uitest 全包测试绿 + 新 PopupHost 定位单测；交互 CP 10/10、Table 3 连、DatePicker 2 连绿；K21 单窗仍有 ~20% 复现（P-INK+B-ac1），如实保留。
+- **验收证据**：`go test ./uitest/...` 绿；`TestPopupHostTrackedRectPlaced` 绿；CP/Table audit 复跑 pass；K20 状态改 🟢，K21 改 🟠 并补现场数据。
+- **未做（如实标注）**：K21 根因未完全修复；所有实验性 warmup/scroll 监听/整案重试已回退，不夹带。
+- **提交**：本提交（`[审计] K20 锚点重试 + K21 根因收窄`）。

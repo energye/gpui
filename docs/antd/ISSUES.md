@@ -43,7 +43,7 @@
 
 | K19 | **Spin 百分比环角度单位错（2026-12-07 Progress 渐变轮连带发现）**：`StrokeArc` 契约角度=弧度，`ui/kit/spin_render.go` `paintProgress` 传 `0,360` 与 `-90,-90+360*frac`（按度），360 弧度≈57 圈 → 环轨道恒满环、percent 填充恒整圈。Progress 同根因已在本轮修正；Spin 修复为 `0,2π` 与 `-π/2,-π/2+2π*frac`。 | 单测 `TestSpinPercentArcRaster`（25% 上右 1/4 主色、底部 20% 透明轨道）修复前必红 | 组件层（spin_render.go） | 🟩 已修（2026-12-07） |
 
-| K20 | **真窗 audit 随机 flake（Table/ColorPicker/DatePicker，A6/A4/A7 全窗回归发现）**：Table `TB-tree-expand`/`TB-drag-first`/`TB-sel2`/`TB-edit-row/TB-nested-expand` 在不同轮次随机失败（单窗 Xephyr 3 连跑 0/0/2）；ColorPicker `CP-i2 format 选择循环` 偶发 `when: anchor "cp-popup-cp#0" not found`（A4 轮全窗 1 次 + 单窗约 3/18）；DatePicker A7 全窗偶发失败一次（120.3s exit=1，单窗 2 连跑 failed=0，用例未捕获）。失败不固定、单窗复跑可过，A6/A4/A7 未改这些组件；W3 仅改 Table 分页位置渲染（与 nested-expand 无交集）；疑 audit 交互用例间焦点/指针/滚动/浮层状态残留。 | `table -audit` 单窗失败集不同；`color-picker -audit` 单窗多次复跑仅偶发 CP-i2 浮层锚缺失 | 断言机器线（uitest 交互状态）+ 相关组件审计用例 | 🟡待定位（存量 flake，不归 A6/A4/A7/W3） |
+| K20 | **真窗 audit 随机 flake（Table/ColorPicker/DatePicker，A6/A4/A7 全窗回归发现）**：Table `TB-tree-expand`/`TB-drag-first`/`TB-sel2`/`TB-edit-row/TB-nested-expand` 在不同轮次随机失败（单窗 Xephyr 3 连跑 0/0/2）；ColorPicker `CP-i2 format 选择循环` 偶发 `when: anchor "cp-popup-cp#0" not found`（A4 轮全窗 1 次 + 单窗约 3/18）；DatePicker A7 全窗偶发失败一次（120.3s exit=1，单窗 2 连跑 failed=0，用例未捕获）。失败不固定、单窗复跑可过，A6/A4/A7 未改这些组件；W3 仅改 Table 分页位置渲染（与 nested-expand 无交集）；疑 audit 交互用例间焦点/指针/滚动/浮层状态残留。 | `table -audit` 单窗失败集不同；`color-picker -audit` 单窗多次复跑仅偶发 CP-i2 浮层锚缺失 | 断言机器线（uitest 交互状态）+ 相关组件审计用例 | 🟢已修（2026-12-15：`resolvePointSettled` 锚点解析失败时泵帧重试 20 次；CP 10/10、Table 3 连、DatePicker 2 连绿；残余随机断言另记 K21） |
 
 ## 7. 真窗反馈专项（人工真窗发现的问题 · 台账先行，本轮不入账实操）
 
@@ -52,7 +52,7 @@
 
 | # | 组件/窗口 | 现象(看到什么) | 操作/复现 | 期望(官方) | 稳定/主题 | 归位(层) | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| K21 | **AutoComplete 真窗 audit P-INK/B-ac1 连续失败（Radio 轮全窗回归发现）**：`P-INK 墨迹显形` 四主题 colorRatio 0（6400/5600 px 整框无色），`B-ac1 展开` geometry 弹层 min.y=93.7 早于触发框 max.y=277.9；静态指纹 Δ=0、spec-auto facts 全绿，单窗换 :99/:100/桌面三环境复现，补 scrollTo/waitFor settle 无效。疑 audit 快照/滚动坐标与 PopupHost anchor 时序不一致。 | `auto-complete -audit` 单窗连续复跑失败集固定两项；`-fp check` Δ=0 | audit 快照/滚动坐标机器线 | 🟡待定位（非 Radio 改动，登记跟踪） |
+| K21 | **AutoComplete 真窗 audit P-INK/B-ac1 连续失败（Radio 轮全窗回归发现）**：`P-INK 墨迹显形` 四主题 colorRatio 0（6400/5600 px 整框无色），`B-ac1 展开` geometry 弹层 min.y=93.7 早于触发框 max.y=277.9；静态指纹 Δ=0、spec-auto facts 全绿，单窗换 :99/:100/桌面三环境复现，补 scrollTo/waitFor settle 无效。疑 audit 快照/滚动坐标与 PopupHost anchor 时序不一致。 | `auto-complete -audit` 单窗连续复跑失败集固定两项；`-fp check` Δ=0 | audit 快照/滚动坐标机器线 | 🟠复现中（2026-12-15 收窄：失败帧 `ac#0` rect x=0/y49.7，而同进程 B-ac1 读到 x24/y245.8；popup tracked rect x0/y93.7 `space=true`/scroll=0/win=1200×800；帧重试/墙钟/布局签名/scroll 监听/rebuild 均不能消除，~20% 进程复现。疑首用例读到未摆位半量 ElementTree 或 PopupHost tracked rect 旧节点，非滚动量本身） |
 | K22 | **Typography officialrect 字体环境差（W5 全库复核发现）**：officialrect default 报告 2 条 size red——`Press Esc to exit...`/`按Esc键退出阅读……` 官方 h=23.78、我方 22.00（Δ=-1.78，tol 0.75）；同轮 width-info 大量跨引擎字体/容器宽差异为报告面。officialcheck 19/19 anchor 对账 0 红。 | `officialrect --component typography --theme default --dump-rects --strict` 稳定复现 2 条 size red；`-fp check` Δ=0 | 排版/字体度量机器线 | 🟡待定位（font-env 评估） |
 | (待录入) | | | | | | | |
 

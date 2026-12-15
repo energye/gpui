@@ -84,3 +84,23 @@ func TestResolvePopupPlacementShift(t *testing.T) {
 		t.Fatalf("shift 后不应越左：res.X=%v", res.X)
 	}
 }
+
+func TestPopupHostTrackedRectPlaced(t *testing.T) {
+	entry := PopupEntry{
+		ID:     "ac-popup-test",
+		Anchor: rendering.Rect{Min: rendering.Point{X: 24, Y: 245.85714285714283}, Max: rendering.Point{X: 224, Y: 277.85714285714283}},
+		Width:  200, Height: 96,
+		Placement: overlay.Bottom,
+		Content:   SizedBox(200, 96, Text("panel")),
+	}
+	ro, release := HeadlessTree(PopupHost{ViewportW: 800, ViewportH: 600, Entries: []PopupEntry{entry}}, 800, 600)
+	defer release()
+	rects := TrackedRects(ro)
+	rc, ok := rects["ac-popup-test"]
+	if !ok {
+		t.Fatal("popup tracked rect missing")
+	}
+	if rc.Min.X != 24 || rc.Min.Y < 289 || rc.Min.Y > 291 {
+		t.Fatalf("popup rect = %+v", rc)
+	}
+}
