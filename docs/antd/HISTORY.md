@@ -5721,3 +5721,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：input-number 29 implemented/2 diff、pagination 19/4、splitter 17/3，red=0；DIFF_BACKLOG 8→5（C11-A 1 / 真实 7→4）。
 - **未做（如实标注）**：classNames/styles 永久 C11-B 声明保留。
 - **提交**：本提交（`[文档] classNames C11-B 批量去账`）。
+
+### 真实缺口清障：TreeSelect 自定义渲染面（2026-12-15）
+
+- **实现**：TreeSelectProps +TagRender(value,label) Widget 槽（state 用独立 element tree 叠到 tag chip 上，paint 跳过默认文本）、TreeLine 连线（逐级竖线+横向肘线）、TreeExpandAction=click（点标题展开/折叠）、TreeNodeLabelProp（title/value/icon 决定触发框标签）；displayKeys 与 displayValues 拆分离。
+- **冗余复盘**：TagRender 复用 tagBoxes 布局与 state 既有 node overlay tree 模式；TreeLine 复用 row/indent 几何；不新增下拉或标签组件。
+- **根因与修复层**：根因=tagRender/treeLine/treeExpandAction/treeNodeLabelProp 无字段/消费链；修复在 `ui/kit/tree_select_props.go` / `tree_select_render.go` / `tree_select_state.go`。
+- **方案取舍**：fieldNames/labelInValue/treeDataSimpleMode/popupRender 因 typed 节点模型/平台弹层保留声明差异；treeExpandAction 只做 click（doubleClick 平台输入面）。
+- **完美形态四象限**：逻辑 TestTreeSelectTagRenderBoxes（tag 盒/labelProp）；视觉四主题 `-spec-auto`/`--audit`/`-fp check` 绿（示例启用 TagRender/TreeLine/ExpandAction 后重播种 Δ=0）；交互 tag/展开链路通；动态 props 保持。
+- **验收证据**：`go build ./ui/kit` 绿；api-audit 52 implemented/19 diff/red=0；validate/coverage 绿；officialrect tree-select 0 红；DIFF_BACKLOG 5→4（C11-A 1→0 / 真实 4）。
+- **未做（如实标注）**：fieldNames/labelInValue/treeDataSimpleMode/popupRender 平台面、classNames/portal DIFF-002 保留。
+- **提交**：本提交（`[组件] TreeSelect 自定义渲染面收口`）。

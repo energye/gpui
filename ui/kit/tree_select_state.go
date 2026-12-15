@@ -30,6 +30,7 @@ type treeSelectState struct {
 	inst      *TreeSelectInstance
 	win       *Window
 	nodeTrees map[string]*elementTree
+	tagTrees  map[string]*elementTree
 }
 
 func (s *treeSelectState) DidUpdateWidget(old, next Widget) {
@@ -131,6 +132,10 @@ func (s *treeSelectState) Dispose() {
 	for k, t := range s.nodeTrees {
 		t.Unmount()
 		delete(s.nodeTrees, k)
+	}
+	for k, t := range s.tagTrees {
+		t.Unmount()
+		delete(s.tagTrees, k)
 	}
 	s.inst = nil
 }

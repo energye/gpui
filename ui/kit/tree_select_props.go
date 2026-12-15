@@ -70,6 +70,14 @@ type TreeSelectProps struct {
 	NodeRender func(node TreeSelectNode) Widget
 	// TreeIcon shows node.Icon before the title（官方 treeIcon）.
 	TreeIcon bool
+	// TreeLine draws connector guides（官方 treeLine）.
+	TreeLine bool
+	// TreeExpandAction: false(default) | click | doubleClick（title 点击展开）.
+	TreeExpandAction string
+	// TreeNodeLabelProp selects the trigger label source（title(default) | value | icon）.
+	TreeNodeLabelProp string
+	// TagRender customizes each selected-value tag（官方 tagRender Widget 等价）.
+	TagRender func(value, label string) Widget
 	// SwitcherIcon replaces the expand arrow with literal text（官方 switcherIcon
 	// 的桌面文本等价）.
 	SwitcherIcon string

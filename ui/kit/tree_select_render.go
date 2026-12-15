@@ -377,6 +377,17 @@ func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 			return
 		}
 	}
+	// treeExpandAction=click 时标题点击先展开/折叠。
+	if in.props.TreeExpandAction == "click" && row.hasKid {
+		if treeContainsStr(in.expanded, row.node.Value) {
+			in.expanded = treeRemoveStr(in.expanded, row.node.Value)
+		} else {
+			in.expanded = append(in.expanded, row.node.Value)
+		}
+		in.refresh()
+		in.notifyChanged()
+		return
+	}
 	// 选择节点。
 	if tsNodeSelectable(row.node) {
 		in.selectNode(row.node)
@@ -588,6 +599,12 @@ func (in *TreeSelectInstance) labelFor(v string) string {
 	find = func(ns []TreeSelectNode) string {
 		for _, n := range ns {
 			if n.Value == v {
+				switch in.props.TreeNodeLabelProp {
+				case "value":
+					return n.Value
+				case "icon":
+					return n.Icon
+				}
 				return n.Title
 			}
 			if len(n.Children) > 0 {
@@ -601,16 +618,10 @@ func (in *TreeSelectInstance) labelFor(v string) string {
 	return find(in.props.TreeData)
 }
 
-// displayValues applies showCheckedStrategy to the checked values for the
-// trigger label (SHOW_PARENT: collapse fully-checked subtrees to parent;
-// SHOW_CHILD: leaves only; SHOW_ALL: as-is).
-func (in *TreeSelectInstance) displayValues() []string {
+// displayKeys applies showCheckedStrategy to the checked values.
+func (in *TreeSelectInstance) displayKeys() []string {
 	if !in.props.TreeCheckable || len(in.live) == 0 {
-		labels := make([]string, 0, len(in.live))
-		for _, v := range in.live {
-			labels = append(labels, in.labelFor(v))
-		}
-		return labels
+		return append([]string(nil), in.live...)
 	}
 	checked := map[string]bool{}
 	for _, v := range in.live {
@@ -649,8 +660,14 @@ func (in *TreeSelectInstance) displayValues() []string {
 	if len(out) == 0 {
 		out = append([]string(nil), in.live...)
 	}
-	labels := make([]string, 0, len(out))
-	for _, v := range out {
+	return out
+}
+
+// displayValues maps displayKeys to labels for the trigger.
+func (in *TreeSelectInstance) displayValues() []string {
+	keys := in.displayKeys()
+	labels := make([]string, 0, len(keys))
+	for _, v := range keys {
 		labels = append(labels, in.labelFor(v))
 	}
 	return labels
@@ -730,19 +747,20 @@ func (in *TreeSelectInstance) tagsMaxX(w float64) float64 {
 }
 
 type tsTagBox struct {
-	label string
-	x, w  float64
+	value, label string
+	x, w         float64
 }
 
 // tagBoxes lays out the visible tags (maxTagCount) up to maxX.
 func (in *TreeSelectInstance) tagBoxes(maxX float64) []tsTagBox {
-	labels := in.displayValues()
-	if in.props.MaxTagCount > 0 && len(labels) > in.props.MaxTagCount {
-		labels = labels[:in.props.MaxTagCount]
+	keys := in.displayKeys()
+	if in.props.MaxTagCount > 0 && len(keys) > in.props.MaxTagCount {
+		keys = keys[:in.props.MaxTagCount]
 	}
 	cx := in.contentX()
 	var out []tsTagBox
-	for _, l := range labels {
+	for _, v := range keys {
+		l := in.labelFor(v)
 		disp := l
 		if in.props.MaxTagTextLength > 0 {
 			rs := []rune(l)
@@ -754,10 +772,20 @@ func (in *TreeSelectInstance) tagBoxes(maxX float64) []tsTagBox {
 		if cx+tw > maxX {
 			break
 		}
-		out = append(out, tsTagBox{label: disp, x: cx, w: tw})
+		out = append(out, tsTagBox{value: v, label: disp, x: cx, w: tw})
 		cx += tw + in.r.AffixPadding
 	}
 	return out
+}
+
+// TagBoxes reports visible tag rects for custom TagRender overlays.
+func (in *TreeSelectInstance) TagBoxes() []tsTagBox { return in.tagBoxes(in.tagsMaxX(in.width())) }
+
+// TagBoxRect maps one tag box to trigger-local coordinates.
+func (in *TreeSelectInstance) TagBoxRect(b tsTagBox) rendering.Rect {
+	th := in.r.MultipleItemHeight
+	ty := (in.r.Height - th) / 2
+	return rendering.Rect{Min: rendering.Point{X: b.x, Y: ty}, Max: rendering.Point{X: b.x + b.w, Y: ty + th}}
 }
 
 // paintTags draws the multiple-mode tag chips + overflow counter.
@@ -768,7 +796,9 @@ func (in *TreeSelectInstance) paintTags(pc *rendering.PaintContext, h, maxX floa
 	for _, b := range boxes {
 		bg := in.r.MultipleItemBg
 		rendering.FillRoundRect(pc, b.x, ty, b.w, th, in.r.RadiusSM, bg.R, bg.G, bg.B, bg.A)
-		in.paintText(pc, b.label, b.x+in.r.AffixPadding, h/2, in.r.FontSize, in.r.TextColor)
+		if in.props.TagRender == nil {
+			in.paintText(pc, b.label, b.x+in.r.AffixPadding, h/2, in.r.FontSize, in.r.TextColor)
+		}
 	}
 	if total := len(in.displayValues()); total > len(boxes) {
 		cx := in.contentX()
@@ -840,6 +870,14 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 		}
 		row.y = rowY
 		indent := float64(row.level) * r.IndentSize
+		if in.props.TreeLine && row.level > 0 {
+			lineCol := in.ctx.Theme.ColorSplit
+			for l := 1; l <= row.level; l++ {
+				lx := float64(l-1)*r.IndentSize + r.SwitcherSize/2
+				rendering.FillRect(pc, lx-0.5, row.y, 1, row.h+r.RowGap, lineCol.R, lineCol.G, lineCol.B, lineCol.A)
+			}
+			rendering.FillRect(pc, float64(row.level-1)*r.IndentSize+r.SwitcherSize/2, row.y+row.h/2, r.IndentSize-r.SwitcherSize/2, 1, lineCol.R, lineCol.G, lineCol.B, lineCol.A)
+		}
 		selected := treeContainsStr(in.live, row.node.Value)
 		if selected {
 			rendering.FillRoundRect(pc, indent, row.y, size.Width-indent, row.h, r.Radius, r.NodeSelectBg.R, r.NodeSelectBg.G, r.NodeSelectBg.B, r.NodeSelectBg.A)

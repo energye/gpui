@@ -87,6 +87,7 @@ func tsFixtures() []tsFixture {
 	f1.TrackID = "ts#1"
 	f1.TreeData = tsTreeData()
 	f1.TreeCheckable = true
+	f1.TreeLine = true
 	f1.DefaultValue = []string{"leaf1", "leaf2"}
 	f1.TreeDefaultExpandAll = true
 
@@ -96,10 +97,14 @@ func tsFixtures() []tsFixture {
 	f2.Multiple = true
 	f2.DefaultValue = []string{"leaf1"}
 	f2.TreeDefaultExpandAll = true
+	f2.TagRender = func(value, label string) kit.Widget {
+		return kit.Text(label, kit.TextSize(12), kit.TextColor(kit.DefaultScopeCtx().Theme.ColorPrimary))
+	}
 
 	f3 := def
 	f3.TrackID = "ts#3"
 	f3.TreeData = tsTreeData()
+	f3.TreeExpandAction = "click"
 	f3.TreeDefaultExpandAll = true
 
 	// 可交互实例（初始关闭、非受控）：点击开合，验证 onChanged 重建真渲染。

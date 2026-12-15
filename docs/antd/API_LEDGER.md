@@ -2550,3 +2550,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `examples/kit/input-number|pagination|splitter/spec.json` | classNames/styles 差异保留 DIFF-003 作为永久 C11-B；移出真实缺口 backlog | 桌面无 CSS class，按 C11-B 口径记账 |
+
+## 2026-12-15 修订（TreeSelect 自定义渲染面）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` / `tree_select_state.go` | +TagRender Widget 槽（tag overlay tree）、TreeLine 连线、TreeExpandAction=click、TreeNodeLabelProp；displayKeys 分离 | tagRender/treeLine/expand/label 字段映射 |
