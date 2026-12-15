@@ -57,8 +57,31 @@ func TestLaneModeGating(t *testing.T) {
 	if args, ok := laneCommand(laneAudit, "real"); !ok || args[0] != "-audit" {
 		t.Fatalf("audit lane real must run -audit, got %v ok=%v", args, ok)
 	}
-	if _, ok := laneCommand(laneAutoOnly, "real"); !ok {
-		t.Fatal("auto-only runs in real mode (isolated env)")
+	// 旧 -auto-only（PNG/Golden）车道 2026-11-21 已废止：两种模式都不跑。
+	if _, ok := laneCommand(laneAutoOnly, "real"); ok {
+		t.Fatal("auto-only must NOT run in real mode (legacy gate retired)")
+	}
+}
+
+func TestUsageHasFlag(t *testing.T) {
+	usage := "Usage of /tmp/x:\n  -audit\n    \treal-window audit\n  -spec-auto\n    \theadless audit\n"
+	if !usageHasFlag(usage, "-audit") {
+		t.Fatal("declared -audit must be detected")
+	}
+	if usageHasFlag(usage, "-auto-only") {
+		t.Fatal("undeclared -auto-only must not be detected")
+	}
+	if usageHasFlag("", "-audit") {
+		t.Fatal("empty usage must report no flags")
+	}
+}
+
+func TestAuditDeferred(t *testing.T) {
+	if !auditDeferred(`{"lane":"real-audit","status":"deferred","note":"x"}`) {
+		t.Fatal("deferred marker must be detected")
+	}
+	if auditDeferred(`{"lane":"real-audit","status":"ok"}`) {
+		t.Fatal("ok status must not count as deferred")
 	}
 }
 

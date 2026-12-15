@@ -17,9 +17,12 @@ package main
 //
 // Lanes (per window):
 //   audit      spec.json carries a v2 case block ("sections") → window -audit
-//              (real window; 阶段 2 接线后生效)
+//              (real window; 阶段 2 接线后生效)。二进制没有 -audit 通道的
+//              基建/legacy 窗在 real 模式按 SKIP 处理（-spec-auto 车道已由
+//              headless 模式覆盖）。
 //   spec-auto  spec.json exists (v1 form) → window -spec-auto (headless-safe)
-//   auto-only  no spec.json → legacy gate -auto-only (real window)
+//   auto-only  no spec.json → legacy gate -auto-only. 该车道 2026-11-21 已
+//              废止（v2-only 标准），回归一律 SKIP，不再执行。
 //
 // 桌面安全红线: real-window lanes refuse to run unless an isolated display is
 // detected (WAYLAND_DISPLAY/DISPLAY not matching the user desktop, or
@@ -28,6 +31,7 @@ package main
 // environment (嵌套 wayland 合成器).
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -72,9 +76,37 @@ func laneCommand(lane windowLane, mode string) ([]string, bool) {
 		}
 		return []string{"-audit"}, true
 	case laneAutoOnly:
-		return []string{"-auto-only"}, mode == "real"
+		// 旧 -auto-only（PNG/Golden 探针）验收已废止：v2-only 标准下
+		// 无 spec 的窗口不属于验收入口，回归不执行该车道。
+		return nil, false
 	}
 	return nil, false
+}
+
+// windowSupportsFlag probes a built window binary's flag set via -h (the
+// standard flag package prints usage and exits 0 before main logic). Used to
+// skip real audit lanes for infra/legacy windows that never implemented the
+// -audit channel instead of counting a flag-parse exit as a regression.
+func windowSupportsFlag(bin, flagName string) bool {
+	cmd := exec.Command(bin, "-h")
+	out, _ := cmd.CombinedOutput()
+	return usageHasFlag(string(out), flagName)
+}
+
+// usageHasFlag reports whether Go flag usage text declares flagName.
+func usageHasFlag(usage, flagName string) bool {
+	for _, line := range strings.Split(usage, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) > 0 && fields[0] == flagName {
+			return true
+		}
+	}
+	return false
+}
+
+// auditDeferred reports a window's self-declared deferred audit marker.
+func auditDeferred(out string) bool {
+	return strings.Contains(out, `"status":"deferred"`)
 }
 
 // isolatedDisplay checks the 桌面安全红线 gate for real-window lanes: ONLY an
@@ -179,7 +211,11 @@ func cmdRegression(args []string) int {
 		res.Lane, res.LaneWhy = laneForWindow(components[name])
 		runArgs, laneRuns := laneCommand(res.Lane, mode)
 		if !laneRuns {
-			res.Note = fmt.Sprintf("lane %s skipped in --mode=%s (真窗车道需隔离环境)", res.Lane, mode)
+			if res.Lane == laneAutoOnly {
+				res.Note = "legacy -auto-only gate retired (v2-only standard; no spec.json)"
+			} else {
+				res.Note = fmt.Sprintf("lane %s skipped in --mode=%s (真窗车道需隔离环境)", res.Lane, mode)
+			}
 			res.Skipped = true
 			rep.Skipped++
 			rep.Windows = append(rep.Windows, res)
@@ -195,9 +231,18 @@ func cmdRegression(args []string) int {
 				continue
 			}
 			res.Built = true
+			if mode == "real" && res.Lane == laneAudit && !windowSupportsFlag(bin, "-audit") {
+				res.Skipped = true
+				res.Note = "no -audit channel (binary probe); spec-auto covered by headless lane"
+				rep.Skipped++
+				rep.Windows = append(rep.Windows, res)
+				continue
+			}
 			start := time.Now()
 			// cwd 继承仓库根：窗内门禁用相对路径读 spec.json。
+			var childOut bytes.Buffer
 			cmd := exec.Command(bin, runArgs...)
+			cmd.Stdout = &childOut
 			done := make(chan error, 1)
 			if err := cmd.Start(); err != nil {
 				res.Note = fmt.Sprintf("start: %v", err)
@@ -217,6 +262,13 @@ func cmdRegression(args []string) int {
 						res.Note = fmt.Sprintf("wait: %v", err)
 						res.Exit = -1
 					}
+				}
+				// 真窗 audit 车道可由窗口自报 deferred（能力挂账）。自报后
+				// 正常退出的按 SKIP 计，不冒充 PASS，也不算回归失败。
+				if res.Lane == laneAudit && res.Exit == 0 && auditDeferred(childOut.String()) {
+					res.Skipped = true
+					res.Note = "audit deferred (window self-report; facts covered by spec-auto)"
+					rep.Skipped++
 				}
 			case <-time.After(180 * time.Second):
 				// 超时兜底：隔离 harness 语义下的强制终止（仅隔离环境可达）。

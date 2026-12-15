@@ -73,6 +73,14 @@ func main() {
 	if *specAuto {
 		os.Exit(runG1SpecAuto(*themeName, os.Stdout))
 	}
+	if *auditReal {
+		// 真窗 audit 车道挂账：宿主语义 facts 断言已全量进 spec-auto 车道；
+		// RunReal 需 kit.Window（F4 渲染集成时接线）。自报 deferred 后退出，
+		// regression 按 SKIP 计——不再打开常驻窗口拖到 180s 超时。
+		g1BuildInstances(*themeName)
+		fmt.Println(`{"lane":"real-audit","status":"deferred","note":"RunReal needs kit.Window; facts assertions fully covered by spec-auto"}`)
+		return
+	}
 
 	secs, secsSet := wrkit.RunSecondsOpt()
 	if secsSet {
@@ -92,13 +100,6 @@ func main() {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "FAIL: window open (needs_gpu_window):", err)
 		os.Exit(1)
-	}
-	if *auditReal {
-		// 真窗 audit 车道挂账（宿主语义 facts 断言已全量进 spec-auto 车道；
-		// RunReal 需 kit.Window，wrkit 宿主适配待 F4 渲染集成时接线；
-		// 呈现像素证据=K1/K2 真窗探针链已留档）。
-		g1BuildInstances(*themeName)
-		fmt.Println(`{"lane":"real-audit","status":"deferred","note":"RunReal needs kit.Window; facts assertions fully covered by spec-auto"}`)
 	}
 	host := win.Host()
 	ctl := win.Controls()

@@ -193,6 +193,8 @@ go run ./scripts/spectools regression                  # 全窗；真窗车道�
 tools/roundgate.sh && tools/dockey.sh                  # 收工两门：轮次四必填 + 文档体系一致
 ```
 
+regression 基线语义（K25，2026-12-16）：real 车道先探测二进制 `-h` 是否声明 `-audit`——无该通道的基建/legacy 窗按 **SKIP** 计（`-spec-auto` 由 headless 车道覆盖）；旧 `-auto-only` 车道按 v2-only 标准退役（无 spec.json 窗 SKIP）；窗口 `-audit` 自报 `{"status":"deferred"}` 后正常退出的按 **SKIP** 计。SKIP 必须带理由、不冒充 PASS、不计 run_fail；`pass=true` 要求 build_fail=0 且 run_fail=0。
+
 **E. 阻塞 & 能力前置登记（防假绿）**
 - 依赖能力未建 → spec `differences/gaps` 标「**待回填（依赖 X）**」；PROGRESS 行打 `⛔`+依赖；**禁止示例层绕过、禁止摆假交互件**。
 - 依赖补建后 → 按 spec 回补，走该组件重认证轮（V9）。
