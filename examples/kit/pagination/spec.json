@@ -461,7 +461,7 @@
       "id": "DIFF-003",
       "item": "classNames",
       "official": "语义 class",
-      "kit": "无 CSS class（C11）；responsive 已实现；itemRender 已接",
+      "kit": "永久 C11-B（桌面无 CSS class）；其余已接",
       "why": "桌面无 CSS class"
     }
   ],
@@ -478,9 +478,7 @@
     "interactionRules": "页码计算（首末页+当前±窗口+省略号）；点击项命中区切页（受控只回调）；prev/next 边界禁用",
     "demoCoverage": "basic/more/mini/disabled 全实现",
     "fixtures": "pg#0 基本 / pg#1 多页 / pg#2 小尺寸",
-    "gaps": [
-      "classNames/itemRender(DIFF-003)"
-    ],
+    "gaps": [],
     "perf": {
       "mount_ms": 0.02,
       "note": "headless 实测 2026-11-24"

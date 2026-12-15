@@ -5710,3 +5710,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 65 implemented/10 diff/red=0；validate/coverage 绿；officialrect form 0 红；DIFF_BACKLOG 9→8（C11-A 1 / 真实 8→7）。
 - **未做（如实标注）**：shouldUpdate/getValueProps/getValueFromEvent React 平台钩子、classNames/styles 保留。
 - **提交**：本提交（`[组件] Form validateStatus/messageVariables/trigger 收口`）。
+
+### 台账去账：input-number/pagination/splitter classNames（2026-12-15）
+
+- **实现**：无代码——classNames/styles 属桌面无 CSS class 的永久 C11-B；spec DIFF-003 保留声明，三条真实缺口 backlog 行移出，gaps 清掉已接/永久项。
+- **冗余复盘**：不新增样式 API；typed token/Styles 已是既有桌面表达 owner。
+- **根因与修复层**：根因=永久 C11-B 项混入真实能力缺口表；修复在三个 spec + DIFF_BACKLOG 统计/计数。
+- **方案取舍**：保留 diff:DIFF-003 供 api-audit 追溯；按 C11-B 记账不再计真实缺口。
+- **完美形态四象限**：逻辑/视觉无变化；三组件 validate/coverage PASS；api-audit red=0；文档门绿。
+- **验收证据**：input-number 29 implemented/2 diff、pagination 19/4、splitter 17/3，red=0；DIFF_BACKLOG 8→5（C11-A 1 / 真实 7→4）。
+- **未做（如实标注）**：classNames/styles 永久 C11-B 声明保留。
+- **提交**：本提交（`[文档] classNames C11-B 批量去账`）。

@@ -2544,3 +2544,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/form_props.go` / `form_state.go` / `form_rules.go` / `form_feedback.go` | FormItemProps +ValidateStatus/Trigger；FormRule +MessageVariables；FormFieldState +Status 强制/CommitValue | 官方向可交付钩子（React 渲染钩子保留平台） |
+
+## 2026-12-15 修订（classNames C11-B 批量去账）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `examples/kit/input-number|pagination|splitter/spec.json` | classNames/styles 差异保留 DIFF-003 作为永久 C11-B；移出真实缺口 backlog | 桌面无 CSS class，按 C11-B 口径记账 |

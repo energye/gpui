@@ -1414,7 +1414,7 @@
       "id": "DIFF-003",
       "item": "classNames",
       "official": "语义 class",
-      "kit": "classNames C11（桌面无 CSS class）；bordered 已接",
+      "kit": "永久 C11-B（桌面无 CSS class）；其余已接",
       "why": "C11-B：web CSS class"
     }
   ],
@@ -1435,7 +1435,6 @@
     "fixtures": "27 input-number 见 main.go inputNumberFixtures（单源，漂移守卫）",
     "gaps": [
       "Form.Item 组合（F5）",
-      "classNames(DIFF-003)",
       "formatter函数(DIFF-006)"
     ],
     "perf": {
