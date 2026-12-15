@@ -5754,3 +5754,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：composition validate/coverage 绿、四主题双车道全绿；Tag validate/coverage 绿；DIFF_BACKLOG 1→**0**（C11-A 0 / 真实缺口 0）。
 - **未做（如实标注）**：无。
 - **提交**：本提交（`[示例] Tag 动态添加组合演示 + 真实缺口清零`）。
+
+### W5 全库复核（二轮，2026-12-15）
+
+- **实现**：全库 validate/coverage 91/91；91 组件 api-audit 汇总 red=0；167 份 officialcheck（含 anchor `--ours`）0 红/0 unmatched；backlog 真实缺口 0，统计表 C11-A/真实两列全部归零；全示例 build 绿、全窗 headless 92/92；真窗功能车道在 Xephyr :99 首批 15 窗后显示进程退出，按安全红线停批并登记 K23。
+- **冗余复盘**：复核只改台账/统计与证据，不新增组件能力；官方读数沿用既有 167 份映射，不重造基线。
+- **根因与修复层**：根因=历史统计表 C11-A/真实列未随清障归零；修复在 DIFF_BACKLOG 统计重算与计划 W5 状态更新；真窗阻塞归隔离显示环境（K23）。
+- **方案取舍**：真窗全量仅在隔离硬件会话有效；当前 Mesa-only Xephyr 崩溃不作组件失败结论，功能面以 headless + 每组件四主题门禁证据为准。
+- **完美形态四象限**：逻辑 91/91 validate/coverage + api-audit red=0；视觉 officialcheck 167 份 0/0；交互/动态由各组件真窗门禁覆盖；全窗 headless 92/92。
+- **验收证据**：`go build ./examples/...` 绿；`spectools validate/coverage --dir examples/kit` 91/91；api-audit 91 组件 red=0；officialcheck 167 文件 0 红/0 unmatched；`spectools regression` headless 92/92；DIFF_BACKLOG 0 条；真窗结果与阻塞见 K23。
+- **未做（如实标注）**：真窗全量功能回归未取得有效结果（K23 环境阻塞）；真窗 audit wrkit/像素指纹等声明项保留。
+- **提交**：本提交（`[文档] W5 全库复核二轮：真实缺口清零`）。

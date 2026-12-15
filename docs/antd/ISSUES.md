@@ -57,3 +57,5 @@
 | (待录入) | | | | | | | |
 
 > 录入格式说明：一条一句话，必填「组件/窗口」「现象」「操作」「期望」「是否稳定+主题」；归位与状态由组件线判定。
+
+| K23 | **Xephyr :99 真窗全回归显示进程中途退出（W5 二轮复核发现）**：`GPUI_REGRESSION_ISOLATED=1 --mode real` 串行回归首批 15 窗 PASS（affix..composition-empty-result）后 Xephyr 进程消失；其后窗口快速 exit=1/2（0.3s/0.03s），无法作为组件回归证据。Mesa-only Xephyr 非 NVIDIA 硬件会话，且显示崩溃后禁止继续在已崩显示上跑下一轮。 | 回归日志 `/tmp/regression_real.json`：ok=15、run_fail=77；Xephyr pid 消失、日志空 | 隔离显示/GPU 环境线 | ⛔阻塞（真实硬件隔离会话需用户切换；功能验证以 headless + 逐组件真窗门禁为准） |
