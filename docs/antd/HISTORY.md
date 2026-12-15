@@ -5865,3 +5865,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：probe 30 行均为 `frames=1 presents=1 schedules=1`；无 `presents=0`、无 `run_err`；`uitest/run.go` L0 首呈检查仍在（K1-② 钉子另行绿）。
 - **未做（如实标注）**：未取得可复现故障样本，根因未定位；若再现按 L0 失败路径重启诊断。K23 硬件隔离真窗全量回归仍等用户切会话。
 - **提交**：本提交（`[引擎+审计] K1-① 结案：首帧排帧链 30/30 复验 + 观察关闭`）。
+
+### 引擎+审计轮：K23 结案 —— 硬件 Wayland/Xwayland 真窗全量回归（2026-12-15）
+
+- **实现**：在当前真实桌面会话（`XDG_SESSION_TYPE=wayland`、`WAYLAND_DISPLAY=wayland-0`、Xwayland :0、Intel 硬件 Mesa）以 `GPUI_REGRESSION_ISOLATED=1` 串行跑 `spectools regression --mode real` 92 窗；窗口正常退出、显示进程全程存活。
+- **冗余复盘**：直接复用既有 `spectools regression` 真窗车道与既有 infra/legacy 基线清单，不新增批跑脚本或显示环境；安全口径按隔离显示执行（串行、正常关窗、不硬杀）。
+- **根因与修复层**：K23 原阻塞=此前 Xephyr :99 的 Mesa 显示进程中途退出导致剩余窗口无法运行，属隔离工具环境问题；当前硬件 Wayland/Xwayland 会话可完整跑完。结果 `windows=92 build_fail=0 run_fail=16 skipped=0`：16=15 既有 infra/legacy（anim-image/color-model/date-engine/6×f0-*/hello/notice-queue/qrcode/spin-min/tour-mask/upload-semantics）+ f0-theme auto-only exit=1；modal-host 180s timeout 为既有 NOTE；config-provider K17 PASS；全部业务组件窗 PASS，无新增失败。
+- **方案取舍**：不因基线 infra/legacy 红而改判 PASS 或隐藏 run_fail；报告照实保留 16 条基线与 NOTE，区分“产品窗全绿”与“无 audit 通道基建窗”。先前一次批跑被工具 10 分钟上限截断（非显示崩溃），已用长时限重跑取完整结果。
+- **完美形态四象限**：逻辑=92 窗全跑完、build_fail=0；官方数值=不涉及；视觉=业务组件审计全 PASS、config-provider 空态等本轮修复入真窗；回归=完整真窗全量结果，显示/会话健康。
+- **验收证据**：`/tmp/regression-real-k23.json`：mode=real windows=92 build_fail=0 run_fail=16 pass=false（16 条已知基线+NOTE，非新增）；GNOME pid 1180 / Xwayland pid 4042 全程存活；`config-provider` PASS；`modal-host` NOTE timeout 180s。
+- **未做（如实标注）**：16 个 infra/legacy 目录仍无 audit 通道，属基线而非产品失败；K9/K10 历史状态格文字待收口（已有结案行）。
+- **提交**：本提交（`[引擎+审计] K23 结案：硬件 Wayland/Xwayland 真窗全量回归跑通`）。
