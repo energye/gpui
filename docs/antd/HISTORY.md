@@ -5876,3 +5876,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/regression-real-k23.json`：mode=real windows=92 build_fail=0 run_fail=16 pass=false（16 条已知基线+NOTE，非新增）；GNOME pid 1180 / Xwayland pid 4042 全程存活；`config-provider` PASS；`modal-host` NOTE timeout 180s。
 - **未做（如实标注）**：16 个 infra/legacy 目录仍无 audit 通道，属基线而非产品失败；K9/K10 历史状态格文字待收口（已有结案行）。
 - **提交**：本提交（`[引擎+审计] K23 结案：硬件 Wayland/Xwayland 真窗全量回归跑通`）。
+
+### 全库最终复核：W6 文档/门禁总复核（2026-12-15）
+
+- **实现**：按 W5/DEV_MODE 门禁链跑最终全库复核——validate/coverage、api-audit、officialcheck、全示例 build、headless 92 窗、真窗 92 窗（复用 K23 硬件 Wayland/Xwayland 结果）、dockey/plancheck/roundgate；CLARIFY 计划表补 W6 行，PROGRESS 当前态日期更新为 2026-12-15 最终复核。
+- **冗余复盘**：复用既有 `spectools` 六工具与 K23 真窗报告，不新增批跑脚本；api-audit 对 17 个无 props 的 infra/legacy 视图按 N/A 处理（非红），officialcheck anchor 5 份带 `--ours` 读数。
+- **根因与修复层**：本轮是复核轮，无新缺陷需修；所有检查项全绿或落在已声明的 infra/legacy 基线（真窗 16 红 = 15 个无 audit 通道基建窗 + f0-theme auto-only exit1；modal-host 180s NOTE 既有）。
+- **方案取舍**：不把 infra/legacy 基线改判为 PASS，也不把 officialrect 的 Typography 2 条 font-env 报告面当硬红；门禁数字照实分列（74 有 props / 17 N/A、167 officialcheck、92 headless/92 real）。
+- **完美形态四象限**：逻辑=validate/coverage 91/91、api-audit 74/74 red=0、officialcheck 167 份 0 红 0 unmatched、dockey/plancheck OK；官方数值=已声明差异仅 C11-B/平台与 Typography font-env 2 条；视觉=headless 92/92 + 真窗 92/92（业务窗 PASS）；回归=全示例 build 绿、K23 真窗报告有效。
+- **验收证据**：`spectools validate/coverage --dir examples/kit` 91/91；api-audit 91 视图中 74 有 props 全 red=0、17 infra/legacy N/A；officialcheck 167 文件 0 红/0 unmatched；`go build ./examples/...` exit=0（5m43s）；`spectools regression --mode headless` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true；`--mode real`（K23，硬件 Wayland/Xwayland）windows=92 build_fail=0 run_fail=16（既有基线）+ modal-host NOTE；dockey/plancheck OK（74 🟩）；DIFF_BACKLOG 去重待办 0（C11-A 0/真实 0）；ISSUES 无 🟡/🟠/⛔ 开放行。
+- **未做（如实标注）**：17 个 infra/legacy 视图无 props/无 audit 通道，属基线不适用项；officialrect 的 Typography 2 条 font-env 与宽度 info 仍为报告面；真窗 16 基线红不改判。
+- **提交**：本提交（`[文档] W6 最终全库文档/门禁复核`）。

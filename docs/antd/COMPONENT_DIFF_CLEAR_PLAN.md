@@ -149,3 +149,4 @@
 | D1 假账/误分类去账 | 22 行 | 🟩 已完成（2026-12-08：backlog 193→171；spec differences 已删；误分类 3 条并入白名单） |
 | D2 追加非组件项剔除 | 7 类 | 🟩 已完成（2026-12-08：农历/CountUp/QrCode Popover/Upload 预览/icon-divider RTL 断言已移出组件待办；Tag Group wrap 改归 Flex.Wrap 接线） |
 | W5 全库复核 | 1 | 🟩 完成（2026-12-15 二轮：validate/coverage 91/91、api-audit 91 组件 red=0、officialcheck 167 文件 0 红/0 unmatched、全示例 build + headless 92/92、backlog 0 条；真窗功能车道 Xephyr :99 首批 15 窗后显示进程退出，按 K23 停批不作有效失败统计） |
+| W6 最终复核 | 1 | 🟩 完成（2026-12-15：validate/coverage 91/91；api-audit 74 个有 props 组件 red=0（17 infra/legacy 无 API 面 N/A）；officialcheck 167 文件 0 红/0 unmatched；全示例 build 绿；headless 92/92；真窗 92/92 在硬件 Wayland/Xwayland 跑完（run_fail=16 既有 infra/legacy + modal-host NOTE）；dockey/roundgate OK；backlog 0） |
