@@ -5831,3 +5831,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：修前 `auto-complete --audit` default 稳定 failed=2（P-INK `0.0000 (6400 px)`；B-ac1 `min.y 93.7 ref.max.y 277.9`）；修复后 `auto-complete` 四主题 --audit 各 pass（default 4 连 + dark/compact/dark-compact 各 1），最终代码再 2 连 pass；ColorPicker CP-g5 复跑 pass；`spectools regression --mode headless` windows=92 build_fail=0 run_fail=0；`go build ./examples/...` 绿；`go test ./uitest/...` 与 `-race ./uitest/...` 绿（`ui/kit` 全包绿，另有存量 `TestFormValidateDebounce` race 与本次无关）。
 - **未做（如实标注）**：K23 硬件隔离真窗全量回归仍阻塞（当前桌面只做单窗抽样）；K22 Typography font-env 待定位。
 - **提交**：本提交（`[引擎+审计] K21 结案：AutoComplete 真窗半量布局修复`）。
+
+### 组件轮：K22 结案 —— Typography 内联 kbd 行盒字体环境核对（2026-12-15）
+
+- **实现**：Typography spec 新增差异 `DIFF-014 内联 code/kbd 行盒高度（字体度量）`，benchmark.geometry 增 `inlineLineBox` 注记（纯文本 22 / code 22.7 / kbd 23.78）；ISSUES K22 改 🟩 已评估。
+- **冗余复盘**：复用既有 officialrect/officialcheck 读数与 differences 台账，不新增字体度量副本、不改渲染器；officialcheck 19 项显式映射（不含内联 chip 行盒）作为该组件官方读数口径。
+- **根因与修复层**：两条 size red 均为含 `<kbd>Esc</kbd>` 的段落——官方计算 lineHeight=22px，但行盒被 kbd 的内联字体度量撑到 23.78；kbd 计算样式 mono 12.6px/19.8px、边框盒 h20.13，含 code 的段落也出现 22.7/44.7。上方公式与官方读数一致（kbd 上沿约束 + 行盒 ascent/descent 外扩）。我方 Face 使用 OS/2 typo 度量（DejaVu UI/mono 同比例 1.0em），行高=lineHeight 乘数 22，不自造行盒外扩；要精确复刻需浏览器字体栈+hhea 行盒模型，属排版/字体环境层。
+- **方案取舍**：不硬改组件加 `+1.78px` 魔法值，也不全局切换 hhea 度量（会改变所有文本行盒）；按项目既有“跨引擎字体度量声明”口径登记 DIFF-014。officialrect 的 2 条 size red 保留为报告面，不伪造 0；officialcheck 19/19 0 红作为验收读数。
+- **完美形态四象限**：逻辑=差异条目/注记可追溯；官方数值=officialcheck 19/19 0 红 0 unmatched，officialrect 21 matched/2 size red（仅 kbd/字体度量）/0 gap red；视觉=纯文本 22 与官方一致、kbd/code 行盒为字体环境差；回归=spec-auto failed=0、`-fp check` Δ=0，无代码改动。
+- **验收证据**：`officialrect --component typography --theme default --dump-rects --strict` 报告 21 matched/2 size red/0 gap red/150 unmatched width-info；`officialcheck --component typography --theme default --ours examples/kit/typography/testdata/our_rects_default.json` 19/19 0 红 0 unmatched；`typography -spec-auto` failed=0；`typography -fp check` Δ=0；validate/coverage PASS；api-audit red=0。
+- **未做（如实标注）**：officialrect 自动文本配对仍会列出这 2 条 size red（已声明报告面，不纳入 🟩 硬门）；K23 硬件隔离真窗全量回归仍阻塞。
+- **提交**：本提交（`[组件] K22 结案：Typography 内联 kbd 行盒字体环境声明`）。

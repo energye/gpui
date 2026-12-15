@@ -2165,6 +2165,13 @@
       "official": "<button class=ant-typography-copy/edit/expand> 浏览器默认 13.3333px/normal + SVG icon",
       "kit": "桌面 glyph/text 操作符（14px）+ 文本展开符",
       "why": "C11-B：web button/icon 机制无桌面对应；视觉等价由 glyph/text 承载"
+    },
+    {
+      "id": "DIFF-014",
+      "item": "内联 code/kbd 行盒高度（字体度量）",
+      "official": "段落 line-height=22px；含 <kbd>Esc</kbd> 的段落 rect h=23.78px（含 <code> 的段落 22.7/44.7px）——浏览器按内联字体度量撑开行盒",
+      "kit": "段落行高=lineHeight 乘数（22px）；code/kbd 作为 run chrome 绘制，不改变行高",
+      "why": "平台/字体度量差：官方字体栈（Arial/Noto + Liberation Mono）与本机桌面 Face 的 ascent/descent 表不同；officialcheck 19 项显式映射不含内联 chip 行盒，officialrect 的 2 条 h 为报告面，按字体环境声明"
     }
   ],
   "benchmark": {
@@ -2173,7 +2180,8 @@
       "titleLadder": "38/30/24/20/16(genFontSizes(14) 对数公式)+lineHeight (fs+8)/fs+weight 600(fontWeightStrong)",
       "body": "14/colorText;secondary/success/warning/danger/disabled 语义色 or 规则",
       "mark": "gold-2 #ffe58f 组件常量",
-      "chip": "code/kbd radius 3;operator gap marginXXS 4"
+      "chip": "code/kbd radius 3;operator gap marginXXS 4",
+      "inlineLineBox": "内联 code/kbd 不改变我方行高；官方 DOM 行盒随浏览器字体度量撑开（纯文本 22 / code 22.7 / kbd 23.78）——DIFF-014 字体环境声明，officialcheck 19 项不含"
     },
     "interactionRules": "展示组件:无 hover/press/focus 反馈(官方样式无规则);copy/edit/expand 状态机经公开 API 驱动(DIFF-002);G 交互模板按 skip 清单豁免",
     "demoCoverage": "10/10 official 非 debug demo(basic 走读裁剪 Divider/blockquote/pre=DIFF-007;editable/copyable 摆子集=DIFF-002/010)",
