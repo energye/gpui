@@ -170,6 +170,23 @@ func releaseImageStaging(p *[]byte) {
 	imageStagingPool.Put(p)
 }
 
+// padImageRows copies tight rows into a 256-byte aligned pitch staging buffer
+// (WebGPU queue.WriteTexture requires bytesPerRow % 256 == 0 for multi-row
+// uploads). Returns the padded data and the pool owner for release.
+func padImageRows(data []byte, rowBytes, rows int, pitch uint32) ([]byte, *[]byte) {
+	staging := acquireImageStaging(int(pitch) * rows)
+	out := *staging
+	for row := 0; row < rows; row++ {
+		src := row * rowBytes
+		dst := row * int(pitch)
+		copy(out[dst:dst+rowBytes], data[src:src+rowBytes])
+		for i := dst + rowBytes; i < dst+int(pitch); i++ {
+			out[i] = 0
+		}
+	}
+	return out, staging
+}
+
 // NewImageCache creates a new image texture cache with the given device and queue.
 func NewImageCache(device hal.Device, queue hal.Queue) *ImageCache {
 	c := &ImageCache{
@@ -554,7 +571,8 @@ func (c *ImageCache) uploadImage(cmd *ImageDrawCommand, levels uint32, chain *in
 		return nil, fmt.Errorf("create image texture view: %w", err)
 	}
 
-	bytesPerRow := uint32(w * 4) //nolint:gosec // image width fits uint32
+	tight := uint32(w * 4) //nolint:gosec // image width fits uint32
+	bytesPerRow := alignTextureBytesPerRow(tight)
 	stride := cmd.ImgStride
 	if stride == 0 {
 		stride = w * 4
@@ -573,6 +591,14 @@ func (c *ImageCache) uploadImage(cmd *ImageDrawCommand, levels uint32, chain *in
 			dstOff := row * w * 4
 			copy(pixelData[dstOff:dstOff+w*4], cmd.PixelData[srcOff:srcOff+w*4])
 		}
+	}
+	if bytesPerRow != tight {
+		padded, pstaging := padImageRows(pixelData, int(tight), h, bytesPerRow)
+		if staging != nil {
+			releaseImageStaging(staging)
+		}
+		staging = pstaging
+		pixelData = padded
 	}
 
 	if err := c.queue.WriteTexture(
@@ -625,10 +651,20 @@ func (c *ImageCache) uploadImage(cmd *ImageDrawCommand, levels uint32, chain *in
 				copy(ldata[row*int(lw)*4:(row+1)*int(lw)*4], lsrc[row*lstride:row*lstride+int(lw)*4])
 			}
 		}
+		ltight := uint32(lw) * 4
+		laligned := alignTextureBytesPerRow(ltight)
+		if laligned != ltight {
+			padded, pstaging := padImageRows(ldata, int(ltight), int(lh), laligned)
+			if lstaging != nil {
+				releaseImageStaging(lstaging)
+			}
+			lstaging = pstaging
+			ldata = padded
+		}
 		err := c.queue.WriteTexture(
 			&hal.ImageCopyTexture{Texture: tex, MipLevel: i},
 			ldata,
-			&hal.ImageDataLayout{Offset: 0, BytesPerRow: uint32(lw) * 4, RowsPerImage: lh},
+			&hal.ImageDataLayout{Offset: 0, BytesPerRow: laligned, RowsPerImage: lh},
 			&hal.Extent3D{Width: lw, Height: lh, DepthOrArrayLayers: 1},
 		)
 		if lstaging != nil {

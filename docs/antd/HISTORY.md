@@ -5776,3 +5776,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go test ./uitest/...` 绿；`TestPopupHostTrackedRectPlaced` 绿；CP/Table audit 复跑 pass；K20 状态改 🟢，K21 改 🟠 并补现场数据。
 - **未做（如实标注）**：K21 根因未完全修复；所有实验性 warmup/scroll 监听/整案重试已回退，不夹带。
 - **提交**：本提交（`[审计] K20 锚点重试 + K21 根因收窄`）。
+
+### 渲染问题修复：RENDER-001 image_cache 上传 pitch 对齐（2026-12-15）
+
+- **实现**：`image_cache.uploadImage` 的 level0 与每个 mip level 上传前把 `bytesPerRow` 对齐到 256（`alignTextureBytesPerRow`），新增 `padImageRows` 用 staging 逐行拷贝并零填充；不再把 `w*4` 的非对齐 pitch 直接交给 `queue.WriteTexture`。
+- **冗余复盘**：复用既有 `alignTextureBytesPerRow` 与深度裁剪/双纹理已有的 padded staging 模式，不新增上传通道；错误路径仍销毁纹理不缓存。
+- **根因与修复层**：根因=WebGPU 多行 `WriteTexture` 要求 256 字节 pitch，未对齐时驱动拒收/未捕获错误，首绘纹理脏读为纯红；修复在 `render/internal/gpu/image_cache.go`。
+- **方案取舍**：非对齐宽度才分配 staging（对齐宽度保持零拷贝路径）；mip 链同样补齐，高度 1 行也保守对齐。
+- **完美形态四象限**：逻辑 `TestPadImageRowsPitch256`（pitch/行内容/零填充）+ 既有 native `TestImageCache_MipLevelsAndExactBytes`（70/33 非对齐宽）/`MipModeSplitsEntries` 绿；视觉 button 真窗 `--audit`/`-fp check` 绿；共享层全示例 build + 全窗 headless regression 92/92。
+- **验收证据**：`go test ./render/internal/gpu -run 'TestPadImageRowsPitch256|TestImageCache_MipLevelsAndExactBytes|TestImageCache_MipModeSplitsEntries'` 绿；`go build ./examples/...` 绿；headless 92/92；button default audit/fp pass；K23 真窗全量仍阻塞于隔离显示环境。
+- **未做（如实标注）**：K23 真窗全量回归待用户切换硬件隔离会话；K21 等审计 flake 独立跟踪。
+- **提交**：本提交（`[渲染] RENDER-001 image_cache 256 pitch 对齐修复`）。
