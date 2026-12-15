@@ -5820,3 +5820,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`upload -fp baseline` 四主题后 `-fp check`：default Δ=0/ink27、dark Δ=0/ink33、compact Δ=0/ink29、dark-compact Δ=0/ink35；`upload -spec-auto` 四主题 failed=0；`upload --audit` 四主题 pass（default skipped=6，其余 20/21 skipped 为车道主题跳过）。
 - **未做（如实标注）**：K18 不涉及组件行为修复，故无新增功能测试；后续 K21/K22 继续按 ISSUES 处理，K23 需硬件隔离会话。
 - **提交**：本提交（`[组件] K18 结案：Upload 四主题指纹陈旧基线重采`）。
+
+### 引擎+审计轮：K21 结案 —— AutoComplete 真窗 audit 半量布局修复（2026-12-15）
+
+- **实现**：`ui/kit/window.go` 的 `onTreeSchedule` 在每次 `tree.Flush()+syncContent` 后对 `w.content` 显式 `MarkNeedsLayout()`，保证复用 viewport 下新内容子树下一帧真实布局；`uitest/run.go` 的 `EvalContext` 把 `TrackedRects/CollectText` 与 `RootNode` 读取收进同一次 UI 线程临界区，并新增 `ensureLaid`：检测 ScrollView content 有子节点但尺寸为 0 时全树重排+同步 `Layout`，等一帧后测量；`resolvePoint`/`ScrollTo` 的锚点解析前也先 `ensureLaid`。
+- **冗余复盘**：复用现有 `rendering.RenderViewport.Content`/`Layout`/`TrackedRects` 与 `onUI` 原子测量通道，不新增第二套测量或截图；`ensureLaid` 只在检测到零尺寸内容时动作，静态正常窗零额外布局。
+- **根因与修复层**：`RunReal` 只等首帧呈现，`syncContent` 仅在顶层 render 指针变化时 `root.MarkNeedsLayout`；ScrollView viewport 复用、仅内容子树被 `SetContent` 替换时，新子树祖先链未 Layout（trace: `RenderViewport content size=(0,0)`，`ac#0` `x0/y49.7` vs 后续正确 `x24/y245.86`）。导致 P-INK 采样空白、B-ac1 用坏触发 rect 算出弹层 `min.y=93.7`；同类半量锚点也会让 ColorPicker `CP-g5` 拖拽锚缺失。修复在窗口布局触发层 + audit 测量/锚点层，不改组件行为。
+- **方案取舍**：不降低/豁免 P-INK/B-ac1 断言，也不把 K21 归因于随机 flake；窗口层补布局标脏（生产路径），audit 层原子测量+按需同步补布局（机器门兜底）。`ensureLaid` 只在 content 有子节点但尺寸 0 时触发，避免静态窗每次测量都全树 Layout 的成本。
+- **完美形态四象限**：逻辑=失败 trace 记录前后半量/正确 rect；修复后 AutoComplete 最终代码默认主题 2 连跑 + 四主题各 1 次全 pass；数值=Table/DatePicker 默认 audit pass、ColorPicker 复跑 2/2 pass；视觉=真窗 audit 无新增红；回归=全示例 build 绿 + headless 92/92 + `uitest` 全包/`-race` 绿。
+- **验收证据**：修前 `auto-complete --audit` default 稳定 failed=2（P-INK `0.0000 (6400 px)`；B-ac1 `min.y 93.7 ref.max.y 277.9`）；修复后 `auto-complete` 四主题 --audit 各 pass（default 4 连 + dark/compact/dark-compact 各 1），最终代码再 2 连 pass；ColorPicker CP-g5 复跑 pass；`spectools regression --mode headless` windows=92 build_fail=0 run_fail=0；`go build ./examples/...` 绿；`go test ./uitest/...` 与 `-race ./uitest/...` 绿（`ui/kit` 全包绿，另有存量 `TestFormValidateDebounce` race 与本次无关）。
+- **未做（如实标注）**：K23 硬件隔离真窗全量回归仍阻塞（当前桌面只做单窗抽样）；K22 Typography font-env 待定位。
+- **提交**：本提交（`[引擎+审计] K21 结案：AutoComplete 真窗半量布局修复`）。

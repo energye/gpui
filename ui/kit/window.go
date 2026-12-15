@@ -162,6 +162,13 @@ func (w *Window) onTreeSchedule() {
 
 	w.tree.Flush()
 	w.syncContent()
+	// 一次 Flush 可能只替换 ScrollView 内容子树（viewport 复用、顶层指针
+	// 不变）：新子树的祖先链尚未 Layout，尺寸仍为 0，而 syncContent 只在
+	// 顶层指针变化时才标脏。这里显式把内容根标脏，保证本次重建后的下一帧
+	// 真正布局新子树；否则 TrackedRects/命中会读到零尺寸半量树（K21）。
+	if w.content != nil {
+		w.content.MarkNeedsLayout()
+	}
 
 	w.mu.Lock()
 	w.flushing = false

@@ -241,6 +241,51 @@ func (d *genericRealDriver) waitForFrames(n int64, timeout time.Duration) error 
 	}
 }
 
+// ensureLaid detects a ScrollView content subtree that exists but has zero
+// size (built/replaced but never laid), then lays the whole tree synchronously.
+// It reports whether a repair happened (caller should wait one present).
+func (d *genericRealDriver) ensureLaid(root rendering.RenderObject) bool {
+	unlaid := false
+	var check func(n rendering.RenderObject)
+	check = func(n rendering.RenderObject) {
+		if n == nil || unlaid {
+			return
+		}
+		if vp, ok := n.(*rendering.RenderViewport); ok {
+			if c := vp.Content(); c != nil && len(c.Children()) > 0 {
+				sz := c.Size()
+				if sz.Width <= 0 || sz.Height <= 0 {
+					unlaid = true
+					return
+				}
+			}
+		}
+		for _, ch := range n.Children() {
+			check(ch)
+		}
+	}
+	check(root)
+	if !unlaid {
+		return false
+	}
+	var mark func(n rendering.RenderObject)
+	mark = func(n rendering.RenderObject) {
+		if n == nil {
+			return
+		}
+		n.MarkNeedsLayout()
+		for _, c := range n.Children() {
+			mark(c)
+		}
+	}
+	mark(root)
+	if wd, ht := d.win.Size(); wd > 0 && ht > 0 {
+		_ = root.Layout(rendering.Tight(float64(wd), float64(ht)))
+	}
+	root.MarkNeedsPaint()
+	return true
+}
+
 // waitForPresents 等呈现帧（上屏可观测信号）：快照读合成面，构建帧
 // （Frames）≠上屏帧——状态改变注入（hover/press）必须等呈现落地，
 // 否则快照读到注入前帧（icon hover colorRatio=0 偶发 flake 根因，
@@ -261,12 +306,33 @@ func (d *genericRealDriver) waitForPresents(n int64, timeout time.Duration) erro
 }
 
 func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
+	// 布局树只在 UI 线程内稳定：测量（TrackedRects/CollectText）必须在同一次
+	// onUI 里与 RootNode 读取原子完成，否则会读到重排中的半量子树（K21：
+	// ac#0 x0/y49.7 而后续同进程读到 x24/y245.8）。
 	var root rendering.RenderObject
-	_ = d.onUI(func() { root = d.win.RootNode() })
+	rects := map[string]rendering.Rect{}
+	texts := map[string]string{}
+	repaired := false
+	_ = d.onUI(func() {
+		root = d.win.RootNode()
+		if root == nil {
+			return
+		}
+		repaired = d.ensureLaid(root)
+		rects = kit.TrackedRects(root)
+		for id, node := range kit.TrackedNodes() {
+			if node != nil {
+				texts[id] = specprobe.CollectText(node)
+			}
+		}
+	})
+	if repaired {
+		// 同步补布局后让合成面跟上，快照扫描与 rect 断言同帧。
+		_ = d.waitForPresents(1, 2*time.Second)
+	}
 	if root == nil {
 		return &specprobe.EvalContext{Tokens: d.tokens, Overlays: d.win.OverlayCounts()}
 	}
-	rects := kit.TrackedRects(root)
 	// 视口换算: 布局树 Offset 是页面坐标（viewport 滚动走绘制平移，不改
 	// 布局），Snapshot 是当前帧（视口）——滚动后快照扫描断言（inkBand/
 	// colorRatio/…）必须同一坐标系。执行器统一换算，用例层免写偏移。
@@ -281,12 +347,6 @@ func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 				Min: rendering.Point{X: r.Min.X, Y: r.Min.Y - sy},
 				Max: rendering.Point{X: r.Max.X, Y: r.Max.Y - sy},
 			}
-		}
-	}
-	texts := map[string]string{}
-	for id, node := range kit.TrackedNodes() {
-		if node != nil {
-			texts[id] = specprobe.CollectText(node)
 		}
 	}
 	facts := map[string]any{}
@@ -396,6 +456,7 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 			if root == nil {
 				return
 			}
+			d.ensureLaid(root)
 			r, ok := specprobe.ResolveRect(kit.TrackedRects(root), op.ScrollTo, -1)
 			if ok {
 				rect, found = r, true
@@ -485,6 +546,7 @@ func (d *genericRealDriver) resolvePoint(t audit.TargetRef) (rendering.Point, bo
 		if root == nil {
 			return
 		}
+		d.ensureLaid(root)
 		r, ok := specprobe.ResolveRect(kit.TrackedRects(root), t.Anchor, t.Index)
 		if !ok {
 			return
