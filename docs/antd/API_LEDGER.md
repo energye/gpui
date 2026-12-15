@@ -2568,3 +2568,10 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | 示例 | `examples/kit/composition/` | 新增「Tag 动态添加（官方 animation 组合）」演示：关闭删除 + New Tag 展开 Input，Enter/失焦新增 | 组合验证窗口径，不扩 Tag 组件 API |
+
+## 2026-12-15 修订（TimePicker use12Hours 默认格式 + A 令牌）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/time_picker_props.go` / `time_picker_render.go` / `time_picker_range_render.go` | `DefaultTimePickerProps`/`DefaultTimePickerRangeProps` 的 `Format` 默认改为空（按 `Use12Hours` 解析 `HH:mm:ss` / `h:mm:ss a`）；`TimePickerInstance` +`DisplayFormat()`；键入候选补 12 小时制格式 | 官方 TP-08：use12Hours 默认 format=`h:mm:ss a` |
+| kit | `ui/kit/date_engine_format.go` | 格式 token +`A`（AM/PM，显示/解析同 `a`）；解析缓存键修正为 format+locale | 官方 12hours demo 第二例 `h:mm:ss A` |

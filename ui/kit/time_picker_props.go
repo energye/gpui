@@ -19,7 +19,7 @@ type TimePickerProps struct {
 	DefaultValue DateEngineDate
 	DefaultSet   bool
 	Placeholder  string
-	Format       string // 默认 HH:mm:ss
+	Format       string // 空=按 Use12Hours 取默认（HH:mm:ss / h:mm:ss a）
 	Size         InputSize
 	Variant      InputVariant
 	VariantSet   bool
@@ -59,7 +59,6 @@ func DefaultTimePickerProps() TimePickerProps {
 	return TimePickerProps{
 		Size:       InputSizeMedium,
 		Variant:    InputVariantOutlined,
-		Format:     "HH:mm:ss",
 		HourStep:   1,
 		MinuteStep: 1,
 		SecondStep: 1,
@@ -90,7 +89,7 @@ type TimePickerRangeProps struct {
 	DefaultValue      [2]DateEngineDate
 	DefaultSet        bool
 	Placeholder       [2]string
-	Format            string
+	Format            string // 空=按 Use12Hours 取默认（HH:mm:ss / h:mm:ss a）
 	Size              InputSize
 	Variant           InputVariant
 	VariantSet        bool
@@ -122,7 +121,6 @@ func DefaultTimePickerRangeProps() TimePickerRangeProps {
 	return TimePickerRangeProps{
 		Size:        InputSizeMedium,
 		Variant:     InputVariantOutlined,
-		Format:      "HH:mm:ss",
 		HourStep:    1,
 		MinuteStep:  1,
 		SecondStep:  1,

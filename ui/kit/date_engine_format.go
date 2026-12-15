@@ -24,7 +24,7 @@ type dateEngineToken struct {
 }
 
 // splitDateEngineFormat cuts a format string into literal/token units.
-// Tokens: YYYY BBBB Q wo MM M DD D HH mm ss; [...] quotes literals.
+// Tokens: YYYY BBBB Q wo MM M DD D HH mm ss h a/A; [...] quotes literals.
 func splitDateEngineFormat(format string) []dateEngineToken {
 	var out []dateEngineToken
 	i := 0
@@ -76,6 +76,9 @@ func splitDateEngineFormat(format string) []dateEngineToken {
 			i++
 		case strings.HasPrefix(rest, "a"):
 			out = append(out, dateEngineToken{kind: "a"})
+			i++
+		case strings.HasPrefix(rest, "A"):
+			out = append(out, dateEngineToken{kind: "A"})
 			i++
 		case strings.HasPrefix(rest, "Q"):
 			out = append(out, dateEngineToken{kind: "Q"})
@@ -130,7 +133,7 @@ func FormatDateEngineDate(d DateEngineDate, format string, buddhist bool, loc Da
 				h = 12
 			}
 			b.WriteString(strconv.Itoa(h))
-		case "a":
+		case "a", "A":
 			if d.Hour < 12 {
 				b.WriteString(loc.MeridiemAM)
 			} else {
@@ -172,9 +175,9 @@ type dateEngineParseGroup struct {
 }
 
 // dateEngineParserCache memoizes compiled format parsers by format
-// string. Parse runs per keystroke; compiling per call wastes
-// milliseconds on every input. Compiled regexes and group tables are
-// read-only after build, so sharing them is race-free.
+// string + meridiem copy (locale). Parse runs per keystroke; compiling per
+// call wastes milliseconds on every input. Compiled regexes and group tables
+// are read-only after build, so sharing them is race-free.
 var dateEngineParserCache = struct {
 	sync.RWMutex
 	m map[string]*dateEngineCachedParser
@@ -201,7 +204,7 @@ func buildDateEngineParser(format string, loc DateEngineLocaleText) (*regexp.Reg
 		dateEngineParserCache.Unlock()
 		return c.re, c.groups
 	}
-	dateEngineParserCache.m[format] = &dateEngineCachedParser{re: re, groups: groups}
+	dateEngineParserCache.m[key] = &dateEngineCachedParser{re: re, groups: groups}
 	dateEngineParserCache.Unlock()
 	return re, groups
 }
@@ -235,7 +238,7 @@ func compileDateEngineParser(format string, loc DateEngineLocaleText) (*regexp.R
 			num("h", 1, 2)
 		case "h":
 			num("h", 1, 2)
-		case "a":
+		case "a", "A":
 			groups = append(groups, dateEngineParseGroup{field: "A"})
 			b.WriteString("(" + regexp.QuoteMeta(loc.MeridiemAM) + "|" + regexp.QuoteMeta(loc.MeridiemPM) + ")")
 		case "mm":

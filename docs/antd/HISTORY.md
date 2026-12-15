@@ -5787,3 +5787,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go test ./render/internal/gpu -run 'TestPadImageRowsPitch256|TestImageCache_MipLevelsAndExactBytes|TestImageCache_MipModeSplitsEntries'` 绿；`go build ./examples/...` 绿；headless 92/92；button default audit/fp pass；K23 真窗全量仍阻塞于隔离显示环境。
 - **未做（如实标注）**：K23 真窗全量回归待用户切换硬件隔离会话；K21 等审计 flake 独立跟踪。
 - **提交**：本提交（`[渲染] RENDER-001 image_cache 256 pitch 对齐修复`）。
+
+### 组件轮：K11 结案 —— TimePicker use12Hours 默认格式 + A 令牌（F3，2026-12-15）
+
+- **实现**：`DefaultTimePickerProps`/`DefaultTimePickerRangeProps` 的 `Format` 默认改为空，`TimePickerInstance.DisplayFormat()` 与 Range `displayFormat()` 按 `Use12Hours` 派生 `h:mm:ss a` / `HH:mm:ss`；触发框绘制、键入候选（含 `h:mm a`）与区间双端同源；格式引擎新增 `A` 令牌（显示/解析，AM/PM/上午/下午），并把解析缓存写入键从 `format` 修正为 `format+locale`。
+- **冗余复盘**：复用既有 `typedInput`/`ParseDateEngineDate`/`FormatDateEngineDate`/`timeColumnsModel`，未新增第二套解析或 12h 列实现；只补默认格式派生与 token 别名。`DisplayFormat()` 查询口沿用 DatePicker 同名实例控制面模式。
+- **根因与修复层**：K11 剩余不是焦点路由（K13 已于 2026-11-27 结案，DP-t1/RP-t1/TP-t1/DP-mask1 均已回窗通过）；根因是 Default props 把 `Format` 写死 `HH:mm:ss`，导致 `use12Hours=true` 仍按 24 小时制显示与解析，且格式引擎不识别官方 demo 使用的大写 `A` 令牌。修复落在组件格式解析层 + 共享格式引擎。
+- **方案取舍**：`Format` 空值按 `Use12Hours` 派生（对齐官方 `format || (use12Hours ? 'h:mm:ss a' : 'HH:mm:ss')`），显式 `Format` 保持最高优先；`A` 只作为 `a` 的别名（en 文案仍 AM/PM），不改既有 `a` 语义避免波及 20+ 消费组件；缓存键修正为纯性能修复，行为不变。
+- **完美形态四象限**：逻辑=新增 `TestTimePickerUse12HoursDefaultFormat`/`TestTimePickerRangeUse12HoursDefaultFormat`/`TestTimePickerFormatMeridiem`（A token 显示+解析）+ `ui/kit` 全包单测；官方数值=四主题 officialcheck 各 11 行 0 红 0 unmatched、officialrect 四主题 0 red；视觉=四主题 `--audit` failed=0、`-fp check` 四主题 Δ=0；回归=全示例 `go build ./examples/...` 绿 + headless 92/92（1 真窗跳过）。
+- **验收证据**：`go test ./ui/kit -count=1` 绿；`go test -race ./ui/kit -run 'TestTimePicker|TestDateEngine'` 绿；time-picker 四主题 `-spec-auto`/`--audit` failed=0、`-fp` 重基线后 check Δ=0、officialcheck 11/11/0、officialrect red=0；`-rtl-check` pass；date-picker default `--audit` failed=0（DP-t1/DP-mask1 回窗）；TP-g1 八条 fact 全部真实断言（含 tp#11 `h:mm:ss A`、tp#12 `h:mm a` 三列）。
+- **未做（如实标注）**：K23 硬件隔离真窗全量回归仍阻塞（环境）；officialrect 的 8 unmatched 为官方 demo 文本与我方多卡布局无法唯一配对（报告面，不判红）。
+- **提交**：本提交（`[组件] K11 结案：TimePicker use12Hours 默认格式 + A 令牌`）。

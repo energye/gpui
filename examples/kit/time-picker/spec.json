@@ -628,7 +628,7 @@
     },
     "interactionRules": "触发框点击展开；列格点击选时/分/秒；受控只回调",
     "demoCoverage": "basic/value/size/disabled/status/variant/12hours/interval/hide-column 全实现",
-    "fixtures": "tp#0 基本 / tp#1 value / tp#2 size-small / tp#3 size-large / tp#4 disabled / tp#5 间隔 / tp#6 12h",
+    "fixtures": "tp#0 基本 / tp#1 value / tp#2 size-small / tp#3 size-large / tp#4 disabled / tp#5 间隔 / tp#6 12h 默认 / tp#11 12h h:mm:ss A / tp#12 12h h:mm a",
     "gaps": [
       "web 专属函数/CSS（C11-B）"
     ],
@@ -1101,7 +1101,25 @@
                 "kind": "fact",
                 "expr": "fact:tp#6.text",
                 "expect": "1:30:56 下午",
-                "note": "h/a 令牌 + zh 上下午"
+                "note": "use12Hours 默认 format=h:mm:ss a + zh 上下午"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#11.text",
+                "expect": "1:30:56 下午",
+                "note": "官方 demo 第 2 例 h:mm:ss A（大写 A 令牌）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#12.text",
+                "expect": "1:30 下午",
+                "note": "官方 demo 第 3 例 h:mm a（无秒）"
+              },
+              {
+                "kind": "fact",
+                "expr": "fact:tp#12.panel_columns",
+                "expect": 3,
+                "note": "无秒 → 时/分/上下午 3 列"
               }
             ]
           },

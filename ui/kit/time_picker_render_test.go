@@ -106,4 +106,56 @@ func TestTimePickerFormatMeridiem(t *testing.T) {
 	if got := FormatDateEngineDate(d, "h:mm a", false, zh, 0); !strings.Contains(got, "下午") {
 		t.Fatalf("zh = %q want 下午", got)
 	}
+	// 官方 12hours demo 第二例用大写 A 令牌（dayjs A=AM/PM）。
+	if got := FormatDateEngineDate(d, "h:mm A", false, en, 0); got != "1:05 PM" {
+		t.Fatalf("A token = %q want 1:05 PM", got)
+	}
+	if parsed, ok := ParseDateEngineDate("1:05 PM", []string{"h:mm A"}, false, en); !ok || parsed.Hour != 13 || parsed.Minute != 5 {
+		t.Fatalf("A parse = %+v ok=%v", parsed, ok)
+	}
+}
+
+// TestTimePickerUse12HoursDefaultFormat：官方 use12Hours=true 时 format 默认
+// h:mm:ss a（TP-08）；显示与键入都必须走 12 小时制。
+func TestTimePickerUse12HoursDefaultFormat(t *testing.T) {
+	p := DefaultTimePickerProps()
+	p.TrackID = "t-12h-default"
+	p.Use12Hours = true
+	p.DefaultSet = true
+	p.DefaultValue = DateEngineDate{Hour: 15, Minute: 30, Second: 56}
+	in := BuildTimePicker(DefaultScopeCtx().WithLocale("en-US"), p)
+	if got := in.DisplayFormat(); got != "h:mm:ss a" {
+		t.Fatalf("default format = %q want h:mm:ss a", got)
+	}
+	if got := in.displayValue(); got != "3:30:56 PM" {
+		t.Fatalf("display = %q want 3:30:56 PM", got)
+	}
+	if !in.parseCommit("3:30:56 PM") {
+		t.Fatal("typed 12h time must commit")
+	}
+	if in.value.Hour != 15 || in.value.Minute != 30 {
+		t.Fatalf("typed value = %+v want 15:30", in.value)
+	}
+}
+
+// TestTimePickerRangeUse12HoursDefaultFormat：区间选择同源默认格式与键入。
+func TestTimePickerRangeUse12HoursDefaultFormat(t *testing.T) {
+	p := DefaultTimePickerRangeProps()
+	p.TrackID = "t-tpr-12h"
+	p.Use12Hours = true
+	p.DefaultSet = true
+	p.DefaultValue = [2]DateEngineDate{{Hour: 9}, {Hour: 21}}
+	in := BuildTimePickerRange(DefaultScopeCtx().WithLocale("en-US"), p)
+	if got := in.displayFormat(); got != "h:mm:ss a" {
+		t.Fatalf("range default format = %q want h:mm:ss a", got)
+	}
+	if got := in.displaySide(1); got != "9:00:00 PM" {
+		t.Fatalf("range display = %q want 9:00:00 PM", got)
+	}
+	if !in.parseSide(0, "9:15:00 AM") {
+		t.Fatal("typed 12h range start must parse")
+	}
+	if h := in.value[0].Hour; h != 9 {
+		t.Fatalf("range start hour = %d want 9", h)
+	}
 }

@@ -96,10 +96,26 @@ func tpFixtures() []tpFixture {
 	f5.HourStep = 2
 	f5.MinuteStep = 15
 
+	// 官方 12hours demo 三态：默认 format（h:mm:ss a）/ 大写 A 令牌 / 无秒。
 	f6 := def
 	f6.TrackID = "tp#6"
 	f6.Use12Hours = true
-	f6.Format = "h:mm:ss a"
+	f6.DefaultSet = true
+	f6.DefaultValue = kit.DateEngineDate{Hour: 13, Minute: 30, Second: 56}
+
+	f11 := def
+	f11.TrackID = "tp#11"
+	f11.Use12Hours = true
+	f11.Format = "h:mm:ss A"
+	f11.DefaultSet = true
+	f11.DefaultValue = kit.DateEngineDate{Hour: 13, Minute: 30, Second: 56}
+
+	f12 := def
+	f12.TrackID = "tp#12"
+	f12.Use12Hours = true
+	f12.Format = "h:mm a"
+	f12.DefaultSet = true
+	f12.DefaultValue = kit.DateEngineDate{Hour: 13, Minute: 30, Second: 56}
 
 	// 真窗交互实例（首屏）：开合/选时选分/滚轮越 8 行/清除。
 	f7 := def
@@ -147,6 +163,8 @@ func tpFixtures() []tpFixture {
 		{ID: "tp#8", Demo: tpBasic, Props: f8},
 		{ID: "tp#9", Demo: tpConfirm, Props: f9},
 		{ID: "tp#10", Demo: tpConfirm, Props: f10},
+		{ID: "tp#11", Demo: tp12, Props: f11},
+		{ID: "tp#12", Demo: tp12, Props: f12},
 	}
 }
 
@@ -158,13 +176,13 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 		out[id+"time_cell_height"] = r.TimeCellHeight
 		out[id+"time_column_width"] = r.TimeColumnWidth
 		out[id+"height"] = r.Height
-		out[id+"format"] = f.Props.Format
 		out[id+"size"] = string(f.Props.Size)
 		out[id+"disabled"] = f.Props.Disabled
 		out[id+"hour_step"] = float64(f.Props.HourStep)
 		out[id+"use12"] = f.Props.Use12Hours
 		if inst := kit.BuildTimePicker(kit.DefaultScopeCtx().WithTheme(tokens), f.Props); inst != nil {
 			out[id+"is_open"] = inst.IsOpen()
+			out[id+"format"] = inst.DisplayFormat()
 			v, has := inst.Value()
 			out[id+"has_value"] = has
 			pw, ph := inst.PanelSize()
@@ -173,7 +191,7 @@ func namespacedFacts(tokens theme.Tokens, win *kit.Window) map[string]any {
 			out[id+"panel_height"] = ph
 			if has {
 				loc := kit.ResolveDateEngineLocale(kit.DefaultScopeCtx().Locale)
-				out[id+"text"] = kit.FormatDateEngineDate(v, f.Props.Format, false, loc, 0)
+				out[id+"text"] = kit.FormatDateEngineDate(v, inst.DisplayFormat(), false, loc, 0)
 			}
 		}
 	}

@@ -132,10 +132,7 @@ func BuildTimePickerRange(ctx ScopeCtx, p TimePickerRangeProps) *TimePickerRange
 
 func (in *TimePickerRangeInstance) init() {
 	in.loc = ResolveDateEngineLocale(in.localeName(in.ctx.Locale))
-	sec := true
-	if in.props.Format != "" {
-		sec = containsFold(in.props.Format, "ss")
-	}
+	sec := containsFold(in.displayFormat(), "ss")
 	in.tm = newTimeColumnsModel(sec, in.props.Use12Hours, in.props.HourStep, in.props.MinuteStep, in.props.SecondStep, in.loc)
 }
 
@@ -208,6 +205,9 @@ func (in *TimePickerRangeInstance) panelHeight() float64 {
 func (in *TimePickerRangeInstance) displayFormat() string {
 	if in.props.Format != "" {
 		return in.props.Format
+	}
+	if in.props.Use12Hours {
+		return "h:mm:ss a"
 	}
 	return "HH:mm:ss"
 }
@@ -325,7 +325,11 @@ func (in *TimePickerRangeInstance) onInputFocus(on bool) {
 }
 
 func (in *TimePickerRangeInstance) parseSide(side int, text string) bool {
-	d, ok := ParseDateEngineDate(text, []string{in.displayFormat(), "HH:mm:ss", "HH:mm"}, false, in.loc)
+	cands := []string{in.displayFormat(), "HH:mm:ss", "HH:mm"}
+	if in.props.Use12Hours {
+		cands = append(cands, "h:mm:ss a", "h:mm a")
+	}
+	d, ok := ParseDateEngineDate(text, cands, false, in.loc)
 	if !ok {
 		in.setInputTexts()
 		return false

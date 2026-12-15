@@ -124,11 +124,7 @@ func (in *TimePickerInstance) width() float64 {
 }
 
 func (in *TimePickerInstance) hasSeconds() bool {
-	f := in.props.Format
-	if f == "" {
-		return true
-	}
-	return containsFold(f, "ss")
+	return containsFold(in.DisplayFormat(), "ss")
 }
 
 // columnCount returns the visible columns: hour, minute, [second], [meridiem].
@@ -524,15 +520,23 @@ func (in *TimePickerInstance) InputText() string { return in.tin.Text() }
 
 func (in *TimePickerInstance) InputFocusNode() *focus.FocusNode { return in.tin.FocusNode() }
 
+// DisplayFormat resolves the trigger format: explicit Format wins, otherwise
+// official defaults per use12Hours (h:mm:ss a / HH:mm:ss, TP-08).
+func (in *TimePickerInstance) DisplayFormat() string {
+	if in.props.Format != "" {
+		return in.props.Format
+	}
+	if in.props.Use12Hours {
+		return "h:mm:ss a"
+	}
+	return "HH:mm:ss"
+}
+
 func (in *TimePickerInstance) displayValue() string {
 	if !in.hasVal {
 		return ""
 	}
-	f := in.props.Format
-	if f == "" {
-		f = "HH:mm:ss"
-	}
-	return FormatDateEngineDate(in.value, f, false, in.loc, 0)
+	return FormatDateEngineDate(in.value, in.DisplayFormat(), false, in.loc, 0)
 }
 
 func (in *TimePickerInstance) setInputText(t string) { in.tin.SetText(t) }
@@ -559,11 +563,11 @@ func (in *TimePickerInstance) onInputKey(ev input.KeyEvent) bool {
 
 // parseCommit parses typed time text and commits (official typing).
 func (in *TimePickerInstance) parseCommit(text string) bool {
-	f := in.props.Format
-	if f == "" {
-		f = "HH:mm:ss"
+	cands := []string{in.DisplayFormat(), "HH:mm:ss", "HH:mm"}
+	if in.props.Use12Hours {
+		cands = append(cands, "h:mm:ss a", "h:mm a")
 	}
-	d, ok := ParseDateEngineDate(text, []string{f, "HH:mm:ss", "HH:mm"}, false, in.loc)
+	d, ok := ParseDateEngineDate(text, cands, false, in.loc)
 	if !ok {
 		in.setInputText(in.displayValue())
 		return false
@@ -608,11 +612,7 @@ func (in *TimePickerInstance) paintTrigger(pc *rendering.PaintContext, size rend
 	}
 	col := r.PlaceholderColor
 	if in.hasVal {
-		format := in.props.Format
-		if format == "" {
-			format = "HH:mm:ss"
-		}
-		txt = FormatDateEngineDate(in.value, format, false, in.loc, 0)
+		txt = FormatDateEngineDate(in.value, in.DisplayFormat(), false, in.loc, 0)
 		col = r.TextColor
 	}
 	if in.props.Prefix != "" {
