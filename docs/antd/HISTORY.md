@@ -5809,3 +5809,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：修前 `/tmp/gpui-cp-audit3729085932/audit_report.json`（popup_count=1/popup_tracked=0/text=""）；修后 `/tmp/gpui-cp-audit1403945887/audit_report.json` 用例 pass；四主题 `--audit` 全 pass；validate/coverage PASS；api-audit red=0（11 implemented/10 diff）；fp check 四主题 pass。
 - **未做（如实标注）**：K18 Upload 指纹 Δ39 仍红（下一项）；K23 硬件隔离真窗全量回归仍待用户切会话；officialcheck 无 config-provider 映射，按 officialrect 报告面。
 - **提交**：本提交（`[组件] K17 结案：ConfigProvider 窗补 PopupHost，Select 空态可读`）。
+
+### 组件轮：K18 结案 —— Upload 四主题指纹陈旧基线重采（2026-12-15）
+
+- **实现**：按当前 HEAD 重新生成 `examples/kit/upload/testdata/spec_golden/upload_frame*.json` 四主题基线；`-fp check` 四主题复核 `color grid max cell Δ=0`、ink bands 27/33/29/35 全过。
+- **冗余复盘**：不改 Upload 组件绘制/几何代码，只更新数值基线；复用既有 `fingerprint` 三表（ColorGrid/InkBands/RectTable）与 `-fp baseline|check` 车道，不新增对比工具或截图通道。
+- **根因与修复层**：差异集中在 color grid 第 3 行（y≈100-150px），最大格 x600-675（default `#ebebeb→#f8f8f8` Δ39；dark/compact/dark-compact Δ30/36/27），墨迹带位置全未动 → 非布局/绘制结构变化，属该行文本内容密度变化。对照实验把「说明」第 4 条文案临时回退到 11-28 旧版重采，指纹与 `28406fb9` 基线逐格完全一致（Δ=0），证明渲染链自 11-28 未变；`9fb38064` 基线 mtime 17:47 早于提交 17:49，且与旧/最终文案都不一致，判定为基线生成后文案又修改、未重采的中间态。修复层=基线数据。
+- **方案取舍**：不做绘制修补（无绘制漂移可修），也不保留红基线；按已定位证据重采，符合「先定位漂移像素来源再决定修绘制或重基线」的处置口径。
+- **完美形态四象限**：逻辑=指纹四表数值 check 全绿；官方数值=组件 `--audit` 四主题 pass、`-spec-auto` 四主题 failed=0（官方几何读数不在本问题范围）；视觉=四主题 `-fp` 重基线后 Δ=0；回归=仅基线文件变化，无组件代码改动。
+- **验收证据**：`upload -fp baseline` 四主题后 `-fp check`：default Δ=0/ink27、dark Δ=0/ink33、compact Δ=0/ink29、dark-compact Δ=0/ink35；`upload -spec-auto` 四主题 failed=0；`upload --audit` 四主题 pass（default skipped=6，其余 20/21 skipped 为车道主题跳过）。
+- **未做（如实标注）**：K18 不涉及组件行为修复，故无新增功能测试；后续 K21/K22 继续按 ISSUES 处理，K23 需硬件隔离会话。
+- **提交**：本提交（`[组件] K18 结案：Upload 四主题指纹陈旧基线重采`）。
