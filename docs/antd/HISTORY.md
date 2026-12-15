@@ -5898,3 +5898,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/regression-real-k23-gwgpu.json`：92 windows/build_fail0/run_fail17；对比 rwgpu：infra/legacy+modal-host NOTE 一致，gwgpu-only=`rate` exit2 1.29s；`rate --audit` gwgpu 两次 SIGSEGV（栈 `DrawArrays addr=0x978`），`rate -fp check` exit0。
 - **未做（如实标注）**：K24 根因（GL 快照时序/上下文）未定位未修；K23 双后端未达“同基线全绿”。
 - **提交**：本提交（`[审计] K23 双后端补验 + K24 gwgpu rate 快照崩溃登记`）。
+
+### 引擎轮：K24 gwgpu rate 审计快照 GL 段错误修复 + 双后端 92 窗对账（2026-12-15）
+
+- **实现**：修 `render/internal/gpu/render_session.go` 的 stencil 顶点共享 slab 生命周期——增长替换时旧 slab 不再 `RetireBuffer`（提交级销毁），移入 `stencilVertOld` 保留至 session `destroyPersistentBuffers`（WaitIdle 后统一 Destroy）；`rate --audit` gwgpu/rwgpu 单窗恢复 pass。修后重跑双后端真窗全量：gwgpu 92 窗两轮（`/tmp/regression-real-k23-gwgpu-fixed2.json`）、rwgpu 92 窗一轮（`/tmp/regression-real-k24-rwgpu-fixed.json`）。
+- **冗余复盘**：复用既有 `spectools regression --mode real` 车道与 K23 基线报告逐项对账，不新增批跑脚本；根因定位复用 gles 既有 `GLES_TRACE_DRAW` 顶点缓冲/绘制 trace，不新建探针框架。
+- **根因与修复层**：审计快照走 `RetainedSnapshotImage` 完整向量回放。GL trace：首个快照帧 slab 从 64KB（id=12）增长到 472KB（id=38），旧 slab 在首次提交 `SubmitDone` 被 `RetireBuffer` 销毁；第二张快照回放仍绑定旧 slab 缓存视图，`GLVB id=0 size=65536 off=2280 label="stencil_vert_slab"` → `glDrawArrays` SIGSEGV。修复层在引擎 session（`render/internal/gpu/render_session.go`）：快照回放引用计数无法逐帧判定，旧 slab 保留到 session 结束（alloc=total×2 倍增，增长次数有限、内存有界）。
+- **方案取舍**：不采用「增长时清空所有池条目 slab 视图」方案——需要跨池登记所有缓存条目，且回放帧仍可能引用旧视图；选择 session 生命周期保留旧 slab，语义与「session-owned、session 销毁」一致，代价是少量常驻显存（仅增长历史）。不把 icon 首轮 exit1 记为缺陷：单窗连跑 2 次 + 第二轮全量 + rwgpu 全量均 PASS，判定批载 flake。
+- **完美形态四象限**：逻辑=双后端各 92 窗 build_fail=0；官方数值=不涉及（组件读数门禁未触）；视觉=gwgpu 修复后 92 窗失败集与 rwgpu 基线逐项 0 差异（rate/icon PASS）；回归=rwgpu 修后 92 窗与修前基线 0 差异、gwgpu 修后两轮同基线、全示例 build 绿。
+- **验收证据**：`/tmp/regression-real-k23-gwgpu-fixed2.json`：windows=92/build_fail=0/run_fail=16/skipped=0，失败集 17 条（16 条既有 infra/legacy+f0-theme + modal-host 180s NOTE）与 `/tmp/regression-real-k23.json` 逐项相同；`/tmp/regression-real-k24-rwgpu-fixed.json`：同 92 窗/run_fail=16/0 差异；`rate --audit` 双后端 pass（gwgpu 7.3s、rwgpu 7.4s）；`go build ./examples/...` exit=0（4m45s）；`go test ./render/internal/gpu -run 'TestTextureSet_Destroy|TestSessionRetireTextureNilSafe'` ok。
+- **未做（如实标注）**：17 条 infra/legacy 基线窗维持既有不适用口径；modal-host 180s timeout 为既有 NOTE；headless 车道本轮未重跑（改动仅在真实 GL/WebGPU session，headless 无该路径）。
+- **提交**：本提交（`[引擎] K24 stencil 顶点 slab 生命周期修复 + gwgpu/rwgpu 92 窗对账`）。

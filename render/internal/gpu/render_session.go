@@ -657,6 +657,12 @@ type GPURenderSession struct {
 	// suffices for vertex input (no 256B padding unlike uniforms).
 	stencilVertSlab    hal.Buffer
 	stencilVertSlabCap uint64 // bytes
+	// stencilVertOld keeps replaced vertex slabs alive until session Destroy:
+	// stencil entries cache slab views across frames, so retiring the old slab
+	// at SubmitDone can leave a later frame's entry drawing a destroyed buffer
+	// (K24 gwgpu rate audit second snapshot: stencil_vert_slab id=0 →
+	// SIGSEGV in glDrawArrays). Session lifetime bounds the growth history.
+	stencilVertOld     []hal.Buffer
 	stencilVertScratch []byte
 	// stencilSpanScratch stages the pack spans (path idx + kind + view) so
 	// the per-flush span list isn't regrown every frame. Same-thread only
@@ -2776,6 +2782,12 @@ func (s *GPURenderSession) destroyPersistentBuffers() { //nolint:gocyclo,cyclop,
 		s.stencilVertSlab = nil
 		s.stencilVertSlabCap = 0
 	}
+	for _, b := range s.stencilVertOld {
+		if b != nil {
+			b.Destroy()
+		}
+	}
+	s.stencilVertOld = nil
 	s.stencilVertScratch = nil
 
 	// Clip bind group pool.
@@ -3875,7 +3887,11 @@ func (s *GPURenderSession) packStencilVertexSlabs(paths []StencilPathCommand) (f
 	}
 	if s.stencilVertSlab == nil || s.stencilVertSlabCap < total {
 		if s.stencilVertSlab != nil {
-			s.RetireBuffer(s.stencilVertSlab) // old views may be in-flight
+			// Keep the replaced slab alive: entries cache slab views across
+			// frames and a later frame may still draw it. Destroy at session
+			// Destroy (after WaitIdle) instead of at this submission's
+			// SubmitDone (K24).
+			s.stencilVertOld = append(s.stencilVertOld, s.stencilVertSlab)
 			s.stencilVertSlab = nil
 		}
 		alloc := total * 2
