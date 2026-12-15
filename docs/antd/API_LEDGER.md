@@ -2556,3 +2556,9 @@
 | 域 | 包 | 新增/变更 | 说明 |
 | --- | --- | --- | --- |
 | kit | `ui/kit/tree_select_props.go` / `tree_select_render.go` / `tree_select_state.go` | +TagRender Widget 槽（tag overlay tree）、TreeLine 连线、TreeExpandAction=click、TreeNodeLabelProp；displayKeys 分离 | tagRender/treeLine/expand/label 字段映射 |
+
+## 2026-12-15 修订（宿主三件套渲染集成去账）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `examples/kit/modal-host|notice-queue|tour-mask/spec.json` | DIFF-001 渲染树集成移除；保留真窗 audit/指纹声明 | ModalHost Build+实例渲染；Message/Notification/Tour 消费者接线 |

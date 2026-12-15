@@ -5732,3 +5732,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`go build ./ui/kit` 绿；api-audit 52 implemented/19 diff/red=0；validate/coverage 绿；officialrect tree-select 0 红；DIFF_BACKLOG 5→4（C11-A 1→0 / 真实 4）。
 - **未做（如实标注）**：fieldNames/labelInValue/treeDataSimpleMode/popupRender 平台面、classNames/portal DIFF-002 保留。
 - **提交**：本提交（`[组件] TreeSelect 自定义渲染面收口`）。
+
+### 台账去账：modal-host/notice-queue/tour-mask 渲染树集成（2026-12-15）
+
+- **实现**：无代码——核对消费链：`MessageHost/NotificationHost` 均经 `BuildNoticeQueue` 输出窗内渲染树；`Tour` 经 `BuildTourMask` 输出遮罩/高亮；`BuildModalHost` 由宿主示例真窗构建并呈现。三条 DIFF-001「渲染树集成」从 spec/backlog 移除，保留真窗 audit/像素指纹声明项。
+- **冗余复盘**：不新增宿主包装；复用既有 host instance + 组件消费者链路。
+- **根因与修复层**：根因=集成完成后台账仍挂 F4 项；修复在三个 spec + DIFF_BACKLOG 统计。
+- **方案取舍**：ModalHost 保持 App 级 imperative 入口（不并入声明式 Modal 组件）；notice/tour 已由组件消费。
+- **完美形态四象限**：逻辑/视觉无变化；三组件 validate/coverage PASS；api-audit red=0；文档门绿。
+- **验收证据**：modal-host 1 implemented/4 diff、notice-queue 1/4、tour-mask 0/5，red=0；DIFF_BACKLOG 4→1（C11-A 0 / 真实 1）。
+- **未做（如实标注）**：真窗 audit wrkit 适配、像素指纹声明项保留。
+- **提交**：本提交（`[文档] 宿主三件套渲染集成去账`）。
