@@ -5854,3 +5854,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **存量测试口径修正**：`TestCompositeFramePacketTextured_Counters` 原断言“首帧只录制不 blit”，但当前 GPU 实现首帧录制后会立即 blit 新纹理（此前无 GPU 环境该测试 skip、口径漂移未暴露）；按现语义改为首帧 `BlitsIssued>0`，二帧仍要求纯 blit/无重录。
 - **未做（如实标注）**：K1-① 真桌面偶发排帧链饿死竞态仍留观察（嵌套未复现）；K1 行保持 🟡，仅 K1-② 结案。`go test ./ui/scene` 全包另有 2 条存量 caret 红（TestRetainedCaretToggle_BOnly / TestCaretTransparentRerecordClearsStale），与本轮纹理回读改动无关（HEAD 同红）。
 - **提交**：本提交（`[引擎+审计] K1-② 结案：GPU blit→pixmap 回读复验 + 回归钉子`）。
+
+### 引擎+审计轮：K1-① 结案 —— 新窗首帧排帧链复验（2026-12-15）
+
+- **实现**：一次性最小 probe（`platform.Open` + `embedder.NewPipelineApp`，纯色 `AbsoluteBox` 根，400×300/1200×800 交替，无 ticker/WarmUp，RunFor 1.2s）连开 30 次，逐轮读 `FrameCounters`；不在仓库留探针文件。
+- **冗余复盘**：复用 `FrameCounters`（Frames/Presents/Schedules）与既有 L0 首呈门禁，不新增监测路径；探针只开窗计数，不截图、不落图片。
+- **根因与修复层**：历史症状 ①=首帧 idle 空计划 → presents=0 → 窗口不上屏（2026-11-21 真桌面确定×3，嵌套未复现）。当前环境 30/30 每次 `frames=1 presents=1 schedules=1`、run_err=nil，无法复现；本轮不声称找到/修复根因，按“观察关闭”处理。L0 门禁（`uitest.RunReal` presents≥1 否则硬失败）作为再现哨兵保留。
+- **方案取舍**：在无可复现根因的情况下继续挂观察项无行动面；选择保留硬门 + 关闭观察项，若再现在任何真窗审计会立即红并可重开，不伪造“已修”。
+- **完美形态四象限**：逻辑=30/30 presents=1；官方数值=不涉及；视觉=首帧上屏计数与 schedules 一致（1/1/1）；回归=L0 首呈门禁保留。
+- **验收证据**：probe 30 行均为 `frames=1 presents=1 schedules=1`；无 `presents=0`、无 `run_err`；`uitest/run.go` L0 首呈检查仍在（K1-② 钉子另行绿）。
+- **未做（如实标注）**：未取得可复现故障样本，根因未定位；若再现按 L0 失败路径重启诊断。K23 硬件隔离真窗全量回归仍等用户切会话。
+- **提交**：本提交（`[引擎+审计] K1-① 结案：首帧排帧链 30/30 复验 + 观察关闭`）。
