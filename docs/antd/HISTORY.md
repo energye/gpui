@@ -5842,3 +5842,15 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`officialrect --component typography --theme default --dump-rects --strict` 报告 21 matched/2 size red/0 gap red/150 unmatched width-info；`officialcheck --component typography --theme default --ours examples/kit/typography/testdata/our_rects_default.json` 19/19 0 红 0 unmatched；`typography -spec-auto` failed=0；`typography -fp check` Δ=0；validate/coverage PASS；api-audit red=0。
 - **未做（如实标注）**：officialrect 自动文本配对仍会列出这 2 条 size red（已声明报告面，不纳入 🟩 硬门）；K23 硬件隔离真窗全量回归仍阻塞。
 - **提交**：本提交（`[组件] K22 结案：Typography 内联 kbd 行盒字体环境声明`）。
+
+### 引擎+审计轮：K1-② 结案 —— GPU blit→pixmap 回读管线复验（2026-12-15）
+
+- **实现**：新增 `ui/scene/textured_gpu_readback_test.go::TestCompositeTexturedGPUBlitToPixmap`——把缓存 PictureLayer 走 GPU 纹理 blit 后 `Context.Image()` 采样 pixmap；把 `CompositeFramePacketTexturedFullVector` 的过时“回读管线不通”注释改成“快照用全矢量是为了字节稳定/AA 一致，blit→pixmap 已独立验证”。
+- **冗余复盘**：复用既有 `PictureTextureCache`/`DrawGPUTexture`/`syncViewFlushIntoPixmap`/`ReadbackView*RGBA` 链路与 `video_retained_golden` 探针，不新增第二套回读或截图路径；测试是 in-memory 像素断言，不落 PNG。
+- **根因与修复层**：K1-② 记录来自 2026-11-21 的旧观测（纹理 blit 计数有、pixmap 全白）；后续呈现/flush 修复已补视图领先标记（`markViewFlush` + `!viewContentAheadOfPixmap` 守卫）与视图内容物化链，本轮复验当前 HEAD 的 GPU 纹理 blit 能真实落到 pixmap。该管线跨 render/scene 两层，测试钉在 scene 对外合成口。
+- **方案取舍**：不把 RetainedSnapshot 切回纹理路径——当前快照对 AA 字节稳定有刚需，全矢量重放是证据口径而不是坏管线绕过；GPU 回读能力用独立钉子+视频 Golden 验证，两边职责分离。
+- **完美形态四象限**：逻辑=缓存层 raster=1/blits=1/gpu_ops=2 且像素红；官方数值=非官方读数项；视觉=视频 Golden 4/4 色彩探针 + stability/Golden 0；回归=scene 全包与视频 Golden 真窗门禁。
+- **验收证据**：`go test ./ui/scene -run TestCompositeTexturedGPUBlitToPixmap` PASS（GPU 路径，CPU 无 accelerator 时 skip）；`go run ./examples/video/video_retained_golden -auto-only` 通过：4/4 色探针、retained stability diff=0、pixel golden diff=0、video_fallbacks=0；快照文字/HUD 无图片资产落盘（仅既有 Golden 基线）。
+- **存量测试口径修正**：`TestCompositeFramePacketTextured_Counters` 原断言“首帧只录制不 blit”，但当前 GPU 实现首帧录制后会立即 blit 新纹理（此前无 GPU 环境该测试 skip、口径漂移未暴露）；按现语义改为首帧 `BlitsIssued>0`，二帧仍要求纯 blit/无重录。
+- **未做（如实标注）**：K1-① 真桌面偶发排帧链饿死竞态仍留观察（嵌套未复现）；K1 行保持 🟡，仅 K1-② 结案。`go test ./ui/scene` 全包另有 2 条存量 caret 红（TestRetainedCaretToggle_BOnly / TestCaretTransparentRerecordClearsStale），与本轮纹理回读改动无关（HEAD 同红）。
+- **提交**：本提交（`[引擎+审计] K1-② 结案：GPU blit→pixmap 回读复验 + 回归钉子`）。

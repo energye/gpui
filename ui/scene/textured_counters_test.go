@@ -40,8 +40,8 @@ func TestCompositeFramePacketTextured_Counters(t *testing.T) {
 	if st1.LayersCulled != 0 {
 		t.Fatalf("LayersCulled=%d want 0 (P0 has no culling)", st1.LayersCulled)
 	}
-	if st1.BlitsIssued != 0 {
-		t.Fatalf("BlitsIssued=%d want 0 (first frame records, no blit)", st1.BlitsIssued)
+	if st1.BlitsIssued == 0 {
+		t.Fatalf("BlitsIssued=0 want >0 (first frame records then blits the fresh texture)")
 	}
 
 	dc.BeginFrame()

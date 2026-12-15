@@ -1579,11 +1579,10 @@ func CompositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 
 // CompositeFramePacketTexturedFullVector composites with texture blits
 // disabled — every picture layer vector-replays its recording. The snapshot
-// evidence channel (RetainedSnapshot → SavePNG) uses this: vector ops land in
-// the CPU pixmap directly, while GPU texture blits depend on the composite-
-// surface readback plumbing to reach the pixmap (K1: blits issued, pixels
-// never synced → blank evidence frames, 2026-11-21). Correctness over cost:
-// snapshots are one-shot captures with a 3s budget.
+// evidence channel uses this for byte-stable, AA-identical captures that do
+// not depend on GPU texture sampling state. The GPU blit→pixmap readback path
+// is independently verified (TestCompositeTexturedGPUBlitToPixmap, K1-②).
+// Snapshots are one-shot captures with a 3s budget, so vector cost is fine.
 func CompositeFramePacketTexturedFullVector(pkt *FramePacket, dc *render.Context, tex *PictureTextureCache) TexturedStats {
 	return compositeFramePacketTextured(pkt, dc, tex, true)
 }
