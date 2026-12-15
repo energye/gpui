@@ -305,6 +305,29 @@ func (d *genericRealDriver) waitForPresents(n int64, timeout time.Duration) erro
 	}
 }
 
+// settleInjectionLayout repairs a half-installed content subtree before a
+// synthetic press: a hover-driven rebuild can swap ScrollView content and
+// leave the fresh subtree at size 0 until the next layout pass. Injections
+// run between frames, so a Down landing in that window hit-tests the bare
+// RenderViewport and the gesture never starts (K26 Table TB-drag-first). The
+// measurement path already guards via ensureLaid (K21); injection needs the
+// same guarantee.
+func (d *genericRealDriver) settleInjectionLayout() error {
+	repaired := false
+	if err := d.onUI(func() {
+		root := d.win.RootNode()
+		if root != nil {
+			repaired = d.ensureLaid(root)
+		}
+	}); err != nil {
+		return err
+	}
+	if repaired {
+		return d.waitForPresents(1, 2*time.Second)
+	}
+	return nil
+}
+
 func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 	// 布局树只在 UI 线程内稳定：测量（TrackedRects/CollectText）必须在同一次
 	// onUI 里与 RootNode 读取原子完成，否则会读到重排中的半量子树（K21：
@@ -604,6 +627,9 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	if err := d.waitForPresents(1, 2*time.Second); err != nil {
 		return err
 	}
+	if err := d.settleInjectionLayout(); err != nil {
+		return err
+	}
 	if err := d.onUI(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: p.X, Y: p.Y, Button: 1, Buttons: 1})
 	}); err != nil {
@@ -643,6 +669,9 @@ func (d *genericRealDriver) injectDrag(t audit.DragRef) error {
 		return err
 	}
 	if err := d.waitForPresents(1, 2*time.Second); err != nil {
+		return err
+	}
+	if err := d.settleInjectionLayout(); err != nil {
 		return err
 	}
 	if err := d.onUI(func() {

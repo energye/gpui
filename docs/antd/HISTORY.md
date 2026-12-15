@@ -5920,3 +5920,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/regression-k25-headless.json`：windows=92/build_fail=0/run_fail=0/skipped=1/pass=true；`/tmp/regression-k25-rwgpu2.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`table` PASS 34.0s、`rate` PASS 7.1s）；`/tmp/regression-k25-gwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true；K25 冒烟（date-engine/f0-theme/modal-host/rate）3 SKIP+1 PASS；`go test ./scripts/spectools -run 'TestLaneForWindow|TestLaneModeGating|TestUsageHasFlag|TestAuditDeferred'` ok。
 - **未做（如实标注）**：Table `TB-drag-first` 在 K25 首轮 rwgpu 全量偶发 1 次（`/tmp/regression-k25-rwgpu.json` exit1 35s，audit `fact: got 1` 期望 2；单窗 4 连跑 2 挂 2 过、gwgpu 单窗过、rwgpu/gwgpu 全量重跑均 PASS）——登记 K26（K20 flake 家族残余）观察待定位，不并入 K25 结论；15 个基建窗在 real 车道不执行（其 spec-auto 由 headless 覆盖）。
 - **提交**：本提交（`[审计] K25 真窗回归基线清零 + modal-host audit deferred`）。
+
+### 审计轮：K26 Table TB-drag-first 偶发根因修复（合成按下前布局落定）（2026-12-16）
+
+- **实现**：`uitest/run.go` 新增 `settleInjectionLayout()`：合成 `injectClick`/`injectDrag` 在按下前，于 UI 线程复用 K21 `ensureLaid` 检测「RenderViewport content 有子节点但尺寸 0」的半量子树，命中则全树标脏+同步 `root.Layout(Tight(window))` 并等 1 个呈现帧，再注入 Down。
+- **冗余复盘**：直接复用 K21 已建立的 `ensureLaid` 修复原语与 `waitForPresents` 呈现同步通道，不新增第二套布局测量/等待机制；未改动组件/引擎实现，修复层锁定在合成交互注入器（uitest），与测量路径的既有防护同层。
+- **根因与修复层**：`TB-drag-first` 前先注入 hover Move，行 hover 触发组件重建并替换页面 ScrollView 内容；新内容子树挂上后 `contentSize=0x0`，布局要等下一帧。合成 Down 在帧间注入，router 命中 `RenderViewport` 本身而非内容（调试证据：`viewport size={1200 800} contentNil=false contentSize=0x0 children=1`；通过轮对比：Down 命中 `gesture-drag-1` 时 `PanStart→Sortable.Start→End 0→2`，失败轮 `Sortable.Start` 从未触发）。修复在 uitest 合成注入层：按下前保证内容子树已布局并上屏一帧。
+- **方案取舍**：不改 Table/ScrollView 组件代码（组件行为与绘制正确）；不在引擎输入路由里每次事件强同步布局（真实事件帧循环已保证布局，合成注入才是帧间例外，避免给生产路径加常态开销）；采用与 K21 同源的 `ensureLaid` 判据（Viewport content 有子但尺寸 0），只修半量树窗口。
+- **完美形态四象限**：逻辑=修复直接命中失败机理（按下命中链从 `RenderViewport` 恢复为 `gesture-drag-1`，`sortable.Start/End` 正常）；官方数值=不涉及（未改组件读数）；视觉=table 单窗 25 连跑全绿（10 次无调试 + 15 次带调试）；回归=rwgpu/gwgpu 真窗各 92 窗 run_fail=0/skipped=17/pass=true、headless 92 窗 run_fail=0/pass=true、全示例 build 绿。
+- **验收证据**：修前 `table -audit` 约 18 次中 9 次失败（含 `/tmp/regression-k25-rwgpu.json` exit1）；修后 `/tmp/k26-table -audit` 连续 25 次 exit0（无 flake）；`/tmp/regression-k26-headless.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true；`/tmp/regression-k26-rwgpu.json` 与 `/tmp/regression-k26-gwgpu.json` 均 windows=92/build_fail=0/run_fail=0/skipped=17/pass=true；`go build ./examples/...` 绿。
+- **未做（如实标注）**：本轮只修合成注入路径的布局落定；真实用户输入的同类帧间竞争未做独立复现（无证据表明可复现，未改生产输入路径）；调试探针已全部删除（git diff 仅保留 `uitest/run.go` 的 settle 助手与两处调用）。
+- **提交**：本提交（`[审计] K26 合成按下前布局落定修复 Table 拖拽偶发`）。
