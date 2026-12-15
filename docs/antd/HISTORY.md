@@ -5887,3 +5887,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`spectools validate/coverage --dir examples/kit` 91/91；api-audit 91 视图中 74 有 props 全 red=0、17 infra/legacy N/A；officialcheck 167 文件 0 红/0 unmatched；`go build ./examples/...` exit=0（5m43s）；`spectools regression --mode headless` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true；`--mode real`（K23，硬件 Wayland/Xwayland）windows=92 build_fail=0 run_fail=16（既有基线）+ modal-host NOTE；dockey/plancheck OK（74 🟩）；DIFF_BACKLOG 去重待办 0（C11-A 0/真实 0）；ISSUES 无 🟡/🟠/⛔ 开放行。
 - **未做（如实标注）**：17 个 infra/legacy 视图无 props/无 audit 通道，属基线不适用项；officialrect 的 Typography 2 条 font-env 与宽度 info 仍为报告面；真窗 16 基线红不改判。
 - **提交**：本提交（`[文档] W6 最终全库文档/门禁复核`）。
+
+### 引擎+审计轮：K23 双后端补验 + K24 gwgpu rate 快照崩溃登记（2026-12-15）
+
+- **实现**：用 `GPUI_BACKEND=go` 在硬件 Wayland/Xwayland 会话补跑 `spectools regression --mode real` 92 窗（gwgpu 后端），生成 `/tmp/regression-real-k23-gwgpu.json`；与 rwgpu 报告逐项对比（组件/exit/note）。
+- **冗余复盘**：复用同一 regression 车道与 rwgpu 基线，不新增双后端批跑脚本；gwgpu 与 rwgpu 的唯一差异集中在 `rate`，其余 91 窗失败集与 rwgpu 完全一致。
+- **根因与修复层**：gwgpu 下 `rate` 单窗 `--audit` 稳定 SIGSEGV（连跑 2 次），栈经过 `gles/gl.(*Context).DrawArrays` → `Queue.Submit` → `copySubmitAndReadback` → `Context.Image` → `RetainedSnapshotImage`（审计 colorRatio 首快照）；同后端 `rate -fp check` exit0，说明不是 rate 布局/普通绘制，疑审计启动快照回放与 GL context/帧队列时序，登记 K24 留给 gwgpu GL 后端线。
+- **方案取舍**：不把 gwgpu 的 rate 额外失败并入既有 infra 基线，也不改判 K23 双后端全绿；K23 结论=rwgpu 全量通过基线、gwgpu 91/92 同基线 + rate 后端专属崩溃（K24）。
+- **完美形态四象限**：逻辑=双后端 92 窗均跑完、build_fail=0；官方数值=不涉及；视觉/gwgpu 其余组件窗同基线；回归=rwgpu run_fail16、gwgpu run_fail17，差异仅 rate。
+- **验收证据**：`/tmp/regression-real-k23-gwgpu.json`：92 windows/build_fail0/run_fail17；对比 rwgpu：infra/legacy+modal-host NOTE 一致，gwgpu-only=`rate` exit2 1.29s；`rate --audit` gwgpu 两次 SIGSEGV（栈 `DrawArrays addr=0x978`），`rate -fp check` exit0。
+- **未做（如实标注）**：K24 根因（GL 快照时序/上下文）未定位未修；K23 双后端未达“同基线全绿”。
+- **提交**：本提交（`[审计] K23 双后端补验 + K24 gwgpu rate 快照崩溃登记`）。
