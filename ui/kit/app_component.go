@@ -10,6 +10,8 @@
 
 package kit
 
+import "strconv"
+
 // app_component.go — antd App（6.5.1）：外壳 + 子树级 message/notification/modal
 // 宿主 + `App.useApp()` 等价控制器。App 自身无独立几何（wrapper），作用是把三个
 // 通知类实例限定在 App 子树内并暴露控制接口；子内容复用 caller 提供 Widget。
@@ -111,7 +113,7 @@ func (in *AppInstance) ShowNotification(p NotificationProps) {
 	key := p.Key
 	if key == "" {
 		in.seq++
-		key = "app-notif-" + itoaInt(in.seq)
+		key = "app-notif-" + strconv.Itoa(in.seq)
 		p.Key = key
 	}
 	in.notif.OpenCard(p)
@@ -134,9 +136,9 @@ func (in *AppInstance) requestWake() {
 }
 
 // MessageCount / NotificationCount / ModalCount report the open item counts (facts).
-func (in *AppInstance) MessageCount() int       { return in.msg.Count() }
-func (in *AppInstance) NotificationCount() int  { return in.notif.Count() }
-func (in *AppInstance) ModalCount() int         { return len(in.modals) }
+func (in *AppInstance) MessageCount() int      { return in.msg.Count() }
+func (in *AppInstance) NotificationCount() int { return in.notif.Count() }
+func (in *AppInstance) ModalCount() int        { return len(in.modals) }
 
 func (in *AppInstance) closeModal(idx int) {
 	if idx < 0 || idx >= len(in.modals) {

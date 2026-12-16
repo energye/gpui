@@ -17,6 +17,7 @@ package kit
 // ResolveDateEngineWeekStart）生成；文案走 DateEngineLocaleText。
 
 import (
+	"strconv"
 	"time"
 
 	"github.com/energye/gpui/ui/focus"
@@ -1103,7 +1104,7 @@ func (in *DatePickerInstance) paintMultiTags(pc *rendering.PaintContext, w, h fl
 		shown = in.multi[:in.props.MaxTagCount]
 		truncated = true
 	}
-	th := minF(r.Height-in.ctx.Theme.PaddingXXS*2, r.Height-in.ctx.Theme.LineWidth*2)
+	th := min(r.Height-in.ctx.Theme.PaddingXXS*2, r.Height-in.ctx.Theme.LineWidth*2)
 	bg := in.ctx.Theme.ColorFillSecondary
 	for _, d := range shown {
 		label := FormatDateEngineDate(d, in.displayFormat(), false, in.loc, in.weekStart)
@@ -1117,7 +1118,7 @@ func (in *DatePickerInstance) paintMultiTags(pc *rendering.PaintContext, w, h fl
 		cx += tw + r.AffixPadding
 	}
 	if truncated {
-		in.paintText(pc, "+"+itoaInt(len(in.multi)-len(shown)), cx, h/2, r.FontSize, r.PlaceholderColor)
+		in.paintText(pc, "+"+strconv.Itoa(len(in.multi)-len(shown)), cx, h/2, r.FontSize, r.PlaceholderColor)
 	}
 }
 
@@ -1177,7 +1178,7 @@ func paintDateGrid(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolve
 	for row := 0; row < 6; row++ {
 		if weekNum {
 			wn := gen.WeekNumber(matrix[row][0], weekStart)
-			label := "W" + itoaInt(wn)
+			label := "W" + strconv.Itoa(wn)
 			tw := measureLabel(ctx, label, r.FontSize, r.CellOutViewColor)
 			wv := 0
 			if rtl {
@@ -1228,7 +1229,7 @@ func paintDateGrid(pc *rendering.PaintContext, ctx ScopeCtx, r DatePickerResolve
 			if selected {
 				col2 = r.CellSelectedColor
 			}
-			dayTxt := itoaInt(d.Day)
+			dayTxt := strconv.Itoa(d.Day)
 			tw := measureLabel(ctx, dayTxt, r.FontSize, col2)
 			paintLabelAt(pc, ctx, dayTxt, cx+(r.CellWidth-tw)/2, cy+r.RowHeight/2, r.FontSize, col2)
 		}
@@ -1303,7 +1304,7 @@ func (in *DatePickerInstance) paintYearPanel(pc *rendering.PaintContext, size re
 		cy := r.TextHeight + float64(row)*r.YearPanelCellHeight
 		selected := in.hasVal && in.value.Year == y
 		disabled := dpYearDisabled(in.props, y)
-		in.paintMonthYearCell(pc, cx, cy, cw, r.YearPanelCellHeight, r.YearMonthCellWidth, itoaInt(y), selected, disabled)
+		in.paintMonthYearCell(pc, cx, cy, cw, r.YearPanelCellHeight, r.YearMonthCellWidth, strconv.Itoa(y), selected, disabled)
 	}
 }
 
@@ -1317,7 +1318,7 @@ func (in *DatePickerInstance) paintQuarterPanel(pc *rendering.PaintContext, size
 		cx := in.gridCX(0, pad, cw, 4, i)
 		selected := in.hasVal && in.value.Year == in.view.Year && (in.value.Month-1)/3 == i
 		disabled := dpQuarterDisabled(in.props, in.view.Year, q)
-		in.paintMonthYearCell(pc, cx, r.TextHeight, cw, r.QuarterContentHeight, r.YearMonthCellWidth, "Q"+itoaInt(q), selected, disabled)
+		in.paintMonthYearCell(pc, cx, r.TextHeight, cw, r.QuarterContentHeight, r.YearMonthCellWidth, "Q"+strconv.Itoa(q), selected, disabled)
 	}
 }
 
@@ -1385,22 +1386,22 @@ func (in *DatePickerInstance) headerTitle() string {
 	switch {
 	case in.kind == DatePickerPickerQuarter:
 		if zh {
-			return itoaInt(in.view.Year) + "年"
+			return strconv.Itoa(in.view.Year) + "年"
 		}
-		return itoaInt(in.view.Year)
+		return strconv.Itoa(in.view.Year)
 	case in.mode == DateEngineModeYear:
 		start := dpDecadeStart(in.view.Year) - 1
-		return itoaInt(start) + "-" + itoaInt(start+11)
+		return strconv.Itoa(start) + "-" + strconv.Itoa(start+11)
 	case in.mode == DateEngineModeMonth:
 		if zh {
-			return itoaInt(in.view.Year) + "年"
+			return strconv.Itoa(in.view.Year) + "年"
 		}
-		return itoaInt(in.view.Year)
+		return strconv.Itoa(in.view.Year)
 	}
 	if zh {
-		return itoaInt(in.view.Year) + "年 " + itoaInt(in.view.Month) + "月"
+		return strconv.Itoa(in.view.Year) + "年 " + strconv.Itoa(in.view.Month) + "月"
 	}
-	return in.loc.ShortMonth(in.view.Month) + " " + itoaInt(in.view.Year)
+	return in.loc.ShortMonth(in.view.Month) + " " + strconv.Itoa(in.view.Year)
 }
 
 func (in *DatePickerInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {

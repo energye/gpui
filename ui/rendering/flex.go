@@ -518,7 +518,7 @@ func (f *RenderFlex) layoutWrap(c Constraints, mainMax, crossMax float64) Size {
 		}
 		crossExtent += runCross
 	}
-	crossExtent += f.Spacing * float64(maxInt(0, len(runs)-1))
+	crossExtent += f.Spacing * float64(max(0, len(runs)-1))
 	var outer Size
 	if f.Horizontal {
 		outer = c.Tighten(Size{Width: mainMax, Height: crossExtent})
@@ -588,13 +588,6 @@ func (f *RenderFlex) layoutWrap(c Constraints, mainMax, crossMax float64) Size {
 	f.RememberConstraints(c)
 	f.clearLayoutDirty()
 	return outer
-}
-
-func maxInt(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }
 
 // Paint implements RenderObject.

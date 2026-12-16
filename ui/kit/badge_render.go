@@ -314,23 +314,13 @@ func badgeZoomFrames(progress float64, closing bool) (scale, alpha float64) {
 	if closing {
 		q := 1 - progress
 		e := badgeEaseOutBack(q)
-		return 1 - e, clampUnit(1 - e)
+		return 1 - e, clamp01(1 - e)
 	}
 	e := badgeEaseOutBack(progress)
-	return e, clampUnit(e)
+	return e, clamp01(e)
 }
 
 // badgeEaseOutBack = cubic-bezier(0.12, 0.4, 0.29, 1.46).
 func badgeEaseOutBack(p float64) float64 {
 	return cubicBezierY(p, 0.12, 0.4, 0.29, 1.46)
-}
-
-func clampUnit(v float64) float64 {
-	if v < 0 {
-		return 0
-	}
-	if v > 1 {
-		return 1
-	}
-	return v
 }

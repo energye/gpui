@@ -13,7 +13,10 @@ package kit
 // input_family.go — Input 家族子组件：TextArea / Search / Password / OTP / Group
 // （声明式 Widget，复用 Input 外壳 + textinput 内核）。
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
 
 // InputTextArea builds one Input.TextArea.
 func InputTextArea(props InputTextAreaProps) Widget { return inputTextAreaWidget{props: props} }
@@ -315,7 +318,7 @@ func (s *inputOTPState) Build(ctx BuildContext) Widget {
 		ip.Variant = vr
 		ip.Disabled = dis
 		ip.Width = r.Height // OTP 每格接近方形
-		ip.TrackID = p.TrackID + "-" + itoaInt(i)
+		ip.TrackID = p.TrackID + "-" + strconv.Itoa(i)
 		ip.Value = display(i)
 		ip.ValueSet = true
 		idx := i
@@ -510,25 +513,6 @@ func (s *inputGroupState) Build(ctx BuildContext) Widget {
 		return RowSpacing(0, p.Children...)
 	}
 	return RowSpacing(ctx.Theme().PaddingXS, p.Children...)
-}
-
-func itoaInt(i int) string {
-	if i == 0 {
-		return "0"
-	}
-	neg := i < 0
-	if neg {
-		i = -i
-	}
-	var b []byte
-	for i > 0 {
-		b = append([]byte{byte('0' + i%10)}, b...)
-		i /= 10
-	}
-	if neg {
-		b = append([]byte{'-'}, b...)
-	}
-	return string(b)
 }
 
 // buildEnterButton composes the Search input + a real attached button via

@@ -95,14 +95,14 @@ func (in *PaginationInstance) buildItems() []paginationItem {
 	if in.props.Simple {
 		return []paginationItem{
 			{label: "‹", kind: "prev", page: cur - 1, disabled: cur <= 1},
-			{label: itoaInt(cur) + " / " + itoaInt(pages), kind: "page", page: cur, active: true},
+			{label: strconv.Itoa(cur) + " / " + strconv.Itoa(pages), kind: "page", page: cur, active: true},
 			{label: "›", kind: "next", page: cur + 1, disabled: cur >= pages},
 		}
 	}
 	var items []paginationItem
 	items = append(items, paginationItem{label: "‹", kind: "prev", page: cur - 1, disabled: cur <= 1})
 	addPage := func(pg int, active bool) {
-		items = append(items, paginationItem{label: itoaInt(pg), page: pg, kind: "page", active: active})
+		items = append(items, paginationItem{label: strconv.Itoa(pg), page: pg, kind: "page", active: active})
 	}
 	addEllipsis := func() {
 		items = append(items, paginationItem{label: "•••", kind: "ellipsis", disabled: true})
@@ -384,7 +384,7 @@ func (in *PaginationInstance) paint(pc *rendering.PaintContext, size rendering.S
 		rc := in.sizeChip
 		w := rc.Max.X - rc.Min.X
 		rendering.StrokeRoundRect(pc, rc.Min.X, rc.Min.Y, w, in.h, r.Radius, 1, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
-		txt := itoaInt(PaginationPageSize(in.props)) + " 条/页"
+		txt := strconv.Itoa(PaginationPageSize(in.props)) + " 条/页"
 		in.paintText(pc, txt, rc.Min.X+w/2, r.FontSize, r.Text)
 	}
 	if in.jumper != nil {

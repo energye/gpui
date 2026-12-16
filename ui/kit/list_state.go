@@ -10,6 +10,8 @@
 
 package kit
 
+import "strconv"
+
 // list_state.go — List 声明式 Widget（Flutter W1-W7）。
 
 // List builds one antd List（声明式入口）.
@@ -83,7 +85,7 @@ func (s *listState) Build(ctx BuildContext) Widget {
 			x, y, w, h := s.inst.ItemRect(i)
 			itemWidget := p.RenderItem(it, origin+i)
 			if p.TrackID != "" {
-				key := itoaKit(origin + i)
+				key := strconv.Itoa(origin + i)
 				if p.RowKey != nil {
 					if rk := p.RowKey(it, origin+i); rk != "" {
 						key = rk

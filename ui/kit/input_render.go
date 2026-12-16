@@ -15,6 +15,7 @@ package kit
 
 import (
 	"math"
+	"strconv"
 	"strings"
 
 	"github.com/energye/gpui/ui/input"
@@ -344,9 +345,9 @@ func inputCountText(p InputProps, text string) string {
 		return p.Count.Formatter(n, max)
 	}
 	if max > 0 {
-		return itoaInt(n) + " / " + itoaInt(max)
+		return strconv.Itoa(n) + " / " + strconv.Itoa(max)
 	}
-	return itoaInt(n)
+	return strconv.Itoa(n)
 }
 
 // inputCountExceeded reports whether the count is over the ceiling (exceed →

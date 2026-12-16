@@ -28,7 +28,7 @@ type RenderOpacity struct {
 
 // NewRenderOpacity wraps children with the given group opacity.
 func NewRenderOpacity(opacity float64, children ...RenderObject) *RenderOpacity {
-	t := &RenderOpacity{Opacity: clampUnit(opacity)}
+	t := &RenderOpacity{Opacity: clamp01(opacity)}
 	t.Init(t)
 	for _, c := range children {
 		t.AddChild(c)
@@ -41,7 +41,7 @@ func (t *RenderOpacity) SetOpacity(opacity float64) {
 	if t == nil {
 		return
 	}
-	op := clampUnit(opacity)
+	op := clamp01(opacity)
 	if op == t.Opacity {
 		return
 	}
@@ -54,18 +54,7 @@ func (t *RenderOpacity) OpacityParams() float64 {
 	if t == nil {
 		return 1
 	}
-	return clampUnit(t.Opacity)
-}
-
-func clampUnit(v float64) float64 {
-	switch {
-	case v < 0:
-		return 0
-	case v > 1:
-		return 1
-	default:
-		return v
-	}
+	return clamp01(t.Opacity)
 }
 
 // Layout sizes to fixed or union of children (same model as RenderTransform /

@@ -17,6 +17,7 @@ package kit
 
 import (
 	"math"
+	"strconv"
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
@@ -47,14 +48,14 @@ func (w imageProgressWidget) CreateState() State { return &imageProgressState{pr
 
 type imageProgressState struct {
 	StateBase
-	props  imageProgressWidget
-	scope  ScopeCtx
-	seed   theme.Tokens
-	ink    *rendering.RenderBox
+	props   imageProgressWidget
+	scope   ScopeCtx
+	seed    theme.Tokens
+	ink     *rendering.RenderBox
 	content *rendering.RenderBox
-	motion bool
+	motion  bool
 	elapsed float64
-	ticker *kitMotionTicker
+	ticker  *kitMotionTicker
 }
 
 func inkRGBA(r, g, b, a float64) theme.Color {
@@ -235,7 +236,7 @@ func (s *imageProgressState) paintContent(pc *rendering.PaintContext, size rende
 	}
 	text := p.Text
 	if text == "" && p.PercentSet {
-		text = itoaInt(int(math.Round(p.Percent))) + "%"
+		text = strconv.Itoa(int(math.Round(p.Percent))) + "%"
 	}
 	if text != "" {
 		tw := measureKitText(s.scope, text, font, 400)

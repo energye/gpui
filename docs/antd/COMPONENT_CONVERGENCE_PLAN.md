@@ -174,10 +174,10 @@ GPUI_REGRESSION_ISOLATED=1 GPUI_BACKEND=go go run ./scripts/spectools regression
 
 | ID | 能力 | 现有实现(file:line) | 份数 | 共享 owner 候选 | 处置 | 归类 | 状态 |
 | --- | --- | --- | ---: | --- | --- | --- | --- |
-| C1-1 | clampUnit/clamp01 | `ui/kit/badge_render.go:328`、`ui/rendering/opacity.go:60`、`ui/kit/color_model_convert.go:118`、`ui/rendering/display_list.go:33` | 4 | 按包边界定（同包并单点 / `ui/kit/internal/util`） | 并 | A | ⬜ 待开工 |
-| C1-2 | minF/maxFloat/maxInt | `ui/kit/select_theme.go:67`、`ui/kit/modal_host_render.go:134`、`ui/rendering/rule.go:187`、`ui/rendering/flex.go:593` | 4 | Go 内置 `min`/`max` | 删包装 | A | ⬜ 待开工 |
-| C1-3 | pad2/pad2Int | `ui/kit/calendar_widget.go:738`、`ui/kit/date_engine_format.go:156` | 2 | 单点 | 并 | A | ⬜ 待开工 |
-| C1-4 | itoaKit/itoaInt/itoaFloat/itoaTrim | `ui/kit/checkbox_state.go:270`、`ui/kit/input_family.go:515`、`ui/kit/input_number_theme.go:135,140` | 4 | `strconv.Itoa`（纯整数版） | 并/删 | A | ⬜ 待开工 |
+| C1-1 | clampUnit/clamp01 | `ui/kit/color_model_convert.go:118`（kit 唯一保留）、`ui/rendering/display_list.go:33`（rendering 唯一保留）；已删 `ui/kit/badge_render.go` 旧 clampUnit、`ui/rendering/opacity.go` 旧 clampUnit；调用点改 `clamp01`：`ui/kit/alert_widget.go:184`、`ui/kit/badge_render.go:317,320`、`ui/rendering/opacity.go:31,44,57`、`ui/rendering/boundary_cache.go:524` | 4→2（kit/rendering 各 1，跨包不可共享未导出函数） | 各包内单点 | 并 | A | ✅ 已收口 |
+| C1-2 | minF/maxFloat/maxInt/stepsMaxInt | 已删包装：`ui/kit/select_theme.go` minF、`ui/kit/modal_host_render.go` maxFloat、`ui/rendering/rule.go` maxFloat、`ui/rendering/flex.go` maxInt、`ui/kit/steps_render.go:439` stepsMaxInt、`ui/kit/tour_render.go:589` maxInt（AST 扫描补漏 2 处）；调用改内置 `min`/`max`：`select_theme.go:45`、`tree_select_theme.go:42`、`upload_kit_widget.go:685,690`、`date_picker_render.go:1107`、`modal_host_render.go:76,83`、`rendering/rule.go:140`、`rendering/flex.go:521`、`steps_render.go:305,354,387`、`tour_render.go:225` | 6→0 | Go 内置 `min`/`max` | 删包装 | A | ✅ 已收口 |
+| C1-3 | pad2/pad2Int | 保留 `ui/kit/date_engine_format.go:156 pad2`；已删 `ui/kit/calendar_widget.go` 旧 pad2Int，调用点 `calendar_widget.go:641` 改 `pad2` | 2→1 | 单点 `date_engine_format.go:156` | 并 | A | ✅ 已收口 |
+| C1-4 | itoaKit/itoaInt/itoaFloat/itoaTrim | 已删 `ui/kit/checkbox_state.go` itoaKit、`ui/kit/input_family.go` itoaInt（调用点全改 `strconv.Itoa`：`checkbox_state.go:189,225`、`radio_state.go:184`、`list_state.go:86`、`timeline_widget.go:331`、`steps_state.go:55`、`input_family.go:318`、`select_render.go:652`、`image_progress.go:238`、`input_render.go:347,349`、`date_picker_range_render.go:335,918,920`、`cascader_render.go:755`、`date_picker_render.go:1120,1180,1231,1306,1320,1388-1403`、`pagination_render.go:98,105,387`、`progress_props.go:122`、`app_component.go:116`、`tree_select_render.go:811,813`、`spin_render.go:251`、`steps_render.go:565`）；`ui/kit/input_number_theme.go:106,115` 内联 `strconv.FormatFloat`，删 `itoaFloat`/`itoaTrim` | 4→0 | `strconv.Itoa` / `strconv.FormatFloat` | 删包装 | A | ✅ 已收口 |
 | C2-1 | 文本测量（Breadcrumb/Pagination） | `ui/kit/breadcrumb_render.go:293`、`ui/kit/pagination_render.go:232` | 2 | `measureKitText`（`text_paint.go:49`） | 并 | A | ⬜ 待开工 |
 | C2-2 | 文本测量（Date/TimePicker/measureLabel） | `ui/kit/date_picker_render.go:1250,1424`、`ui/kit/time_picker_render.go:700` | 3 | `measureKitText` | 核对后并/保留 | A | ⬜ 待开工 |
 | C2-3 | 文本测量（Slider/Transfer/Form） | `ui/kit/slider_render.go:278`、`ui/kit/transfer_render.go:564`、`ui/kit/form_layout.go:26` | 3 | `measureKitText` 或最小重载 | 核对后并/保留 | A | ⬜ 待开工 |
@@ -189,13 +189,16 @@ GPUI_REGRESSION_ISOLATED=1 GPUI_BACKEND=go go run ./scripts/spectools regression
 | C5-2 | A1 component-token 巡检 | 11 组件已消费 | 待查 | `ui/theme/component_tokens.go` | 巡检接线 | C | ⬜ 待开工 |
 | C5-3 | A2 MatchWidth 接线 | `select_render.go`/`auto_complete_render.go` 已消费；4 picker 未消费 | 4 | `scope.go:47 ScopePopupMatchWidth` | 接线 | C | ⬜ 待开工 |
 | C5-4 | CAPABILITY_ROADMAP 旧账校正 | 第 27 行 Popconfirm「未建」与源码不符；A5 行「Form List 待接」过期 | 2 | — | 改台账 | D | ⬜ 待开工 |
+| C0-1 | AST 同构扫描补漏（C2 波次候选） | `menu_render.go:534 menuContainsStr`、`tree_render.go:946 treeContainsStr`、`time_picker_render.go:223 timeDisabled`、`ui/kit/internal/util/util.go:47 contains` 同体 4 份；`slider_render.go:414 sliderLerp`、`tour_render.go:289 tourLerp` 同体（rendering/border_beam.go:311 lerp 跨包不可共享） | 4+2 | kit 包内单点 / `util` 已有 `contains` 未接线（util 包当前零消费者） | 并（C2 波次） | A | ⬜ 待开工 |
+| C0-2 | AST 同构扫描补漏（C4 波次候选） | `Drawer/Modal/Tooltip.advanceMotion` 3 份同体 18 行（`drawer_render.go:130`、`modal_render.go:84`、`tooltip_render.go:253`）；`Drawer/Modal.Dispose` 2 份（`drawer_state.go:79`、`modal_state.go:80`）；`Popover/Tooltip.Dispose` 2 份（`popover_state.go:106`、`tooltip_state.go:111`）；`Popover/Tooltip.syncMotionTicker` 已在 5 处同构 `syncKitMotionTicker` 调用 | 3+2+2 | 共享 helper（`ui/kit` 内） | 并（C4 波次） | A | ⬜ 待开工 |
+| C0-3 | AST 同构扫描判定保留（非冗余） | 接口实现类同体：`Outer` 40 份、`childWidget` 20 份、`childWidgets` 18 份、`Size` 15 份、`IsOpen` 14 份、`motionOn` 11 份、`scopeProps` 10 份（`scopeInputProps` 已共享，各 state 仅取字段样板）、`notifyChanged` 10 份；`ui/kit/element.go` 5 种 element 的 `rebuild`/`mount`/`update`；`prim.go` 薄转发函数 | 多 | — | 保留（Go 无继承/接口方法必需/单行取值器） | D | ✅ 已判定保留 |
 
 ## 9. 状态总表（开工后逐项更新）
 
 | 波次 | 项数 | 状态 |
 | --- | ---: | --- |
-| C0 收敛台账 | 1 | 🟡 初版候选已列（§8），AST 全量扫描待做 |
-| C1 小工具重复副本 | 4 组 | ⬜ 未开 |
+| C0 收敛台账 | 1 | ✅ 已做（AST 同构扫描完成，补漏入 §8 C0-1/C0-2/C0-3） |
+| C1 小工具重复副本 | 4 组 | ✅ 已收口（C1-1..C1-4 全并/删，门禁全绿） |
 | C2 文本测量样板 | 4 组 | ⬜ 未开 |
 | C3 Widget 测量 | 1 组 | ⬜ 未开 |
 | C4 生命周期/焦点/scope 巡检 | 2 类 | ⬜ 未开 |

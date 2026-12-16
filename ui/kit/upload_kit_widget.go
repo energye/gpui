@@ -682,12 +682,12 @@ func uploadFileIcon(f UploadFile) string {
 func drawDashedBorder(pc *rendering.PaintContext, x, y, w, h, radius float64, col theme.Color) {
 	dash, gap := 6.0, 4.0
 	for dx := 0.0; dx < w; dx += dash + gap {
-		segW := minF(dash, w-dx)
+		segW := min(dash, w-dx)
 		rendering.FillRect(pc, x+dx, y, segW, 1, col.R, col.G, col.B, col.A)
 		rendering.FillRect(pc, x+dx, y+h-1, segW, 1, col.R, col.G, col.B, col.A)
 	}
 	for dy := 0.0; dy < h; dy += dash + gap {
-		segH := minF(dash, h-dy)
+		segH := min(dash, h-dy)
 		rendering.FillRect(pc, x, y+dy, 1, segH, col.R, col.G, col.B, col.A)
 		rendering.FillRect(pc, x+w-1, y+dy, 1, segH, col.R, col.G, col.B, col.A)
 	}

@@ -181,7 +181,7 @@ func (s *alertState) Build(ctx BuildContext) Widget {
 	box := Widget(DecoratedBox(spec, root))
 	if s.closing {
 		frac := 1 - alertEaseInOutCirc(s.phase)
-		box = Opacity(clampUnit(frac), alertHeightWidget{progress: frac, offsetTop: padV, child: box})
+		box = Opacity(clamp01(frac), alertHeightWidget{progress: frac, offsetTop: padV, child: box})
 	}
 	syncKitMotionTicker(ctx, &s.ticker, s.closing, s.advanceClose)
 	return box

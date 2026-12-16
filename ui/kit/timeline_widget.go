@@ -12,6 +12,7 @@ package kit
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
@@ -328,7 +329,7 @@ func buildTimelineHorizontal(ctx BuildContext, p TimelineProps, r ResolvedTimeli
 			SizedBox(cellW, railBand, railWidget),
 			SizedBox(cellW, bandH, Center(Padding(EdgeInsetsAll(4), below))),
 		)
-		cells = append(cells, TrackedRect(p.TrackID+"#h"+itoaKit(i), SizedBox(cellW, totalH, cellBody)))
+		cells = append(cells, TrackedRect(p.TrackID+"#h"+strconv.Itoa(i), SizedBox(cellW, totalH, cellBody)))
 	}
 	return TrackedRect(p.TrackID+"#horizontal", SizedBox(width, totalH,
 		Padding(EdgeInsetsOnly(pad, 0, pad, 0), RowMin(cells...))))

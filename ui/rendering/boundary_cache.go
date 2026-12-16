@@ -521,7 +521,7 @@ func contentKeyOf(n RenderObject, w, h float64) uint64 {
 	case *RenderClipRRect:
 		return childrenContentKey(t, sizeSeed(w, h)^uint64(spacingQuant(t.Radius))<<4)
 	case *RenderOpacity:
-		return childrenContentKey(t, sizeSeed(w, h)^uint64(spacingQuant(clampUnit(t.Opacity)))<<4)
+		return childrenContentKey(t, sizeSeed(w, h)^uint64(spacingQuant(clamp01(t.Opacity)))<<4)
 	case *RenderColorFilter:
 		var mk uint64
 		for _, v := range t.Matrix {

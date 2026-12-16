@@ -15,6 +15,7 @@ package kit
 
 import (
 	"math"
+	"strconv"
 	"time"
 
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -248,7 +249,7 @@ func (in *SpinInstance) paintProgress(pc *rendering.PaintContext, cx, cy, dot fl
 	if frac > 0 {
 		rendering.StrokeArc(pc, cx, cy, radius, -math.Pi/2, -math.Pi/2+2*math.Pi*frac, stroke, col.R, col.G, col.B, col.A)
 	}
-	txt := itoaInt(int(percent+0.5)) + "%"
+	txt := strconv.Itoa(int(percent+0.5)) + "%"
 	tw := in.measure(txt)
 	in.paintText(pc, txt, cx-tw/2, cy-in.r.FontSize/2, in.r.FontSize, in.r.DescColor)
 }

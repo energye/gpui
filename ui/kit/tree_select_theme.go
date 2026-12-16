@@ -39,7 +39,7 @@ func ResolveTreeSelect(seed theme.Tokens, props TreeSelectProps) TreeSelectResol
 	if lh <= 0 {
 		lh = 256
 	}
-	multiH := minF(seed.ControlHeight-seed.PaddingXXS*2, seed.ControlHeight-seed.LineWidth*2)
+	multiH := min(seed.ControlHeight-seed.PaddingXXS*2, seed.ControlHeight-seed.LineWidth*2)
 	return TreeSelectResolved{
 		InputResolved:      base,
 		Tree:               ResolveTree(seed),

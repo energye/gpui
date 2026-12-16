@@ -21,6 +21,7 @@ import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/overlay"
 	"github.com/energye/gpui/ui/rendering"
+	"strconv"
 )
 
 // DatePickerRangeProps configures one RangePicker.
@@ -331,7 +332,7 @@ func (in *DatePickerRangeInstance) ActiveBarSide() int {
 
 // ViewMonths reports both panel months ("YYYY-MM").
 func (in *DatePickerRangeInstance) ViewMonths() (string, string) {
-	return itoaInt(in.viewL.Year) + "-" + pad2(in.viewL.Month), itoaInt(in.viewR.Year) + "-" + pad2(in.viewR.Month)
+	return strconv.Itoa(in.viewL.Year) + "-" + pad2(in.viewL.Month), strconv.Itoa(in.viewR.Year) + "-" + pad2(in.viewR.Month)
 }
 
 func (in *DatePickerRangeInstance) width() float64 {
@@ -915,9 +916,9 @@ func (in *DatePickerRangeInstance) paintPanel(pc *rendering.PaintContext, size r
 
 func (in *DatePickerRangeInstance) headerTitle(view DateEngineDate) string {
 	if in.loc.Locale == "zh_CN" {
-		return itoaInt(view.Year) + "年 " + itoaInt(view.Month) + "月"
+		return strconv.Itoa(view.Year) + "年 " + strconv.Itoa(view.Month) + "月"
 	}
-	return in.loc.ShortMonth(view.Month) + " " + itoaInt(view.Year)
+	return in.loc.ShortMonth(view.Month) + " " + strconv.Itoa(view.Year)
 }
 
 func (in *DatePickerRangeInstance) Outer() rendering.RenderObject { return in.outer }

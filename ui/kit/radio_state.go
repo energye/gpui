@@ -13,6 +13,7 @@ package kit
 import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/scope"
+	"strconv"
 )
 
 // Radio builds one antd Radio（render 实例模式）.
@@ -181,7 +182,7 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 		} else {
 			w, h = radioWrapSize(seed, ctx.Face(), face, o.Label, o.Icon)
 		}
-		items = append(items, TrackedRect(s.props.TrackID+"opt"+itoaKit(i), SizedBox(w, h, Radio(p))))
+		items = append(items, TrackedRect(s.props.TrackID+"opt"+strconv.Itoa(i), SizedBox(w, h, Radio(p))))
 	}
 	vertical := RadioGroupVertical(s.props)
 	if vertical {

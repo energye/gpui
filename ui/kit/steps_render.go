@@ -19,6 +19,7 @@ import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/theme"
+	"strconv"
 )
 
 // StepsInstance owns one mounted Steps render tree.
@@ -301,7 +302,7 @@ func (in *StepsInstance) paintHorizontal(pc *rendering.PaintContext, size render
 
 func (in *StepsInstance) paintInline(pc *rendering.PaintContext, size rendering.Size) {
 	seed := in.ctx.Theme
-	cell := size.Width / float64(stepsMaxInt(1, len(in.items)))
+	cell := size.Width / float64(max(1, len(in.items)))
 	filled := StepsVariant(in.props) != "outlined"
 	for i, it := range in.items {
 		x := float64(i) * cell
@@ -350,7 +351,7 @@ func (in *StepsInstance) paintInline(pc *rendering.PaintContext, size rendering.
 }
 
 func (in *StepsInstance) paintNavigation(pc *rendering.PaintContext, size rendering.Size) {
-	n := stepsMaxInt(1, len(in.items))
+	n := max(1, len(in.items))
 	cell := size.Width / float64(n)
 	for i, it := range in.items {
 		x := float64(i) * cell
@@ -383,7 +384,7 @@ func (in *StepsInstance) paintNavigation(pc *rendering.PaintContext, size render
 
 func (in *StepsInstance) paintPanel(pc *rendering.PaintContext, size rendering.Size) {
 	seed := in.ctx.Theme
-	n := stepsMaxInt(1, len(in.items))
+	n := max(1, len(in.items))
 	cell := size.Width / float64(n)
 	filled := StepsVariant(in.props) != "outlined"
 	for i, it := range in.items {
@@ -434,13 +435,6 @@ func (in *StepsInstance) paintPanel(pc *rendering.PaintContext, size rendering.S
 			in.paintText(pc, body, x+(cell-bw2)/2, titleY+in.r.TitleLine, in.r.ContentFont, in.r.DescColor)
 		}
 	}
-}
-
-func stepsMaxInt(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }
 
 // titleColor resolves the official title color per step status.
@@ -562,7 +556,7 @@ func (in *StepsInstance) paintIcon(pc *rendering.PaintContext, cx, cy, iconSize 
 		if orig < 0 {
 			orig = idx
 		}
-		in.paintText(pc, itoaInt(orig+1+in.props.Initial), cx-gs/2, cy-gs*in.ctx.Theme.LineHeight/2, gs, fg)
+		in.paintText(pc, strconv.Itoa(orig+1+in.props.Initial), cx-gs/2, cy-gs*in.ctx.Theme.LineHeight/2, gs, fg)
 	}
 }
 

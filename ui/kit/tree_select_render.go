@@ -14,6 +14,7 @@ package kit
 // 触发框复用 Input 几何；下拉复用 Tree 展平/缩进/展开/勾选语义。
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/energye/gpui/ui/focus"
@@ -808,9 +809,9 @@ func (in *TreeSelectInstance) paintTags(pc *rendering.PaintContext, h, maxX floa
 			last := boxes[len(boxes)-1]
 			cx = last.x + last.w + in.r.AffixPadding
 		}
-		overflow := "+" + itoaInt(total-len(boxes))
+		overflow := "+" + strconv.Itoa(total-len(boxes))
 		if in.props.MaxTagPlaceholder != "" {
-			overflow = strings.ReplaceAll(in.props.MaxTagPlaceholder, "${count}", itoaInt(total-len(boxes)))
+			overflow = strings.ReplaceAll(in.props.MaxTagPlaceholder, "${count}", strconv.Itoa(total-len(boxes)))
 		}
 		in.paintText(pc, overflow, cx, h/2, in.r.FontSize, in.r.PlaceholderColor)
 	}

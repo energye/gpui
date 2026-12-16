@@ -137,7 +137,7 @@ func (r *RenderRule) strokeAt(dc render.Canvas, x1, y1, x2, y2 float64) {
 	dc.SetLineWidth(r.Thickness)
 	switch r.Pattern {
 	case RuleDashed:
-		dc.SetDash(4*maxFloat(r.Thickness, 1), 3*maxFloat(r.Thickness, 1))
+		dc.SetDash(4*max(r.Thickness, 1), 3*max(r.Thickness, 1))
 		dc.DrawLine(x1, y1, x2, y2)
 		_ = dc.Stroke()
 		dc.ClearDash()
@@ -167,7 +167,7 @@ func (r *RenderRule) dottedDots(dc render.Canvas, x1, y1, x2, y2 float64) {
 		if x2 < x1 {
 			dir = -1.0
 		}
-		for cx := x1 + dir*radius; dir*(cx+radius) <= dir*x2+1e-9; cx += dir*step {
+		for cx := x1 + dir*radius; dir*(cx+radius) <= dir*x2+1e-9; cx += dir * step {
 			dc.DrawCircle(cx, y, radius)
 			_ = dc.Fill()
 		}
@@ -178,17 +178,10 @@ func (r *RenderRule) dottedDots(dc render.Canvas, x1, y1, x2, y2 float64) {
 	if y2 < y1 {
 		dir = -1.0
 	}
-	for cy := y1 + dir*radius; dir*(cy+radius) <= dir*y2+1e-9; cy += dir*step {
+	for cy := y1 + dir*radius; dir*(cy+radius) <= dir*y2+1e-9; cy += dir * step {
 		dc.DrawCircle(x, cy, radius)
 		_ = dc.Fill()
 	}
-}
-
-func maxFloat(a, b float64) float64 {
-	if a > b {
-		return a
-	}
-	return b
 }
 
 // HitTest implements RenderObject: decorative rails never take hits.

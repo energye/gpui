@@ -10,6 +10,8 @@
 
 package kit
 
+import "strconv"
+
 // steps_state.go — Steps 声明式 Widget（Flutter W1-W7）。
 
 // Steps builds one antd Steps（声明式入口）.
@@ -52,7 +54,7 @@ func (s *stepsState) Build(ctx BuildContext) Widget {
 		x, y, w, h := s.inst.IconRect(i)
 		icon := Widget(hitTransparentWidget{child: SizedBox(w, h, Center(s.props.IconRender(s.props.Items[orig], orig, s.inst.ItemStatus(i))))})
 		if s.props.TrackID != "" {
-			icon = TrackedRect(s.props.TrackID+"#icustom"+itoaKit(orig), icon)
+			icon = TrackedRect(s.props.TrackID+"#icustom"+strconv.Itoa(orig), icon)
 		}
 		overlays = append(overlays, Positioned(x, y, icon))
 	}

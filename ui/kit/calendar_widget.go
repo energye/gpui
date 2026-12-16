@@ -638,7 +638,7 @@ func (s *calendarDateCellState) Build(ctx BuildContext) Widget {
 		content = t.props.CellRender(w.d, info)
 	}
 	body := ColumnMin(
-		SizedBox(innerW, r.DateValueHeight, Text(pad2Int(w.d.Day), TextSize(r.FontSize), TextColor(dayColor))),
+		SizedBox(innerW, r.DateValueHeight, Text(pad2(w.d.Day), TextSize(r.FontSize), TextColor(dayColor))),
 		SizedBox(innerW, contentH, content),
 	)
 	deco := prim.DecorSpec{FixedW: w.w - 8, FixedH: w.h, Bg: bg, Border: border, BorderWidth: bw}
@@ -733,11 +733,4 @@ func (s *calendarMonthCellState) Build(ctx BuildContext) Widget {
 		},
 		OnTap: func() { t.selectMonthCell(d) },
 	}))
-}
-
-func pad2Int(n int) string {
-	if n < 10 {
-		return "0" + strconv.Itoa(n)
-	}
-	return strconv.Itoa(n)
 }

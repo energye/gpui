@@ -34,35 +34,35 @@ const (
 
 // TourInstance owns one mounted Tour render tree.
 type TourInstance struct {
-	props      TourProps
-	steps      []TourStepProps
-	ctx        ScopeCtx
-	host       *TourMaskInstance
-	open       bool
-	current    int
-	chrome     TourChrome
-	hole       TourMaskHoleRect
-	panel      TourMaskPanelRect
+	props   TourProps
+	steps   []TourStepProps
+	ctx     ScopeCtx
+	host    *TourMaskInstance
+	open    bool
+	current int
+	chrome  TourChrome
+	hole    TourMaskHoleRect
+	panel   TourMaskPanelRect
 	// 官方 placeholder-animated：洞口 SVG rect 的 x/y/width/height/rx 走
 	// `transition: all motionDurationSlow`（CSS 默认 ease）。
-	shownHole  TourMaskHoleRect
-	holeFrom   TourMaskHoleRect
-	holeT      float64
-	holeAnim   bool
-	holeInit   bool
-	motionOn   bool
+	shownHole     TourMaskHoleRect
+	holeFrom      TourMaskHoleRect
+	holeT         float64
+	holeAnim      bool
+	holeInit      bool
+	motionOn      bool
 	onMotionStart func()
-	descLines  []string
-	headerH    float64
-	footerH    float64
-	rowH       float64
-	region     *behavior.InteractiveRegion
-	face       *rendering.RenderBox
-	outer      rendering.RenderObject
-	closeRect  rendering.Rect
-	prevRect   rendering.Rect
-	nextRect   rendering.Rect
-	indicators []rendering.Rect
+	descLines     []string
+	headerH       float64
+	footerH       float64
+	rowH          float64
+	region        *behavior.InteractiveRegion
+	face          *rendering.RenderBox
+	outer         rendering.RenderObject
+	closeRect     rendering.Rect
+	prevRect      rendering.Rect
+	nextRect      rendering.Rect
+	indicators    []rendering.Rect
 }
 
 // BuildTour constructs one Tour render subtree.
@@ -222,7 +222,7 @@ func (in *TourInstance) measurePanel(step TourStepProps, prevText, nextText stri
 	if d := in.measure(step.Description, ch.DescFont, 400); d > contentW {
 		contentW = d
 	}
-	indW := float64(len(in.steps))*ch.Indicator + float64(maxInt(len(in.steps)-1, 0))*ch.IndicatorGap
+	indW := float64(len(in.steps))*ch.Indicator + float64(max(len(in.steps)-1, 0))*ch.IndicatorGap
 	actW := in.measure(nextText, ch.BtnFont, 400) + ch.BtnPad*2
 	if in.current > 0 {
 		actW += ch.BtnGap + in.measure(prevText, ch.BtnFont, 400) + ch.BtnPad*2
@@ -584,11 +584,4 @@ func (in *TourInstance) updateProps(p TourProps) {
 		in.current = p.Current
 	}
 	in.refresh()
-}
-
-func maxInt(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }

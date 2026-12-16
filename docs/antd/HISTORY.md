@@ -5986,3 +5986,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：压载 `/tmp/k31d/r1..r10.out` 10/10 failed=0；四主题 `/tmp/k31d/themes/*-spec.out`、`*-audit.out`、`*-fp.out` 全绿；`spectools validate`/`coverage` 91/91；`api-audit --component tag` red=0；`officialcheck --component tag --theme default --ours .../our_rects_default.json` 5/5 0 红 0 unmatched；`/tmp/regression-k31-headless2.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true；`/tmp/regression-k31-rwgpu.json`、`/tmp/regression-k31-gwgpu.json` 均 92 窗 run_fail=0/skipped=17/pass=true；单测逐文件 `pipeline_t2_test`/`app_test`/`run_test`/`runner_test` 全绿。
 - **未做（如实标注）**：K31 原始失败为偶发，本轮以因果语义替换计数语义并加压载验证，未构造确定性复现用例（无 GPU 的单测无法产生真实栅格帧，已把判定逻辑抽纯函数单测）；`waitForFrames`（`frames:N`）仍按构建帧数等待，与旧口径帧数语义一致但改为因果计数；`hover` 的 K30 双呈现等待已被因果等待取代。
 - **提交**：本提交（`[审计] K31 注入因果帧同步 + 快照旧包修复`）。
+
+### 收敛轮：C0 台账扫描 + C1 小工具重复副本清理（2026-12-16）
+
+- **实现**：C0 用一次性 AST 函数体规范化哈希扫描 `ui/kit`、`ui/kit/internal/*`、`ui/rendering`、`ui/theme` 非测试文件（脚本放 `/tmp/convscan/main.go`，不入库），输出精确/重命名同构重复组；§8 台账补 C0-1（contains 族 4 份、lerp 2 份）、C0-2（advanceMotion 3 份、Dispose 2+2 份）、C0-3（接口取值器/薄转发保留判定）。C1 清理：C1-1 clampUnit 并入 clamp01（kit `color_model_convert.go:118`、rendering `display_list.go:33` 各留 1 份，跨包不可共享未导出函数），删 `badge_render.go`/`opacity.go` 旧 clampUnit 并改 6 处调用；C1-2 删 minF/maxFloat/maxInt/stepsMaxInt 6 个包装，调用改 Go 内置 `min`/`max`（11 文件 13 处）；C1-3 删 `calendar_widget.go:738 pad2Int` 改 `date_engine_format.go:156 pad2`；C1-4 删 itoaKit/itoaInt/itoaFloat/itoaTrim，纯整数改 `strconv.Itoa`（18 文件），浮点格式内联 `strconv.FormatFloat`（`input_number_theme.go:106,115`）。
+- **冗余复盘**：本轮全部为删除重复副本/包装，无新增抽象；kit 与 rendering 分属两包，包内单点已是最小落点（不新造 `ui/kit/internal/util` 导入——该包当前零消费者，引入新包依赖违反最小改动）；`contains`/`lerp` 归 C2 波次待并。
+- **根因与修复层**：历史组件按各自实现拷贝小工具（clamp/min-max/pad2/itoa），同能力多份副本；修复落在实现所在包（kit 包内并单点、rendering 包内并单点），不改公开 API、不改组件行为与几何。
+- **方案取舍**：不把 clamp01 导出跨包共享（会新增公开 API 且违反 API_LEDGER 无新增口径）；不引入 `ui/kit/internal/util` 依赖（仅为一个 4 行 clamp 增加包边界耦合）；内置 `min`/`max` 替代包装（Go 1.25.5 可用，无行为差异）。
+- **完美形态四象限**：逻辑=逐文件单测 `ui/kit`+`ui/rendering` 290 PASS/1 SKIP（唯一 FAIL `m1_noquadratic_test` 为计时敏感比值 16.2>15，单跑 4 次均 PASS，与本次改动无关）；视觉=headless 92 窗 run_fail=0/pass=true（`/tmp/regression-conv-c1.json`）、全示例 `go build ./examples/...` 绿；官方数值=未改公开 API 与绘制语义，不涉及；回归=headless 92 窗 + 单测逐文件全绿。
+- **验收证据**：`/tmp/convscan/out.txt`（AST 扫描输出）；`/tmp/per-file-c1/summary.tsv`（290 PASS）；`/tmp/regression-conv-c1.json`（windows=92/build_fail=0/run_fail=0/pass=true）；`go build ./examples/...` 退出 0。
+- **未做（如实标注）**：C0-1/C0-2 补漏项按计划归入 C2/C4 波次，本轮未并；`ui/kit/internal/util` 的 `contains` 仍零消费者（能力保留待接线）。
+- **提交**：本提交（`[收敛] C0 AST 台账扫描 + C1 小工具重复副本清理`）。

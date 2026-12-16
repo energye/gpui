@@ -73,14 +73,14 @@ func ComputeModalPanel(viewportW, viewportH, width float64, centered bool, zInde
 	}
 	headerGap := 0.0
 	if hasTitle && lines > 0 {
-		headerGap = maxFloat(ch.HeaderMarginBottom, ch.ParagraphMargin)
+		headerGap = max(ch.HeaderMarginBottom, ch.ParagraphMargin)
 	}
 	footerGap := 0.0
 	footerH := 0.0
 	if hasFooter {
 		footerH = ch.ButtonHeight
 		if lines > 0 {
-			footerGap = maxFloat(ch.ParagraphMargin, ch.FooterMarginTop)
+			footerGap = max(ch.ParagraphMargin, ch.FooterMarginTop)
 		}
 	}
 	h := ch.PadTop + headerH + headerGap + bodyH + footerGap + footerH + ch.PadBottom
@@ -129,13 +129,6 @@ func ComputeModalPanel(viewportW, viewportH, width float64, centered bool, zInde
 
 func rectXYWH(x, y, w, h float64) rendering.Rect {
 	return rendering.Rect{Min: rendering.Point{X: x, Y: y}, Max: rendering.Point{X: x + w, Y: y + h}}
-}
-
-func maxFloat(a, b float64) float64 {
-	if a > b {
-		return a
-	}
-	return b
 }
 
 // ZIndexForDepth returns base + depth*10 stacking.

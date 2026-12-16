@@ -12,6 +12,7 @@ package kit
 
 import (
 	"github.com/energye/gpui/ui/focus"
+	"strconv"
 )
 
 // Checkbox builds one antd Checkbox（render 实例模式）.
@@ -185,7 +186,7 @@ func (s *checkboxGroupState) Build(ctx BuildContext) Widget {
 			p.Children = o.LabelWidget
 			optionW = Checkbox(p)
 		}
-		items = append(items, TrackedRect(s.props.TrackID+"opt"+itoaKit(i), optionW))
+		items = append(items, TrackedRect(s.props.TrackID+"opt"+strconv.Itoa(i), optionW))
 	}
 	if len(s.props.Children) == 0 {
 		return RowSpacing(gap, items...)
@@ -221,7 +222,7 @@ func (s *checkboxGroupState) Build(ctx BuildContext) Widget {
 			})
 		}
 		if s.props.TrackID != "" {
-			cw = TrackedRect(s.props.TrackID+"child"+itoaKit(ci), cw)
+			cw = TrackedRect(s.props.TrackID+"child"+strconv.Itoa(ci), cw)
 		}
 		row = append(row, cw)
 		used += span
@@ -266,15 +267,3 @@ func (s *checkboxGroupState) toggleOption(value string, next bool) {
 }
 
 func (s *checkboxGroupState) Dispose() {}
-
-func itoaKit(i int) string {
-	if i == 0 {
-		return "0"
-	}
-	digits := ""
-	for i > 0 {
-		digits = string(rune('0'+i%10)) + digits
-		i /= 10
-	}
-	return digits
-}

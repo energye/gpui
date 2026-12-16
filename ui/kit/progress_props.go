@@ -10,6 +10,8 @@
 
 package kit
 
+import "strconv"
+
 // progress_props.go — Progress 配置面（官方 ProgressProps + Line/Circle/Dashboard）。
 
 // ProgressSuccess is the success segment (official success: {percent, strokeColor}).
@@ -119,7 +121,7 @@ func ProgressText(p ProgressProps) string {
 	if p.Format != nil {
 		return p.Format(p.Percent)
 	}
-	return itoaInt(int(p.Percent+0.5)) + "%"
+	return strconv.Itoa(int(p.Percent+0.5)) + "%"
 }
 
 // ProgressLineHeight resolves the line bar height (size medium ~8, small ~6).

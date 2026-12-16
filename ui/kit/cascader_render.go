@@ -15,6 +15,7 @@ package kit
 // 点击有子节点→展开下一列，点击叶子→取值。
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/energye/gpui/ui/focus"
@@ -751,7 +752,7 @@ func (in *CascaderInstance) paintTrigger(pc *rendering.PaintContext, size render
 				cx += tw + r.AffixPadding
 			}
 			if truncated {
-				in.paintText(pc, "+"+itoaInt(len(in.multi)-len(shown)), cx, h/2, r.FontSize, r.PlaceholderColor)
+				in.paintText(pc, "+"+strconv.Itoa(len(in.multi)-len(shown)), cx, h/2, r.FontSize, r.PlaceholderColor)
 			}
 			if len(in.multi) == 0 && in.props.Placeholder != "" {
 				in.paintText(pc, in.props.Placeholder, contentX, h/2, r.FontSize, r.PlaceholderColor)

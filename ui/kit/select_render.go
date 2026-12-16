@@ -22,6 +22,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/ui/textinput"
 	"github.com/energye/gpui/ui/theme"
+	"strconv"
 )
 
 // selRowKind distinguishes a group title row from an option row.
@@ -649,7 +650,7 @@ func (in *SelectInstance) paintTrigger(pc *rendering.PaintContext, size renderin
 			cx += tw + r.AffixPadding
 		}
 		if truncated {
-			in.paintText(pc, "+"+itoaInt(len(vals)-len(shown)), cx, h/2, r.FontSize, r.PlaceholderColor)
+			in.paintText(pc, "+"+strconv.Itoa(len(vals)-len(shown)), cx, h/2, r.FontSize, r.PlaceholderColor)
 		}
 		if len(vals) == 0 && in.props.Placeholder != "" {
 			in.paintText(pc, in.props.Placeholder, contentX, h/2, r.FontSize, r.PlaceholderColor)

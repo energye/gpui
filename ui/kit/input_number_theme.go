@@ -103,7 +103,7 @@ func ParseInputNumber(p InputNumberProps, s string) (float64, bool) {
 
 // formatFixed formats v with exactly n decimals (custom separator).
 func formatFixed(v float64, n int, sep string) string {
-	s := itoaFloat(v, n)
+	s := strconv.FormatFloat(v, 'f', n, 64)
 	if sep != "" && sep != "." {
 		s = replaceDot(s, sep)
 	}
@@ -112,7 +112,7 @@ func formatFixed(v float64, n int, sep string) string {
 
 // formatTrim formats v without trailing zeros.
 func formatTrim(v float64, sep string) string {
-	s := itoaTrim(v)
+	s := strconv.FormatFloat(v, 'f', -1, 64)
 	if sep != "" && sep != "." {
 		s = replaceDot(s, sep)
 	}
@@ -129,14 +129,4 @@ func replaceDot(s, sep string) string {
 		}
 	}
 	return out
-}
-
-// itoaFloat formats v with exactly n decimals.
-func itoaFloat(v float64, n int) string {
-	return strconv.FormatFloat(v, 'f', n, 64)
-}
-
-// itoaTrim formats v without trailing zeros.
-func itoaTrim(v float64) string {
-	return strconv.FormatFloat(v, 'f', -1, 64)
 }
