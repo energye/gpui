@@ -5964,3 +5964,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/regression-k29-headless.json`、`/tmp/regression-k29-rwgpu.json`、`/tmp/regression-k29-gwgpu.json` 均 windows=92/build_fail=0/run_fail=0/pass=true（headless skipped=1、真窗 skipped=17）；`/tmp/k29/selnew*.out`、`/tmp/k29/btnnew*.out` 各 5 连跑 failed=0；K29 首轮失败报告 `/tmp/gpui-sel-audit3166745890/audit_report.json`（无 diag，原实现）；K30 失败报告 `/tmp/gpui-btn-audit1969592534/audit_report.json`（新 diag 已落）。
 - **未做（如实标注）**：K29 原始空 fact 失败未再复现；K29 全量复现轮发现 `button G-03 hover colorDelta 0.011` 一次，登记 K30（hover 帧时序观察，单窗 5 连跑与后续全量均过）。
 - **提交**：本提交（`[审计] K29 合成注入锚点硬化 + 失败 Diag 快照`）。
+
+### 审计轮：K30 hover 注入呈现同步修复（Button G-03 批载偶发）（2026-12-16）
+
+- **实现**：`uitest/run.go` 的 `injectHover` 在注入 Move 后由等 1 个呈现改为等 **2 个呈现**（状态注入可能读到仍在飞行/上一合成缓冲，多等一帧确保快照面包含本次 hover 重绘）；`uitest/audit` 的 colorDelta 失败诊断新增 `frame_equal_baseline`（`framesEqual` 跨帧像素比对），区分“陈旧帧”与“真无变化”。
+- **冗余复盘**：复用既有 `waitForPresents` 呈现计数器与 `Diag` 失败快照通道，不新增等待框架；调试探针（InteractiveRegion/Button paint/injectHover 日志）在定位后全部删除，diff 只保留 2 呈现等待与 `framesEqual` 诊断。
+- **根因与修复层**：3 个 CPU 压载进程下 button audit 复现 4/20：`G-03 hover primary` delta 0.011–0.023、`default` 0.000。探针证据：hover 状态已翻转（`repaint hover=true`），frames/presents 已 +1，但失败帧 `frame_equal_baseline=false` 且按钮矩形内几乎无变化——即“present 计数已加、快照缓冲仍落后一帧”。修复层在合成注入器（hover 等待 2 呈现），不改 Button 组件与渲染管线。
+- **方案取舍**：不把 hover 颜色变化当组件 bug（状态与绘制路径均正确）；不在用例 spec 里加额外等待；只调整状态注入后的呈现同步。诊断 `frame_equal_baseline` 永久保留，后续同类色差失败可直接判别陈旧帧。
+- **完美形态四象限**：逻辑=`framesEqual` 单测、`go test ./uitest/...` 全绿；官方数值=不涉及（组件像素未改）；视觉=button 四主题 `-spec-auto`+`--audit` 全绿；回归=headless/rwgpu/gwgpu 全量各 92 窗 run_fail=0、全示例 build 绿；压载对照 4/20 失败 → 25/25 + 20/20 全过。
+- **验收证据**：压载复现报告 `/tmp/gpui-btn-audit2433674602/audit_report.json`（`frame_equal_baseline=false`、delta 0.014）；修后压载 `/tmp/k30/g*.out` 25/25、`/tmp/k30/h*.out` 20/20；`/tmp/regression-k30-headless.json`、`/tmp/regression-k30-rwgpu.json`、`/tmp/regression-k30-gwgpu.json` 92 窗 run_fail=0；`go build ./examples/...` 绿。
+- **未做（如实标注）**：只改 hover 注入等待；click/drag 路径本轮无失败证据未调整；K29 原始空 fact 仍未复现（K29 硬化保留）。
+- **提交**：本提交（`[审计] K30 hover 注入双呈现同步 + 帧相等诊断`）。

@@ -734,7 +734,10 @@ func (d *genericRealDriver) injectHover(t audit.TargetRef) error {
 	}); err != nil {
 		return err
 	}
-	return d.waitForPresents(1, 2*time.Second)
+	// K30: 状态注入后只等 1 个呈现可能读到仍在飞行中的旧合成缓冲——多等
+	// 一帧，确保快照面已包含本次 hover 重绘。
+	err = d.waitForPresents(2, 2*time.Second)
+	return err
 }
 
 // SaveEvidence writes the failed case's frame as a NUMERIC fingerprint JSON

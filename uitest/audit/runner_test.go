@@ -268,3 +268,22 @@ func TestRunnerOverlayDismissTemplate(t *testing.T) {
 		t.Fatalf("template must inject Escape: %v", d.ops)
 	}
 }
+
+func TestFramesEqual(t *testing.T) {
+	a := image.NewRGBA(image.Rect(0, 0, 32, 32))
+	b := image.NewRGBA(image.Rect(0, 0, 32, 32))
+	for i := range a.Pix {
+		a.Pix[i] = 7
+		b.Pix[i] = 7
+	}
+	if !framesEqual(a, b) {
+		t.Fatal("identical frames must compare equal")
+	}
+	b.Set(8, 8, color.RGBA{9, 9, 9, 9})
+	if framesEqual(a, b) {
+		t.Fatal("different pixel must compare unequal")
+	}
+	if framesEqual(a, nil) {
+		t.Fatal("nil frame must compare unequal")
+	}
+}

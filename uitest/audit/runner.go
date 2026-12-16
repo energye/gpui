@@ -211,6 +211,12 @@ func (r *Runner) runCase(section string, c Case) CaseReport {
 				if rep.Diag == nil {
 					rep.Diag = failureDiag(ctx, st.assertion)
 				}
+				if st.assertion.Kind == "colorDelta" {
+					if rep.Diag == nil {
+						rep.Diag = map[string]any{}
+					}
+					rep.Diag["frame_equal_baseline"] = framesEqual(ctx.Snapshot, ctx.Baseline)
+				}
 				continue
 			}
 		}
@@ -315,4 +321,24 @@ func failureDiag(ctx *specprobe.EvalContext, a *specprobe.AssertionV2) map[strin
 		}
 	}
 	return d
+}
+
+// framesEqual compares two frames on a pixel stride — for colorDelta
+// failures this tells whether the assertion frame is the stale baseline
+// frame (frame-sync bug) or a genuinely unchanged repaint (K30).
+func framesEqual(a, b image.Image) bool {
+	if a == nil || b == nil || a.Bounds() != b.Bounds() {
+		return false
+	}
+	ba := a.Bounds()
+	for y := ba.Min.Y; y < ba.Max.Y; y += 8 {
+		for x := ba.Min.X; x < ba.Max.X; x += 8 {
+			ar, ag, ab, aa := a.At(x, y).RGBA()
+			br, bg, bb, bbl := b.At(x, y).RGBA()
+			if ar != br || ag != bg || ab != bb || aa != bbl {
+				return false
+			}
+		}
+	}
+	return true
 }
