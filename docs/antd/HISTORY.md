@@ -5953,3 +5953,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`TestDatePickerTriggerAnchorSurvivesDetachedRebuild` 修前 `anchor y=0 want 400` / 修后 ok；K28 失败报告 `/tmp/gpui-cp-audit2844891513/audit_report.json`；8 组件×4 主题 `-spec-auto`+`--audit` + `-fp check` FAIL=0；`/tmp/regression-k28-headless.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true；`/tmp/regression-k28-rwgpu2.json` 与 `/tmp/regression-k28-gwgpu.json` 均 windows=92/build_fail=0/run_fail=0/skipped=17/pass=true；`go build ./examples/...` exit=0（4m59s）。
 - **未做（如实标注）**：K28 首轮 rwgpu 全量出现 `select SEL-liv1` 单次 exit1（44s，单窗 3 连跑全过、二次全量 PASS），登记 K29（批载交互 flake 观察，非本次锚点修复路径，报告经 `report_path` 保留）；未改动非 kit 示例的旧验收体系。
 - **提交**：本提交（`[组件] K28 弹层锚点重建期脱根修复 + 审计证据增强`）。
+
+### 审计轮：K29 Select 空回调偶发——合成注入器锚点硬化 + 失败诊断（2026-12-16）
+
+- **实现**：`uitest/run.go` 的 `resolvePoint` 用 `usableAnchorRect` 拒绝零面积 tracked rect（返回未找到，由 `resolvePointSettled` 继续泵帧等布局）；`injectClick`/`injectDrag` 在按下前重新解析当前点位（覆盖弹层入场动效/布局位移）；`uitest/audit` 的 `CaseReport` 新增失败 `Diag` 快照（popup 锚点矩形、scroll_y、断言 anchor/ref 矩形），只失败时采集；新增单测 `TestUsableAnchorRect`。
+- **冗余复盘**：复用 K21 `ensureLaid`/K26 `settleInjectionLayout`/既有 `resolvePointSettled` 泵帧通道与 `EvalContext/ResolveRect` 数据面，不新增等待框架；诊断只在失败路径采集，pass 报告零增量。
+- **根因与修复层**：K28 首轮 select 失败只留空 fact（`SEL-liv1` 期望 `Lucy:Lucy`）。3 轮 67 窗子集 + 2 轮全量 + 单窗连跑均无法复现，失败形态与 K21/K26 已证实的“半量树/零尺寸 tracked 节点”一致：过去零面积锚点仍按 `found=true` 点击退化角落，hit 测试无 interior → 事件静默漏掉，只留下空 fact。修复层放在合成注入器：零面积锚点必须等到真实布局；按下前使用注入时刻的当前点位，避免“解析点已过时”。
+- **方案取舍**：不改 Select 组件（无组件行为证据）；不在用例 spec 里逐案加等待；把护栏做成全局注入器规则（所有组件审计受益）。原失败未复现，因此不宣称“已修根因”，按“同类已证机制硬化 + 失败诊断”结案，由 `Diag` 保证下次复发可直接定位。
+- **完美形态四象限**：逻辑=单测 `TestUsableAnchorRect` 绿、`go test ./uitest/...` 全绿；官方数值=不涉及；视觉=select 5 连跑、button 5 连跑全过；回归=headless/rwgpu/gwgpu 全量各 92 窗 run_fail=0（rwgpu/gwgpu skipped=17）、全示例 build 绿。
+- **验收证据**：`/tmp/regression-k29-headless.json`、`/tmp/regression-k29-rwgpu.json`、`/tmp/regression-k29-gwgpu.json` 均 windows=92/build_fail=0/run_fail=0/pass=true（headless skipped=1、真窗 skipped=17）；`/tmp/k29/selnew*.out`、`/tmp/k29/btnnew*.out` 各 5 连跑 failed=0；K29 首轮失败报告 `/tmp/gpui-sel-audit3166745890/audit_report.json`（无 diag，原实现）；K30 失败报告 `/tmp/gpui-btn-audit1969592534/audit_report.json`（新 diag 已落）。
+- **未做（如实标注）**：K29 原始空 fact 失败未再复现；K29 全量复现轮发现 `button G-03 hover colorDelta 0.011` 一次，登记 K30（hover 帧时序观察，单窗 5 连跑与后续全量均过）。
+- **提交**：本提交（`[审计] K29 合成注入锚点硬化 + 失败 Diag 快照`）。

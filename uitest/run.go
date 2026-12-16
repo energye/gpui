@@ -559,6 +559,15 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 	return nil
 }
 
+// usableAnchorRect rejects zero-area tracked rects. A freshly opened popup
+// registers its content anchor before layout; clicking the degenerate corner
+// silently misses every handler (K29 select SEL-liv1 empty fact). The
+// method below returns "not found" so resolvePointSettled keeps pumping
+// frames until the subtree is laid out.
+func usableAnchorRect(r rendering.Rect) bool {
+	return r.Max.X > r.Min.X && r.Max.Y > r.Min.Y
+}
+
 func (d *genericRealDriver) resolvePoint(t audit.TargetRef) (rendering.Point, bool, error) {
 	var (
 		p     rendering.Point
@@ -571,7 +580,7 @@ func (d *genericRealDriver) resolvePoint(t audit.TargetRef) (rendering.Point, bo
 		}
 		d.ensureLaid(root)
 		r, ok := specprobe.ResolveRect(kit.TrackedRects(root), t.Anchor, t.Index)
-		if !ok {
+		if !ok || !usableAnchorRect(r) {
 			return
 		}
 		// 视口换算（与 EvalContext 同一规则）：指针注入是屏幕坐标，页面锚矩形
@@ -630,6 +639,11 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	if err := d.settleInjectionLayout(); err != nil {
 		return err
 	}
+	// 目标可能在这段等待里移动（弹层入场动效/布局落定）：按下前重新取当
+	// 前点位，保证 down/up 与画面同一位置。
+	if p2, ok2, err2 := d.resolvePoint(t); err2 == nil && ok2 {
+		p = p2
+	}
 	if err := d.onUI(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: p.X, Y: p.Y, Button: 1, Buttons: 1})
 	}); err != nil {
@@ -673,6 +687,9 @@ func (d *genericRealDriver) injectDrag(t audit.DragRef) error {
 	}
 	if err := d.settleInjectionLayout(); err != nil {
 		return err
+	}
+	if p2, ok2, err2 := d.resolvePoint(t.From); err2 == nil && ok2 {
+		from = p2
 	}
 	if err := d.onUI(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: from.X, Y: from.Y, Button: 1, Buttons: 1})

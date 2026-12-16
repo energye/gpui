@@ -22,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/energye/gpui/ui/rendering"
 	"github.com/energye/gpui/uitest/specprobe"
 )
 
@@ -50,6 +51,11 @@ type CaseReport struct {
 	Status   string   `json:"status"` // pass | fail | skip | warn
 	Failures []string `json:"failures,omitempty"`
 	Skips    []string `json:"skips,omitempty"`
+	// Diag is a compact state snapshot captured only on failure: scroll,
+	// popup-anchor rects and the failing assertion's anchor/ref rect. A
+	// silently missed synthetic click otherwise leaves just an empty fact
+	// (K29 select SEL-liv1) with nothing to diagnose after the batch.
+	Diag map[string]any `json:"diag,omitempty"`
 	// Assertions 逐断言求值证据（V2 报告明细必查：pass 用例也落值，
 	// 证明断言真求值而非静默空过；DEV_MODE §9 每 case pass/fail/evidence）。
 	Assertions []AssertionEvidence `json:"assertions,omitempty"`
@@ -182,6 +188,7 @@ func (r *Runner) runCase(section string, c Case) CaseReport {
 		case st.op != nil:
 			if err := r.Driver.Apply(*st.op); err != nil {
 				fail(fmt.Sprintf("%s: %v", st.label, err))
+				rep.Diag = failureDiag(r.Driver.EvalContext(), nil)
 				r.captureEvidence(&rep, c.Name)
 				return rep
 			}
@@ -201,6 +208,9 @@ func (r *Runner) runCase(section string, c Case) CaseReport {
 			}
 			if !res.OK {
 				fail(fmt.Sprintf("%s: got %v", st.label, res.Value))
+				if rep.Diag == nil {
+					rep.Diag = failureDiag(ctx, st.assertion)
+				}
 				continue
 			}
 		}
@@ -270,4 +280,39 @@ func pngSave(img image.Image, path string) error {
 	}
 	defer f.Close()
 	return png.Encode(f, img)
+}
+
+// failureDiag snapshots the failure-time state: scroll, all popup-anchor
+// rects, and the failing assertion's anchor/ref rects (K29: an empty fact
+// alone cannot tell whether the click target was zero-sized, moved, or
+// dismissed).
+func failureDiag(ctx *specprobe.EvalContext, a *specprobe.AssertionV2) map[string]any {
+	if ctx == nil {
+		return nil
+	}
+	d := map[string]any{
+		"scroll_y": ctx.ScrollY,
+		"overlays": len(ctx.Overlays),
+	}
+	rectDiag := func(r rendering.Rect) []float64 {
+		return []float64{r.Min.X, r.Min.Y, r.Max.X - r.Min.X, r.Max.Y - r.Min.Y}
+	}
+	for id, r := range ctx.Rects {
+		if strings.Contains(id, "popup") {
+			d["rect."+id] = rectDiag(r)
+		}
+	}
+	if a != nil {
+		if a.Anchor != "" {
+			if r, ok := specprobe.ResolveRect(ctx.Rects, a.Anchor, a.Index); ok {
+				d["assert_anchor"] = rectDiag(r)
+			}
+		}
+		if a.Ref != "" {
+			if r, ok := specprobe.ResolveRect(ctx.Rects, a.Ref, -1); ok {
+				d["assert_ref"] = rectDiag(r)
+			}
+		}
+	}
+	return d
 }
