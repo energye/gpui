@@ -98,16 +98,14 @@ func (s *tooltipState) syncMotionTicker(ctx BuildContext) {
 }
 
 func (s *tooltipState) Dispose() {
-	if s.motionTicker != nil {
-		removeStateTicker(s.Context(), s.motionTicker)
-		s.motionTicker = nil
-	}
-	if s.inst != nil {
-		s.inst.cancelDelay()
-		if s.inst.popups != nil {
-			s.inst.popups.Clear(s.inst.popupID)
+	disposeAnimatedPopup(s.Context(), &s.motionTicker, nil, func() {
+		if s.inst != nil {
+			s.inst.cancelDelay()
+			if s.inst.popups != nil {
+				s.inst.popups.Clear(s.inst.popupID)
+			}
 		}
-	}
+	})
 	s.inst = nil
 }
 

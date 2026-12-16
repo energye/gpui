@@ -98,13 +98,11 @@ func (s *popconfirmState) syncMotionTicker(ctx BuildContext) {
 }
 
 func (s *popconfirmState) Dispose() {
-	if s.motionTicker != nil {
-		removeStateTicker(s.Context(), s.motionTicker)
-		s.motionTicker = nil
-	}
-	if s.inst != nil && s.inst.popups != nil {
-		s.inst.popups.Clear(s.inst.popupID)
-	}
+	disposeAnimatedPopup(s.Context(), &s.motionTicker, nil, func() {
+		if s.inst != nil && s.inst.popups != nil {
+			s.inst.popups.Clear(s.inst.popupID)
+		}
+	})
 	s.inst = nil
 }
 

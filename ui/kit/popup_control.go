@@ -131,3 +131,19 @@ func syncPopupKeyHandler(w *Window, open bool, remove *func(), handler func(inpu
 		*remove = nil
 	}
 }
+
+// disposeAnimatedPopup releases the shared animated-popup resources: motion
+// ticker, window key handler, then any component-specific popup cleanup.
+func disposeAnimatedPopup(ctx BuildContext, motionTicker **kitMotionTicker, removeKey *func(), clearPopup func()) {
+	if *motionTicker != nil {
+		removeStateTicker(ctx, *motionTicker)
+		*motionTicker = nil
+	}
+	if removeKey != nil && *removeKey != nil {
+		(*removeKey)()
+		*removeKey = nil
+	}
+	if clearPopup != nil {
+		clearPopup()
+	}
+}

@@ -6041,3 +6041,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/per-file-c5/summary.tsv`（172 PASS）；`go test ./ui/kit -run '^TestTreeSelect'` ok；tree-select 四主题 fp 全 `"pass":true,"red":0`、audit 四主题 rc=0、spec-auto 四主题 rc=0；`spectools api-audit --component tree-select` red=0；`spectools validate/coverage --dir examples/kit` 91/91；`/tmp/regression-conv-c5.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true。
 - **未做（如实标注）**：C5-1 Tag/List 拖拽按官方 `@dnd-kit` 第三方组合口径不接组件 API（与 spec demoCoverage 一致）；`PopupContainer`/`TargetContainer` 消费链按 DIFF-002 声明差异保留；`ui/kit/internal/util` 仍零消费者（能力保留待接线）。
 - **提交**：本提交（`[收敛] C5 TreeSelect MatchWidth 接线 + 台账校正`）。
+
+### 收敛轮：C0-2 弹层 Dispose 样板并一（2026-12-17）
+
+- **实现**：`ui/kit/popup_control.go:137 disposeAnimatedPopup`（ticker 注销 → 按键拦截注销 → 业务清理回调）；Drawer（`drawer_state.go:70`）/Modal（`modal_state.go:71`）/Popover（`popover_state.go:100`）/Tooltip（`tooltip_state.go:101`）/Popconfirm（`popconfirm_state.go:101`）五处 Dispose 的 ticker+removeKey 同构段改调共享 helper，各自业务清理（`popups.Clear`/`cancelDelay`）经回调保留。
+- **冗余复盘**：复用 `removeStateTicker`（`state_shared.go:31`）与既有 `popup_control.go` 共享件，不新增第二套释放机制；`advanceMotion` 同构已在 C4 并（`popup_control.go:104 advancePopupMotion`），本片只收 Dispose 同构（AST C0-2 剩余项）。
+- **根因与修复层**：根因=弹层五状态各自复制 ticker/按键注销 Dispose 样板；修复落在 `ui/kit` 共享层 `popup_control.go` 与调用点，不改组件行为/几何/公开 API。
+- **方案取舍**：`disposeAnimatedPopup` 用 `clearPopup func()` 回调传业务清理（各组件差异仅 popups.Clear/cancelDelay），不抽接口；参数顺序固定「ticker→key→业务清理」，保证与各原 Dispose 释放顺序一致（先停 ticker 再清弹层登记）。
+- **完美形态四象限**：逻辑=`ui/kit` 逐文件单测 172 PASS/FAIL=0（`/tmp/per-file-c02/summary.tsv`）；视觉=弹层 5 组件四主题 `-fp check` 20/20 rc=0（`/tmp/conv-c02-fp.txt`）；官方数值=未改公开 API 与绘制语义；回归=headless 92 窗 build_fail=0/run_fail=0/pass=true（`/tmp/regression-conv-c02.json`）、全示例 `go build ./examples/...` 绿。
+- **验收证据**：`/tmp/per-file-c02/summary.tsv`（172 PASS）；`/tmp/conv-c02-fp.txt`（20 行全 rc=0）；`/tmp/regression-conv-c02.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true。
+- **未做（如实标注）**：无。
+- **提交**：本提交（`[收敛] C0-2 弹层 Dispose 样板并一`）。

@@ -67,13 +67,6 @@ func (s *drawerState) syncKeyHandler(w *Window) {
 }
 
 func (s *drawerState) Dispose() {
-	if s.motionTicker != nil {
-		removeStateTicker(s.Context(), s.motionTicker)
-		s.motionTicker = nil
-	}
-	if s.removeKey != nil {
-		s.removeKey()
-		s.removeKey = nil
-	}
+	disposeAnimatedPopup(s.Context(), &s.motionTicker, &s.removeKey, nil)
 	s.inst = nil
 }
