@@ -5997,3 +5997,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/convscan/out.txt`（AST 扫描输出）；`/tmp/per-file-c1/summary.tsv`（290 PASS）；`/tmp/regression-conv-c1.json`（windows=92/build_fail=0/run_fail=0/pass=true）；`go build ./examples/...` 退出 0。
 - **未做（如实标注）**：C0-1/C0-2 补漏项按计划归入 C2/C4 波次，本轮未并；`ui/kit/internal/util` 的 `contains` 仍零消费者（能力保留待接线）。
 - **提交**：本提交（`[收敛] C0 AST 台账扫描 + C1 小工具重复副本清理`）。
+
+### 收敛轮：C2 文本测量样板收敛 + C0-1 contains/lerp 补漏（2026-12-16）
+
+- **实现**：C2 文本测量 8 处方法体改为调用共享 `measureKitText`（`ui/kit/text_paint.go:49`）——`breadcrumb_render.go:293 textWidth`、`pagination_render.go:232 measureText`、`date_picker_render.go:1252 measureLabel`、`date_picker_render.go:1417 measureText`、`time_picker_render.go:691 measureText`、`slider_render.go:279 measureText`、`transfer_render.go:564 transferMeasureWidth`（`ctx.ScopeCtx()`）、`form_layout.go:25 formMeasureText`（`ctx.ScopeCtx()`）；`auto_complete_render.go:705 textWidth` 保留估算并加注释（改真测量会移动 Extra 位置改变视觉）。C0-1 补漏：删 `menuContainsStr`/`treeContainsStr`/`timeDisabled` 三份自写线性查找，全部调用改标准库 `slices.Contains`（`menu_render.go`、`tree_render.go`、`tree_select_render.go`、`tree_algo.go`、`time_columns.go`、`tree_virtual_test.go`）；`sliderLerp`/`tourLerp` 两份并入共享 `ui/kit/math_shared.go:16 lerp`。
+- **冗余复盘**：C2 复用既有 `measureKitText`（未新增第二套测量入口；`transferMeasureWidth`/`formMeasureText` 经 `ctx.ScopeCtx()` 走同一入口，不另造 `measureKitTextCtx` 重载）；C0-1 用 Go 标准库 `slices.Contains` 替代自写循环，不接 `ui/kit/internal/util.contains`（包私有且 util 包当前零消费者，避免为 4 行函数增包边界耦合）；`rendering/border_beam.go:311 lerp` 与 kit 跨包不可共享未导出函数，包内各留 1 份。
+- **根因与修复层**：根因=历史组件各自复制 `prim.NewLabel(...).MeasureWidth` 测量样板与线性查找/插值小工具；修复落在 `ui/kit` 共享层（`text_paint.go`、`math_shared.go`）与调用点，不改组件行为、几何与公开 API。
+- **方案取舍**：`measureLabel` 保留 `col` 参数（调用点 22 处签名不变，测宽与颜色无关，注释说明）；`slider measureText` 的 `LineMult` 仅影响行高、不影响单行 `MeasureWidth`（核 `rendering/text.go:673 measureLine` 无行高参与），统一后等价；`transferMeasureWidth` 原 `Weight:0` 语义用 `measureKitText(...,0)` 保持；`auto_complete textWidth` 不做「纠正成真测量」（会改变右对齐 Extra 视觉，属行为变更，收敛轮禁止）。
+- **完美形态四象限**：逻辑=逐文件单测 `ui/kit`+`ui/rendering` 291 PASS/1 SKIP/FAIL=0（`/tmp/per-file-c2/summary.tsv`）；视觉=受影响 17 组件 × 4 主题 `-fp check` 68/68 rc=0（`/tmp/conv-fp/summary.txt`）；官方数值=未改公开 API 与绘制语义；回归=headless 92 窗 build_fail=0/run_fail=0/pass=true（`/tmp/regression-conv-c2.json`）、全示例 `go build ./examples/...` 绿。
+- **验收证据**：`/tmp/per-file-c2/summary.tsv`（291 PASS）；`/tmp/conv-fp/summary.txt`（68 行全 rc=0：breadcrumb/pagination/date-picker/time-picker/color-picker/upload/slider/transfer/form/table/menu/tree/tree-select/tour/alert/badge/color-model × 四主题）；`/tmp/regression-conv-c2.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true。
+- **未做（如实标注）**：`ui/kit/internal/util` 仍零消费者（能力保留待接线）；C0-2（advanceMotion/Dispose 同构）归 C4 波次；`gofmt -w` 全目录产生的无关格式差异已回退，本提交只含本次语义改动。
+- **提交**：本提交（`[收敛] C2 文本测量收敛 + C0-1 contains/lerp 补漏`）。

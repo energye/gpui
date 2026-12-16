@@ -275,17 +275,9 @@ func (in *SliderInstance) coreOrigin() (float64, float64) {
 }
 
 // measureText measures one label width with the slider face.
+// LineMult only affects line height, not single-line measure width.
 func (in *SliderInstance) measureText(s string, fontSize float64) float64 {
-	if s == "" {
-		return 0
-	}
-	lbl := prim.NewLabel(prim.LabelProps{
-		Text:  s,
-		Style: prim.TextStyle{FontSize: fontSize, Weight: 400, LineMult: in.ctx.Theme.LineHeight},
-		Seed:  in.ctx.Theme,
-		Face:  in.ctx.Face,
-	})
-	return lbl.MeasureWidth(s)
+	return measureKitText(in.ctx, s, fontSize, 400)
 }
 
 // paintTrack draws rail+track+handles+dots+marks per live state.
@@ -387,9 +379,9 @@ func (in *SliderInstance) paintHandle(pc *rendering.PaintContext, hx, cy float64
 	hsize := r.HandleSize
 	lw := r.HandleLineWidth
 	if hoverFace || active {
-		hsize = sliderLerp(r.HandleSize, r.HandleSizeHover, p)
+		hsize = lerp(r.HandleSize, r.HandleSizeHover, p)
 		if hoverFace {
-			lw = sliderLerp(r.HandleLineWidth, r.HandleLineWidthHover, p)
+			lw = lerp(r.HandleLineWidth, r.HandleLineWidthHover, p)
 		}
 	}
 	handleCol := r.HandleColor
@@ -409,9 +401,6 @@ func (in *SliderInstance) paintHandle(pc *rendering.PaintContext, hx, cy float64
 			outline.R, outline.G, outline.B, outline.A)
 	}
 }
-
-// sliderLerp linear interpolation between two values.
-func sliderLerp(a, b, t float64) float64 { return a + (b-a)*t }
 
 // paintMarksHorizontal draws mark labels below the track（官方 mark-text：
 // 居中于 mark 位置，colorTextDescription / active colorText）。

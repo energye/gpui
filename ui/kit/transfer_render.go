@@ -562,11 +562,7 @@ func (s *transferState) buildHeader(ctx BuildContext, r TransferResolved, dir, t
 
 // transferMeasureWidth measures a text width under the current theme/face.
 func transferMeasureWidth(ctx BuildContext, fontSize float64, text string) float64 {
-	if text == "" {
-		return 0
-	}
-	lbl := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: fontSize}, Seed: ctx.Theme(), Face: ctx.Face()})
-	return lbl.MeasureWidth(text)
+	return measureKitText(ctx.ScopeCtx(), text, fontSize, 0)
 }
 
 func localePlaceholder(p TransferProps, lang string) string {

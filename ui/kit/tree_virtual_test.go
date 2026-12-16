@@ -11,6 +11,7 @@
 package kit
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/energye/gpui/ui/input"
@@ -111,7 +112,7 @@ func TestTreeExpandActionAndCallbacks(t *testing.T) {
 	p.OnRightClick = func(TreeNode) { right++ }
 	in := BuildTree(DefaultScopeCtx(), p)
 	in.onTapAt(100, 10)
-	if !treeContainsStr(in.expanded, "p") {
+	if !slices.Contains(in.expanded, "p") {
 		t.Fatal("expandAction=click must expand parent row")
 	}
 	if in.region == nil {

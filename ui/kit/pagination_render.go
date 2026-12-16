@@ -230,8 +230,7 @@ func (in *PaginationInstance) refresh() {
 
 // measureText measures one label width with the pagination face.
 func (in *PaginationInstance) measureText(s string) float64 {
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(s)
+	return measureKitText(in.ctx, s, in.r.FontSize, 400)
 }
 
 // JumperFocusNode exposes the quick-jumper focus node for window registration.

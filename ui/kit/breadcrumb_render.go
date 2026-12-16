@@ -291,8 +291,7 @@ func (in *BreadcrumbInstance) itemText(it BreadcrumbItem) string {
 
 // textWidth measures one run of crumb/separator text.
 func (in *BreadcrumbInstance) textWidth(s string) float64 {
-	probe := prim.NewLabel(prim.LabelProps{Style: prim.TextStyle{FontSize: in.r.FontSize, Weight: 400}, Seed: in.ctx.Theme, Face: in.ctx.Face})
-	return probe.MeasureWidth(s)
+	return measureKitText(in.ctx, s, in.r.FontSize, 400)
 }
 
 func (in *BreadcrumbInstance) paintText(pc *rendering.PaintContext, text string, x, cy, fontSize float64, col theme.Color) {

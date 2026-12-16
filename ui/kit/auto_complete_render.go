@@ -700,6 +700,8 @@ func (in *AutoCompleteInstance) paintList(pc *rendering.PaintContext, size rende
 }
 
 // textWidth approximates rendered text width for right-aligned Extra.
+// Kept as an estimate (not measureKitText): switching to true measurement
+// would shift the Extra x-position and change the visual layout.
 func textWidth(s string, fontSize float64) float64 {
 	return float64(len([]rune(s))) * fontSize * 0.6
 }

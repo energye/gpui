@@ -13,7 +13,6 @@ package kit
 import (
 	"strings"
 
-	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/theme"
 )
 
@@ -24,14 +23,7 @@ import (
 
 // formMeasureText measures a run width with the inherited face.
 func formMeasureText(ctx BuildContext, text string, fontSize float64) float64 {
-	if text == "" {
-		return 0
-	}
-	lbl := prim.NewLabel(prim.LabelProps{
-		Style: prim.TextStyle{FontSize: fontSize, Weight: 400},
-		Face:  ctx.Face(), Seed: ctx.Theme(),
-	})
-	return lbl.MeasureWidth(text)
+	return measureKitText(ctx.ScopeCtx(), text, fontSize, 400)
 }
 
 // formColWidth maps a 24-grid span to logical px.

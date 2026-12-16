@@ -15,6 +15,7 @@ package kit
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"time"
 
@@ -142,7 +143,7 @@ func (in *TreeInstance) refresh() {
 			hasKid := treeHasSwitcher(len(n.Children), n.IsLeaf, in.props.LoadData != nil)
 			y := float64(len(in.rows)) * rowFull
 			in.rows = append(in.rows, treeRow{node: n, y: y, h: rh, level: level, hasKid: hasKid, alpha: 1})
-			if len(n.Children) > 0 && treeContainsStr(in.expanded, n.Key) {
+			if len(n.Children) > 0 && slices.Contains(in.expanded, n.Key) {
 				walk(n.Children, level+1)
 			}
 		}
@@ -411,11 +412,11 @@ func (in *TreeInstance) onTapAt(x, y float64) {
 }
 
 func (in *TreeInstance) toggleExpand(key string) {
-	if n := in.findNode(key); n != nil && len(n.Children) == 0 && in.props.LoadData != nil && !n.IsLeaf && !treeContainsStr(in.props.LoadedKeys, key) {
+	if n := in.findNode(key); n != nil && len(n.Children) == 0 && in.props.LoadData != nil && !n.IsLeaf && !slices.Contains(in.props.LoadedKeys, key) {
 		in.beginLoad(*n)
 		return
 	}
-	if treeContainsStr(in.expanded, key) {
+	if slices.Contains(in.expanded, key) {
 		in.expanded = treeRemoveStr(in.expanded, key)
 	} else {
 		in.expanded = append(in.expanded, key)
@@ -436,14 +437,14 @@ func (in *TreeInstance) beginLoad(n TreeNode) {
 		return
 	}
 	in.loadingKey = n.Key
-	if !treeContainsStr(in.expanded, n.Key) {
+	if !slices.Contains(in.expanded, n.Key) {
 		in.expanded = append(in.expanded, n.Key)
 	}
 	in.refresh()
 	in.props.LoadData(n)
 	if in.props.OnLoad != nil {
 		keys := append([]string(nil), in.props.LoadedKeys...)
-		if !treeContainsStr(keys, n.Key) {
+		if !slices.Contains(keys, n.Key) {
 			keys = append(keys, n.Key)
 		}
 		in.props.OnLoad(keys)
@@ -530,7 +531,7 @@ func (in *TreeInstance) findNode(key string) *TreeNode {
 
 func (in *TreeInstance) selectNode(key string) {
 	if in.props.Multiple {
-		if treeContainsStr(in.selected, key) {
+		if slices.Contains(in.selected, key) {
 			in.selected = treeRemoveStr(in.selected, key)
 		} else {
 			in.selected = append(in.selected, key)
@@ -547,7 +548,7 @@ func (in *TreeInstance) selectNode(key string) {
 
 // toggleCheck checks a node; parent/child linkage unless checkStrictly.
 func (in *TreeInstance) toggleCheck(key string) {
-	check := !treeContainsStr(in.checked, key)
+	check := !slices.Contains(in.checked, key)
 	if in.props.CheckStrictly {
 		if check {
 			in.checked = append(in.checked, key)
@@ -715,7 +716,7 @@ func (in *TreeInstance) paintRow(pc *rendering.PaintContext, row treeRow, size r
 	}
 	cy := row.y + rh/2
 	indent := float64(row.level) * r.IndentSize
-	selected := treeContainsStr(in.selected, row.node.Key)
+	selected := slices.Contains(in.selected, row.node.Key)
 	if selected {
 		sx := indent + r.SwitcherSize + r.SwitcherGap
 		if in.props.Checkable {
@@ -753,11 +754,11 @@ func (in *TreeInstance) paintRow(pc *rendering.PaintContext, row treeRow, size r
 		}
 		PaintAffix(pc, in.ctx.Theme, in.ctx.Face, name, swX-r.SwitcherSize/2, cy-r.SwitcherSize/2, r.SwitcherSize, r.SwitcherSize, col, col, true)
 	} else if row.hasKid {
-		in.paintSwitcher(pc, swX, cy, treeContainsStr(in.expanded, row.node.Key), col)
+		in.paintSwitcher(pc, swX, cy, slices.Contains(in.expanded, row.node.Key), col)
 	}
 	x := indent + r.SwitcherSize + r.SwitcherGap
 	if in.props.Checkable {
-		checked := treeContainsStr(in.checked, row.node.Key)
+		checked := slices.Contains(in.checked, row.node.Key)
 		half := !in.props.CheckStrictly && in.isHalfChecked(row.node)
 		in.paintCheckbox(pc, x, row.y+(rh-r.CheckboxSize)/2, checked, half, row.node.Disabled || row.node.DisableCheckbox, alpha)
 		x += r.CheckboxSize + r.SwitcherGap
@@ -942,15 +943,6 @@ func (in *TreeInstance) updateProps(p TreeProps) {
 }
 
 // ---- tree data helpers ----
-
-func treeContainsStr(s []string, v string) bool {
-	for _, x := range s {
-		if x == v {
-			return true
-		}
-	}
-	return false
-}
 
 func treeRemoveStr(s []string, v string) []string {
 	out := make([]string, 0, len(s))

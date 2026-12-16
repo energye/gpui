@@ -17,6 +17,7 @@ package kit
 import (
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -230,7 +231,7 @@ func (in *MenuInstance) layout() {
 				case MenuItemKindSubMenu:
 					in.rows = append(in.rows, menuRow{item: it, kind: it.Kind, depth: depth, x: 4, y: y, w: in.props.Width - 8, h: r.ItemH, padH: in.r.MenuItemPadHAt(depth), isParent: true})
 					y += r.ItemH + 4
-					if menuContainsStr(in.open, it.Key) {
+					if slices.Contains(in.open, it.Key) {
 						start := y
 						walk(it.Children, depth+1)
 						in.subBg = append(in.subBg, rendering.Rect{Min: rendering.Point{X: 0, Y: start}, Max: rendering.Point{X: in.props.Width, Y: y}})
@@ -267,7 +268,7 @@ func (in *MenuInstance) itemColor(row menuRow) theme.Color {
 	if row.item.Disabled {
 		return in.r.Disabled
 	}
-	if menuContainsStr(in.selected, row.item.Key) {
+	if slices.Contains(in.selected, row.item.Key) {
 		return in.r.SelectedFg
 	}
 	return in.r.TextColor
@@ -288,7 +289,7 @@ func (in *MenuInstance) onTapAt(x, y float64) {
 		}
 		if row.kind == MenuItemKindSubMenu {
 			if in.props.Mode == MenuModeInline {
-				if menuContainsStr(in.open, row.item.Key) {
+				if slices.Contains(in.open, row.item.Key) {
 					in.open = menuRemoveStr(in.open, row.item.Key)
 				} else {
 					in.open = append(in.open, row.item.Key)
@@ -304,7 +305,7 @@ func (in *MenuInstance) onTapAt(x, y float64) {
 		}
 		if MenuSelectable(in.props) {
 			if in.props.Multiple {
-				if menuContainsStr(in.selected, row.item.Key) {
+				if slices.Contains(in.selected, row.item.Key) {
 					in.selected = menuRemoveStr(in.selected, row.item.Key)
 				} else {
 					in.selected = append(in.selected, row.item.Key)
@@ -399,7 +400,7 @@ func (in *MenuInstance) openPopup(row menuRow) {
 	})
 	in.activeKey = row.item.Key
 	in.activeID = id
-	if !menuContainsStr(in.open, row.item.Key) {
+	if !slices.Contains(in.open, row.item.Key) {
 		in.open = append(in.open, row.item.Key)
 		if in.props.OnOpenChange != nil {
 			in.props.OnOpenChange(append([]string(nil), in.open...))
@@ -462,7 +463,7 @@ func (in *MenuInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 			in.paintText(pc, row.item.Label, row.padH, row.y+r.GroupPadV, r.FontSize, r.GroupColor)
 			continue
 		}
-		selected := menuContainsStr(in.selected, row.item.Key)
+		selected := slices.Contains(in.selected, row.item.Key)
 		if selected {
 			if in.props.Mode == MenuModeHorizontal {
 				rendering.FillRect(pc, row.x, row.y+row.h-2, row.w, 2, r.SelectedFg.R, r.SelectedFg.G, r.SelectedFg.B, r.SelectedFg.A)
@@ -529,15 +530,6 @@ func (in *MenuInstance) updateProps(p MenuProps) {
 		in.open = append([]string(nil), p.OpenKeys...)
 	}
 	in.refresh()
-}
-
-func menuContainsStr(s []string, v string) bool {
-	for _, x := range s {
-		if x == v {
-			return true
-		}
-	}
-	return false
 }
 
 func menuRemoveStr(s []string, v string) []string {

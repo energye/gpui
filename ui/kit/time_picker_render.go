@@ -220,15 +220,6 @@ func (in *TimePickerInstance) disabledUnits() DateEngineDisabledTime {
 	return in.props.DisabledTime(in.value)
 }
 
-func timeDisabled(list []int, v int) bool {
-	for _, x := range list {
-		if x == v {
-			return true
-		}
-	}
-	return false
-}
-
 // refresh rebuilds the render tree.
 func (in *TimePickerInstance) refresh() {
 	in.r = ResolveDatePicker(in.ctx.Theme, DatePickerProps{
@@ -698,10 +689,7 @@ func (in *TimePickerInstance) label(text string, fontSize float64, col theme.Col
 }
 
 func (in *TimePickerInstance) measureText(text string, fontSize float64) float64 {
-	if text == "" {
-		return 0
-	}
-	return in.label(text, fontSize, in.ctx.Theme.ColorText).MeasureWidth(text)
+	return measureKitText(in.ctx, text, fontSize, 400)
 }
 
 // paintIcon draws a named icon glyph centered vertically at cy, left at x.

@@ -286,8 +286,6 @@ func tourHoleEqual(a, b TourMaskHoleRect) bool {
 	return a.X == b.X && a.Y == b.Y && a.W == b.W && a.H == b.H && a.Radius == b.Radius
 }
 
-func tourLerp(a, b, t float64) float64 { return a + (b-a)*t }
-
 // motionRunning reports the hole transition ticker state.
 func (in *TourInstance) motionRunning() bool { return in.holeAnim }
 
@@ -304,11 +302,11 @@ func (in *TourInstance) advanceMotion(dt float64) bool {
 	} else {
 		e := motionEase(in.holeT)
 		in.shownHole = TourMaskHoleRect{
-			X:      tourLerp(in.holeFrom.X, in.hole.X, e),
-			Y:      tourLerp(in.holeFrom.Y, in.hole.Y, e),
-			W:      tourLerp(in.holeFrom.W, in.hole.W, e),
-			H:      tourLerp(in.holeFrom.H, in.hole.H, e),
-			Radius: tourLerp(in.holeFrom.Radius, in.hole.Radius, e),
+			X:      lerp(in.holeFrom.X, in.hole.X, e),
+			Y:      lerp(in.holeFrom.Y, in.hole.Y, e),
+			W:      lerp(in.holeFrom.W, in.hole.W, e),
+			H:      lerp(in.holeFrom.H, in.hole.H, e),
+			Radius: lerp(in.holeFrom.Radius, in.hole.Radius, e),
 		}
 	}
 	if in.face != nil {

@@ -14,6 +14,7 @@ package kit
 // 触发框复用 Input 几何；下拉复用 Tree 展平/缩进/展开/勾选语义。
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -267,7 +268,7 @@ func (in *TreeSelectInstance) buildRows() {
 		for _, n := range nodes {
 			y := float64(len(in.rows)) * rowFull
 			in.rows = append(in.rows, tsRow{node: n, y: y, h: rh, level: level, hasKid: in.rowHasKid(n)})
-			if len(n.Children) > 0 && treeContainsStr(in.expanded, n.Value) {
+			if len(n.Children) > 0 && slices.Contains(in.expanded, n.Value) {
 				walk(n.Children, level+1)
 			}
 		}
@@ -360,7 +361,7 @@ func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 	// switcher：展开/折叠，或未加载节点的异步加载。
 	if x >= indent && x < indent+in.r.Tree.SwitcherSize && row.hasKid {
 		if len(row.node.Children) > 0 {
-			if treeContainsStr(in.expanded, row.node.Value) {
+			if slices.Contains(in.expanded, row.node.Value) {
 				in.expanded = treeRemoveStr(in.expanded, row.node.Value)
 			} else {
 				in.expanded = append(in.expanded, row.node.Value)
@@ -382,7 +383,7 @@ func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 	}
 	// treeExpandAction=click 时标题点击先展开/折叠。
 	if in.props.TreeExpandAction == "click" && row.hasKid {
-		if treeContainsStr(in.expanded, row.node.Value) {
+		if slices.Contains(in.expanded, row.node.Value) {
 			in.expanded = treeRemoveStr(in.expanded, row.node.Value)
 		} else {
 			in.expanded = append(in.expanded, row.node.Value)
@@ -399,11 +400,11 @@ func (in *TreeSelectInstance) onPanelTapAt(x, y float64) {
 
 // beginLoad requests lazy children for one node and shows a loading spinner.
 func (in *TreeSelectInstance) beginLoad(n TreeSelectNode) {
-	if in.loadingKey != "" || in.props.LoadData == nil || treeContainsStr(in.props.LoadedKeys, n.Value) {
+	if in.loadingKey != "" || in.props.LoadData == nil || slices.Contains(in.props.LoadedKeys, n.Value) {
 		return
 	}
 	in.loadingKey = n.Value
-	if !treeContainsStr(in.expanded, n.Value) {
+	if !slices.Contains(in.expanded, n.Value) {
 		in.expanded = append(in.expanded, n.Value)
 	}
 	in.refresh()
@@ -411,7 +412,7 @@ func (in *TreeSelectInstance) beginLoad(n TreeSelectNode) {
 	in.props.LoadData(n)
 	if in.props.OnLoad != nil {
 		keys := append([]string(nil), in.props.LoadedKeys...)
-		if !treeContainsStr(keys, n.Value) {
+		if !slices.Contains(keys, n.Value) {
 			keys = append(keys, n.Value)
 		}
 		in.props.OnLoad(keys)
@@ -419,7 +420,7 @@ func (in *TreeSelectInstance) beginLoad(n TreeSelectNode) {
 }
 
 func (in *TreeSelectInstance) toggleCheck(key string) {
-	check := !treeContainsStr(in.checked, key)
+	check := !slices.Contains(in.checked, key)
 	if check && TreeSelectMaxCountActive(in.props) && len(in.checked) >= in.props.MaxCount {
 		return
 	}
@@ -449,7 +450,7 @@ func (in *TreeSelectInstance) toggleCheck(key string) {
 
 func (in *TreeSelectInstance) selectNode(n TreeSelectNode) {
 	if TreeSelectIsMultiple(in.props) {
-		if treeContainsStr(in.live, n.Value) {
+		if slices.Contains(in.live, n.Value) {
 			in.live = treeRemoveStr(in.live, n.Value)
 		} else {
 			if TreeSelectMaxCountActive(in.props) && len(in.live) >= in.props.MaxCount {
@@ -881,7 +882,7 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 			}
 			rendering.FillRect(pc, float64(row.level-1)*r.IndentSize+r.SwitcherSize/2, row.y+row.h/2, r.IndentSize-r.SwitcherSize/2, 1, lineCol.R, lineCol.G, lineCol.B, lineCol.A)
 		}
-		selected := treeContainsStr(in.live, row.node.Value)
+		selected := slices.Contains(in.live, row.node.Value)
 		if selected {
 			rendering.FillRoundRect(pc, indent, row.y, size.Width-indent, row.h, r.Radius, r.NodeSelectBg.R, r.NodeSelectBg.G, r.NodeSelectBg.B, r.NodeSelectBg.A)
 		}
@@ -899,13 +900,13 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 			if in.props.SwitcherIcon != "" {
 				in.paintText(pc, in.props.SwitcherIcon, swX-in.r.Tree.SwitcherSize/2, swY, in.ctx.Theme.FontSize, col)
 			} else {
-				in.paintSwitcher(pc, swX, swY, treeContainsStr(in.expanded, row.node.Value), col)
+				in.paintSwitcher(pc, swX, swY, slices.Contains(in.expanded, row.node.Value), col)
 			}
 		}
 		// checkbox。
 		x := indent + r.SwitcherSize + r.SwitcherGap
 		if in.props.TreeCheckable {
-			checked := treeContainsStr(in.checked, row.node.Value)
+			checked := slices.Contains(in.checked, row.node.Value)
 			half := !in.props.TreeCheckStrictly && tsIsHalfChecked(in.checked, row.node)
 			in.paintCheckbox(pc, x, row.y+(row.h-r.CheckboxSize)/2, checked, half, row.node.Disabled || row.node.DisableCheckbox)
 			x += r.CheckboxSize + r.SwitcherGap

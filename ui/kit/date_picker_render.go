@@ -1248,17 +1248,9 @@ func (in *DatePickerInstance) paintDatePanel(pc *rendering.PaintContext, size re
 }
 
 // measureLabel / paintLabelAt are package helpers shared by grids.
+// Width depends only on font size/weight/face, so the color arg is ignored.
 func measureLabel(ctx ScopeCtx, text string, fontSize float64, col theme.Color) float64 {
-	if text == "" {
-		return 0
-	}
-	lbl := prim.NewLabel(prim.LabelProps{
-		Text:  text,
-		Style: prim.TextStyle{FontSize: fontSize, Color: col, HasColor: true, Weight: 400},
-		Seed:  ctx.Theme,
-		Face:  ctx.Face,
-	})
-	return lbl.MeasureWidth(text)
+	return measureKitText(ctx, text, fontSize, 400)
 }
 
 func paintLabelAt(pc *rendering.PaintContext, ctx ScopeCtx, text string, x, cy, fontSize float64, col theme.Color) {
@@ -1423,10 +1415,7 @@ func (in *DatePickerInstance) label(text string, fontSize float64, col theme.Col
 }
 
 func (in *DatePickerInstance) measureText(text string, fontSize float64) float64 {
-	if text == "" {
-		return 0
-	}
-	return in.label(text, fontSize, in.ctx.Theme.ColorText).MeasureWidth(text)
+	return measureKitText(in.ctx, text, fontSize, 400)
 }
 
 // paintIcon draws a named icon glyph centered vertically at cy, left at x.

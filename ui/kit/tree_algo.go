@@ -10,6 +10,8 @@
 
 package kit
 
+import "slices"
+
 // tree_algo.go — 树算法单一实现（收敛：Tree 与 TreeSelect 共用）。
 //
 // Tree 的节点键字段是 Key、TreeSelect 是 Value（官方 API 差异，节点类型
@@ -146,7 +148,7 @@ func treeIsHalfChecked[T any](node T, checked []string, key treeKeyer[T], kids t
 		for _, n := range ns {
 			if c := kids(n); len(c) > 0 {
 				walk(c)
-			} else if treeContainsStr(checked, key(n)) {
+			} else if slices.Contains(checked, key(n)) {
 				on++
 			} else {
 				off++

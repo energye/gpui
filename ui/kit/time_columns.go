@@ -10,6 +10,8 @@
 
 package kit
 
+import "slices"
+
 // time_columns.go — 时间列共享模型（时/分/秒/上下午的取值、选中行、文案、
 // 禁用与落值）。TimePicker 与 DatePicker showTime 共用这一份，避免第二份
 // 列语义实现。
@@ -142,14 +144,14 @@ func (m timeColumnsModel) disabled(dis DateEngineDisabledTime, col, v int, cur D
 				h += 12
 			}
 		}
-		return timeDisabled(dis.Hours, h)
+		return slices.Contains(dis.Hours, h)
 	case 1:
-		return timeDisabled(dis.Minutes, v)
+		return slices.Contains(dis.Minutes, v)
 	default:
 		if m.seconds {
-			return timeDisabled(dis.Seconds, v)
+			return slices.Contains(dis.Seconds, v)
 		}
-		return timeDisabled(dis.Minutes, v)
+		return slices.Contains(dis.Minutes, v)
 	}
 }
 
