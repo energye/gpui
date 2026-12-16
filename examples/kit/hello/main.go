@@ -3,19 +3,16 @@
 //
 //	go run ./examples/kit/hello
 //	RUN_SECONDS=5 go run ./examples/kit/hello
-//	GPUI_SNAPSHOT=tmp/hello.png RUN_SECONDS=3 go run ./examples/kit/hello
 //
 // Only ui/kit (plus theme data and the backend registration blank import);
 // no platform/embedder/rendering/scheduler.
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"strconv"
-	"sync/atomic"
 	"time"
 
 	"github.com/energye/gpui/ui/kit"
@@ -25,8 +22,6 @@ import (
 )
 
 func main() {
-	autoOnly := flag.Bool("auto-only", false, "gate mode: run 5s, JSON on stdout")
-	snapshot := flag.String("snapshot", os.Getenv("GPUI_SNAPSHOT"), "save final frame PNG")
 	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON) — v2 重认证车道")
 	themeName := flag.String("theme", "default", "theme lane")
 	flag.Parse()
@@ -35,9 +30,7 @@ func main() {
 	}
 
 	secs := 0
-	if *autoOnly {
-		secs = 5
-	} else if v := os.Getenv("RUN_SECONDS"); v != "" {
+	if v := os.Getenv("RUN_SECONDS"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			secs = n
 		}
@@ -47,17 +40,7 @@ func main() {
 	if secs > 0 {
 		cfg.RunFor = time.Duration(secs) * time.Second
 	}
-	if *snapshot != "" {
-		cfg.SnapshotPath = *snapshot
-	}
 
-	var finalStats kit.FrameStats
-	var winRef *kit.Window
-	cfg.OnExit = func(*kit.App) {
-		if winRef != nil {
-			finalStats = winRef.FrameStats()
-		}
-	}
 	app := kit.NewApp(cfg)
 	defer app.Close()
 	win, err := app.NewWindow(kit.WindowOptions{
@@ -71,49 +54,19 @@ func main() {
 		fmt.Fprintln(os.Stderr, "hello: window:", err)
 		os.Exit(1)
 	}
-	winRef = win
-	if *autoOnly {
-		go scriptHello(app, win)
-	}
 	if err := app.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "hello: run:", err)
 		os.Exit(1)
 	}
 
-	stats := finalStats
-	if stats.Frames == 0 && stats.Presents == 0 && stats.Schedules == 0 {
-		stats = win.FrameStats()
-	}
-	idle := idleSample{frames: -1}
-	if *autoOnly {
-		select {
-		case idle = <-helloIdleCh:
-		case <-time.After(2 * time.Second):
-		}
-	}
-	ok := idle.frames == 0 && idle.presents == 0 && idle.schedules == 0
-	if !*autoOnly {
-		ok = true
-	}
-	raw, _ := json.Marshal(map[string]any{
-		"ability": "kit-hello", "ok": ok, "seconds": secs,
-		"frames": stats.Frames, "presents": stats.Presents, "schedules": stats.Schedules,
-		"idle_frames": idle.frames, "idle_presents": idle.presents, "idle_schedules": idle.schedules,
-	})
-	fmt.Println(string(raw))
-	if !ok {
-		os.Exit(1)
-	}
+	stats := win.FrameStats()
+	fmt.Fprintf(os.Stderr, "kit hello: OK seconds=%d presents=%d frames=%d\n", secs, stats.Presents, stats.Frames)
 }
 
 type Hello struct{}
 
-var helloStateRef atomic.Pointer[helloState]
-
 func (h *Hello) CreateState() kit.State {
-	s := &helloState{}
-	helloStateRef.Store(s)
-	return s
+	return &helloState{}
 }
 
 type helloState struct {
@@ -171,49 +124,6 @@ func (s *helloState) Build(ctx kit.BuildContext) kit.Widget {
 			kit.Text("改窗口大小：内容居中，回基线不错位。", kit.TextColor(t.ColorTextTertiary)),
 		)),
 	)
-}
-
-// scriptHello drives the sample headlessly for -auto-only: three taps, one
-// resize excursion back to baseline, then the dark theme. It exercises the
-// public kit APIs without pointer injection.
-func scriptHello(app *kit.App, win *kit.Window) {
-	time.Sleep(500 * time.Millisecond)
-	for i := 0; i < 3; i++ {
-		app.Post(func() {
-			if s := helloStateRef.Load(); s != nil {
-				s.tap()
-			}
-		})
-		time.Sleep(150 * time.Millisecond)
-	}
-	app.Post(func() { win.SetSize(700, 500) })
-	time.Sleep(500 * time.Millisecond)
-	app.Post(func() { win.SetSize(800, 600) })
-	time.Sleep(300 * time.Millisecond)
-	app.Post(func() {
-		if s := helloStateRef.Load(); s != nil {
-			s.toggle()
-		}
-	})
-	helloIdleCh <- probeIdle(win, 800*time.Millisecond, 1000*time.Millisecond)
-}
-
-type idleSample struct {
-	frames, presents, schedules int64
-}
-
-var helloIdleCh = make(chan idleSample, 1)
-
-func probeIdle(win *kit.Window, warm, interval time.Duration) idleSample {
-	time.Sleep(warm)
-	before := win.FrameStats()
-	time.Sleep(interval)
-	after := win.FrameStats()
-	return idleSample{
-		frames:    after.Frames - before.Frames,
-		presents:  after.Presents - before.Presents,
-		schedules: after.Schedules - before.Schedules,
-	}
 }
 
 func themeName(dark bool) string {

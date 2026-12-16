@@ -5931,3 +5931,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：修前 `table -audit` 约 18 次中 9 次失败（含 `/tmp/regression-k25-rwgpu.json` exit1）；修后 `/tmp/k26-table -audit` 连续 25 次 exit0（无 flake）；`/tmp/regression-k26-headless.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true；`/tmp/regression-k26-rwgpu.json` 与 `/tmp/regression-k26-gwgpu.json` 均 windows=92/build_fail=0/run_fail=0/skipped=17/pass=true；`go build ./examples/...` 绿。
 - **未做（如实标注）**：本轮只修合成注入路径的布局落定；真实用户输入的同类帧间竞争未做独立复现（无证据表明可复现，未改生产输入路径）；调试探针已全部删除（git diff 仅保留 `uitest/run.go` 的 settle 助手与两处调用）。
 - **提交**：本提交（`[审计] K26 合成按下前布局落定修复 Table 拖拽偶发`）。
+
+### 清理轮：K27 旧验收残留清零（examples/kit -auto-only/PNG-Golden/旧探针全删）（2026-12-16）
+
+- **实现**：清理 `examples/kit` 17 个旧 infra 示例的 main.go：删除 `-auto-only` 标志与分支、`snapDir`/testdata 创建、`SnapshotPath` PNG 快照、`probePoint`/`pixelCheck`/`rect`/`goldenRects`/`resolveGeometry` 探针与几何、`runPixelChecks`/`loadImage`/`sampleLogical`/`nearC`/`evaluateGolden`/`comparePNG` 助手、`wrgate.BuildReport`/`EvaluateGates` 旧报告与门禁、`pixel_golden_*`/`scripted_ok` 旧字段与旧 FAIL 断言；保留窗口演示本体、`RUN_SECONDS`、`-theme` 与 v2 `-spec-auto` 分支（modal-host `-audit` deferred 保留）。同步更新 `APP_USAGE_MODEL` 静置门禁描述与 `f0-scope/specauto.go` 注释；清理空 testdata/嵌套目录残留。
+- **冗余复盘**：删除的是与 v2 重复的旧验收实现副本（旧 JSON 报告/门禁与 spec-auto 用例面重复），不新增任何替代实现；保留 `wrkit.RunSecondsOpt`/`RequireMinRun` 公共入口，`wrgate` 仍服务 engine 示例不删。
+- **根因与修复层**：2026-11-21 v2-only 裁决后旧验收制已废止，但 17 个 infra 示例 main.go 仍携带旧门禁代码（PNG Golden、像素探针、wrgate 报告与 FAIL 断言）；删除落在示例层，未改组件/引擎行为；f0-theme 无 spec.json，清理后为纯演示窗（regression 按无 spec SKIP）。
+- **方案取舍**：不重构演示布局与组件摆放（只删旧验收代码，保留视觉演示与 RUN_SECONDS）；不删除 `wrgate` 包（engine 示例仍用）与 `spectools` 的 auto-only 车道枚举（regression 已退役跳过，保留判定兼容）；引擎示例（非 kit 域）不在本轮范围。
+- **完美形态四象限**：逻辑=`go build ./examples/...` 全绿、kit 内 `grep auto-only/PNG/Golden` 零残留（仅历史文档）；视觉=hello/f0-decor/f0-interact/spin-min RUN_SECONDS 冒烟 exit0（f0 窗 min 6s）；回归=headless 92 窗 run_fail=0、rwgpu 92 窗 run_fail=0/skipped=17、gwgpu 92 窗 run_fail=0/skipped=17。
+- **验收证据**：17 文件共删 4400 行（81 增）；`go build ./examples/...` exit=0（4m50s）；`/tmp/regression-k27-headless.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true；`/tmp/regression-k27-rwgpu2.json` 与 `/tmp/regression-k27-gwgpu.json` 均 windows=92/build_fail=0/run_fail=0/skipped=17/pass=true；冒烟 `/tmp/k27-hello.err`/`f0-decor`/`f0-interact`/`spin-min` exit0。
+- **未做（如实标注）**：K27 首轮 rwgpu 全量 `composition` 偶发 exit1（22.4s，单窗 7 连跑全过、二次全量与 gwgpu 全量均过），已登记 K28 观察待定位；非 kit 示例（engine/render 域）仍保留各自验收体系，不在本轮范围。
+- **提交**：本提交（`[清理] K27 examples/kit 旧验收残留清零`）。

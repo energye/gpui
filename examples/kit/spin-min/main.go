@@ -45,22 +45,18 @@ func (t *ticker) Tick(dt float64) bool {
 }
 
 func main() {
-	secs, autoOnly, ok := 0, false, true
+	secs := 0
 	if v := os.Getenv("RUN_SECONDS"); v != "" {
 		var n int
 		if _, err := fmt.Sscanf(v, "%d", &n); err == nil && n > 0 {
 			secs = n
 		}
 	}
-	flag.BoolVar(&autoOnly, "auto-only", true, "fail without GPU window")
 	specAuto := flag.Bool("spec-auto", false, "headless audit (JSON) — v2 重认证车道")
 	themeName := flag.String("theme", "default", "theme lane")
 	flag.Parse()
 	if *specAuto {
 		os.Exit(runspin_minSpecAuto(*themeName, os.Stdout))
-	}
-	if !autoOnly {
-		ok = false
 	}
 
 	win, err := platform.Open(platform.Options{Width: winW, Height: winH,
@@ -95,8 +91,6 @@ func main() {
 		ClearR: 0.10, ClearG: 0.12, ClearB: 0.16, ClearA: 1,
 		RunFor: time.Duration(secs) * time.Second,
 		WarmUp: true,
-		// 按需快照：设 SPIN_SNAP=路径就存最后一帧，不设就是原来行为。
-		SnapshotPath: os.Getenv("SPIN_SNAP"),
 		OnEvent: func(ev platform.Event) {
 			switch ev.Type {
 			case platform.EventClose:
@@ -131,22 +125,11 @@ func main() {
 		os.Exit(1)
 	}
 	presents := app.PresentCount()
-	m := app.Metrics().Snapshot()
-	cpu := proc.CPUPctAvg
 	fmt.Fprintf(os.Stderr, "spin_min: %d presents in %v (%s)\n",
 		presents, elapsed.Round(time.Millisecond), win.Backend())
-	fmt.Fprintf(os.Stderr, "spin_min: metrics %+v\n", m)
-	fmt.Fprintf(os.Stderr, "spin_min: cpu %.2f%% (proc)\n", cpu)
 	if presents < 1 {
 		fmt.Fprintln(os.Stderr, "FAIL: no presents (needs_gpu_window)")
 		os.Exit(1)
-	}
-	if !ok {
-		fmt.Fprintln(os.Stderr, "FAIL: --auto-only=false")
-		os.Exit(1)
-	}
-	if b, err := app.Metrics().JSON(); err == nil {
-		fmt.Println(string(b))
 	}
 	fmt.Fprintln(os.Stderr, "spin_min: OK")
 }

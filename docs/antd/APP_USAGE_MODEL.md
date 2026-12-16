@@ -481,7 +481,7 @@ func (w *Window) OnResize(fn func(width, height float64))
 - **不靠指针事件修帧**：静态窗必须由 resize 自身产出正确帧；鼠标 enter/move/click 只做输入语义，不得触发补偿性全量重画。
 - **帧日志开关**：`GPUI_FRAME_DBG=1` 只读打印每帧 `host/scale/force/comp/recovery/packet/target` 与指针/键盘事件；`GPUI_FRAME_CAUSE=1` 额外打印每次 `ScheduleFrame` 的调用栈；两者都不改渲染行为。
 - **指针事件按需出帧**：非控制节点上的 hover/move/click 不请求帧；`Scrollable` 只有滚动偏移真的变化（或有 fling）才请求帧，`kit.Window` 只在这种情况下 `Invalidate`。
-- **auto-only 帧门禁**：hello/divider 的 `-auto-only` JSON 输出 `frames/presents/schedules` 与 `idle_*` 区间增量；静置区间任一增量非 0 即 `ok:false` 并退出 1。
+- **静置零帧门禁（v2）**：hello/divider 的静置零帧断言走 `-spec-auto` 用例；旧 `-auto-only` JSON 通道已按 v2-only 标准删除（K27，2026-12-16）。
 
 ### 5.6 基础组件（Widget 构造器）
 

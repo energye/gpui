@@ -11,7 +11,7 @@
 package main
 
 // specauto.go — F0-1 scope v2 重认证车道（facts 断言：主题/尺寸/方向解析
-// 链 props>ctx>seed；像素面挂账——呈现证据归 K1/K2 链与 -auto-only 开发探针）。
+// 链 props>ctx>seed；像素面挂账——呈现证据归 K1/K2 真窗探针链）。
 
 import (
 	"fmt"
