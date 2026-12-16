@@ -203,6 +203,7 @@ GPUI_REGRESSION_ISOLATED=1 GPUI_BACKEND=go go run ./scripts/spectools regression
 | C3 Widget 测量 | 1 组 | ✅ 已收口（measureDetachedWidget 单点，popconfirm/tooltip/popover 三处接线） |
 | C4 生命周期/焦点/scope 巡检 | 2 类 | ✅ 已收口（ticker 移除接 removeStateTicker、焦点注销接 unregisterFocusNode*、弹层动效/按键接 popup_control；scopeInputProps 已全接无余量） |
 | C5 共享接线/台账校正 | 4 项 | ✅ 已收口（MatchWidth 接 TreeSelect + 4 条台账校正；Sortable/component-token 巡检结案） |
+| 真窗全量回归（隔离环境） | rwgpu+gwgpu | ✅ 已跑（2026-12-17：两后端各 92 窗 build_fail=0/run_fail=0/skipped=17/pass=true；`/tmp/regression-conv-rwgpu.json`、`/tmp/regression-conv-gwgpu.json`） |
 
 ## 10. 新会话开工话术（可直接粘贴）
 

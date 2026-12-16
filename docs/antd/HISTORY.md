@@ -6052,3 +6052,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/per-file-c02/summary.tsv`（172 PASS）；`/tmp/conv-c02-fp.txt`（20 行全 rc=0）；`/tmp/regression-conv-c02.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true。
 - **未做（如实标注）**：无。
 - **提交**：本提交（`[收敛] C0-2 弹层 Dispose 样板并一`）。
+
+### 收敛轮：真窗全量回归（rwgpu + gwgpu，2026-12-17）
+
+- **实现**：在硬件 Wayland/Xwayland（`:0`）会话按收敛计划 §6.D 串行跑两后端真窗全量回归：`GPUI_REGRESSION_ISOLATED=1 go run ./scripts/spectools regression --mode real`（rwgpu）与 `GPUI_REGRESSION_ISOLATED=1 GPUI_BACKEND=go ...`（gwgpu），覆盖 C0–C5 全部共享件收敛改动后的 92 个窗口。
+- **冗余复盘**：复用既有 `spectools regression --mode real` 车道与隔离环境变量，不新增批跑脚本；两后端结果与 K25/K31 基线语义一致（17 SKIP=15 无 `-audit` 通道基建窗 + f0-theme v2-only 退役 + modal-host audit deferred），无新增 SKIP 或红窗。
+- **根因与修复层**：C1–C5 改动落在 `ui/kit` 共享件与 `ui/rendering`（clamp/min-max/文本测量/Widget 测量/ticker/焦点注销/弹层动效与 Dispose/contains/lerp/MatchWidth），按 §4 门禁档需补真窗全量回归；本轮只做验证与记录，无代码改动。
+- **方案取舍**：真窗车道仅按桌面安全红线在隔离标记 `GPUI_REGRESSION_ISOLATED=1` 下运行、串行不并发；每轮前查 Xwayland/gnome-shell 存活（全程存活、无 Xorg/驱动异常），不做压载或并发加速。
+- **完美形态四象限**：逻辑=headless 92 窗已绿（前序各片）；视觉=rwgpu 92 窗 run_fail=0/skipped=17/pass=true（`/tmp/regression-conv-rwgpu.json`）、gwgpu 92 窗 run_fail=0/skipped=17/pass=true（`/tmp/regression-conv-gwgpu.json`）；官方数值=未改公开 API 与绘制语义；回归=两后端 build_fail=0、显示进程全程存活、工作区无残留改动。
+- **验收证据**：`/tmp/regression-conv-rwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`/tmp/regression-conv-rwgpu.log` 末行 `rwgpu_exit=0`）；`/tmp/regression-conv-gwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`/tmp/regression-conv-gwgpu.log` 末行 `gwgpu_exit=0`）；显示进程 `Xwayland :0`/`gnome-shell` 全程存活。
+- **未做（如实标注）**：无；首轮后台任务因 10 分钟默认超时被停止（显示进程未受影响），改用长超时重跑取得完整结果。
+- **提交**：本提交（`[收敛] 真窗全量回归 rwgpu+gwgpu 92 窗全绿`）。
