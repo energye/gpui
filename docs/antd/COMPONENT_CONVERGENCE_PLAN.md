@@ -182,7 +182,7 @@ GPUI_REGRESSION_ISOLATED=1 GPUI_BACKEND=go go run ./scripts/spectools regression
 | C2-2 | 文本测量（Date/TimePicker/measureLabel） | `ui/kit/date_picker_render.go:1252 measureLabel`、`:1417 measureText`、`ui/kit/time_picker_render.go:691 measureText` 改调 `measureKitText`（Width 只取决于字号/字重/Face，color 参数不影响测宽；`label` 绘制保留） | 3→0 | `measureKitText` | 并 | A | ✅ 已收口 |
 | C2-3 | 文本测量（Slider/Transfer/Form） | `ui/kit/slider_render.go:279 measureText`（LineMult 仅影响行高，单行测宽等价）、`ui/kit/transfer_render.go:564 transferMeasureWidth`（走 `ctx.ScopeCtx()`，weight 0 保持原无覆盖语义）、`ui/kit/form_layout.go:25 formMeasureText`（走 `ctx.ScopeCtx()`）改调 `measureKitText` | 3→0 | `measureKitText` | 并 | A | ✅ 已收口 |
 | C2-4 | textWidth 估算 | `ui/kit/auto_complete_render.go:705 textWidth` 保留估算实现（改真测量会移动 Extra 右对齐位置、改变视觉），已加注释写明保留理由 | 1 | — | 保留（注明差异） | A | ✅ 已判定保留 |
-| C3-1 | Widget 测量 | `ui/kit/popconfirm_state.go:96`、`ui/kit/tooltip_state.go:96` | 2 | `ui/kit` 共享 helper | 并 | A | ⬜ 待开工 |
+| C3-1 | Widget 测量 | 新建 `ui/kit/widget_measure.go:21 measureDetachedWidget`（MaxWidth 400 / 无界高槽约束）；已删 `measurePopconfirmWidget`/`measureTooltipWidget`，调用改共享 helper：`popconfirm_state.go:88,91`、`tooltip_state.go:88,91`；`popover_state.go:86 measureContent` 同约束段一并接线（`:91`） | 3→0 | `ui/kit/widget_measure.go:21` | 并 | A | ✅ 已收口 |
 | C4-1 | Dispose/ticker 样板 | `ui/kit` 76 个 Dispose / 59 处 ticker 引用 | 待扫 | `state_shared.go:31 removeStateTicker` | AST 扫描后接线 | A/C | ⬜ 待开工 |
 | C4-2 | 焦点/scope/弹层开合样板 | `focus_sync.go:19`、`input_scope.go`、`popup_control.go` 已接；余量待扫 | 待扫 | 既有 owner | AST 扫描后接线 | C | ⬜ 待开工 |
 | C5-1 | A5 Sortable 接线 | Table/Upload/Tree/Form List 已接；Tag/List 未接 | 2 | `behavior.Sortable` | 接线（行为新增按能力轮） | C | ⬜ 待开工 |
@@ -200,7 +200,7 @@ GPUI_REGRESSION_ISOLATED=1 GPUI_BACKEND=go go run ./scripts/spectools regression
 | C0 收敛台账 | 1 | ✅ 已做（AST 同构扫描完成，补漏入 §8 C0-1/C0-2/C0-3） |
 | C1 小工具重复副本 | 4 组 | ✅ 已收口（C1-1..C1-4 全并/删，门禁全绿） |
 | C2 文本测量样板 | 4 组 | ✅ 已收口（C2-1..C2-3 并到 measureKitText，C2-4 保留并注明；C0-1 contains/lerp 同片收口） |
-| C3 Widget 测量 | 1 组 | ⬜ 未开 |
+| C3 Widget 测量 | 1 组 | ✅ 已收口（measureDetachedWidget 单点，popconfirm/tooltip/popover 三处接线） |
 | C4 生命周期/焦点/scope 巡检 | 2 类 | ⬜ 未开 |
 | C5 共享接线/台账校正 | 4 项 | ⬜ 未开 |
 

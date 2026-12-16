@@ -88,15 +88,8 @@ func (s *popoverState) measureContent(ctx BuildContext) {
 		s.inst.SetContentSize(0, 0)
 		return
 	}
-	root := SizedBox(0, 0, s.props.ContentWidget)
-	tree := newElementTreeFor(ctx.ScopeCtx(), ctx.Face(), nil, nil, root)
-	defer tree.Unmount()
-	ro := tree.RenderObject()
-	if ro == nil {
-		return
-	}
-	sz := ro.Layout(rendering.Constraints{MinWidth: 0, MaxWidth: 400, MinHeight: 0, MaxHeight: rendering.Unbounded})
-	s.inst.SetContentSize(sz.Width, sz.Height)
+	w, h := measureDetachedWidget(ctx, s.props.ContentWidget)
+	s.inst.SetContentSize(w, h)
 }
 
 func (s *popoverState) syncMotionTicker(ctx BuildContext) {

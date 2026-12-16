@@ -6008,3 +6008,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/per-file-c2/summary.tsv`（291 PASS）；`/tmp/conv-fp/summary.txt`（68 行全 rc=0：breadcrumb/pagination/date-picker/time-picker/color-picker/upload/slider/transfer/form/table/menu/tree/tree-select/tour/alert/badge/color-model × 四主题）；`/tmp/regression-conv-c2.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true。
 - **未做（如实标注）**：`ui/kit/internal/util` 仍零消费者（能力保留待接线）；C0-2（advanceMotion/Dispose 同构）归 C4 波次；`gofmt -w` 全目录产生的无关格式差异已回退，本提交只含本次语义改动。
 - **提交**：本提交（`[收敛] C2 文本测量收敛 + C0-1 contains/lerp 补漏`）。
+
+### 收敛轮：C3 Widget 测量并一（2026-12-16）
+
+- **实现**：新建 `ui/kit/widget_measure.go:21 measureDetachedWidget`（`SizedBox(0,0,w)` 离树 + `Constraints{MaxWidth:400, MaxHeight:Unbounded}` 布局）；删除逐字同体的 `popconfirm_state.go measurePopconfirmWidget` 与 `tooltip_state.go measureTooltipWidget`，两处 `measureWidgets` 改调共享 helper（`popconfirm_state.go:88,91`、`tooltip_state.go:88,91`）；`popover_state.go:86 measureContent` 的同约束测量段一并接线（`:91`）。保留两组件各自的 `measureWidgets` 方法（setter 分别为 `SetWidgetSizes` 与 `SetContentSize`，行为差异保留）。
+- **冗余复盘**：复用既有离树测量模式（`newElementTreeFor`+`Layout`），只抽一份共享 helper，不新增第二套测量入口；`badge_render.go measureBadgeWidget`（MaxHeight 200）与 `masonry_widget.go`（MaxWidth colW）约束不同，语义不同保留。
+- **根因与修复层**：根因=Popconfirm/Tooltip/Popover 各自复制同一段离树 widget 测量代码；修复落在 `ui/kit` 共享层 `widget_measure.go`，不改组件行为/几何/公开 API。
+- **方案取舍**：不合并 `measureWidgets` 方法本身（两个 setter 语义不同）；不把约束参数化扩展成泛型接口（3 个调用点约束完全一致，最小签名即可；其他约束点差异属另一语义，不硬并）。
+- **完美形态四象限**：逻辑=`ui/kit` 逐文件单测 172 PASS/FAIL=0（`/tmp/per-file-c3/summary.tsv`）；视觉=popconfirm/tooltip/popover 四主题 `-fp check` 12/12 rc=0（`/tmp/conv-c3/fp.txt`）；官方数值=未改公开 API 与绘制语义；回归=headless 92 窗 build_fail=0/run_fail=0/pass=true（`/tmp/regression-conv-c3.json`）、全示例 `go build ./examples/...` 绿。
+- **验收证据**：`/tmp/per-file-c3/summary.tsv`（172 PASS）；`/tmp/conv-c3/fp.txt`（12 行全 rc=0）；`/tmp/conv-c3/audit.txt`（popconfirm/tooltip/popover × 四主题真窗 `--audit` 12/12 rc=0）；`/tmp/regression-conv-c3.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true。
+- **未做（如实标注）**：无；`badge_render.go measureBadgeWidget`（MaxHeight 200）与 `masonry_widget.go`（MaxWidth colW）约束语义不同，保留不并。
+- **提交**：本提交（`[收敛] C3 Widget 测量并一`）。
