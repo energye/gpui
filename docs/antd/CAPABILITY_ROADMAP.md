@@ -47,6 +47,10 @@
 | A6 Popup align/pointAtCenter 共享扩展 | tooltip/popover/popconfirm | 🟩 已收口：`PopupArrowBoxPoint` 共享（对齐/点对齐，pointAtCenter 指向锚点中心）；Tooltip/Popover/Popconfirm 属性+paint 消费，单测+三组件四主题审计/指纹+全窗回归绿 | 四向 align/点对齐单测 + 三组件真窗 |
 | A7 ImagePreviewOverlay 抽取 | image/upload | 🟩 已抽成 `ImagePreviewOverlay` 无状态共享壳，Image 已委托（几何/行为不变）；Upload 禁图纪律无位图通道，仅保留 OnPreview 回调 | Image/Upload 共用预览单测 + 真窗 |
 
+### 2026-12-16 冗余清理与收敛优化立项（执行计划见 [COMPONENT_CONVERGENCE_PLAN.md](./COMPONENT_CONVERGENCE_PLAN.md)）
+
+> 功能缺口清零后的维护期任务：删重复副本、并多入口、补齐共享 owner 接线与旧账校正；纯结构收敛不改行为与公开 API。本表能力缺口状态仍以本文件上表为准，收敛轮只按计划 §8 台账推进。
+
 ## 解决路线（标准方案 + 排序，2026-11-25）
 
 > 口径：趋近零差异。以下为每个能力前置的标准做法（参照 Flutter/Skia/antd），落地前须先读对应上游源码核对（upstream-standard-verify），并走「缺口补齐/全局校准」单列轮 + 受影响组件 V9。

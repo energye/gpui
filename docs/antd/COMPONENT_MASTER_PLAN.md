@@ -302,6 +302,8 @@ slider         v2     32/32    15/16     13/21     10      PASS(🟩)    ✓(官
 
 **差异清零执行队列（2026-12-08 立项）**：剩余差异（源码核验后、经 W1/D2/A3/A4/W3/W4 去账的 127 条）按 [COMPONENT_DIFF_CLEAR_PLAN.md](./COMPONENT_DIFF_CLEAR_PLAN.md) 执行——先 W1 去账，再 W2 共享能力 7 项，再 W3/W4 组件专属与接线，最后 W5 全库复核；本文件不重复工作包明细。
 
+**冗余清理与收敛优化执行队列（2026-12-16 立项）**：功能缺口清零后的结构收敛任务按 [COMPONENT_CONVERGENCE_PLAN.md](./COMPONENT_CONVERGENCE_PLAN.md) 执行——波次 C0 台账 → C1 小工具重复副本 → C2/C3 测量样板 → C4 生命周期/焦点/scope 巡检 → C5 共享接线与台账校正；纯结构收敛不改行为与公开 API，本文件不重复明细。
+
 **完成队列（单组件串行，机器生成）**：
 1. 先收口所有 `🟡` WIP（当前 ConfigProvider locale 余项）。
 2. 再按 §7.1 roster 顺序取第一个未达标行（`⬜` / `🟨` / `🟩` 缺必备产物），走 DEV_MODE §2.3 七步闭环；完成并本地提交后才取下一行。
