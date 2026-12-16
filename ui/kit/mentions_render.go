@@ -208,7 +208,9 @@ func (in *MentionsInstance) refresh() {
 	// 重建触发器前，从上一帧已布局的触发器捕获窗口绝对锚点（滚动正确）。
 	if in.trigger != nil {
 		if sz := in.trigger.Size(); sz.Width > 0 && sz.Height > 0 {
-			in.triggerAbs = AbsRenderRect(in.trigger)
+			if rect, ok := AbsRenderRectMounted(in.trigger); ok {
+				in.triggerAbs = rect
+			}
 		}
 	}
 

@@ -1,9 +1,11 @@
 package kit
 
 import (
-	"github.com/energye/gpui/ui/input"
-	"github.com/energye/gpui/ui/theme"
 	"testing"
+
+	"github.com/energye/gpui/ui/input"
+	"github.com/energye/gpui/ui/rendering"
+	"github.com/energye/gpui/ui/theme"
 )
 
 func newTestDatePicker(p DatePickerProps) *DatePickerInstance {
@@ -975,5 +977,43 @@ func TestColorPickerGradientLocale(t *testing.T) {
 	r := ResolveColorPicker(theme.CompactTokens(), cp)
 	if r.Height != 22 {
 		t.Fatalf("compact small cp height = %g want 22", r.Height)
+	}
+}
+
+// TestDatePickerTriggerAnchorSurvivesDetachedRebuild：K28 根因钉。
+// 页面重建时旧触发器所在外层子树会先被摘除；随后 state Build 里的 refresh
+// 从这棵“已布局但已脱离根”的触发器读 AbsRenderRect——父链断在外层，外层
+// 自身 offset 为 0，纵向位置全部丢失（实测弹层锚点 y=0 → 弹层 min.y=44=32+12）。
+// 锚点必须保持上一次完整挂载状态下的读数。
+func TestDatePickerTriggerAnchorSurvivesDetachedRebuild(t *testing.T) {
+	p := DefaultDatePickerProps()
+	p.TrackID = "dp-anchor"
+	in := BuildDatePicker(DefaultScopeCtx(), p)
+	root := rendering.NewAbsoluteBox(1200, 800)
+	row := rendering.NewAbsoluteBox(1200, 64)
+	root.Place(row, 0, 400)
+	row.Place(in.outer, 100, 0)
+	root.Layout(rendering.Tight(1200, 800))
+	if got := in.outer.Offset().Y; got != 0 {
+		t.Fatalf("fixture outer y = %g want 0", got)
+	}
+
+	// 三轮“重建→挂载→布局”，让实例持有已布局触发器与正确锚点（y=400）。
+	for i := 0; i < 3; i++ {
+		old := in.outer
+		in.refresh()
+		row.RemoveChild(old)
+		row.Place(in.outer, 100, 0)
+		root.Layout(rendering.Tight(1200, 800))
+	}
+	if got := in.triggerAbs.Min.Y; got < 399 || got > 401 {
+		t.Fatalf("mounted anchor y = %g want 400", got)
+	}
+
+	// 模拟重建：外层已摘除、新树未挂上时 refresh。
+	row.RemoveChild(in.outer)
+	in.refresh()
+	if got := in.triggerAbs.Min.Y; got < 399 || got > 401 {
+		t.Fatalf("detached rebuild anchor y = %g want keep 400 (K28)", got)
 	}
 }

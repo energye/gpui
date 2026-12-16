@@ -385,9 +385,13 @@ func (in *DatePickerInstance) refresh() {
 	h := in.r.Height
 
 	// 重建触发器前，从上一帧已布局的触发器捕获窗口绝对锚点（滚动正确）。
+	// 父链必须仍挂在窗口根上：重建期旧触发器可能已被摘除，读它会把纵向
+	// 偏移全丢成 0（K28），此时保留上一次挂载读数。
 	if in.trigger != nil {
 		if sz := in.trigger.Size(); sz.Width > 0 && sz.Height > 0 {
-			in.triggerAbs = AbsRenderRect(in.trigger)
+			if rect, ok := AbsRenderRectMounted(in.trigger); ok {
+				in.triggerAbs = rect
+			}
 		}
 	}
 

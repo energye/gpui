@@ -245,7 +245,9 @@ func (in *AutoCompleteInstance) refresh() {
 	// 重建后的新触发器在事件时刻尚未布局，读不到坐标）。
 	if in.trigger != nil {
 		if sz := in.trigger.Size(); sz.Width > 0 && sz.Height > 0 {
-			in.triggerAbs = AbsRenderRect(in.trigger)
+			if rect, ok := AbsRenderRectMounted(in.trigger); ok {
+				in.triggerAbs = rect
+			}
 		}
 	}
 

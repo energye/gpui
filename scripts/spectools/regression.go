@@ -109,6 +109,21 @@ func auditDeferred(out string) bool {
 	return strings.Contains(out, `"status":"deferred"`)
 }
 
+// reportPathOf extracts the `report=<path>` token windows print after an
+// audit run. Kept on the window result so failures cite their report file.
+func reportPathOf(out string) string {
+	const key = "report="
+	i := strings.LastIndex(out, key)
+	if i < 0 {
+		return ""
+	}
+	rest := out[i+len(key):]
+	if j := strings.IndexAny(rest, " \t\r\n"); j >= 0 {
+		rest = rest[:j]
+	}
+	return rest
+}
+
 // isolatedDisplay checks the 桌面安全红线 gate for real-window lanes: ONLY an
 // explicit opt-in counts. The user desktop may itself be Wayland, so display
 // heuristics are FORBIDDEN — the isolated nested-compositor harness must set
@@ -129,6 +144,9 @@ type WindowResult struct {
 	OK        bool       `json:"ok"`
 	Skipped   bool       `json:"skipped,omitempty"` // 车道在当前模式下不跑
 	Note      string     `json:"note,omitempty"`
+	// ReportPath is the audit report the window printed (report=<path>),
+	// kept even on failure so a red run is diagnosable after the fact.
+	ReportPath string `json:"report_path,omitempty"`
 }
 
 // RegressionReport aggregates the sweep.
@@ -265,6 +283,9 @@ func cmdRegression(args []string) int {
 				}
 				// 真窗 audit 车道可由窗口自报 deferred（能力挂账）。自报后
 				// 正常退出的按 SKIP 计，不冒充 PASS，也不算回归失败。
+				if p := reportPathOf(childOut.String()); p != "" {
+					res.ReportPath = p
+				}
 				if res.Lane == laneAudit && res.Exit == 0 && auditDeferred(childOut.String()) {
 					res.Skipped = true
 					res.Note = "audit deferred (window self-report; facts covered by spec-auto)"

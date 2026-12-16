@@ -119,3 +119,13 @@ func TestRegressionReportAggregation(t *testing.T) {
 		t.Fatalf("aggregation semantics broken: %+v", rep)
 	}
 }
+
+func TestReportPathOf(t *testing.T) {
+	out := "noise\nreal-window audit: pass=false failed=1 report=/tmp/gpui-x-audit123/audit_report.json\n"
+	if got := reportPathOf(out); got != "/tmp/gpui-x-audit123/audit_report.json" {
+		t.Fatalf("report path = %q", got)
+	}
+	if got := reportPathOf("no report token"); got != "" {
+		t.Fatalf("missing report path = %q", got)
+	}
+}

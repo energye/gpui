@@ -312,6 +312,26 @@ func ResolvePopupPlacementGap(anchor rendering.Rect, ow, oh, vw, vh float64, wan
 		&overlay.ResolveOptions{ViewportW: vw, ViewportH: vh, Flip: true, Shift: true, Gap: gap})
 }
 
+// AbsRenderRectMounted returns n's absolute rect only while the node is still
+// attached to the kit window root (parent chain tops out at the root
+// AbsoluteBox). A rebuild detaches the previous generation before the new one
+// mounts; summing a detached subtree's local offsets loses every ancestor
+// position (K28: DatePicker popup anchor y=0 → panel min.y=44). Callers keep
+// their last mounted anchor when ok=false.
+func AbsRenderRectMounted(n rendering.RenderObject) (rendering.Rect, bool) {
+	if n == nil {
+		return rendering.Rect{}, false
+	}
+	top := n
+	for top.Parent() != nil {
+		top = top.Parent()
+	}
+	if _, ok := top.(*rendering.AbsoluteBox); !ok {
+		return rendering.Rect{}, false
+	}
+	return AbsRenderRect(n), true
+}
+
 // AbsRenderRect returns n's absolute window rect by summing offsets to the root
 // (与 TrackedRects 同一偏移累加，滚动正确）。出流弹层锚点必须在事件时刻用本函数
 // 从"上一帧已布局的触发器"计算——新造触发器未布局、paint 快照在保留视口滚动后过期。

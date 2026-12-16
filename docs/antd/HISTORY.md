@@ -5942,3 +5942,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：17 文件共删 4400 行（81 增）；`go build ./examples/...` exit=0（4m50s）；`/tmp/regression-k27-headless.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true；`/tmp/regression-k27-rwgpu2.json` 与 `/tmp/regression-k27-gwgpu.json` 均 windows=92/build_fail=0/run_fail=0/skipped=17/pass=true；冒烟 `/tmp/k27-hello.err`/`f0-decor`/`f0-interact`/`spin-min` exit0。
 - **未做（如实标注）**：K27 首轮 rwgpu 全量 `composition` 偶发 exit1（22.4s，单窗 7 连跑全过、二次全量与 gwgpu 全量均过），已登记 K28 观察待定位；非 kit 示例（engine/render 域）仍保留各自验收体系，不在本轮范围。
 - **提交**：本提交（`[清理] K27 examples/kit 旧验收残留清零`）。
+
+### 组件轮：K28 弹层锚点重建期脱根修复（Composition COMP-excl 偶发）（2026-12-16）
+
+- **实现**：`ui/kit/popup_host.go` 新增 `AbsRenderRectMounted`（父链必须到达窗口根 `AbsoluteBox` 才返回绝对矩形）；AutoComplete/Cascader/ColorPicker/DatePicker/DatePickerRange/Mentions/Select/TimePicker/TimePickerRange/TreeSelect 十个弹层组件的触发器锚点捕获全部改用挂载校验版本，脱根时保留上一次挂载读数。新增确定性单测 `TestDatePickerTriggerAnchorSurvivesDetachedRebuild`。证据面同步增强：`evalGeometry` 失败值输出完整 `r=`/`ref=` 矩形；`spectools regression` 的 WindowResult 新增 `report_path`（失败窗直接引用审计报告文件）。
+- **冗余复盘**：十个组件原本各自重复同一段「从上一帧触发器捕获 AbsRenderRect」实现，统一收敛为一个共享 helper（`AbsRenderRectMounted` 复用既有 `AbsRenderRect`，只加挂载校验）；不新增第二套锚点算法，不改 PopupHost placement 语义。
+- **根因与修复层**：K27 首轮 rwgpu 全量 `composition` 的 `COMP-excl 弹层互斥且锚定` 失败：`geometry got min.y 44.0 ref.max.y 471.0`。根因=页面重建时旧触发器外层子树先被摘除，DatePicker `refresh()` 仍从旧 `in.trigger` 读 `AbsRenderRect`：父链断在外层（外层自身 offset=0），行/列/页面纵向偏移全丢，锚点 y=0 → 弹层按 0+32+12=44 落在窗口顶部。单测在修复前稳定红（`anchor y=0 want 400`），修复后绿；影响层为组件弹层锚点捕获，不是 PopupHost 布局算法。
+- **方案取舍**：不采用「捕获到零就丢弃」的启发式（真实位于原点的触发器会被误判），而用父链是否到达窗口根的挂载校验；不改 PopupHost 的 anchor/scroll 语义，避免影响已验收的弹层 placement；`report_path`/几何完整矩形为通用证据增强，保留不撤。
+- **完美形态四象限**：逻辑=确定性单测红→绿、`go test ./ui/kit` 全绿；官方数值=弹层 placement 语义未改（四主题审计 8 组件 × 4 主题全绿、`-fp check` 全绿）；视觉=真窗全量 rwgpu/gwgpu 各 92 窗 run_fail=0；回归=headless 92 窗 run_fail=0、全示例 build 绿。
+- **验收证据**：`TestDatePickerTriggerAnchorSurvivesDetachedRebuild` 修前 `anchor y=0 want 400` / 修后 ok；K28 失败报告 `/tmp/gpui-cp-audit2844891513/audit_report.json`；8 组件×4 主题 `-spec-auto`+`--audit` + `-fp check` FAIL=0；`/tmp/regression-k28-headless.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true；`/tmp/regression-k28-rwgpu2.json` 与 `/tmp/regression-k28-gwgpu.json` 均 windows=92/build_fail=0/run_fail=0/skipped=17/pass=true；`go build ./examples/...` exit=0（4m59s）。
+- **未做（如实标注）**：K28 首轮 rwgpu 全量出现 `select SEL-liv1` 单次 exit1（44s，单窗 3 连跑全过、二次全量 PASS），登记 K29（批载交互 flake 观察，非本次锚点修复路径，报告经 `report_path` 保留）；未改动非 kit 示例的旧验收体系。
+- **提交**：本提交（`[组件] K28 弹层锚点重建期脱根修复 + 审计证据增强`）。

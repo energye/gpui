@@ -246,7 +246,9 @@ func (in *TimePickerRangeInstance) refresh() {
 	h := in.r.Height
 	if in.trigger != nil {
 		if sz := in.trigger.Size(); sz.Width > 0 && sz.Height > 0 {
-			in.triggerAbs = AbsRenderRect(in.trigger)
+			if rect, ok := AbsRenderRectMounted(in.trigger); ok {
+				in.triggerAbs = rect
+			}
 		}
 	}
 	in.trigger = prim.NewCustomPaint(w, h, in.paintTrigger, true, nil)

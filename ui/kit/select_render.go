@@ -603,7 +603,9 @@ func (in *SelectInstance) paintTrigger(pc *rendering.PaintContext, size renderin
 	// 平移不改布局坐标——出流弹层锚点在事件时刻读它稳定（新建但未布局的
 	// 触发器会读成 (0,0)，正是弹层错位到视口顶部的根因）。
 	if in.trigger != nil {
-		in.triggerAbs = AbsRenderRect(in.trigger)
+		if rect, ok := AbsRenderRectMounted(in.trigger); ok {
+			in.triggerAbs = rect
+		}
 	}
 	r := in.r
 	w, h := size.Width, size.Height

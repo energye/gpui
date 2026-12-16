@@ -337,19 +337,19 @@ func evalGeometry(a *AssertionV2, ctx *EvalContext) Result {
 		switch a.Relation {
 		case "rightOf":
 			if r.Min.X < ref.Max.X+gap-0.5 {
-				return Result{Value: fmt.Sprintf("min.x %.1f ref.max.x %.1f", r.Min.X, ref.Max.X), OK: false}
+				return Result{Value: fmt.Sprintf("min.x %.1f ref.max.x %.1f r=%s ref=%s", r.Min.X, ref.Max.X, rectStr(r), rectStr(ref)), OK: false}
 			}
 		case "below":
 			if r.Min.Y < ref.Max.Y+gap-0.5 {
-				return Result{Value: fmt.Sprintf("min.y %.1f ref.max.y %.1f", r.Min.Y, ref.Max.Y), OK: false}
+				return Result{Value: fmt.Sprintf("min.y %.1f ref.max.y %.1f r=%s ref=%s", r.Min.Y, ref.Max.Y, rectStr(r), rectStr(ref)), OK: false}
 			}
 		case "leftOf":
 			if r.Max.X > ref.Min.X-gap+0.5 {
-				return Result{Value: fmt.Sprintf("max.x %.1f ref.min.x %.1f", r.Max.X, ref.Min.X), OK: false}
+				return Result{Value: fmt.Sprintf("max.x %.1f ref.min.x %.1f r=%s ref=%s", r.Max.X, ref.Min.X, rectStr(r), rectStr(ref)), OK: false}
 			}
 		case "above":
 			if r.Max.Y > ref.Min.Y-gap+0.5 {
-				return Result{Value: fmt.Sprintf("max.y %.1f ref.min.y %.1f", r.Max.Y, ref.Min.Y), OK: false}
+				return Result{Value: fmt.Sprintf("max.y %.1f ref.min.y %.1f r=%s ref=%s", r.Max.Y, ref.Min.Y, rectStr(r), rectStr(ref)), OK: false}
 			}
 		default:
 			return Result{Skip: fmt.Sprintf("unknown relation %q", a.Relation)}
