@@ -302,20 +302,7 @@ func (in *PopconfirmInstance) advanceMotion(dt float64) bool {
 			}
 		}
 	}
-	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
-	if dur <= 0 {
-		dur = 0.1
-	}
-	done := in.motion.Step(dt, dur, in.motionOn())
-	if done && in.motion.Closing {
-		in.finishClose()
-		return false
-	}
-	if in.motion.Progress >= 1 {
-		in.motion.Animating = false
-	}
-	in.syncPopup()
-	return in.motion.Running(in.motionOn())
+	return advancePopupMotion(&in.motion, dt, motionSeconds(in.ctx.Theme.MotionDurationFast), 0.1, in.motionOn(), in.finishClose, in.syncPopup)
 }
 
 func (in *PopconfirmInstance) motionRunning() bool {

@@ -95,7 +95,7 @@ func (s *tagState) syncTicker(ctx BuildContext) {
 		ctx.Window().AddTicker(s.ticker)
 	}
 	if !want && s.ticker != nil {
-		ctx.Window().RemoveTicker(s.ticker)
+		removeStateTicker(ctx, s.ticker)
 		s.ticker = nil
 	}
 }
@@ -105,9 +105,7 @@ func (s *tagState) Dispose() {
 		UntrackNode(s.props.TrackID)
 	}
 	if s.ticker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.ticker)
-		}
+		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
 	s.inst = nil

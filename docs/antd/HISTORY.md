@@ -6019,3 +6019,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/per-file-c3/summary.tsv`（172 PASS）；`/tmp/conv-c3/fp.txt`（12 行全 rc=0）；`/tmp/conv-c3/audit.txt`（popconfirm/tooltip/popover × 四主题真窗 `--audit` 12/12 rc=0）；`/tmp/regression-conv-c3.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true。
 - **未做（如实标注）**：无；`badge_render.go measureBadgeWidget`（MaxHeight 200）与 `masonry_widget.go`（MaxWidth colW）约束语义不同，保留不并。
 - **提交**：本提交（`[收敛] C3 Widget 测量并一`）。
+
+### 收敛轮：C4 生命周期/焦点/弹层动效样板接线（2026-12-16）
+
+- **实现**：① ticker 移除样板 24 处手写 `if x != nil { ctx.Window().RemoveTicker(x) } x = nil` 改调既有 `removeStateTicker`（`ui/kit/state_shared.go:31`），覆盖 checkbox/drawer/modal/popconfirm/popover/qrcode/radio/segmented/slider/statistic/switch/tag/tooltip/tree/border_beam/input_family/widgets_components；② 新增 `focus_sync.go:58 unregisterFocusNode`/`:66 unregisterFocusNodeOn`，20 处手写 `mgr.Unregister` Dispose 样板改调用（auto_complete/calendar/checkbox/cascader/color_picker/date_picker_range/date_picker/input_number/input/mentions/pagination/radio/rate/segmented/select/slider/switch/time_picker_range/time_picker/tree_select）；③ 新增 `popup_control.go:104 advancePopupMotion`，Drawer/Modal/Tooltip/Popover/Popconfirm 五处 `advanceMotion` 同体 18 行改调用（各自 repaintMotion/syncPopup 作为 afterStep 钩子）；④ 新增 `popup_control.go:126 syncPopupKeyHandler`，Drawer/Modal 两处 `syncKeyHandler` 同体改调用。
+- **冗余复盘**：全部复用既有共享件（`state_shared.go`/`focus_sync.go`/`popup_control.go`），只补两个最小 helper（unregisterFocusNode*/advancePopupMotion/syncPopupKeyHandler），不新增第二套机制；`scopeInputProps` 经巡检已全接（10 控件 + Input 子件，无余量）；`dismissPopupState` 已接 8 处，Select/Mentions/Cascader 为业务特化关闭（清搜索/输入同步），保留不并；剩余裸 `RemoveTicker(` 10 处为 ticker 自身停表、popup_host/popup_chrome 共享宿主与 motion_ticker 内部，非 state Dispose 样板。
+- **根因与修复层**：根因=组件状态各自复制 ticker 注销/焦点注销/弹层动效推进样板；修复落在 `ui/kit` 共享层（focus_sync/popup_control/state_shared）与调用点，不改组件行为/几何/公开 API。
+- **方案取舍**：`advancePopupMotion` 用函数参数传 finishClose/afterStep 而非接口抽象（Go 零分配、调用点可读，签名最小）；`unregisterFocusNodeOn(w, n)` 与 `unregisterFocusNode(ctx, n)` 两个入口对应 state 已存 `s.win` 与仅有 `s.Context()` 两类调用点，避免强制改 struct 字段；不改 `dismiss` 业务特化（Select 清搜索、Mentions setOpen、Cascader closePopup 前置），只并纯样板。
+- **完美形态四象限**：逻辑=`ui/kit` 逐文件单测 172 PASS/FAIL=0（`/tmp/per-file-c4/summary.tsv`）；视觉=28 个受影响组件四主题 `-fp check` 112/112 rc=0（`/tmp/conv-c4/fp.txt`）；交互=弹层 5 组件四主题真窗 `--audit` 20/20 rc=0（`/tmp/conv-c4/audit.txt`）；回归=headless 92 窗 build_fail=0/run_fail=0/pass=true（`/tmp/regression-conv-c4.json`）、全示例 `go build ./examples/...` 绿。
+- **验收证据**：`/tmp/per-file-c4/summary.tsv`（172 PASS）；`/tmp/conv-c4/fp.txt`（112 行全 rc=0）；`/tmp/conv-c4/audit.txt`（20 行全 rc=0）；`/tmp/regression-conv-c4.json` windows=92/build_fail=0/run_fail=0/skipped=1/pass=true。
+- **未做（如实标注）**：C0-2 中 `Drawer/Modal.Dispose` 与 `Popover/Tooltip.Dispose` 的业务差异（removeKey/cancelDelay/popups.Clear）保留未并；`ui/kit/internal/util` 仍零消费者。
+- **提交**：本提交（`[收敛] C4 生命周期/焦点/弹层动效样板接线`）。

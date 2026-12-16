@@ -251,22 +251,13 @@ func (in *TooltipInstance) motionOn() bool {
 
 // advanceMotion steps the zoom/fade（官方 zoom-big-fast ~0.1s）.
 func (in *TooltipInstance) advanceMotion(dt float64) bool {
-	dur := motionSeconds(in.ctx.Theme.MotionDurationFast)
-	if dur <= 0 {
-		dur = 0.1
-	}
-	done := in.motion.Step(dt, dur, in.motionOn())
-	if done && in.motion.Closing {
-		in.finishClose()
-		return false
-	}
-	if in.motion.Progress >= 1 {
-		in.motion.Animating = false
-	}
+	return advancePopupMotion(&in.motion, dt, motionSeconds(in.ctx.Theme.MotionDurationFast), 0.1, in.motionOn(), in.finishClose, in.repaintMotion)
+}
+
+func (in *TooltipInstance) repaintMotion() {
 	if in.face != nil {
 		in.face.MarkNeedsPaint()
 	}
-	return in.motion.Running(in.motionOn())
 }
 
 // motionRunning reports an active enter/leave transition.

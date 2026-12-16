@@ -70,9 +70,7 @@ func (s *datePickerState) Build(ctx BuildContext) Widget {
 
 func (s *datePickerState) Dispose() {
 	if s.win != nil && s.inst != nil {
-		if n := s.inst.InputFocusNode(); n != nil {
-			s.win.FocusManager().Unregister(n)
-		}
+		unregisterFocusNodeOn(s.win, s.inst.InputFocusNode())
 	}
 	s.inst = nil
 }

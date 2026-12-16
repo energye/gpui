@@ -12,10 +12,6 @@ package kit
 
 // drawer_state.go — Drawer 声明式 Widget（Flutter W1-W7）。
 
-import (
-	"github.com/energye/gpui/ui/input"
-)
-
 // Drawer builds one antd Drawer（声明式入口）.
 func Drawer(props DrawerProps) Widget { return drawerWidget{props: props} }
 
@@ -67,20 +63,12 @@ func (s *drawerState) syncMotionTicker(ctx BuildContext) {
 
 // syncKeyHandler keeps one window escape interceptor while the drawer is open.
 func (s *drawerState) syncKeyHandler(w *Window) {
-	if s.inst.IsOpen() && s.removeKey == nil {
-		in := s.inst
-		s.removeKey = w.AddKeyHandler(func(ev input.KeyEvent) bool { return in.HandleKey(ev) })
-	} else if !s.inst.IsOpen() && s.removeKey != nil {
-		s.removeKey()
-		s.removeKey = nil
-	}
+	syncPopupKeyHandler(w, s.inst.IsOpen(), &s.removeKey, s.inst.HandleKey)
 }
 
 func (s *drawerState) Dispose() {
 	if s.motionTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.motionTicker)
-		}
+		removeStateTicker(s.Context(), s.motionTicker)
 		s.motionTicker = nil
 	}
 	if s.removeKey != nil {

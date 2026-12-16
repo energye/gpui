@@ -120,13 +120,7 @@ func buildInputAddon(ctx BuildContext, text string, height float64) Widget {
 }
 
 func (s *inputState) Dispose() {
-	if s.registeredNode != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.registeredNode)
-			}
-		}
-	}
+	unregisterFocusNode(s.Context(), s.registeredNode)
 	s.registeredNode = nil
 	s.inst = nil
 }

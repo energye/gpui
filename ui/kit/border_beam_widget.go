@@ -53,9 +53,7 @@ func (s *borderBeamState) Build(ctx BuildContext) Widget {
 			w.AddTicker(s.ticker)
 		}
 	} else if !enabled && s.ticker != nil {
-		if w := ctx.Window(); w != nil {
-			w.RemoveTicker(s.ticker)
-		}
+		removeStateTicker(ctx, s.ticker)
 		s.ticker = nil
 	}
 	return beamHostWidget{st: s}
@@ -63,9 +61,7 @@ func (s *borderBeamState) Build(ctx BuildContext) Widget {
 
 func (s *borderBeamState) Dispose() {
 	if s.ticker != nil {
-		if c := s.Context(); c != nil && c.Window() != nil {
-			c.Window().RemoveTicker(s.ticker)
-		}
+		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
 	s.node = nil

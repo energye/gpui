@@ -125,9 +125,7 @@ func (s *treeSelectState) buildNodeOverlay(ctx BuildContext) {
 
 func (s *treeSelectState) Dispose() {
 	if s.win != nil && s.inst != nil {
-		if n := s.inst.SearchFocusNode(); n != nil {
-			s.win.FocusManager().Unregister(n)
-		}
+		unregisterFocusNodeOn(s.win, s.inst.SearchFocusNode())
 	}
 	for k, t := range s.nodeTrees {
 		t.Unmount()

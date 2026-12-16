@@ -128,22 +128,13 @@ func (in *DrawerInstance) motionOn() bool {
 }
 
 func (in *DrawerInstance) advanceMotion(dt float64) bool {
-	dur := motionSeconds(in.ctx.Theme.MotionDurationMid)
-	if dur <= 0 {
-		dur = 0.2
-	}
-	done := in.motion.Step(dt, dur, in.motionOn())
-	if done && in.motion.Closing {
-		in.finishClose()
-		return false
-	}
-	if in.motion.Progress >= 1 {
-		in.motion.Animating = false
-	}
+	return advancePopupMotion(&in.motion, dt, motionSeconds(in.ctx.Theme.MotionDurationMid), 0.2, in.motionOn(), in.finishClose, in.repaintMotion)
+}
+
+func (in *DrawerInstance) repaintMotion() {
 	if in.face != nil {
 		in.face.MarkNeedsPaint()
 	}
-	return in.motion.Running(in.motionOn())
 }
 
 func (in *DrawerInstance) motionRunning() bool {

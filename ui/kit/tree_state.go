@@ -50,9 +50,7 @@ func (s *treeState) syncMotionTicker(ctx BuildContext) {
 
 func (s *treeState) Dispose() {
 	if s.motionTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.motionTicker)
-		}
+		removeStateTicker(s.Context(), s.motionTicker)
 		s.motionTicker = nil
 	}
 	s.inst = nil

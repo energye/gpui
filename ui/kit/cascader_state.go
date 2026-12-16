@@ -69,9 +69,7 @@ func (s *cascaderState) Build(ctx BuildContext) Widget {
 
 func (s *cascaderState) Dispose() {
 	if s.win != nil && s.inst != nil {
-		if n := s.inst.SearchFocusNode(); n != nil {
-			s.win.FocusManager().Unregister(n)
-		}
+		unregisterFocusNodeOn(s.win, s.inst.SearchFocusNode())
 	}
 	s.inst = nil
 }

@@ -81,7 +81,7 @@ func (s *colorPickerState) syncPanelFocus(w *Window) {
 func (s *colorPickerState) Dispose() {
 	if s.win != nil {
 		for _, n := range s.registered {
-			s.win.FocusManager().Unregister(n)
+			unregisterFocusNodeOn(s.win, n)
 		}
 	}
 	s.registered = nil

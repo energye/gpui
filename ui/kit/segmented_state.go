@@ -78,7 +78,7 @@ func (s *segmentedState) syncThumbTicker(ctx BuildContext) {
 		w.AddTicker(s.thumbTicker)
 	}
 	if !want && s.thumbTicker != nil {
-		w.RemoveTicker(s.thumbTicker)
+		removeStateTicker(ctx, s.thumbTicker)
 		s.thumbTicker = nil
 	}
 }
@@ -109,18 +109,10 @@ func (s *segmentedState) Dispose() {
 		s.inst.ClearPopup()
 	}
 	if s.thumbTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.thumbTicker)
-		}
+		removeStateTicker(s.Context(), s.thumbTicker)
 		s.thumbTicker = nil
 	}
-	if s.node != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.node)
-			}
-		}
-	}
+	unregisterFocusNode(s.Context(), s.node)
 	s.node = nil
 	s.inst = nil
 }

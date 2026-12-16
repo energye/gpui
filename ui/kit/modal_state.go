@@ -13,10 +13,6 @@ package kit
 // modal_state.go — Modal 声明式 Widget（Flutter W1-W7）。open 时全屏叠遮罩+面板；
 // Build 注册 modal 浮层计数（K4）与窗口 Esc 拦截（keyboard 选项）。
 
-import (
-	"github.com/energye/gpui/ui/input"
-)
-
 // Modal builds one antd Modal（声明式入口）.
 func Modal(props ModalProps) Widget { return modalWidget{props: props} }
 
@@ -68,20 +64,12 @@ func (s *modalState) syncMotionTicker(ctx BuildContext) {
 
 // syncKeyHandler keeps one window escape interceptor while the modal is open.
 func (s *modalState) syncKeyHandler(w *Window) {
-	if s.inst.IsOpen() && s.removeKey == nil {
-		in := s.inst
-		s.removeKey = w.AddKeyHandler(func(ev input.KeyEvent) bool { return in.HandleKey(ev) })
-	} else if !s.inst.IsOpen() && s.removeKey != nil {
-		s.removeKey()
-		s.removeKey = nil
-	}
+	syncPopupKeyHandler(w, s.inst.IsOpen(), &s.removeKey, s.inst.HandleKey)
 }
 
 func (s *modalState) Dispose() {
 	if s.motionTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.motionTicker)
-		}
+		removeStateTicker(s.Context(), s.motionTicker)
 		s.motionTicker = nil
 	}
 	if s.removeKey != nil {

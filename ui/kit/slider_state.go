@@ -82,7 +82,7 @@ func (s *sliderState) syncHoverTicker(ctx BuildContext) {
 		w.AddTicker(s.hoverTicker)
 	}
 	if !want && s.hoverTicker != nil {
-		w.RemoveTicker(s.hoverTicker)
+		removeStateTicker(ctx, s.hoverTicker)
 		s.hoverTicker = nil
 	}
 }
@@ -113,18 +113,10 @@ func (s *sliderState) Dispose() {
 		s.inst.ClearPopup()
 	}
 	if s.hoverTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.hoverTicker)
-		}
+		removeStateTicker(s.Context(), s.hoverTicker)
 		s.hoverTicker = nil
 	}
-	if s.node != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.node)
-			}
-		}
-	}
+	unregisterFocusNode(s.Context(), s.node)
 	s.node = nil
 	s.inst = nil
 }

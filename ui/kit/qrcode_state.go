@@ -63,9 +63,7 @@ func (s *qrcodeState) Build(ctx BuildContext) Widget {
 			}
 		}
 	} else if s.ticker != nil {
-		if w := ctx.Window(); w != nil {
-			w.RemoveTicker(s.ticker)
-		}
+		removeStateTicker(ctx, s.ticker)
 		s.ticker = nil
 	}
 

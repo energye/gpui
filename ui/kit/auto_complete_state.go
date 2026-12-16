@@ -151,12 +151,8 @@ func (s *autoCompleteState) buildOptionOverlay(ctx BuildContext) {
 }
 
 func (s *autoCompleteState) Dispose() {
-	if s.inst != nil && s.registeredNode != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.registeredNode)
-			}
-		}
+	if s.inst != nil {
+		unregisterFocusNode(s.Context(), s.registeredNode)
 	}
 	s.registeredNode = nil
 	for i, t := range s.optTrees {

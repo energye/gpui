@@ -93,16 +93,13 @@ func (s *popconfirmState) measureWidgets(ctx BuildContext) {
 	s.inst.SetWidgetSizes(cw, ch, iw, ih)
 }
 
-
 func (s *popconfirmState) syncMotionTicker(ctx BuildContext) {
 	syncKitMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 func (s *popconfirmState) Dispose() {
 	if s.motionTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.motionTicker)
-		}
+		removeStateTicker(s.Context(), s.motionTicker)
 		s.motionTicker = nil
 	}
 	if s.inst != nil && s.inst.popups != nil {

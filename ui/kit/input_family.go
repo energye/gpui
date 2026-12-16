@@ -164,9 +164,7 @@ func (s *inputSearchState) Build(ctx BuildContext) Widget {
 
 func (s *inputSearchState) Dispose() {
 	if s.spinTicker != nil {
-		if c := s.Context(); c != nil && c.Window() != nil {
-			c.Window().RemoveTicker(s.spinTicker)
-		}
+		removeStateTicker(s.Context(), s.spinTicker)
 		s.spinTicker = nil
 	}
 	s.inst = nil
@@ -189,9 +187,7 @@ func (s *inputSearchState) stopSpin(ctx BuildContext) {
 	if s.spinTicker == nil {
 		return
 	}
-	if w := ctx.Window(); w != nil {
-		w.RemoveTicker(s.spinTicker)
-	}
+	removeStateTicker(ctx, s.spinTicker)
 	s.spinTicker = nil
 }
 

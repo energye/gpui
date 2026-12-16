@@ -101,13 +101,7 @@ func paginationOriginalWidget(it paginationItem) Widget {
 }
 
 func (s *paginationState) Dispose() {
-	if s.jumperNode != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.jumperNode)
-			}
-		}
-	}
+	unregisterFocusNode(s.Context(), s.jumperNode)
 	s.jumperNode = nil
 	s.inst = nil
 }

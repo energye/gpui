@@ -75,12 +75,8 @@ func (s *selectState) Build(ctx BuildContext) Widget {
 
 func (s *selectState) Dispose() {
 	if s.inst != nil && s.registered {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok && n != nil {
-					mgr.Unregister(n)
-				}
-			}
+		if n, ok := s.inst.FocusNode().(*focus.FocusNode); ok {
+			unregisterFocusNode(s.Context(), n)
 		}
 	}
 	s.registered = false

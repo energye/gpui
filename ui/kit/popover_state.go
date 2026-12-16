@@ -98,9 +98,7 @@ func (s *popoverState) syncMotionTicker(ctx BuildContext) {
 
 func (s *popoverState) Dispose() {
 	if s.motionTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.motionTicker)
-		}
+		removeStateTicker(s.Context(), s.motionTicker)
 		s.motionTicker = nil
 	}
 	if s.inst != nil {

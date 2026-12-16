@@ -543,13 +543,7 @@ func calendarAddMonths(d DateEngineDate, delta int) DateEngineDate {
 }
 
 func (s *calendarState) Dispose() {
-	if s.registeredNode != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.registeredNode)
-			}
-		}
-	}
+	unregisterFocusNode(s.Context(), s.registeredNode)
 	s.node = nil
 	s.registeredNode = nil
 	s.wake = nil

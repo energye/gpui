@@ -68,17 +68,9 @@ func (s *radioState) registerFocus(ctx BuildContext) {
 }
 
 func (s *radioState) Dispose() {
-	if s.node != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.node)
-			}
-		}
-	}
+	unregisterFocusNode(s.Context(), s.node)
 	if s.ticker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.ticker)
-		}
+		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
 	s.node = nil

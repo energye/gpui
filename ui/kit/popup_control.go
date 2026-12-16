@@ -10,6 +10,8 @@
 
 package kit
 
+import "github.com/energye/gpui/ui/input"
+
 // popup_control.go — 弹层组件的受控开合/立即关闭/关闭收尾共用样板。
 
 // setControlledPopupOpen applies the controlled OpenSet gate: cancel any
@@ -93,5 +95,39 @@ func setAnimatedPopupOpen(o bool, open *bool, motion *popupMotionState, motionOn
 	}
 	if refresh != nil {
 		refresh()
+	}
+}
+
+// advancePopupMotion steps one animated popup transition (duration token
+// fallback, finish-close on close end, paint mark / sync hook) and reports
+// whether the ticker should keep running.
+func advancePopupMotion(motion *popupMotionState, dt, duration, fallback float64, motionOn bool, finishClose, afterStep func()) bool {
+	if duration <= 0 {
+		duration = fallback
+	}
+	done := motion.Step(dt, duration, motionOn)
+	if done && motion.Closing {
+		if finishClose != nil {
+			finishClose()
+		}
+		return false
+	}
+	if motion.Progress >= 1 {
+		motion.Animating = false
+	}
+	if afterStep != nil {
+		afterStep()
+	}
+	return motion.Running(motionOn)
+}
+
+// syncPopupKeyHandler keeps one window escape interceptor while the popup is
+// open; remove is the state's stored unregister hook.
+func syncPopupKeyHandler(w *Window, open bool, remove *func(), handler func(input.KeyEvent) bool) {
+	if open && *remove == nil {
+		*remove = w.AddKeyHandler(handler)
+	} else if !open && *remove != nil {
+		(*remove)()
+		*remove = nil
 	}
 }

@@ -93,16 +93,13 @@ func (s *tooltipState) measureWidgets(ctx BuildContext) {
 	s.inst.SetContentSize(cw, ch, iw, ih)
 }
 
-
 func (s *tooltipState) syncMotionTicker(ctx BuildContext) {
 	syncKitMotionTicker(ctx, &s.motionTicker, s.inst.motionRunning(), s.inst.advanceMotion)
 }
 
 func (s *tooltipState) Dispose() {
 	if s.motionTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.motionTicker)
-		}
+		removeStateTicker(s.Context(), s.motionTicker)
 		s.motionTicker = nil
 	}
 	if s.inst != nil {

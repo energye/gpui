@@ -73,9 +73,7 @@ func (s *switchState) syncSpinTicker(ctx BuildContext, p SwitchProps) {
 		ctx.Window().AddTicker(s.ticker)
 	}
 	if !run && s.ticker != nil {
-		if w := ctx.Window(); w != nil {
-			w.RemoveTicker(s.ticker)
-		}
+		removeStateTicker(ctx, s.ticker)
 		s.ticker = nil
 	}
 }
@@ -106,24 +104,14 @@ func (s *switchState) registerFocus(ctx BuildContext) {
 
 func (s *switchState) Dispose() {
 	if s.ticker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.ticker)
-		}
+		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
 	if s.waveTicker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.waveTicker)
-		}
+		removeStateTicker(s.Context(), s.waveTicker)
 		s.waveTicker = nil
 	}
-	if s.node != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.node)
-			}
-		}
-	}
+	unregisterFocusNode(s.Context(), s.node)
 	s.node = nil
 	s.inst = nil
 }

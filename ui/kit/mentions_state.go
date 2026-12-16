@@ -94,12 +94,8 @@ func (s *mentionsState) Dispose() {
 		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
-	if s.inst != nil && s.registeredNode != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.registeredNode)
-			}
-		}
+	if s.inst != nil {
+		unregisterFocusNode(s.Context(), s.registeredNode)
 	}
 	s.registeredNode = nil
 	s.inst = nil

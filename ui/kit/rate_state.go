@@ -77,13 +77,7 @@ func bindRateFocus(n *focus.FocusNode, p RateProps) {
 }
 
 func (s *rateState) Dispose() {
-	if s.node != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			if mgr := ctx.Window().FocusManager(); mgr != nil {
-				mgr.Unregister(s.node)
-			}
-		}
-	}
+	unregisterFocusNode(s.Context(), s.node)
 	s.node = nil
 	if s.motionTicker != nil {
 		removeStateTicker(s.Context(), s.motionTicker)

@@ -150,9 +150,7 @@ func (s *statisticTimerState) Build(ctx BuildContext) Widget {
 			}
 		}
 	} else if s.ticker != nil {
-		if w := ctx.Window(); w != nil {
-			w.RemoveTicker(s.ticker)
-		}
+		removeStateTicker(ctx, s.ticker)
 		s.ticker = nil
 	}
 
@@ -180,9 +178,7 @@ func (s *statisticTimerState) Build(ctx BuildContext) Widget {
 
 func (s *statisticTimerState) Dispose() {
 	if s.ticker != nil {
-		if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-			ctx.Window().RemoveTicker(s.ticker)
-		}
+		removeStateTicker(s.Context(), s.ticker)
 		s.ticker = nil
 	}
 }

@@ -68,7 +68,7 @@ func (s *iconState) syncTicker(ctx BuildContext) {
 		ctx.Window().AddTicker(s.ticker)
 	}
 	if !spin && s.ticker != nil {
-		ctx.Window().RemoveTicker(s.ticker)
+		removeStateTicker(ctx, s.ticker)
 		s.ticker = nil
 	}
 }
@@ -79,9 +79,7 @@ func (s *iconState) disposeTicker() {
 	if s.ticker == nil {
 		return
 	}
-	if ctx := s.Context(); ctx != nil && ctx.Window() != nil {
-		ctx.Window().RemoveTicker(s.ticker)
-	}
+	removeStateTicker(s.Context(), s.ticker)
 	s.ticker = nil
 }
 

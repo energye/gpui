@@ -53,3 +53,21 @@ func syncFocusRegistration(ctx BuildContext, n, cur *focus.FocusNode, autoFocus,
 	}
 	return n, autoFocused
 }
+
+// unregisterFocusNode removes n from the window focus manager, if mounted.
+func unregisterFocusNode(ctx BuildContext, n *focus.FocusNode) {
+	if ctx == nil {
+		return
+	}
+	unregisterFocusNodeOn(ctx.Window(), n)
+}
+
+// unregisterFocusNodeOn removes n from w's focus manager, if any.
+func unregisterFocusNodeOn(w *Window, n *focus.FocusNode) {
+	if n == nil || w == nil {
+		return
+	}
+	if mgr := w.FocusManager(); mgr != nil {
+		mgr.Unregister(n)
+	}
+}
