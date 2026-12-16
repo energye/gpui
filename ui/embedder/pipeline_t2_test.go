@@ -70,6 +70,22 @@ func TestPipelineApp_InputLatencyFrames(t *testing.T) {
 	}
 }
 
+// K31: FrameCounters exposes built/completed frame IDs so callers can wait
+// for a frame built AFTER a state change to complete (causal sync).
+func TestPipelineApp_FrameCountersBuiltCompleted(t *testing.T) {
+	var nilApp *PipelineApp
+	if c := nilApp.FrameCounters(); c.Built != 0 || c.Completed != 0 {
+		t.Fatalf("nil app counters = %+v, want zero IDs", c)
+	}
+	a := &PipelineApp{}
+	a.frameID.Store(7)
+	a.completedFrame.Store(5)
+	c := a.FrameCounters()
+	if c.Built != 7 || c.Completed != 5 {
+		t.Fatalf("Built=%d Completed=%d, want 7/5", c.Built, c.Completed)
+	}
+}
+
 // T2 honesty counters: submissions and coalesce drops accumulate monotonically.
 func TestPipelineApp_SubmitCounters(t *testing.T) {
 	a := &PipelineApp{}

@@ -169,6 +169,9 @@ func TestWindowFrameStats(t *testing.T) {
 	if after.Schedules <= before.Schedules {
 		t.Fatalf("schedules = %d -> %d, want increase", before.Schedules, after.Schedules)
 	}
+	if after.Built != before.Built || after.Completed != before.Completed {
+		t.Fatalf("built/completed changed without frames: %+v -> %+v", before, after)
+	}
 }
 
 func TestResizePreservesScroll(t *testing.T) {

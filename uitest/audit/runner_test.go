@@ -287,3 +287,41 @@ func TestFramesEqual(t *testing.T) {
 		t.Fatal("nil frame must compare unequal")
 	}
 }
+
+// K31: colorDelta failure diagnostics report which pixels inside the anchor
+// rect changed between baseline and assertion frame (stale frame vs real no-op).
+func TestRegionPixelDiff(t *testing.T) {
+	base := image.NewRGBA(image.Rect(0, 0, 20, 10))
+	cur := image.NewRGBA(image.Rect(0, 0, 20, 10))
+	for y := 0; y < 10; y++ {
+		for x := 0; x < 20; x++ {
+			base.Set(x, y, color.RGBA{R: 250, G: 250, B: 250, A: 255})
+			cur.Set(x, y, color.RGBA{R: 250, G: 250, B: 250, A: 255})
+		}
+	}
+	for x := 0; x < 4; x++ {
+		cur.Set(x, 0, color.RGBA{R: 100, G: 100, B: 100, A: 255})
+	}
+	diff := regionPixelDiff(cur, base, rendering.Rect{Min: rendering.Point{X: 0, Y: 0}, Max: rendering.Point{X: 20, Y: 10}})
+	if diff == nil {
+		t.Fatal("regionPixelDiff returned nil")
+	}
+	if got := diff["changed"].(int); got != 4 {
+		t.Fatalf("changed=%d, want 4", got)
+	}
+	if got := diff["total"].(int); got != 200 {
+		t.Fatalf("total=%d, want 200", got)
+	}
+	samples, _ := diff["samples"].([][2]int)
+	if len(samples) != 4 {
+		t.Fatalf("samples=%d, want 4", len(samples))
+	}
+	// Same frame → zero changed (genuine no-op).
+	same := regionPixelDiff(base, base, rendering.Rect{Min: rendering.Point{X: 0, Y: 0}, Max: rendering.Point{X: 20, Y: 10}})
+	if same == nil || same["changed"].(int) != 0 {
+		t.Fatalf("identical frames changed=%v, want 0", same)
+	}
+	if regionPixelDiff(nil, base, rendering.Rect{}) != nil {
+		t.Fatal("nil frame must return nil")
+	}
+}

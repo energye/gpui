@@ -36,6 +36,7 @@
 | kit.Window.ScrollToRect | ui/kit/window.go | ✅ 原子验证 | 视口外自动滚入全显示（V5） |
 | kit.Window.PageScrollY / PageScrollable | ui/kit/window.go | ✅ 原子验证 | scroll 断言通道真值 |
 | kit.Window.RootNode / HeadlessTree / HeadlessTreeWithTheme | ui/kit | ✅ 生产/原子验证 | 活树检查/无窗建树 |
+| kit.Window.FrameStats / FrameStats.Built·Completed | ui/kit/window.go | ✅ 原子验证（`TestWindowFrameStats`） | 帧计数 + 最后 UI 构建/栅格完成帧 ID（K31 因果快照同步；`embedder.FrameCounters` 同步 +Built/+Completed） |
 | kit.WidgetState + State 位别名 | ui/kit/widget.go | ✅ 生产 | W3 状态位公开面 |
 
 ## 3. 测试机器（uitest 独立包，仅测试用）
@@ -2575,3 +2576,11 @@
 | --- | --- | --- | --- |
 | kit | `ui/kit/time_picker_props.go` / `time_picker_render.go` / `time_picker_range_render.go` | `DefaultTimePickerProps`/`DefaultTimePickerRangeProps` 的 `Format` 默认改为空（按 `Use12Hours` 解析 `HH:mm:ss` / `h:mm:ss a`）；`TimePickerInstance` +`DisplayFormat()`；键入候选补 12 小时制格式 | 官方 TP-08：use12Hours 默认 format=`h:mm:ss a` |
 | kit | `ui/kit/date_engine_format.go` | 格式 token +`A`（AM/PM，显示/解析同 `a`）；解析缓存键修正为 format+locale | 官方 12hours demo 第二例 `h:mm:ss A` |
+
+## 2026-12-16 修订（K31 审计因果帧同步）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| 窗口平台 | `ui/embedder/pipeline_app.go`、`ui/kit/window.go` | `FrameCounters`/`FrameStats` +`Built`/`Completed`（最后 UI 构建帧 ID / 最后栅格完成帧 ID） | 调用方据此做因果等待：操作之后构建的帧完成才取快照（K31） |
+| 测试机器 | `uitest/run.go` | `waitForCausalFrame`/`injectSynced`/`waitFreshFrame`（替代 `waitForPresents`）；`waitForFrames` 因果计数；`WaitFor ms:N` 后补泵帧 | 注入与快照因果同步，杜绝操作前在途帧满足等待 |
+| 测试机器 | `uitest/audit/runner.go` | colorDelta 失败 `Diag` +`anchor_pixel_diff`/`anchor_rect_assert`/`anchor_rect_baseline` | 失败帧与基线锚点区像素差诊断 |

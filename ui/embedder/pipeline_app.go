@@ -1048,10 +1048,18 @@ type FrameCounters struct {
 	Frames    int64
 	Presents  int64
 	Schedules int64
+	// Built is the last UI-built frame ID (packet build counter); the next
+	// frame built after a state change carries Built+1.
+	Built uint64
+	// Completed is the last raster-completed frame ID (D5 receipt): when
+	// Completed >= a frame ID, that frame's packet is the last textured packet
+	// RetainedSnapshotImage replays.
+	Completed uint64
 }
 
-// FrameCounters returns completed frames, swapchain presents, and frame
-// requests since Open. Callers compare two snapshots to measure an interval.
+// FrameCounters returns completed frames, swapchain presents, frame requests,
+// and the built/completed frame IDs since Open. Callers compare two snapshots
+// to measure an interval or synchronize a snapshot with a state change.
 func (a *PipelineApp) FrameCounters() FrameCounters {
 	if a == nil {
 		return FrameCounters{}
@@ -1060,6 +1068,8 @@ func (a *PipelineApp) FrameCounters() FrameCounters {
 		Frames:    a.frames.Load(),
 		Presents:  a.presents.Load(),
 		Schedules: a.schedules.Load(),
+		Built:     a.frameID.Load(),
+		Completed: a.completedFrame.Load(),
 	}
 }
 

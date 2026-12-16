@@ -216,6 +216,15 @@ func (r *Runner) runCase(section string, c Case) CaseReport {
 						rep.Diag = map[string]any{}
 					}
 					rep.Diag["frame_equal_baseline"] = framesEqual(ctx.Snapshot, ctx.Baseline)
+					if r, ok := specprobe.ResolveRect(ctx.Rects, st.assertion.Anchor, st.assertion.Index); ok {
+						rep.Diag["anchor_pixel_diff"] = regionPixelDiff(ctx.Snapshot, ctx.Baseline, r)
+						rep.Diag["anchor_rect_assert"] = []float64{r.Min.X, r.Min.Y, r.Max.X - r.Min.X, r.Max.Y - r.Min.Y}
+						if baseline != nil {
+							if br, bok := specprobe.ResolveRect(baseline.Rects, st.assertion.Anchor, st.assertion.Index); bok {
+								rep.Diag["anchor_rect_baseline"] = []float64{br.Min.X, br.Min.Y, br.Max.X - br.Min.X, br.Max.Y - br.Min.Y}
+							}
+						}
+					}
 				}
 				continue
 			}
@@ -341,4 +350,64 @@ func framesEqual(a, b image.Image) bool {
 		}
 	}
 	return true
+}
+
+// regionPixelDiff summarizes what changed inside one anchor rect between the
+// assertion frame and the baseline (K31 tag TAG-d2 "no change" failures need
+// to show whether the tag itself, a neighbour, or a global shift changed).
+func regionPixelDiff(cur, base image.Image, r rendering.Rect) map[string]any {
+	if cur == nil || base == nil {
+		return nil
+	}
+	x0, y0 := int(r.Min.X), int(r.Min.Y)
+	x1, y1 := int(r.Max.X), int(r.Max.Y)
+	bb := cur.Bounds()
+	if x0 < bb.Min.X {
+		x0 = bb.Min.X
+	}
+	if y0 < bb.Min.Y {
+		y0 = bb.Min.Y
+	}
+	if x1 > bb.Max.X {
+		x1 = bb.Max.X
+	}
+	if y1 > bb.Max.Y {
+		y1 = bb.Max.Y
+	}
+	var changed, total int
+	var meanBefore, meanAfter [3]float64
+	var samples [][2]int
+	for y := y0; y < y1; y++ {
+		for x := x0; x < x1; x++ {
+			ar, ag, ab, _ := base.At(x, y).RGBA()
+			br, bg, bb2, _ := cur.At(x, y).RGBA()
+			meanBefore[0] += float64(ar >> 8)
+			meanBefore[1] += float64(ag >> 8)
+			meanBefore[2] += float64(ab >> 8)
+			meanAfter[0] += float64(br >> 8)
+			meanAfter[1] += float64(bg >> 8)
+			meanAfter[2] += float64(bb2 >> 8)
+			total++
+			if ar != br || ag != bg || ab != bb2 {
+				changed++
+				if len(samples) < 8 {
+					samples = append(samples, [2]int{x - x0, y - y0})
+				}
+			}
+		}
+	}
+	if total == 0 {
+		return nil
+	}
+	for i := 0; i < 3; i++ {
+		meanBefore[i] /= float64(total)
+		meanAfter[i] /= float64(total)
+	}
+	return map[string]any{
+		"changed":     changed,
+		"total":       total,
+		"mean_before": meanBefore,
+		"mean_after":  meanAfter,
+		"samples":     samples,
+	}
 }

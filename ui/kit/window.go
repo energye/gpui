@@ -804,9 +804,16 @@ type FrameStats struct {
 	Frames    int64
 	Presents  int64
 	Schedules int64
+	// Built is the last UI-built frame ID; the next frame built after a state
+	// change carries Built+1. Completed is the last raster-completed frame ID:
+	// Completed >= Built means that frame's packet has reached the surface and
+	// is what SnapshotImage replays (causal sync for state-change waits).
+	Built     uint64
+	Completed uint64
 }
 
-// FrameStats returns completed frames, presents and frame requests.
+// FrameStats returns completed frames, presents, frame requests and the
+// built/completed frame IDs.
 func (w *Window) FrameStats() FrameStats {
 	if w == nil || w.aw == nil {
 		return FrameStats{}
@@ -818,7 +825,10 @@ func (w *Window) FrameStats() FrameStats {
 		return w.lastStats
 	}
 	c := p.FrameCounters()
-	s := FrameStats{Frames: c.Frames, Presents: c.Presents, Schedules: c.Schedules}
+	s := FrameStats{
+		Frames: c.Frames, Presents: c.Presents, Schedules: c.Schedules,
+		Built: c.Built, Completed: c.Completed,
+	}
 	w.mu.Lock()
 	w.lastStats = s
 	w.mu.Unlock()

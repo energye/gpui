@@ -111,9 +111,9 @@ func RunReal(win *kit.Window, controller Controller, specPath, reportPath, theme
 	// 视觉不变式扫描（正确性机器门 L1/L2 通用面）：与用例并行，查"任何窗口
 	// 都必须成立"的法则（文字可见性/零尺寸）。v0 默认报告面；GPUI_LINT_STRICT=1
 	// 时参与 Pass/退出码（逐组件清账后开启）。
-	// 取帧前泵一次呈现：retained 下最后一次注入/滚动可能尚未合成到
+	// 取帧前泵一帧：retained 下最后一次注入/滚动可能尚未合成到
 	// 快照面（陈旧帧会把"帧差"误报成逐条文字缺陷，丢给洪泛哨兵只会掩盖）。
-	_ = driver.waitForPresents(1, 2*time.Second)
+	_ = driver.waitFreshFrame(2 * time.Second)
 	lintRootCh := make(chan rendering.RenderObject, 1)
 	_ = driver.onUI(func() { lintRootCh <- win.RootNode() })
 	lintRoot := <-lintRootCh
@@ -227,18 +227,15 @@ func (d *genericRealDriver) onUI(fn func()) error {
 }
 
 func (d *genericRealDriver) waitForFrames(n int64, timeout time.Duration) error {
-	start := d.win.FrameStats().Frames
-	deadline := time.Now().Add(timeout)
-	for {
-		if d.win.FrameStats().Frames-start >= n {
-			return nil
-		}
-		if time.Now().After(deadline) {
-			return fmt.Errorf("frame wait timeout (%d frames)", n)
-		}
-		d.win.Invalidate() // retained 静态窗主动泵帧
-		time.Sleep(16 * time.Millisecond)
+	if n <= 0 {
+		return nil
 	}
+	var built uint64
+	if err := d.onUI(func() { built = d.win.FrameStats().Built }); err != nil {
+		return err
+	}
+	// 从当前构建号起数 n 帧（只认本次之后构建并完成的帧，在途旧帧不计）。
+	return d.waitForFrameAfter(built+uint64(n)-1, timeout)
 }
 
 // ensureLaid detects a ScrollView content subtree that exists but has zero
@@ -286,23 +283,52 @@ func (d *genericRealDriver) ensureLaid(root rendering.RenderObject) bool {
 	return true
 }
 
-// waitForPresents 等呈现帧（上屏可观测信号）：快照读合成面，构建帧
-// （Frames）≠上屏帧——状态改变注入（hover/press）必须等呈现落地，
-// 否则快照读到注入前帧（icon hover colorRatio=0 偶发 flake 根因，
-// 2026-11-22 证据明细暴露；DEV_MODE flake 治理:等待落可观测信号）。
-func (d *genericRealDriver) waitForPresents(n int64, timeout time.Duration) error {
-	start := d.win.FrameStats().Presents
+// waitForCausalFrame 轮询直到「builtID 之后构建的帧」完成栅格（D5 回执）。
+// 判定只看 Completed >= builtID+1：操作前已在途/排队的旧帧（ID <= builtID）
+// 即使完成也不能满足条件，避免快照重放到旧包。
+func waitForCausalFrame(stats func() kit.FrameStats, invalidate func(), builtID uint64, timeout time.Duration) error {
 	deadline := time.Now().Add(timeout)
 	for {
-		if d.win.FrameStats().Presents-start >= n {
+		st := stats()
+		if st.Completed >= builtID+1 {
 			return nil
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("present wait timeout (%d presents)", n)
+			return fmt.Errorf("causal frame wait timeout (built=%d completed=%d want>=%d)", st.Built, st.Completed, builtID+1)
 		}
-		d.win.Invalidate()
+		if invalidate != nil {
+			invalidate()
+		}
 		time.Sleep(16 * time.Millisecond)
 	}
+}
+
+// waitForFrameAfter 等「builtID 之后构建的帧」完成栅格，保证 SnapshotImage
+// 重放的是包含本次状态变更的包。仅数呈现次数（旧 waitForPresents）会被
+// 变更前已在途/排队的旧帧满足，快照重放仍是旧包（K31 TAG-d2/a1 偶发根因）。
+func (d *genericRealDriver) waitForFrameAfter(builtID uint64, timeout time.Duration) error {
+	return waitForCausalFrame(d.win.FrameStats, d.win.Invalidate, builtID, timeout)
+}
+
+// injectSynced 在 UI 线程执行一次状态注入，再等到注入之后构建的帧完成栅格。
+func (d *genericRealDriver) injectSynced(inject func()) error {
+	var built uint64
+	if err := d.onUI(func() {
+		inject()
+		built = d.win.FrameStats().Built
+	}); err != nil {
+		return err
+	}
+	return d.waitForFrameAfter(built, 2*time.Second)
+}
+
+// waitFreshFrame 等一个当前时刻之后构建的帧完成（无状态变更的取帧前泵帧）。
+func (d *genericRealDriver) waitFreshFrame(timeout time.Duration) error {
+	var built uint64
+	if err := d.onUI(func() { built = d.win.FrameStats().Built }); err != nil {
+		return err
+	}
+	return d.waitForFrameAfter(built, timeout)
 }
 
 // settleInjectionLayout repairs a half-installed content subtree before a
@@ -314,16 +340,18 @@ func (d *genericRealDriver) waitForPresents(n int64, timeout time.Duration) erro
 // same guarantee.
 func (d *genericRealDriver) settleInjectionLayout() error {
 	repaired := false
+	var built uint64
 	if err := d.onUI(func() {
 		root := d.win.RootNode()
 		if root != nil {
 			repaired = d.ensureLaid(root)
 		}
+		built = d.win.FrameStats().Built
 	}); err != nil {
 		return err
 	}
 	if repaired {
-		return d.waitForPresents(1, 2*time.Second)
+		return d.waitForFrameAfter(built, 2*time.Second)
 	}
 	return nil
 }
@@ -351,7 +379,7 @@ func (d *genericRealDriver) EvalContext() *specprobe.EvalContext {
 	})
 	if repaired {
 		// 同步补布局后让合成面跟上，快照扫描与 rect 断言同帧。
-		_ = d.waitForPresents(1, 2*time.Second)
+		_ = d.waitFreshFrame(2 * time.Second)
 	}
 	if root == nil {
 		return &specprobe.EvalContext{Tokens: d.tokens, Overlays: d.win.OverlayCounts()}
@@ -403,7 +431,7 @@ func (d *genericRealDriver) captureFrame() image.Image {
 			return img
 		}
 		_ = d.onUI(func() { d.win.Invalidate() })
-		_ = d.waitForPresents(1, time.Second)
+		_ = d.waitFreshFrame(time.Second)
 	}
 	return nil
 }
@@ -446,14 +474,18 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 		return d.injectHover(*op.Hover)
 	case op.Key != "":
 		key := keyByName(op.Key)
-		return d.onUI(func() { d.win.InjectKey(input.KeyEvent{Key: key, Pressed: true}) })
+		return d.injectSynced(func() {
+			d.win.InjectKey(input.KeyEvent{Key: key, Pressed: true})
+		})
 	case op.WaitFor != "":
 		// ms:N 墙钟等待（动画完成等时长场景）；frames:N 帧数等待；settled=3帧。
 		if strings.HasPrefix(op.WaitFor, "ms:") {
 			if ms, err := strconv.ParseInt(strings.TrimPrefix(op.WaitFor, "ms:"), 10, 64); err == nil {
 				time.Sleep(time.Duration(ms) * time.Millisecond)
 			}
-			return nil
+			// 睡醒后再等一帧完成：动画末尾触发的重建/隐藏若还在途，
+			// 快照重放会读到动画中的旧包（K31 同源陈旧帧）。
+			return d.waitFreshFrame(2 * time.Second)
 		}
 		n := int64(3)
 		if strings.HasPrefix(op.WaitFor, "frames:") {
@@ -464,11 +496,17 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 		return d.waitForFrames(n, 15*time.Second)
 	case op.ScrollTop:
 		before := d.controller.ScrollY()
-		if d.win != nil {
-			_ = d.onUI(func() { d.win.ScrollToTop(0) })
+		var built uint64
+		if err := d.onUI(func() {
+			if d.win != nil {
+				d.win.ScrollToTop(0)
+			}
+			built = d.win.FrameStats().Built
+		}); err != nil {
+			return err
 		}
 		if d.controller.ScrollY() != before {
-			return d.waitForPresents(1, 2*time.Second)
+			return d.waitForFrameAfter(built, 2*time.Second)
 		}
 		return nil
 	case op.ScrollTo != "":
@@ -493,27 +531,36 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 		}
 		before := d.controller.ScrollY()
 		ok := false
-		_ = d.onUI(func() { ok = d.win.ScrollToRect(rect, 24) })
+		var built uint64
+		if err := d.onUI(func() {
+			ok = d.win.ScrollToRect(rect, 24)
+			built = d.win.FrameStats().Built
+		}); err != nil {
+			return err
+		}
 		if !ok {
 			return fmt.Errorf("scrollTo %q: no scrollable can reveal it", op.ScrollTo)
 		}
-		// V13：滚动位移=损伤帧，等呈现落地再取基线/断言（旧等构建帧，
-		// 基线竞态读到滚动前帧——icon 主题车道 hover 恢复 delta 8.8 根因）。
+		// V13：滚动位移=损伤帧，等滚动之后构建的帧完成再取基线/断言。
 		// 已在视口=no-op 零损伤，不等（防超时）。
 		if d.controller.ScrollY() != before {
-			return d.waitForPresents(1, 2*time.Second)
+			return d.waitForFrameAfter(built, 2*time.Second)
 		}
 		return nil
 	case op.MoveOut:
-		if err := d.onUI(func() { d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: 6, Y: 6}) }); err != nil {
+		needWait := d.lastHover
+		d.lastHover = false
+		var built uint64
+		if err := d.onUI(func() {
+			d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: 6, Y: 6})
+			built = d.win.FrameStats().Built
+		}); err != nil {
 			return err
 		}
-		// V13：hover 清除=状态改变，等呈现帧落地再断言（旧实现零等待，
-		// 快照读到 moveOut 前帧——icon 主题车道 hover 恢复 delta 8.8 根因）。
+		// V13：hover 清除=状态改变，等清除之后构建的帧完成再断言。
 		// 无 hover 历史=零损伤，不等（防静态窗超时）。
-		if d.lastHover {
-			d.lastHover = false
-			return d.waitForPresents(1, 2*time.Second)
+		if needWait {
+			return d.waitForFrameAfter(built, 2*time.Second)
 		}
 		return nil
 	case op.CloseOverlays:
@@ -534,27 +581,34 @@ func (d *genericRealDriver) Apply(op audit.Op) error {
 			ev.X, ev.Y = pt.X, pt.Y
 		}
 		before := d.controller.ScrollY()
-		if err := d.onUI(func() { d.win.InjectPointer(ev) }); err != nil {
+		var built uint64
+		if err := d.onUI(func() {
+			d.win.InjectPointer(ev)
+			built = d.win.FrameStats().Built
+		}); err != nil {
 			return err
 		}
-		// V13：滚轮位移等呈现帧；边界零位移=no-op 不等。
+		// V13：滚轮位移等滚动之后构建的帧完成；边界零位移=no-op 不等。
 		if d.controller.ScrollY() != before {
-			return d.waitForPresents(1, 2*time.Second)
+			return d.waitForFrameAfter(built, 2*time.Second)
 		}
 		return nil
 	case op.TypeText != "":
 		// 逐 rune 注入键盘事件（聚焦控件消费 Rune）；与宿主键盘同构。
+		var built uint64
 		for _, r := range op.TypeText {
 			rr := r
 			if err := d.onUI(func() {
 				d.win.InjectKey(input.KeyEvent{Rune: rr, Pressed: true})
 				d.win.InjectKey(input.KeyEvent{Rune: rr, Pressed: false})
+				built = d.win.FrameStats().Built
 			}); err != nil {
 				return err
 			}
 			time.Sleep(2 * time.Millisecond)
 		}
-		return nil
+		// 键入状态改变：等键入之后构建的帧完成再交给后续等待/断言。
+		return d.waitForFrameAfter(built, 2*time.Second)
 	}
 	return nil
 }
@@ -628,12 +682,9 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	if !ok {
 		return fmt.Errorf("anchor %q not found", t.Anchor)
 	}
-	if err := d.onUI(func() {
+	if err := d.injectSynced(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: p.X, Y: p.Y})
 	}); err != nil {
-		return err
-	}
-	if err := d.waitForPresents(1, 2*time.Second); err != nil {
 		return err
 	}
 	if err := d.settleInjectionLayout(); err != nil {
@@ -644,20 +695,16 @@ func (d *genericRealDriver) injectClick(t audit.TargetRef) error {
 	if p2, ok2, err2 := d.resolvePoint(t); err2 == nil && ok2 {
 		p = p2
 	}
-	if err := d.onUI(func() {
+	if err := d.injectSynced(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: p.X, Y: p.Y, Button: 1, Buttons: 1})
 	}); err != nil {
 		return err
 	}
-	if err := d.waitForPresents(1, 2*time.Second); err != nil {
-		return err
-	}
-	if err := d.onUI(func() {
+	// K31: 点击可能触发状态重绘/动画；等「点击之后构建的帧」完成栅格再交给
+	// 断言（旧只数呈现次数会被点击前在途/持续动画的帧满足，快照仍是旧包）。
+	return d.injectSynced(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: p.X, Y: p.Y, Button: 1})
-	}); err != nil {
-		return err
-	}
-	return d.waitForPresents(1, 2*time.Second)
+	})
 }
 
 // injectDrag 一次 press-drag-release（from→to 帧间 8 步插值——每步等一帧
@@ -677,12 +724,9 @@ func (d *genericRealDriver) injectDrag(t audit.DragRef) error {
 	if !ok {
 		return fmt.Errorf("drag to anchor %q not found", t.To.Anchor)
 	}
-	if err := d.onUI(func() {
+	if err := d.injectSynced(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: from.X, Y: from.Y})
 	}); err != nil {
-		return err
-	}
-	if err := d.waitForPresents(1, 2*time.Second); err != nil {
 		return err
 	}
 	if err := d.settleInjectionLayout(); err != nil {
@@ -691,33 +735,24 @@ func (d *genericRealDriver) injectDrag(t audit.DragRef) error {
 	if p2, ok2, err2 := d.resolvePoint(t.From); err2 == nil && ok2 {
 		from = p2
 	}
-	if err := d.onUI(func() {
+	if err := d.injectSynced(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerDown, X: from.X, Y: from.Y, Button: 1, Buttons: 1})
 	}); err != nil {
-		return err
-	}
-	if err := d.waitForPresents(1, 2*time.Second); err != nil {
 		return err
 	}
 	const steps = 8
 	for i := 1; i <= steps; i++ {
 		x := from.X + (to.X-from.X)*float64(i)/steps
 		y := from.Y + (to.Y-from.Y)*float64(i)/steps
-		if err := d.onUI(func() {
+		if err := d.injectSynced(func() {
 			d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: x, Y: y, Button: 1, Buttons: 1})
 		}); err != nil {
 			return err
 		}
-		if err := d.waitForPresents(1, 2*time.Second); err != nil {
-			return err
-		}
 	}
-	if err := d.onUI(func() {
+	return d.injectSynced(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerUp, X: to.X, Y: to.Y, Button: 1})
-	}); err != nil {
-		return err
-	}
-	return d.waitForPresents(1, 2*time.Second)
+	})
 }
 
 func (d *genericRealDriver) injectHover(t audit.TargetRef) error {
@@ -729,15 +764,11 @@ func (d *genericRealDriver) injectHover(t audit.TargetRef) error {
 	if !ok {
 		return fmt.Errorf("anchor %q not found", t.Anchor)
 	}
-	if err := d.onUI(func() {
+	// K30/K31: hover 状态注入后等「注入之后构建的帧」完成栅格，确保快照面
+	// 已包含本次 hover 重绘（只数呈现次数会被注入前在途帧满足）。
+	return d.injectSynced(func() {
 		d.win.InjectPointer(input.PointerEvent{Kind: input.PointerMove, X: p.X, Y: p.Y})
-	}); err != nil {
-		return err
-	}
-	// K30: 状态注入后只等 1 个呈现可能读到仍在飞行中的旧合成缓冲——多等
-	// 一帧，确保快照面已包含本次 hover 重绘。
-	err = d.waitForPresents(2, 2*time.Second)
-	return err
+	})
 }
 
 // SaveEvidence writes the failed case's frame as a NUMERIC fingerprint JSON
