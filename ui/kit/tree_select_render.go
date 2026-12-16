@@ -133,6 +133,39 @@ func (in *TreeSelectInstance) width() float64 {
 	return 184
 }
 
+// popupWidth returns the dropdown width: trigger width by default, or the
+// natural content width when the provider sets popupMatchWidth=false.
+func (in *TreeSelectInstance) popupWidth() float64 {
+	w := in.width()
+	if !ScopePopupMatchWidth(in.ctx, true) {
+		if cw := in.contentPopupWidth(); cw > 0 {
+			w = cw
+		}
+	}
+	return w
+}
+
+// contentPopupWidth measures the natural row width when popupMatchWidth=false.
+func (in *TreeSelectInstance) contentPopupWidth() float64 {
+	r := in.r.Tree
+	maxW := 0.0
+	for _, row := range in.rows {
+		indent := float64(row.level) * r.IndentSize
+		x := indent + r.SwitcherSize + r.SwitcherGap
+		if in.props.TreeCheckable {
+			x += r.CheckboxSize + r.SwitcherGap
+		}
+		tw := x + r.NodePadInline + measureKitText(in.ctx, row.node.Title, in.ctx.Theme.FontSize, 400) + r.NodePadInline
+		if tw > maxW {
+			maxW = tw
+		}
+	}
+	if maxW < 120 {
+		maxW = 120
+	}
+	return maxW
+}
+
 // refresh rebuilds rows + render tree.
 func (in *TreeSelectInstance) refresh() {
 	in.r = ResolveTreeSelect(in.ctx.Theme, in.props)
@@ -205,7 +238,7 @@ func (in *TreeSelectInstance) refresh() {
 		}
 		vr := VirtualRange{Offset: in.scrollY, Viewport: in.listH, Extent: in.r.Tree.TitleHeight + in.r.Tree.RowGap, Count: len(in.rows)}
 		in.scrollY = vr.ClampOffset()
-		in.list = prim.NewCustomPaint(w, in.listH, in.paintList, true, nil)
+		in.list = prim.NewCustomPaint(in.popupWidth(), in.listH, in.paintList, true, nil)
 		in.list.SetDebugName("tree-select-list-" + in.props.TrackID)
 	}
 	in.canvas = rendering.NewAbsoluteBox(w, h)
@@ -998,7 +1031,7 @@ func (in *TreeSelectInstance) syncPopup() {
 	}
 	if in.open && in.list != nil {
 		in.popups.Set(in.popupID, PopupEntry{
-			Anchor: in.triggerAbs, Width: in.width(), Height: in.listH,
+			Anchor: in.triggerAbs, Width: in.popupWidth(), Height: in.listH,
 			Motion:    "slide-up",
 			Placement: overlay.Bottom, Overflow: in.ctx.PopupOverflow, Content: in.popupContent(),
 			OnDismiss: in.dismiss,
@@ -1029,7 +1062,7 @@ func (in *TreeSelectInstance) NodeOverlayRects() []NodeOverlayRect {
 	if in.props.NodeRender == nil || !in.open || len(in.rows) == 0 || in.listH <= 0 {
 		return nil
 	}
-	w := in.width()
+	w := in.popupWidth()
 	out := make([]NodeOverlayRect, 0, len(in.rows))
 	for _, row := range in.rows {
 		y := row.y - in.scrollY

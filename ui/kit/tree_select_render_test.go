@@ -145,3 +145,20 @@ func TestTreeSelectNotFoundContent(t *testing.T) {
 		t.Fatalf("custom notFound = %q", got)
 	}
 }
+
+func TestTreeSelectPopupMatchWidthScope(t *testing.T) {
+	p := DefaultTreeSelectProps()
+	p.TrackID = "t-mw"
+	p.TreeData = treeSelectTestData()
+	in := newTestTreeSelect(p)
+	if got := in.popupWidth(); got != in.width() {
+		t.Fatalf("default popupWidth = %v want trigger width %v", got, in.width())
+	}
+	off := false
+	ctx := DefaultScopeCtx().WithTheme(theme.DefaultTokens())
+	ctx.PopupMatchWidth = &off
+	in2 := BuildTreeSelect(ctx, p)
+	if got := in2.popupWidth(); got <= 0 || got == in2.width() {
+		t.Fatalf("provider popupMatchWidth=false popupWidth = %v want content width (trigger %v)", got, in2.width())
+	}
+}
