@@ -75,20 +75,30 @@ func NewContext(width, height int, opts ...ContextOption) *Context {
 	}
 
 	c := &Context{
-		width:                 width,
-		height:                height,
-		pixmap:                pixmap,
-		renderer:              renderer,
-		path:                  NewPath(),
-		paint:                 NewPaint(),
-		matrix:                Identity(),
-		deviceMatrix:          deviceMatrix,
-		stack:                 make([]Matrix, 0, 8),
-		clipStackDepth:        make([]int, 0, 8),
-		pipelineMode:          options.pipelineMode,
-		cpuOnly:               options.cpuOnly,
-		damageTrackingEnabled: true,
-		antiAlias:             true,
+		contextCanvas: contextCanvas{
+			width:    width,
+			height:   height,
+			pixmap:   pixmap,
+			renderer: renderer,
+		},
+		contextState: contextState{
+			path:           NewPath(),
+			paint:          NewPaint(),
+			matrix:         Identity(),
+			deviceMatrix:   deviceMatrix,
+			stack:          make([]Matrix, 0, 8),
+			clipStackDepth: make([]int, 0, 8),
+		},
+		contextDamageState: contextDamageState{
+			damageTrackingEnabled: true,
+		},
+		contextGPUState: contextGPUState{
+			pipelineMode: options.pipelineMode,
+			cpuOnly:      options.cpuOnly,
+		},
+		contextMiscState: contextMiscState{
+			antiAlias: true,
+		},
 	}
 	c.deviceScale.Store(math.Float64bits(scale))
 	return c
@@ -116,17 +126,23 @@ func NewContextForImage(img image.Image, opts ...ContextOption) *Context {
 	}
 
 	c := &Context{
-		width:          width,
-		height:         height,
-		pixmap:         pixmap,
-		renderer:       renderer,
-		path:           NewPath(),
-		paint:          NewPaint(),
-		matrix:         Identity(),
-		deviceMatrix:   Identity(),
-		stack:          make([]Matrix, 0, 8),
-		clipStackDepth: make([]int, 0, 8),
-		pipelineMode:   options.pipelineMode,
+		contextCanvas: contextCanvas{
+			width:    width,
+			height:   height,
+			pixmap:   pixmap,
+			renderer: renderer,
+		},
+		contextState: contextState{
+			path:           NewPath(),
+			paint:          NewPaint(),
+			matrix:         Identity(),
+			deviceMatrix:   Identity(),
+			stack:          make([]Matrix, 0, 8),
+			clipStackDepth: make([]int, 0, 8),
+		},
+		contextGPUState: contextGPUState{
+			pipelineMode: options.pipelineMode,
+		},
 	}
 	// Atomic has no literal form: store the documented 1.0 default.
 	c.deviceScale.Store(math.Float64bits(1.0))

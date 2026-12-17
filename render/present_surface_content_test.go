@@ -92,7 +92,7 @@ func TestCompositeSurfaceGate(t *testing.T) {
 		}
 	}
 	// The GL branch is unchanged: persistent + valid → safe, valid only → no.
-	gl := &Context{surfacePersistent: true}
+	gl := &Context{contextDamageState: contextDamageState{surfacePersistent: true}}
 	if gl.CompositeClipSafe() {
 		t.Fatal("persistent without validity must stay off (P1 contract)")
 	}

@@ -21,7 +21,7 @@ import (
 // (the blur -> opacity A -> B -> C bug: B became opaque because the blur's
 // full blit carried a previous layer's pixels at B's rect).
 func TestMarkLayerEffect_BoundsDamage(t *testing.T) {
-	c := &Context{layerStack: newLayerStack()}
+	c := &Context{contextLayerState: contextLayerState{layerStack: newLayerStack()}}
 	layer := &Layer{damage: image.Rect(10, 10, 30, 30)}
 	c.layerStack.layers = append(c.layerStack.layers, layer)
 
@@ -36,7 +36,7 @@ func TestMarkLayerEffect_BoundsDamage(t *testing.T) {
 
 // Unknown damage keeps the conservative full-surface composite.
 func TestMarkLayerEffect_EmptyDamageFallsBackFull(t *testing.T) {
-	c := &Context{layerStack: newLayerStack()}
+	c := &Context{contextLayerState: contextLayerState{layerStack: newLayerStack()}}
 	layer := &Layer{}
 	c.layerStack.layers = append(c.layerStack.layers, layer)
 

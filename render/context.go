@@ -27,6 +27,22 @@ import (
 // pixmap while exposing logical dimensions to user code. Drawing operations use
 // logical coordinates; the Context applies a base scale transform transparently.
 type Context struct {
+	// Field groups by responsibility. Embedded (anonymous) structs keep every
+	// field promoted, so all c.<field> accesses stay unchanged; the grouping
+	// makes the 96-field state readable and keeps new fields in the right
+	// home. Composite literals must name the group: &Context{contextCanvas: ...}.
+	contextCanvas
+	contextState
+	contextLayerState
+	contextMaskState
+	contextDamageState
+	contextTextState
+	contextGPUState
+	contextMiscState
+}
+
+// contextCanvas groups the Canvas fields of Context.
+type contextCanvas struct {
 	width    int // logical width (user-facing)
 	height   int // logical height (user-facing)
 	pixmap   *Pixmap
@@ -37,7 +53,10 @@ type Context struct {
 	// boundary (SetDeviceScale) while UI-side readers (snapshot path,
 	// diagnostics) load it concurrently. Plain float64 was a data race.
 	deviceScale atomic.Uint64 // math.Float64bits: physical px per logical px (default 1.0)
+}
 
+// contextState groups the State fields of Context.
+type contextState struct {
 	// Current state
 	path            *Path
 	paint           *Paint
@@ -51,6 +70,7 @@ type Context struct {
 	deviceMatrix   Matrix // device scale transform (Identity when scale=1.0, NEVER modified by user)
 	stack          []Matrix
 	clipStackDepth []int // Tracks clip stack depth for each Push/Pop
+
 	// Projection layer (coexistence form): a 4×4 map applied to
 	// user coordinates BEFORE the 2×3 CTM. A pure affine lift folds into
 	// totalMatrix (提升=与 CTM 合一 ⇒ 全链同语义); a projective matrix
@@ -73,14 +93,21 @@ type Context struct {
 	projShadowDegrades  int // named census: shadow lift/blur scale computed on the 2×3 layer only
 	projPatternDegrades int // named census: image pattern route used because the projection can't express the blend
 	projInterpDegrades  int // named census: bicubic downgraded to bilinear (no perspective variant)
+}
 
+// contextLayerState groups the LayerState fields of Context.
+type contextLayerState struct {
 	// Layer support
 	layerStack *layerStack // Layer stack for compositing
 	basePixmap *Pixmap     // Base pixmap when layers are active
+
 	// layerGPUReleases holds deferred GPU layer texture releases until after
 	// Flush completes the DrawGPUTexture composite that samples them.
 	layerGPUReleases []func()
+}
 
+// contextMaskState groups the MaskState fields of Context.
+type contextMaskState struct {
 	// Mask support
 	mask      *Mask   // Current alpha mask
 	maskStack []*Mask // Mask stack for Push/Pop
@@ -104,7 +131,10 @@ type Context struct {
 	clipMaskGPUGen  int // bumped on every clip stack mutation (debug/legacy)
 	clipMaskGPUSig  uint64
 	clipMaskGPUUser *Mask
+}
 
+// contextDamageState groups the DamageState fields of Context.
+type contextDamageState struct {
 	// Per-frame damage tracking (ADR-021 Level 1).
 	// List of per-operation bounding boxes — NOT a single union rect.
 	// Each Fill/Stroke adds its own rect. Passed as-is to PresentWithDamage
@@ -128,53 +158,6 @@ type Context struct {
 	passMain         *Pixmap
 	passRect         image.Rectangle
 	passScratchDirty bool
-
-	// Pipeline mode
-	pipelineMode PipelineMode // GPU pipeline selection mode
-
-	// cpuOnly pins this context to the software rasterizer even when a
-	// global GPU accelerator exists (render.WithCPUOnly): offscreen rasters
-	// that must be bit-identical across runs and backends.
-	cpuOnly bool
-
-	// pictureStack holds the in-flight nested-picture payloads of this
-	// context (DrawPicture guard): cycle detection by payload
-	// identity and a depth ceiling, both fail-closed on replay.
-	pictureStack []Picture
-
-	// pictureRefusals counts refused picture entries (cycles/over-depth).
-	pictureRefusals int
-
-	// Rasterizer mode
-	rasterizerMode RasterizerMode // CPU rasterizer selection mode
-
-	// Anti-aliasing
-	antiAlias      bool   // anti-aliasing enabled (default: true)
-	antiAliasStack []bool // Push/Pop stack for antiAlias state
-	dither         bool   // ordered dither after resolve
-
-	// Text rendering
-	textMode         TextMode               // text strategy selection (default: Auto)
-	lcdLayout        LCDLayout              // LCD/ClearType layout (default None)
-	textDecoration   TextDecoration         // underline/line-through/overline
-	outlineExtractor *text.OutlineExtractor // lazy: for transform-aware text (Strategy B)
-	glyphCache       *text.GlyphCache       // lazy: cached glyph outlines for drawStringAsOutlines
-	colorRasterCache *text.ColorRasterCache // lazy: reused color RGBA cache for the CPU color fallback
-
-	// Per-context GPU render context (isolated pending commands, clips, frame tracking).
-	// Lazily created when GPURenderContextProvider is available.
-	// Typed as gpuContextOps (defined in this package) to avoid circular import
-	// with internal/gpu while maintaining type safety.
-	//
-	// gpuCtx is the active target context. baseGpuCtx owns the window/base
-	// surface (configured MSAA, usually 4x); layerGpuCtx owns offscreen layer
-	// surfaces (always 1x). Keeping two contexts means entering/leaving a layer
-	// never mutates the base context's sample count or destroys its session.
-	// This is the first step of the per-target sample policy: layers default to
-	// 1x, the base keeps the configured MSAA.
-	gpuCtx      gpuContextOps
-	baseGpuCtx  gpuContextOps
-	layerGpuCtx gpuContextOps
 
 	// surfacePersistent is true when the present surface preserves its back
 	// buffer across frames (hal.SurfacePersistentBackBuffer: GL FBO yes,
@@ -202,41 +185,14 @@ type Context struct {
 	// complete frame; create/resize/recovery clear it so the next composite
 	// re-seeds full. raster-thread confined like surfaceContentValid.
 	compositeSurfaceValid bool
+
 	// compositeSurfW/H is the PHYSICAL size the composite surface was last
 	// created at (ensureCompositeSurface). A mismatch against the current
 	// frame's physical size means the surface is about to be recreated —
 	// undefined content under this frame's recording — so the composite must
 	// run uncapped (compositeSurfaceStale).
-	compositeSurfW    int
-	compositeSurfH    int
-	gpuFallbackWarned bool // true after first global fallback warning (avoid log spam)
-
-	pathStats RenderPathStats
-
-	// Scratch for DrawVertices / DrawMesh (avoid per-call make on hot paths).
-	vertDevScratch    []Point
-	meshExpPosScratch []Point
-	meshExpColScratch []RGBA
-	meshSolidScratch  []RGBA
-	// meshAlphaScratch holds vertex colors scaled by the paint alpha
-	// Skia "paint alpha applied after the primitive color blend").
-	meshAlphaScratch []RGBA
-
-	// GPU filter publish (zero-readback effect RT).
-	// After ApplyBlur/ApplyImageFilterGraph on the GPU texture path, result
-	// lives here for DrawGPUTexture compositing; pixmap is lazily materialised.
-	filterGPUView        gpucontext.TextureView
-	filterGPUW           int
-	filterGPUH           int
-	filterGPURelease     func()
-	filterGPUReleasePrev func() // one-frame delayed free (present sampling)
-	pixmapFilterStale    bool
-	filterSrcScratch     []byte
-	// Retained offscreen used as ApplyBlur GPU seed (no per-call CreateOffscreen).
-	filterSrcView    gpucontext.TextureView
-	filterSrcW       int
-	filterSrcH       int
-	filterSrcRelease func()
+	compositeSurfW int
+	compositeSurfH int
 
 	// After FlushGPUWithView* the latest pixels live on lastFlushedView; pixmap
 	// may lag until Image/SavePNG/readback. viewContentAheadOfPixmap tracks that.
@@ -244,12 +200,6 @@ type Context struct {
 	lastFlushedView          gpucontext.TextureView
 	lastFlushedViewW         int
 	lastFlushedViewH         int
-
-	// effectSurface: continuous effect offscreen (SetEffectSurface).
-	// FlushGPU publishes into a pooled TextureBinding RT and attaches
-	// filterGPUView for zero-readback DrawGPUTexture present; pixmap stays stale
-	// until Export/Image materialize.
-	effectSurface bool
 
 	// midFrameNilFlush is set when FlushGPU (nil view) absorbed pending draws
 	// into the pixmap. ApplyImageFilterGraph must seed from pixmap afterward
@@ -264,6 +214,97 @@ type Context struct {
 	// Skia semantics: an image filter / effect layer sees the whole surface,
 	// CPU- and GPU-rasterized content alike.
 	pixmapBaseContent bool
+}
+
+// contextTextState groups the TextState fields of Context.
+type contextTextState struct {
+	// Text rendering
+	textMode         TextMode               // text strategy selection (default: Auto)
+	lcdLayout        LCDLayout              // LCD/ClearType layout (default None)
+	textDecoration   TextDecoration         // underline/line-through/overline
+	outlineExtractor *text.OutlineExtractor // lazy: for transform-aware text (Strategy B)
+	glyphCache       *text.GlyphCache       // lazy: cached glyph outlines for drawStringAsOutlines
+	colorRasterCache *text.ColorRasterCache // lazy: reused color RGBA cache for the CPU color fallback
+}
+
+// contextGPUState groups the GPUState fields of Context.
+type contextGPUState struct {
+	// Pipeline mode
+	pipelineMode PipelineMode // GPU pipeline selection mode
+
+	// cpuOnly pins this context to the software rasterizer even when a
+	// global GPU accelerator exists (render.WithCPUOnly): offscreen rasters
+	// that must be bit-identical across runs and backends.
+	cpuOnly bool
+
+	// Per-context GPU render context (isolated pending commands, clips, frame tracking).
+	// Lazily created when GPURenderContextProvider is available.
+	// Typed as gpuContextOps (defined in this package) to avoid circular import
+	// with internal/gpu while maintaining type safety.
+	//
+	// gpuCtx is the active target context. baseGpuCtx owns the window/base
+	// surface (configured MSAA, usually 4x); layerGpuCtx owns offscreen layer
+	// surfaces (always 1x). Keeping two contexts means entering/leaving a layer
+	// never mutates the base context's sample count or destroys its session.
+	// This is the first step of the per-target sample policy: layers default to
+	// 1x, the base keeps the configured MSAA.
+	gpuCtx            gpuContextOps
+	baseGpuCtx        gpuContextOps
+	layerGpuCtx       gpuContextOps
+	gpuFallbackWarned bool // true after first global fallback warning (avoid log spam)
+	pathStats         RenderPathStats
+
+	// GPU filter publish (zero-readback effect RT).
+	// After ApplyBlur/ApplyImageFilterGraph on the GPU texture path, result
+	// lives here for DrawGPUTexture compositing; pixmap is lazily materialised.
+	filterGPUView        gpucontext.TextureView
+	filterGPUW           int
+	filterGPUH           int
+	filterGPURelease     func()
+	filterGPUReleasePrev func() // one-frame delayed free (present sampling)
+	pixmapFilterStale    bool
+	filterSrcScratch     []byte
+
+	// Retained offscreen used as ApplyBlur GPU seed (no per-call CreateOffscreen).
+	filterSrcView    gpucontext.TextureView
+	filterSrcW       int
+	filterSrcH       int
+	filterSrcRelease func()
+
+	// effectSurface: continuous effect offscreen (SetEffectSurface).
+	// FlushGPU publishes into a pooled TextureBinding RT and attaches
+	// filterGPUView for zero-readback DrawGPUTexture present; pixmap stays stale
+	// until Export/Image materialize.
+	effectSurface bool
+}
+
+// contextMiscState groups the MiscState fields of Context.
+type contextMiscState struct {
+	// pictureStack holds the in-flight nested-picture payloads of this
+	// context (DrawPicture guard): cycle detection by payload
+	// identity and a depth ceiling, both fail-closed on replay.
+	pictureStack []Picture
+
+	// pictureRefusals counts refused picture entries (cycles/over-depth).
+	pictureRefusals int
+
+	// Rasterizer mode
+	rasterizerMode RasterizerMode // CPU rasterizer selection mode
+
+	// Anti-aliasing
+	antiAlias      bool   // anti-aliasing enabled (default: true)
+	antiAliasStack []bool // Push/Pop stack for antiAlias state
+	dither         bool   // ordered dither after resolve
+
+	// Scratch for DrawVertices / DrawMesh (avoid per-call make on hot paths).
+	vertDevScratch    []Point
+	meshExpPosScratch []Point
+	meshExpColScratch []RGBA
+	meshSolidScratch  []RGBA
+
+	// meshAlphaScratch holds vertex colors scaled by the paint alpha
+	// Skia "paint alpha applied after the primitive color blend").
+	meshAlphaScratch []RGBA
 
 	// Lifecycle
 	closed bool // Indicates whether Close has been called
