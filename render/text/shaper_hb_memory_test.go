@@ -86,3 +86,48 @@ func TestBuildHbFont_TableViewsDoNotRetainHeapBytes(t *testing.T) {
 	}
 	t.Logf("retained heap delta after hb font build: %.1fMB", float64(delta)/(1<<20))
 }
+
+// TestBuildHbFont_OutlineTablesParsedLazily pins the outline-table deferral:
+// shaping only reads cmap/hmtx/GSUB/GPOS, so building the HarfBuzz font must
+// not eagerly parse 'glyf' glyph points (wqy-microhei's glyf table parsed
+// into ~11.7MB of points before this was deferred). The retained heap after
+// shaping stays far below that bound.
+func TestBuildHbFont_OutlineTablesParsedLazily(t *testing.T) {
+	if testing.Short() {
+		t.Skip("short: heap measurement")
+	}
+	src, err := NewFontSourceFromFile("testdata/wqy-microhei.ttf")
+	if err != nil {
+		t.Skipf("testdata/wqy-microhei.ttf: %v", err)
+	}
+	t.Cleanup(func() { _ = src.Close() })
+
+	shaper := NewHbShaper()
+	face := src.Face(16)
+	runtime.GC()
+	var before runtime.MemStats
+	runtime.ReadMemStats(&before)
+
+	gs := shaper.Shape("Hello 你好", face)
+	if len(gs) == 0 {
+		t.Fatal("shaper returned no glyphs")
+	}
+
+	runtime.GC()
+	var after runtime.MemStats
+	runtime.ReadMemStats(&after)
+	runtime.KeepAlive(gs)
+	runtime.KeepAlive(shaper)
+	runtime.KeepAlive(face)
+	var delta int64
+	if after.HeapAlloc > before.HeapAlloc {
+		delta = int64(after.HeapAlloc - before.HeapAlloc)
+	}
+	// Eager outline parsing retained ~13MB; lazy keeps it at ~1.3MB.
+	const maxRetained = 4 << 20
+	if delta > maxRetained {
+		t.Fatalf("retained heap grew by %d bytes (%.1fMB) after shaping; want <= %dMB (outline tables should be parsed lazily)",
+			delta, float64(delta)/(1<<20), maxRetained>>20)
+	}
+	t.Logf("retained heap delta after shaping (lazy outlines): %.2fMB", float64(delta)/(1<<20))
+}

@@ -187,11 +187,19 @@ type Font struct {
 
 	upem    uint16 // cached value
 	nGlyphs int
+
+	// lazy defers parsing the outline tables ('glyf', 'CFF ', 'CFF2', 'gvar')
+	// when the loader views table bytes in place; see lazyOutlineTables.
+	lazy *lazyOutlineTables
 }
 
-// NewFont loads all the font tables, sanitizing them.
+// NewFont loads the font tables, sanitizing them.
 // An error is returned only when required tables 'cmap', 'head', 'maxp' are invalid (or missing).
 // More control on errors is available by using package [tables].
+//
+// When [ot.Loader.ViewTables] was called on ld, the outline tables are
+// parsed lazily on first use instead of here (the table bytes are viewed in
+// place, so retaining them costs nothing); see [lazyOutlineTables].
 func NewFont(ld *ot.Loader) (*Font, error) {
 	var (
 		out Font
@@ -248,11 +256,36 @@ func NewFont(ld *ot.Loader) (*Font, error) {
 
 	out.upem = out.head.Upem()
 
-	raw, _ = ld.RawTable(ot.MustNewTag("glyf"))
-	locaRaw, _ := ld.RawTable(ot.MustNewTag("loca"))
-	loca, err := tables.ParseLoca(locaRaw, out.nGlyphs, out.head.IndexToLocFormat == 1)
-	if err == nil { // ParseGlyf panics if len(loca) == 0
-		out.glyf, _ = tables.ParseGlyf(raw, loca)
+	if ld.ViewsTables() {
+		// View mode: the table slices alias the resource bytes, so keep the
+		// outline tables raw and parse them on first use (see lazy.go).
+		lazy := &lazyOutlineTables{head: out.head, nGlyphs: out.nGlyphs, axisCount: len(out.fvar)}
+		if raw, err := ld.RawTable(ot.MustNewTag("glyf")); err == nil {
+			lazy.glyfRaw, lazy.hasGlyf = raw, true
+		}
+		if raw, err := ld.RawTable(ot.MustNewTag("loca")); err == nil {
+			lazy.locaRaw = raw
+		}
+		if raw, err := ld.RawTable(ot.MustNewTag("CFF ")); err == nil {
+			lazy.cffRaw, lazy.hasCFF = raw, true
+		}
+		if raw, err := ld.RawTable(ot.MustNewTag("CFF2")); err == nil {
+			lazy.cff2Raw, lazy.hasCFF2 = raw, true
+		}
+		if raw, err := ld.RawTable(ot.MustNewTag("gvar")); err == nil {
+			lazy.gvarRaw, lazy.hasGvar = raw, true
+		}
+		out.lazy = lazy
+	} else {
+		raw, _ = ld.RawTable(ot.MustNewTag("glyf"))
+		locaRaw, _ := ld.RawTable(ot.MustNewTag("loca"))
+		loca, err := tables.ParseLoca(locaRaw, out.nGlyphs, out.head.IndexToLocFormat == 1)
+		if err == nil { // ParseGlyf panics if len(loca) == 0
+			out.glyf, _ = tables.ParseGlyf(raw, loca)
+		}
+
+		out.cff, _ = loadCff(ld, out.nGlyphs)
+		out.cff2, _ = loadCff2(ld, out.nGlyphs, len(out.fvar))
 	}
 
 	out.bitmap = selectBitmapTable(ld)
@@ -260,9 +293,6 @@ func NewFont(ld *ot.Loader) (*Font, error) {
 	raw, _ = ld.RawTable(ot.MustNewTag("sbix"))
 	sbix, _, _ := tables.ParseSbix(raw, out.nGlyphs)
 	out.sbix = newSbix(sbix)
-
-	out.cff, _ = loadCff(ld, out.nGlyphs)
-	out.cff2, _ = loadCff2(ld, out.nGlyphs, len(out.fvar))
 
 	raw, _ = ld.RawTable(ot.MustNewTag("post"))
 	post, _, _ := tables.ParsePost(raw)
@@ -298,9 +328,11 @@ func NewFont(ld *ot.Loader) (*Font, error) {
 		mvar, _, _ := tables.ParseMVAR(raw)
 		out.mvar, _ = newMvar(mvar, axisCount)
 
-		raw, _ = ld.RawTable(ot.MustNewTag("gvar"))
-		gvar, _, _ := tables.ParseGvar(raw)
-		out.gvar, _ = newGvar(gvar, out.glyf)
+		if out.lazy == nil {
+			raw, _ = ld.RawTable(ot.MustNewTag("gvar"))
+			gvar, _, _ := tables.ParseGvar(raw)
+			out.gvar, _ = newGvar(gvar, out.glyf)
+		}
 
 		raw, _ = ld.RawTable(ot.MustNewTag("HVAR"))
 		hvar, _, err := tables.ParseHVAR(raw)

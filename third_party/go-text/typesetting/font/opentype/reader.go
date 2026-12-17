@@ -89,6 +89,13 @@ func (pr *Loader) ViewTables() {
 	pr.viewTables = true
 }
 
+// ViewsTables reports whether [Loader.ViewTables] was called. In this mode
+// returned table slices alias the resource bytes, so callers may keep them
+// around without copying (used by [font.NewFont] to defer outline parsing).
+func (pr *Loader) ViewsTables() bool {
+	return pr.viewTables
+}
+
 // NewLoader reads the `file` header and returns
 // a new lazy ot.
 // `file` will be used to parse tables, and should not be close.

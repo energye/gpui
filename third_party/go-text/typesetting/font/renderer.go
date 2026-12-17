@@ -322,7 +322,7 @@ func (e errGlyphOutOfRange) Error() string {
 
 // apply variation when needed
 func (f *Face) glyphDataFromGlyf(glyph gID) (GlyphOutline, error) {
-	if int(glyph) >= len(f.glyf) {
+	if int(glyph) >= len(f.glyfTable()) {
 		return GlyphOutline{}, errGlyphOutOfRange(glyph)
 	}
 	points := f.getPointsForGlyph(glyph)
@@ -336,10 +336,11 @@ var (
 )
 
 func (f *Font) glyphDataFromCFF1(glyph gID) (GlyphOutline, error) {
-	if f.cff == nil {
+	c := f.cffTable()
+	if c == nil {
 		return GlyphOutline{}, errNoCFFTable
 	}
-	segments, _, err := f.cff.LoadGlyph(glyph)
+	segments, _, err := c.LoadGlyph(glyph)
 	if err != nil {
 		return GlyphOutline{}, err
 	}
@@ -347,10 +348,11 @@ func (f *Font) glyphDataFromCFF1(glyph gID) (GlyphOutline, error) {
 }
 
 func (f *Face) glyphDataFromCFF2(glyph gID) (GlyphOutline, error) {
-	if f.cff2 == nil {
+	c2 := f.cff2Table()
+	if c2 == nil {
 		return GlyphOutline{}, errNoCFF2Table
 	}
-	segments, _, err := f.cff2.LoadGlyph(glyph, f.coords)
+	segments, _, err := c2.LoadGlyph(glyph, f.coords)
 	if err != nil {
 		return GlyphOutline{}, err
 	}

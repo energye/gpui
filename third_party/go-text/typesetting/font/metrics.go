@@ -24,8 +24,8 @@ func (f *Font) GlyphName(glyph GID) string {
 			return name
 		}
 	}
-	if f.cff != nil {
-		return f.cff.GlyphName(glyph)
+	if c := f.cffTable(); c != nil {
+		return c.GlyphName(glyph)
 	}
 	return ""
 }
@@ -286,7 +286,7 @@ func (f *Face) GlyphVOrigin(glyph GID) (x, y float32) {
 
 	// If and only if `vmtx` is present and it's a `glyf` font,
 	// we use the top phantom point, deduced from vmtx,glyf[,gvar].
-	if !f.vmtx.IsEmpty() && f.glyf != nil {
+	if !f.vmtx.IsEmpty() && f.hasGlyfTable() {
 		y = f.getVOriginWithVar(gID(glyph))
 		return x, y
 	}
@@ -315,14 +315,15 @@ func (f *Face) getVOriginWithVar(gid gID) float32 {
 }
 
 func (f *Face) getExtentsFromGlyf(glyph gID) (GlyphExtents, bool) {
-	if int(glyph) >= len(f.glyf) {
+	glyf := f.glyfTable()
+	if int(glyph) >= len(glyf) {
 		return GlyphExtents{}, false
 	}
 	if f.isVar() { // we have to compute the outline points and apply variations
 		extents, _ := f.getGlyfPoints(glyph, true)
 		return extents, true
 	}
-	return getGlyphExtents(f.glyf[glyph], f.hmtx, glyph), true
+	return getGlyphExtents(glyf[glyph], f.hmtx, glyph), true
 }
 
 func (f *Font) getExtentsFromBitmap(glyph gID, xPpem, yPpem uint16) (GlyphExtents, bool) {
@@ -376,10 +377,11 @@ func (f *Font) getExtentsFromSbix(glyph gID, xPpem, yPpem uint16) (GlyphExtents,
 }
 
 func (f *Font) getExtentsFromCff1(glyph gID) (GlyphExtents, bool) {
-	if f.cff == nil {
+	c := f.cffTable()
+	if c == nil {
 		return GlyphExtents{}, false
 	}
-	_, bounds, err := f.cff.LoadGlyph(glyph)
+	_, bounds, err := c.LoadGlyph(glyph)
 	if err != nil {
 		return GlyphExtents{}, false
 	}
@@ -387,10 +389,11 @@ func (f *Font) getExtentsFromCff1(glyph gID) (GlyphExtents, bool) {
 }
 
 func (f *Face) getExtentsFromCff2(glyph gID) (GlyphExtents, bool) {
-	if f.cff2 == nil {
+	c2 := f.cff2Table()
+	if c2 == nil {
 		return GlyphExtents{}, false
 	}
-	_, bounds, err := f.cff2.LoadGlyph(glyph, f.coords)
+	_, bounds, err := c2.LoadGlyph(glyph, f.coords)
 	if err != nil {
 		return GlyphExtents{}, false
 	}
