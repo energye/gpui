@@ -238,8 +238,8 @@ func (f *Face) HorizontalAdvance(gid GID) float32 {
 	if !f.isVar() {
 		return float32(advance)
 	}
-	if f.hvar != nil {
-		return float32(advance) + f.hvar.AdvanceDelta(gID(gid), f.coords)
+	if h := f.hvarTable(); h != nil {
+		return float32(advance) + h.AdvanceDelta(gID(gid), f.coords)
 	}
 	return f.getGlyphAdvanceVar(gID(gid), false)
 }
@@ -260,8 +260,8 @@ func (f *Face) VerticalAdvance(gid GID) float32 {
 	if !f.isVar() {
 		return -float32(advance)
 	}
-	if f.vvar != nil {
-		return -float32(advance) - f.vvar.AdvanceDelta(gID(gid), f.coords)
+	if v := f.vvarTable(); v != nil {
+		return -float32(advance) - v.AdvanceDelta(gID(gid), f.coords)
 	}
 	return -f.getGlyphAdvanceVar(gID(gid), true)
 }
@@ -278,8 +278,8 @@ func (f *Face) GlyphVOrigin(glyph GID) (x, y float32) {
 	// If there is VORG, always use it. It uses VVAR for variations if necessary.
 	if f.vorg != nil {
 		y = float32(f.vorg.YOrigin(gID(glyph)))
-		if f.isVar() && f.vvar != nil {
-			y += f.vvar.VorgDelta(gID(glyph), f.coords)
+		if v := f.vvarTable(); f.isVar() && v != nil {
+			y += v.VorgDelta(gID(glyph), f.coords)
 		}
 		return x, y
 	}

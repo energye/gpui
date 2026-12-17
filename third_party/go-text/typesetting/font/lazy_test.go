@@ -125,3 +125,28 @@ func TestFaceExtentsCacheSparse(t *testing.T) {
 	face.SetCoords(nil)
 	tu.Assert(t, len(face.extentsCache) == 0)
 }
+
+// TestLazyHVARMatchesEager verifies the lazy HVAR/VVAR path produces the same
+// advance deltas as the eager path when variation coordinates are active.
+func TestLazyHVARMatchesEager(t *testing.T) {
+	file, err := td.Files.ReadFile("common/SourceSans-VF-HVAR.ttf")
+	tu.AssertNoErr(t, err)
+
+	ldE, err := ot.NewLoader(bytes.NewReader(file))
+	tu.AssertNoErr(t, err)
+	ftE, err := NewFont(ldE)
+	tu.AssertNoErr(t, err)
+	faceE := NewFace(ftE)
+
+	ftL := viewFont(t, file)
+	tu.Assert(t, ftL.lazy != nil && ftL.lazy.hvar == nil) // not parsed yet
+	faceL := NewFace(ftL)
+
+	coords := []float32{0.5}
+	faceE.SetVariations([]Variation{{Tag: ot.MustNewTag("wght"), Value: coords[0]}})
+	faceL.SetVariations([]Variation{{Tag: ot.MustNewTag("wght"), Value: coords[0]}})
+	for gid := GID(0); gid < 64; gid++ {
+		tu.Assert(t, faceE.HorizontalAdvance(gid) == faceL.HorizontalAdvance(gid))
+	}
+	tu.Assert(t, ftL.lazy.hvar != nil) // parsed on first advance query
+}

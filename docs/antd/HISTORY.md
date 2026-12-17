@@ -6162,3 +6162,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/hint_cff_cost.go` 首次 `LightHintVar` 增量：NotoSansCJK-Regular.ttc 2.71MB→0.01MB、NotoSansSC-VF.otf 0.75MB→0.01MB（第二次均为 0）；`/tmp/hint_cff_inuse.pprof`（改前 `readIndex` 2.64MB：`cffParseAll` 1568kB + `parseCFFFD` 1071kB）；`/tmp/regression-cffindex-headless.json` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true。
 - **未做（如实标注）**：登记项 `f9069bde` 中 CFF2 HVAR `parseDeltaSets` ~0.8MB 与 5 项未量化卫生项仍未做；`cffParseAll` 的 `fdSelect` 闭包仍捕获整表字节（按设计 alias，无额外分配）。
 - **提交**：本提交（`[渲染] hint 层 CFF 索引紧凑化`）。
+
+### 内存整改轮：go-text HVAR/VVAR 惰性解析（2026-12-17）
+
+- **实现**：`lazyOutlineTables` 增 `hvarRaw`/`vvarRaw` 与 `hvarTable()`/`vvarTable()`（`sync.Once`）；`NewFont` 的视图模式下只保留 `HVAR`/`VVAR` 原始字节视图不解析，急切路径保持原样；`metrics.go` 的 `HorizontalAdvance`/`VerticalAdvance`/`GlyphVOrigin` 改走 `hvarTable()`/`vvarTable()`（仅 `isVar()` 为真即设置了变体坐标时才触发解析）。
+- **冗余复盘**：复用已有 `lazyOutlineTables` 机制与 `sync.Once`，不新造惰性框架；解析仍走既有 `tables.ParseHVAR`/`tables.ParseVVAR`。
+- **根因与修复层**：根因=`NewFont` 在视图模式下对所有变体字体构造期解析 `HVAR`/`VVAR` 的 `ItemVariationData`（NotoSansSC-VF 的 `parseDeltaSets` 794kB + `parseMap` 120kB），而静态整形（无变体坐标）从不使用；修复落在 `third_party/go-text/typesetting/font`（与轮廓表惰性同层）。
+- **方案取舍**：与轮廓表同策略——仅 `ViewTables()` 模式惰性（视图切片零成本保留），非视图模式保持急切以免复制表字节进堆；解析粒度整表一次（`sync.Once`），不做按轴/按 glyph 拆分（收益不在单字形）。
+- **完美形态四象限**：逻辑=新增 `TestLazyHVARMatchesEager`（`common/SourceSans-VF-HVAR.ttf`：`NewFont` 后 `lazy.hvar==nil`、设置 wght 后 64 字形 advance 与急切路径逐一相等、首次查询后 `lazy.hvar!=nil`）；go-text `./font/... ./shaping/... ./harfbuzz/...` 全绿；视觉=字形/整形/渲染输出逐值不变；官方数值=未改公开 API 与绘制语义；回归=全仓 `go build ./...` 绿、headless 92 窗 `build_fail=0 run_fail=0 skipped=1 pass=true`。
+- **验收证据**：`/tmp/hvar_cost.go`：NotoSansSC-VF.otf `NewFont+NewFace` 1.39MB→0.46MB（`/tmp/hvar_inuse.pprof` 改前 `parseDeltaSets` 794kB + `parseMap` 120kB 消失）；`/tmp/regression-hvar-headless.json` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true。
+- **未做（如实标注）**：登记项 `f9069bde` 中 warmHbFonts ~0.43MB 不做、5 项未量化卫生项仍未做（`fieldCache`/`maskR8.planes` 关闭不清、`fontIDCache` 不清、GLES `Buffer.data`/`mapped` Destroy 不清、`glExecState` 每次 Submit 新建 3 个 map 均为小对象/有界，未复现为可见内存增长，按规则先量再定）。
+- **提交**：本提交（`[引擎] go-text HVAR/VVAR 惰性解析`）。

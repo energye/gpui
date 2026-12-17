@@ -275,6 +275,12 @@ func NewFont(ld *ot.Loader) (*Font, error) {
 		if raw, err := ld.RawTable(ot.MustNewTag("gvar")); err == nil {
 			lazy.gvarRaw, lazy.hasGvar = raw, true
 		}
+		if raw, err := ld.RawTable(ot.MustNewTag("HVAR")); err == nil {
+			lazy.hvarRaw, lazy.hasHVAR = raw, true
+		}
+		if raw, err := ld.RawTable(ot.MustNewTag("VVAR")); err == nil {
+			lazy.vvarRaw, lazy.hasVVAR = raw, true
+		}
 		out.lazy = lazy
 	} else {
 		raw, _ = ld.RawTable(ot.MustNewTag("glyf"))
@@ -334,16 +340,18 @@ func NewFont(ld *ot.Loader) (*Font, error) {
 			out.gvar, _ = newGvar(gvar, out.glyf)
 		}
 
-		raw, _ = ld.RawTable(ot.MustNewTag("HVAR"))
-		hvar, _, err := tables.ParseHVAR(raw)
-		if err == nil {
-			out.hvar = &hvar
-		}
+		if out.lazy == nil {
+			raw, _ = ld.RawTable(ot.MustNewTag("HVAR"))
+			hvar, _, err := tables.ParseHVAR(raw)
+			if err == nil {
+				out.hvar = &hvar
+			}
 
-		raw, _ = ld.RawTable(ot.MustNewTag("VVAR"))
-		vvar, _, err := tables.ParseVVAR(raw)
-		if err == nil {
-			out.vvar = &vvar
+			raw, _ = ld.RawTable(ot.MustNewTag("VVAR"))
+			vvar, _, err := tables.ParseVVAR(raw)
+			if err == nil {
+				out.vvar = &vvar
+			}
 		}
 	}
 

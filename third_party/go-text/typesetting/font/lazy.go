@@ -33,6 +33,10 @@ type lazyOutlineTables struct {
 	hasCFF2          bool
 	gvarRaw          []byte
 	hasGvar          bool
+	hvarRaw          []byte
+	hasHVAR          bool
+	vvarRaw          []byte
+	hasVVAR          bool
 
 	glyfOnce sync.Once
 	glyf     tables.Glyf
@@ -45,6 +49,12 @@ type lazyOutlineTables struct {
 
 	gvarOnce sync.Once
 	gvar     gvar
+
+	hvarOnce sync.Once
+	hvar     *tables.HVAR
+
+	vvarOnce sync.Once
+	vvar     *tables.VVAR
 }
 
 // glyfTable parses 'glyf' (with its 'loca' offsets) on first use. Errors are
@@ -143,6 +153,51 @@ func (f *Font) gvarTable() gvar {
 		return f.lazy.gvarTable()
 	}
 	return f.gvar
+}
+
+// hvarTable parses 'HVAR' on first use. It is only consulted when variation
+// coordinates are active (Face.isVar), so static shaping never pays for it.
+func (l *lazyOutlineTables) hvarTable() *tables.HVAR {
+	l.hvarOnce.Do(func() {
+		if !l.hasHVAR {
+			return
+		}
+		h, _, err := tables.ParseHVAR(l.hvarRaw)
+		if err != nil {
+			return
+		}
+		l.hvar = &h
+	})
+	return l.hvar
+}
+
+func (f *Font) hvarTable() *tables.HVAR {
+	if f.lazy != nil {
+		return f.lazy.hvarTable()
+	}
+	return f.hvar
+}
+
+// vvarTable parses 'VVAR' on first use (same rationale as hvarTable).
+func (l *lazyOutlineTables) vvarTable() *tables.VVAR {
+	l.vvarOnce.Do(func() {
+		if !l.hasVVAR {
+			return
+		}
+		v, _, err := tables.ParseVVAR(l.vvarRaw)
+		if err != nil {
+			return
+		}
+		l.vvar = &v
+	})
+	return l.vvar
+}
+
+func (f *Font) vvarTable() *tables.VVAR {
+	if f.lazy != nil {
+		return f.lazy.vvarTable()
+	}
+	return f.vvar
 }
 
 // hasGlyfTable reports whether a usable 'glyf' table is present without
