@@ -53,7 +53,7 @@ func TestCFF2VarBlendMatchGT(t *testing.T) {
 			}
 			gtPts := expandGTSegs(gtSeq)
 			blend := &cff2BlendData{vstore: cd.vstore, coords: []cff2Coord{{axis: 0, value: wght}}}
-			cs, err := interpretCharstring2(cd.charStrings[gid], fd.subrs, cd.globalSubrs, 0, 0, blend)
+			cs, err := interpretCharstring2(cd.charStrings.at(int(gid)), fd.subrs, cd.globalSubrs, 0, 0, blend)
 			if err != nil {
 				t.Fatalf("%c my load wght=%v: %v", r, wght, err)
 			}

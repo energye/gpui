@@ -71,11 +71,11 @@ func LightHintVar(raw []byte, faceIdx int, isCFF2 bool, gid uint16, px float64, 
 			return nil, nil, 0, fmt.Errorf("hint: cff2 fd %d invalid", fdIdx)
 		}
 		fd = &cd.fds[fdIdx]
-		if int(gid) >= len(cd.charStrings) {
+		if int(gid) >= cd.charStrings.len() {
 			return nil, nil, 0, fmt.Errorf("hint: cff2 gid %d out of range", gid)
 		}
 		blend := &cff2BlendData{vstore: cd.vstore, coords: cff2VarCoords(cd, coords)}
-		cs, err = interpretCharstring2(cd.charStrings[gid], fd.subrs, cd.globalSubrs, 0, 0, blend)
+		cs, err = interpretCharstring2(cd.charStrings.at(int(gid)), fd.subrs, cd.globalSubrs, 0, 0, blend)
 		if err != nil {
 			return nil, nil, 0, err
 		}
@@ -89,10 +89,10 @@ func LightHintVar(raw []byte, faceIdx int, isCFF2 bool, gid uint16, px float64, 
 			return nil, nil, 0, fmt.Errorf("hint: cff fd %d invalid", fdIdx)
 		}
 		fd = &cd.fds[fdIdx]
-		if int(gid) >= len(cd.charStrings) {
+		if int(gid) >= cd.charStrings.len() {
 			return nil, nil, 0, fmt.Errorf("hint: cff1 gid %d out of range", gid)
 		}
-		cs, err = interpretCharstring(cd.charStrings[gid], fd.subrs, cd.globalSubrs, fd.blues.nominalWidthX)
+		cs, err = interpretCharstring(cd.charStrings.at(int(gid)), fd.subrs, cd.globalSubrs, fd.blues.nominalWidthX)
 		if err != nil {
 			return nil, nil, 0, err
 		}

@@ -72,7 +72,7 @@ func m1Interp(cd *cffFontData, gid uint16) (*csOutline, int, error) {
 		}
 	}
 	fd := cd.fds[fdIdx]
-	out, err := interpretCharstring(cd.charStrings[gid], fd.subrs, cd.globalSubrs, fd.blues.nominalWidthX)
+	out, err := interpretCharstring(cd.charStrings.at(int(gid)), fd.subrs, cd.globalSubrs, fd.blues.nominalWidthX)
 	return out, fdIdx, err
 }
 

@@ -70,8 +70,8 @@ type csInterp struct {
 	data          []byte
 	pos           int
 	stack         []float64
-	subrs         [][]byte // 当前局部 subrs（FD 的）
-	gsubrs        [][]byte
+	subrs         cffIndex // 当前局部 subrs（FD 的，紧凑视图）
+	gsubrs        cffIndex
 	nominalWidthX float64 // FD Private DICT op 21（width = stack[0] + nominalWidthX）
 	x, y          float64 // 当前点（cs）
 	pathBegun     bool
@@ -106,7 +106,7 @@ func csBias(n int) int {
 
 // interpretCharstring 解释一条 charstring，返回 cs 轮廓与 stem 表。
 // nominalWidthX 来自 FD Private DICT op 21（cf2_getNominalWidthX）。
-func interpretCharstring(data []byte, subrs, gsubrs [][]byte, nominalWidthX float64) (*csOutline, error) {
+func interpretCharstring(data []byte, subrs, gsubrs cffIndex, nominalWidthX float64) (*csOutline, error) {
 	ip := &csInterp{data: data, subrs: subrs, gsubrs: gsubrs, nominalWidthX: nominalWidthX, curMaskIdx: -1, moveMaskIdx: -1}
 	if err := ip.run(); err != nil {
 		return nil, err
@@ -121,7 +121,7 @@ func interpretCharstring(data []byte, subrs, gsubrs [][]byte, nominalWidthX floa
 //   - 支持 vsindex(15) / blend(16) 变体指令。
 //
 // blend 数据 = 变体坐标 + VariationStore（见 cff2.go cff2ParseAll）。
-func interpretCharstring2(data []byte, subrs, gsubrs [][]byte, nominalWidthX float64,
+func interpretCharstring2(data []byte, subrs, gsubrs cffIndex, nominalWidthX float64,
 	vsIndex int, blend *cff2BlendData) (*csOutline, error) {
 	if blend != nil {
 		blend.setScalars(vsIndex, blend.coords)
@@ -387,10 +387,10 @@ func (ip *csInterp) exec(op int) error {
 		raw := int(ip.stack[len(ip.stack)-1])
 		ip.stack = ip.stack[:len(ip.stack)-1]
 		targets := ip.subrs
-		bias := csBias(len(ip.subrs))
+		bias := csBias(targets.len())
 		if op == 29 {
 			targets = ip.gsubrs
-			bias = csBias(len(ip.gsubrs))
+			bias = csBias(targets.len())
 		}
 		idx := raw + bias
 		if os.Getenv("CSDBG") != "" {
@@ -399,11 +399,11 @@ func (ip *csInterp) exec(op int) error {
 		if ip.depth >= maxCSDepth {
 			return fmt.Errorf("cs: call depth exceeded")
 		}
-		if idx < 0 || idx >= len(targets) {
+		if idx < 0 || idx >= targets.len() {
 			return fmt.Errorf("cs: subr %d out of range", idx)
 		}
 		sub := csInterp{
-			data:          targets[idx],
+			data:          targets.at(idx),
 			subrs:         ip.subrs,
 			gsubrs:        ip.gsubrs,
 			nominalWidthX: ip.nominalWidthX,

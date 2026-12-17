@@ -46,15 +46,15 @@ func TestCFF2CJKVFBlendMatchGT(t *testing.T) {
 
 	// 覆盖守卫：CJK VF 必须有 vsindex 字形（语义真实性的前提）
 	withVS := 0
-	for gid := uint16(0); gid < uint16(len(cd.charStrings)); gid++ {
-		if hasOp15(cd.charStrings[gid]) {
+	for gid := uint16(0); gid < uint16(cd.charStrings.len()); gid++ {
+		if hasOp15(cd.charStrings.at(int(gid))) {
 			withVS++
 		}
 	}
 	if withVS < 1000 {
 		t.Fatalf("CJK VF vsindex glyphs = %d, want >=1000 (semantic coverage guard)", withVS)
 	}
-	t.Logf("CJK VF: %d charStrings, %d 含 vsindex", len(cd.charStrings), withVS)
+	t.Logf("CJK VF: %d charStrings, %d 含 vsindex", cd.charStrings.len(), withVS)
 
 	scanned, skipped, bad := 0, 0, 0
 	for _, r := range runes {
@@ -71,7 +71,7 @@ func TestCFF2CJKVFBlendMatchGT(t *testing.T) {
 			}
 			gtPts := expandGTSegs(gtSeq)
 			blend := &cff2BlendData{vstore: cd.vstore, coords: []cff2Coord{{axis: 0, value: wght}}}
-			cs, err := interpretCharstring2(cd.charStrings[gid], fd.subrs, cd.globalSubrs, 0, 0, blend)
+			cs, err := interpretCharstring2(cd.charStrings.at(int(gid)), fd.subrs, cd.globalSubrs, 0, 0, blend)
 			if err != nil {
 				t.Fatalf("%c my load wght=%v: %v", r, wght, err)
 			}

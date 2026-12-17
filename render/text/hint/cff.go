@@ -347,6 +347,65 @@ func readIndex(data []byte, p int) ([][]byte, int, error) {
 	return items, dataStart + offs[count] - 1, nil
 }
 
+// cffIndex 是 CFF INDEX 的紧凑视图：不物化 [][]byte（CJK 字体 6.5 万字形
+// 的 CharStrings INDEX 会分配 24B/条目的切片头 ≈1.5MB），只保存表字节与
+// 偏移数组位置，按需切出条目。表字节 alias 字体原始字节（零拷贝）。
+type cffIndex struct {
+	data      []byte // 表字节（alias 字体 raw 字节）
+	offsPos   int    // (count+1) 个偏移在 data 中的起始位置
+	dataStart int    // 条目数据区在 data 中的起始位置
+	count     int
+	offSize   int
+}
+
+func (ix cffIndex) len() int { return ix.count }
+
+// at 返回第 i 个条目字节；调用方保证 0 <= i < len()。
+func (ix cffIndex) at(i int) []byte {
+	a := ix.dataStart + indexOff(ix.data, ix.offsPos+i*ix.offSize, ix.offSize) - 1
+	b := ix.dataStart + indexOff(ix.data, ix.offsPos+(i+1)*ix.offSize, ix.offSize) - 1
+	return ix.data[a:b]
+}
+
+// readCFFIndex 读取 CFF1 INDEX（2 字节 count），返回紧凑视图与下一个数据位置。
+func readCFFIndex(data []byte, p int) (cffIndex, int, error) {
+	if p+2 > len(data) {
+		return cffIndex{}, 0, fmt.Errorf("index header out of range")
+	}
+	count := int(binary.BigEndian.Uint16(data[p : p+2]))
+	p += 2
+	if count == 0 {
+		return cffIndex{}, p, nil
+	}
+	if p >= len(data) {
+		return cffIndex{}, 0, fmt.Errorf("index offsize out of range")
+	}
+	offSize := int(data[p])
+	p++
+	if offSize < 1 || offSize > 4 {
+		return cffIndex{}, 0, fmt.Errorf("bad offSize %d", offSize)
+	}
+	offsPos := p
+	first := indexOff(data, offsPos, offSize)
+	if first != 1 {
+		return cffIndex{}, 0, fmt.Errorf("bad index first offset %d", first)
+	}
+	prev := first
+	for i := 1; i <= count; i++ {
+		v := indexOff(data, offsPos+i*offSize, offSize)
+		if v < prev {
+			return cffIndex{}, 0, fmt.Errorf("bad index offsets (not increasing)")
+		}
+		prev = v
+	}
+	dataStart := offsPos + (count+1)*offSize
+	if dataStart+prev-1 > len(data) {
+		return cffIndex{}, 0, fmt.Errorf("index data out of range")
+	}
+	return cffIndex{data: data, offsPos: offsPos, dataStart: dataStart, count: count, offSize: offSize},
+		dataStart + prev - 1, nil
+}
+
 func indexOff(data []byte, p, offSize int) int {
 	switch offSize {
 	case 1:
@@ -566,14 +625,14 @@ func parsePrivateDict(dict []byte, unitsPerEm int) (*cffBlues, error) {
 // cffFD 是 CID 字体中一个 FD 的 Private 数据（蓝区 + Subrs + LanguageGroup）。
 type cffFD struct {
 	blues         *cffBlues
-	subrs         [][]byte // Private DICT op 19 指向的 Subrs INDEX 条目
+	subrs         cffIndex // Private DICT op 19 指向的 Subrs INDEX（紧凑视图）
 	languageGroup int
 }
 
 // 一次解析得到：CharStrings INDEX、GlobalSubrs、每 FD 的 Subrs 与蓝区。
 type cffFontData struct {
-	charStrings [][]byte                      // 每 gid 一条 charstring
-	globalSubrs [][]byte                      // Global Subrs INDEX
+	charStrings cffIndex                      // 每 gid 一条 charstring（紧凑视图）
+	globalSubrs cffIndex                      // Global Subrs INDEX（紧凑视图）
 	fds         []cffFD                       // 非 CID：单 FD；CID：FDArray 每 FD 一项
 	fdSelect    func(gid uint16) (int, error) // 非 CID 时为 nil
 	unitsPerEm  float64
@@ -610,7 +669,7 @@ func cffParseAll(cff []byte, unitsPerEm int) (*cffFontData, error) {
 		return nil, err
 	}
 	// GLOBAL SUBRS INDEX
-	gsubrs, _, err := readIndex(cff, p)
+	gsubrs, _, err := readCFFIndex(cff, p)
 	if err != nil {
 		return nil, err
 	}
@@ -620,7 +679,7 @@ func cffParseAll(cff []byte, unitsPerEm int) (*cffFontData, error) {
 	if !ok {
 		return nil, fmt.Errorf("cff: no CharStrings")
 	}
-	charStrings, _, err := readIndex(cff, csOff)
+	charStrings, _, err := readCFFIndex(cff, csOff)
 	if err != nil {
 		return nil, fmt.Errorf("cff: charstrings: %w", err)
 	}
@@ -685,11 +744,11 @@ func parseCFFFD(priv []byte, privOff int, cff []byte, unitsPerEm int) (*cffFD, e
 	}
 	fd := &cffFD{}
 	if hasSubrs {
-		items, _, err := readIndex(cff[privOff+subrsOff:], 0)
+		subrs, _, err := readCFFIndex(cff[privOff+subrsOff:], 0)
 		if err != nil {
 			return nil, fmt.Errorf("cff: fd subrs: %w", err)
 		}
-		fd.subrs = items
+		fd.subrs = subrs
 	}
 	b, err := parsePrivateDict(priv, unitsPerEm)
 	if err != nil {

@@ -6151,3 +6151,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/extents_newface.go` 逐字面 NewFace 增量：改前合计 5.54MB（NotoSansCJK 4 字面各 1.31MB + DejaVu 2 字面各 0.14MB + 其余 0.03MB），改后全部 0.00MB；`/tmp/chain_inuse.go` 默认字体链常驻堆 4.33MB→2.90MB（`/tmp/chain_inuse.pprof`）；`/tmp/regression-extents-headless.json` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true。
 - **未做（如实标注）**：登记项 ② hint 层 CFF 缓存（2.5/4.2MB）、CFF2 HVAR `parseDeltaSets` ~0.8MB、5 项未量化卫生项仍未做；`extentsCache` 用 map 后并发访问需调用方串行（`Face` 本来就不是并发安全的，文档已注明，无新增约束）。
 - **提交**：本提交（`[引擎] go-text extentsCache 稀疏化`）。
+
+### 内存整改轮：hint 层 CFF 索引紧凑化（2026-12-17）
+
+- **实现**：`render/text/hint` 新增紧凑索引视图 `cffIndex`（`cff.go`：保存表字节 alias + 偏移数组位置 + count/offSize，按需 `at(i)` 切条目），替换 `cffFontData.charStrings`/`globalSubrs`、`cffFD.subrs`、`cff2FontData.charStrings`/`globalSubrs` 的 `[][]byte`（旧 `readIndex`/`cff2ReadIndex` 为每个字形物化 24B 切片头，CJK 字体 6.5 万字形 ≈1.5MB）；`readIndex`/`readCFFIndex` 增加偏移单调校验；解释器 `csInterp.subrs/gsubrs` 与 `interpretCharstring/2` 改收 `cffIndex`，`callsubr/callgsubr` 用 `len()`/`at(idx)`；`light_api.go` 用 `cd.charStrings.len()`/`at(int(gid))`。CFF2 的 `cff2ReadIndex` 同步改返回 `cffIndex`。
+- **冗余复盘**：不新增第二份解析器——`cffIndex` 复用既有 `indexOff` 与 INDEX 校验逻辑，只是把 `[][]byte` 物化换成按需切片；CFF1/CFF2 共用同一 `cffIndex` 类型（`readCFFIndex` 与 `cff2ReadIndex` 只在 count 宽度不同）；不删 `readIndex`（TOP DICT 等小 INDEX 仍用）。
+- **根因与修复层**：根因=`readIndex` 为每条 INDEX 条目分配 `[]byte` 切片头（24B），CJK 字体 CharStrings 6.5 万条目常驻 2.64MB（其中 `cffParseAll` 1.57MB + `parseCFFFD` subrs 1.07MB）；修复落在 `render/text/hint`（能力所在层），不涉示例层。
+- **方案取舍**：选「偏移视图 + 按需切片」而非「只把 CharStrings 改为 []uint32 偏移」——视图无需额外偏移数组（偏移已在表内），零分配；也非「惰性单字形解析」（解析本身很快，问题是常驻物化）。`at(i)` 每次读两次 `indexOff`（8 字节）在字形栅格化频率下可忽略。
+- **完美形态四象限**：逻辑=新增 `TestCFFIndexAtMatchesReadIndex`（6.5 万字形逐条与旧 `readIndex` 字节一致）与 `TestCFFParseCacheDoesNotMaterializePerGlyphSlices`（`cffParseAll` 常驻 ≤512KB，实测 8232 字节）；hint 包 8 个测试文件逐文件全绿（`cff_parse_cache`/`light_api`/`cffcs`/`psh_light`/`hint`/`cff2_gate`/`cff2_vsindex_gate`/`cff2_cjk_vf_gate`）；视觉=字形轮廓逐点输出不变；官方数值=未改公开 API 与绘制语义；回归=全仓 `go build ./...` 绿、headless 92 窗 `build_fail=0 run_fail=0 skipped=1 pass=true`、`render/text` 整形测试绿。
+- **验收证据**：`/tmp/hint_cff_cost.go` 首次 `LightHintVar` 增量：NotoSansCJK-Regular.ttc 2.71MB→0.01MB、NotoSansSC-VF.otf 0.75MB→0.01MB（第二次均为 0）；`/tmp/hint_cff_inuse.pprof`（改前 `readIndex` 2.64MB：`cffParseAll` 1568kB + `parseCFFFD` 1071kB）；`/tmp/regression-cffindex-headless.json` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true。
+- **未做（如实标注）**：登记项 `f9069bde` 中 CFF2 HVAR `parseDeltaSets` ~0.8MB 与 5 项未量化卫生项仍未做；`cffParseAll` 的 `fdSelect` 闭包仍捕获整表字节（按设计 alias，无额外分配）。
+- **提交**：本提交（`[渲染] hint 层 CFF 索引紧凑化`）。

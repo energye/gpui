@@ -27,8 +27,8 @@ import (
 )
 
 type cff2FontData struct {
-	charStrings [][]byte                      // 每 gid 一条 charstring
-	globalSubrs [][]byte                      // Global Subrs INDEX
+	charStrings cffIndex                      // 每 gid 一条 charstring（紧凑视图）
+	globalSubrs cffIndex                      // Global Subrs INDEX（紧凑视图）
 	fds         []cffFD                       // FDArray 每 FD（subrs + 蓝区）
 	fdSelect    func(gid uint16) (int, error) // 非 CID 时为 nil
 	vstore      *cff2VarStore                 // VariationStore（可为 nil）
@@ -146,44 +146,40 @@ func (r cff2Region) evaluate16(coords []cff2Coord) int64 {
 }
 
 // cff2ReadIndex 解析 CFF2 的 INDEX：count 为 4 字节 uint32（CFF1 是 2 字节
-// uint16），header size=5（count 4 + offSize 1）。
-func cff2ReadIndex(cff []byte, p int) ([][]byte, int, error) {
+// uint16），header size=5（count 4 + offSize 1）。返回紧凑视图（同 readCFFIndex）。
+func cff2ReadIndex(cff []byte, p int) (cffIndex, int, error) {
 	if p+5 > len(cff) {
-		return nil, 0, fmt.Errorf("cff2 index header out of range")
+		return cffIndex{}, 0, fmt.Errorf("cff2 index header out of range")
 	}
 	count := int(binary.BigEndian.Uint32(cff[p:]))
 	p += 4
 	if count == 0 {
-		return nil, p, nil
+		return cffIndex{}, p, nil
 	}
 	offSize := int(cff[p])
 	p++
 	if offSize < 1 || offSize > 4 {
-		return nil, 0, fmt.Errorf("cff2 index bad offSize %d", offSize)
+		return cffIndex{}, 0, fmt.Errorf("cff2 index bad offSize %d", offSize)
 	}
-	offs := make([]int, count+1)
-	for i := 0; i <= count; i++ {
-		v := 0
-		for j := 0; j < offSize; j++ {
-			v = v<<8 | int(cff[p+j])
+	offsPos := p
+	first := indexOff(cff, offsPos, offSize)
+	if first != 1 {
+		return cffIndex{}, 0, fmt.Errorf("cff2 index first offset %d", first)
+	}
+	prev := first
+	for i := 1; i <= count; i++ {
+		v := indexOff(cff, offsPos+i*offSize, offSize)
+		if v < prev {
+			return cffIndex{}, 0, fmt.Errorf("cff2 index offsets (not increasing)")
 		}
-		offs[i] = v
-		p += offSize
+		prev = v
 	}
-	if offs[0] != 1 {
-		return nil, 0, fmt.Errorf("cff2 index first offset %d", offs[0])
+	dataStart := offsPos + (count+1)*offSize
+	if dataStart+prev-1 > len(cff) {
+		return cffIndex{}, 0, fmt.Errorf("cff2 index data out of range")
 	}
-	dataStart := p
-	if dataStart+offs[count]-1 > len(cff) {
-		return nil, 0, fmt.Errorf("cff2 index data out of range")
-	}
-	items := make([][]byte, count)
-	for i := 0; i < count; i++ {
-		a := dataStart + offs[i] - 1
-		b := dataStart + offs[i+1] - 1
-		items[i] = cff[a:b]
-	}
-	return items, dataStart + offs[count] - 1, nil
+	return cffIndex{data: cff, offsPos: offsPos, dataStart: dataStart, count: count, offSize: offSize},
+		dataStart + prev - 1, nil
 }
 
 // cff2SkipIndex 跳过 CFF2 的 INDEX（counter 4 字节），同 cff2ReadIndex 语义。
@@ -293,7 +289,8 @@ func cff2ParseAll(cff []byte, unitsPerEm int) (*cff2FontData, error) {
 		return nil, err
 	}
 
-	for _, fdDict := range fdDicts {
+	for i := 0; i < fdDicts.len(); i++ {
+		fdDict := fdDicts.at(i)
 		privSize, privOff, ok := dictPrivate(dictOps(fdDict))
 		if !ok {
 			return nil, fmt.Errorf("cff2: fd has no private")
@@ -320,11 +317,11 @@ func parseCFF2FD(priv []byte, privOff int, cff []byte, unitsPerEm int) (*cffFD, 
 	for _, op := range ops {
 		if op.op == 19 && len(op.operands) >= 1 {
 			subrsOff := int(op.operands[len(op.operands)-1])
-			items, _, err := cff2ReadIndex(cff, privOff+subrsOff)
+			subrs, _, err := cff2ReadIndex(cff, privOff+subrsOff)
 			if err != nil {
 				return nil, fmt.Errorf("cff2: fd subrs: %w", err)
 			}
-			fd.subrs = items
+			fd.subrs = subrs
 		}
 	}
 	b, err := parsePrivateDict(priv, unitsPerEm)

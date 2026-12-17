@@ -36,14 +36,14 @@ func TestCFF2VSIndexBlendMatchGT(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cd.charStrings) != 2478 {
-		t.Fatalf("charStrings = %d, want 2478 (regression guard)", len(cd.charStrings))
+	if cd.charStrings.len() != 2478 {
+		t.Fatalf("charStrings = %d, want 2478 (regression guard)", cd.charStrings.len())
 	}
 	fd := cd.fds[0]
 
 	scanned, withVS := 0, 0
-	for gid := uint16(0); gid < uint16(len(cd.charStrings)); gid++ {
-		cs := cd.charStrings[gid]
+	for gid := uint16(0); gid < uint16(cd.charStrings.len()); gid++ {
+		cs := cd.charStrings.at(int(gid))
 		scanned++
 		if !hasOp15(cs) {
 			continue
