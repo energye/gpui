@@ -41,7 +41,6 @@ func ArrowPrevNext(dir scope.Direction, prev, next string) (string, string) {
 // run first; otherwise it falls back to the built-in empty render so no
 // user-facing copy is hardcoded in behavior.
 func EmptyText(ctx scope.Ctx, component string) string {
-	ctx = ctx.Normalize()
 	if ctx.RenderEmpty != nil && component != "" {
 		return ctx.RenderEmpty(component)
 	}

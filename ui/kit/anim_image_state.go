@@ -58,7 +58,7 @@ type AnimatedImageInstance struct {
 func newAnimatedImageInstance(ctx ScopeCtx, anim *prim.AnimatedImage, props AnimatedImageProps, node *rendering.RenderImage) *AnimatedImageInstance {
 	return &AnimatedImageInstance{
 		props:   props,
-		ctx:     ctx.Normalize(),
+		ctx:     ctx,
 		node:    node,
 		anim:    anim,
 		mounted: true,

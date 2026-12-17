@@ -90,7 +90,7 @@ func ResolveIcon(seed theme.Tokens, p IconProps) IconResolved {
 
 // ResolveIconCtx resolves with Ctx theme seed.
 func ResolveIconCtx(ctx scope.Ctx, p IconProps) IconResolved {
-	return ResolveIcon(ctx.Normalize().Theme, p)
+	return ResolveIcon(ctx.Theme, p)
 }
 
 // IconSecondaryForMain derives the official two-tone secondary color

@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 import "strconv"
 
 // app_component.go — antd App（6.5.1）：外壳 + 子树级 message/notification/modal
@@ -77,19 +79,18 @@ type AppInstance struct {
 
 // BuildApp constructs one App instance (headless or widget-backed).
 func BuildApp(ctx ScopeCtx, p AppProps) *AppInstance {
-	c := ctx.Normalize()
-	in := &AppInstance{props: p, ctx: c}
+	in := &AppInstance{props: p, ctx: ctx}
 	mq := DefaultNoticeQueueProps()
 	if p.MessageMaxSet {
 		mq.MaxCount = p.MessageMax
 	}
-	in.msg = BuildMessageHost(c, mq)
+	in.msg = BuildMessageHost(ctx, mq)
 	nq := DefaultNoticeQueueProps()
 	if p.NotificationPlacementSet {
 		nq.NotificationPlacement = p.NotificationPlacement
 		nq.NotificationPlaceSet = true
 	}
-	in.notif = BuildNotificationHost(c, nq)
+	in.notif = BuildNotificationHost(ctx, nq)
 	if p.Controller != nil {
 		p.Controller.bind(in)
 	}

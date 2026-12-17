@@ -185,9 +185,8 @@ type QRCodeInstance struct {
 // BuildQRCodeTree constructs one QRCode render subtree (declarative wrapper
 // calls this once; the instance owns a stable base paint face).
 func BuildQRCodeTree(ctx ScopeCtx, p QRCodeProps) *QRCodeInstance {
-	c := ctx.Normalize()
-	in := &QRCodeInstance{props: p, ctx: c, gen: DefaultQRCodeGenerateConfig()}
-	in.r = ResolveQRCodeStyled(c.Theme, p)
+	in := &QRCodeInstance{props: p, ctx: ctx, gen: DefaultQRCodeGenerateConfig()}
+	in.r = ResolveQRCodeStyled(ctx.Theme, p)
 	in.status = p.Status
 	if in.status == "" {
 		in.status = QRCodeStatusActive
@@ -439,7 +438,7 @@ func (in *QRCodeInstance) Update(ctx ScopeCtx, next QRCodeProps) {
 	if in == nil {
 		return
 	}
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.updateProps(next)
 }
 

@@ -10,7 +10,9 @@
 
 package kit
 
-// affix_state.go — Affix 声明式 Widget（Flutter W1-W7）。固定态由窗口滚动
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// affix_state.go — Affix。固定态由窗口滚动
 // 驱动：订阅滚动 → 重建；固定时子内容按视口 offsetTop/offsetBottom 摆放。
 
 import (

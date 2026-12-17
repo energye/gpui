@@ -10,7 +10,9 @@
 
 package kit
 
-// watermark_state.go — Watermark 声明式 Widget（Flutter W1-W7）：
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// watermark_state.go — Watermark：
 // children 内容 + 上层 HitTransparent 印层，容器 overflow hidden。
 
 // Watermark builds one antd Watermark（装饰层，不拦截命中）。

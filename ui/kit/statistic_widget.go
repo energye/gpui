@@ -10,12 +10,14 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Statistic builds one antd Statistic（纯静态布局组件，widget 组合）.
+// Statistic builds one antd Statistic（纯静态布局组件）.
 func Statistic(props StatisticProps) Widget { return statisticWidget{props: props} }
 
 type statisticWidget struct{ props StatisticProps }

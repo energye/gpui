@@ -10,13 +10,15 @@
 
 package kit
 
-// mentions_state.go — Mentions 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *MentionsInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// mentions_state.go — Mentions。
 
 import (
 	"github.com/energye/gpui/ui/focus"
 )
 
-// Mentions builds one antd Mentions（声明式入口）.
+// Mentions builds one antd Mentions.
 func Mentions(props MentionsProps) Widget { return mentionsWidget{props: props} }
 
 type mentionsWidget struct{ props MentionsProps }

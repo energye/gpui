@@ -25,10 +25,9 @@ import (
 // Geometry mirrors the official icon overview slot: fixed card box, centered
 // glyph edge near the top, caption pinned below it.
 func BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance {
-	c := ctx.Normalize()
-	in := newIconCardInstance(c, p)
-	in.pal = resolveIconCardPalette(c.Theme)
-	in.radius = c.Theme.RadiusSM
+	in := newIconCardInstance(ctx, p)
+	in.pal = resolveIconCardPalette(ctx.Theme)
+	in.radius = ctx.Theme.RadiusSM
 
 	w := p.iconCardW()
 	h := p.iconCardH()
@@ -39,7 +38,7 @@ func BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance {
 	idleProps := DefaultIconProps(p.Name)
 	idleProps.Variant = p.Variant
 	idleProps.Size, idleProps.SizeSet = edge, true
-	in.idleSpec = ResolveStaticIconPaintSpec(ResolveIconSpec(c, idleProps))
+	in.idleSpec = ResolveStaticIconPaintSpec(ResolveIconSpec(ctx, idleProps))
 	hoverSpec := in.idleSpec
 	hoverSpec.Main = in.pal.hoverGlyph
 	hoverSpec.HasSecond = false
@@ -78,7 +77,7 @@ func BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance {
 		},
 		MaxWidth: w - 16,
 		Face:     p.Face,
-		Seed:     c.Theme,
+		Seed:     ctx.Theme,
 	})
 
 	// Place: official icon-overview slot semantics — glyph horizontally
@@ -109,7 +108,7 @@ func BuildIconCard(ctx scope.Ctx, p IconCardProps) *IconCardInstance {
 	// Five-state machine: hover/pressed repaint through the change hook,
 	// tap fires the click hook with the icon name.
 	in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-		Disabled: p.Disabled || c.Disabled,
+		Disabled: p.Disabled || ctx.Disabled,
 		Label:    p.AriaLabel,
 	}, clip)
 	in.region.SetDebugName("f1-icon-card-" + p.Name)

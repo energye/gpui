@@ -22,17 +22,16 @@ import (
 // operators land with the copy/edit legs); the WidgetNode welds the
 // binding per KIT_FRAME_BINDING_PLAN 件 1.
 func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *scope.WidgetNode) {
-	c := ctx.Normalize()
-	disabled := scope.DisabledOr(c.Disabled, p.Disabled)
-	res := ResolveTypography(c.Theme, p, disabled)
+	disabled := scope.DisabledOr(ctx.Disabled, p.Disabled)
+	res := ResolveTypography(ctx.Theme, p, disabled)
 
 	label := rendering.NewRenderText(p.Value)
 	if len(p.Segments) > 0 {
 		base := p.Face
 		if base == nil {
-			base = c.Face
+			base = ctx.Face
 		}
-		label.SetRuns(typographySegmentRuns(p.Segments, res, base, c.Theme))
+		label.SetRuns(typographySegmentRuns(p.Segments, res, base, ctx.Theme))
 	}
 	if p.MaxWidth > 0 {
 		label.SetMaxWidth(p.MaxWidth)
@@ -62,12 +61,12 @@ func BuildTypography(ctx scope.Ctx, p TypographyProps) (*TypographyInstance, *sc
 		label.SetOverflow(rendering.TextOverflowEllipsis)
 	}
 
-	inst := newTypographyInstance(c, p, label)
+	inst := newTypographyInstance(ctx, p, label)
 	// 组装根（chips/operators/suffix/click 区）：Attach 的绑定目标；
 	// 无任何包装件时 buildTypographyRoot 返回裸 label（旧形态）。
 	inst.root = buildTypographyRoot(inst, disabled, p, res, label)
 	node := scope.Attach(inst, TypographySubscribedAspects()...)
-	inst.Mount(c, node)
+	inst.Mount(ctx, node)
 	return inst, node
 }
 

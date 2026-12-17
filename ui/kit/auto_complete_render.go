@@ -70,9 +70,8 @@ type acRow struct {
 
 // BuildAutoComplete constructs one AutoComplete render subtree.
 func BuildAutoComplete(ctx ScopeCtx, p AutoCompleteProps) *AutoCompleteInstance {
-	c := ctx.Normalize()
-	in := &AutoCompleteInstance{props: p, ctx: c, popupID: "ac-popup-" + p.TrackID}
-	in.r = ResolveSelect(c.Theme, SelectProps{
+	in := &AutoCompleteInstance{props: p, ctx: ctx, popupID: "ac-popup-" + p.TrackID}
+	in.r = ResolveSelect(ctx.Theme, SelectProps{
 		Size: p.Size, Variant: p.Variant, VariantSet: p.VariantSet,
 		Status: p.Status, Disabled: p.Disabled, ListHeight: p.ListHeight,
 	})

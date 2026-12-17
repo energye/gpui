@@ -38,8 +38,7 @@ type StepsInstance struct {
 
 // BuildSteps constructs one Steps render subtree.
 func BuildSteps(ctx ScopeCtx, p StepsProps) *StepsInstance {
-	c := ctx.Normalize()
-	in := &StepsInstance{props: p, ctx: c, r: ResolveSteps(c.Theme)}
+	in := &StepsInstance{props: p, ctx: ctx, r: ResolveSteps(ctx.Theme)}
 	in.refresh()
 	return in
 }

@@ -58,9 +58,8 @@ type TimePickerInstance struct {
 
 // BuildTimePicker constructs one TimePicker render subtree.
 func BuildTimePicker(ctx ScopeCtx, p TimePickerProps) *TimePickerInstance {
-	c := ctx.Normalize()
-	in := &TimePickerInstance{props: p, ctx: c, popupID: "tp-popup-" + p.TrackID}
-	in.loc = ResolveDateEngineLocale(in.localeName(c.Locale, p))
+	in := &TimePickerInstance{props: p, ctx: ctx, popupID: "tp-popup-" + p.TrackID}
+	in.loc = ResolveDateEngineLocale(in.localeName(ctx.Locale, p))
 	if p.ValueSet {
 		in.value, in.hasVal = p.Value, true
 	} else if p.DefaultSet {

@@ -10,7 +10,9 @@
 
 package kit
 
-// popconfirm_state.go — Popconfirm 声明式 Widget。触发内容包一层交互区
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// popconfirm_state.go — Popconfirm。触发内容包一层交互区
 // （click 默认 / hover），气泡由窗口 PopupHost 出流渲染。
 
 import (
@@ -19,7 +21,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Popconfirm builds one antd Popconfirm（声明式入口）.
+// Popconfirm builds one antd Popconfirm.
 func Popconfirm(props PopconfirmProps) Widget { return popconfirmWidget{props: props} }
 
 type popconfirmWidget struct{ props PopconfirmProps }

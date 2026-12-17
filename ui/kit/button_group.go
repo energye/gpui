@@ -8,6 +8,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 // ButtonGroup is official Button.Group (deprecated upstream to Space.Compact):
 // children compose edge-to-edge and the group size cascades as
 // ConfigProvider size (large/small; middle uses the global/component default).

@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *TimePickerRangeInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 // time_picker_range_render.go — TimePicker.RangePicker：双触发 + 双时间块 +
 // 「确定」页脚；列语义复用 timeColumnsModel，键入复用 typedInput。
 
@@ -109,8 +111,7 @@ type TimePickerRangeInstance struct {
 
 // BuildTimePickerRange constructs one instance.
 func BuildTimePickerRange(ctx ScopeCtx, p TimePickerRangeProps) *TimePickerRangeInstance {
-	c := ctx.Normalize()
-	in := &TimePickerRangeInstance{props: p, ctx: c, popupID: "tpr-popup-" + p.TrackID}
+	in := &TimePickerRangeInstance{props: p, ctx: ctx, popupID: "tpr-popup-" + p.TrackID}
 	in.init()
 	if p.ValueSet {
 		in.setValue(p.Value)

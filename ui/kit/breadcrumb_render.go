@@ -48,8 +48,7 @@ type BreadcrumbInstance struct {
 
 // BuildBreadcrumb constructs one Breadcrumb render subtree.
 func BuildBreadcrumb(ctx ScopeCtx, p BreadcrumbProps) *BreadcrumbInstance {
-	c := ctx.Normalize()
-	in := &BreadcrumbInstance{props: p, ctx: c, r: ResolveBreadcrumb(c.Theme)}
+	in := &BreadcrumbInstance{props: p, ctx: ctx, r: ResolveBreadcrumb(ctx.Theme)}
 	in.refresh()
 	return in
 }

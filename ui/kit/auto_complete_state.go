@@ -10,7 +10,9 @@
 
 package kit
 
-// auto_complete_state.go — AutoComplete 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *AutoCompleteInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// auto_complete_state.go — AutoComplete。
 
 import (
 	"github.com/energye/gpui/ui/focus"
@@ -19,7 +21,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// AutoComplete builds one antd AutoComplete（声明式入口）.
+// AutoComplete builds one antd AutoComplete.
 func AutoComplete(props AutoCompleteProps) Widget { return autoCompleteWidget{props: props} }
 
 type autoCompleteWidget struct{ props AutoCompleteProps }

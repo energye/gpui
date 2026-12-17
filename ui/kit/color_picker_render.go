@@ -73,10 +73,9 @@ type ColorPickerInstance struct {
 
 // BuildColorPicker constructs one ColorPicker render subtree.
 func BuildColorPicker(ctx ScopeCtx, p ColorPickerProps) *ColorPickerInstance {
-	c := ctx.Normalize()
-	in := &ColorPickerInstance{props: p, ctx: c, popupID: "cp-popup-" + p.TrackID}
-	in.r = ResolveColorPicker(c.Theme, p)
-	in.loc = ResolveColorPickerLocale(in.localeName(c.Locale))
+	in := &ColorPickerInstance{props: p, ctx: ctx, popupID: "cp-popup-" + p.TrackID}
+	in.r = ResolveColorPicker(ctx.Theme, p)
+	in.loc = ResolveColorPickerLocale(in.localeName(ctx.Locale))
 	if p.ValueSet {
 		in.value, in.hasVal = p.Value, true
 	} else if p.DefaultSet {

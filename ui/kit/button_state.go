@@ -10,9 +10,11 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *ButtonInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import "time"
 
-// Button builds one antd Button（render 实例模式）.
+// Button builds one antd Button.
 func Button(props ButtonProps) Widget { return buttonWidget{props: props} }
 
 type buttonWidget struct{ props ButtonProps }

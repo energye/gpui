@@ -10,9 +10,11 @@
 
 package kit
 
-// drawer_state.go — Drawer 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *DrawerInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// Drawer builds one antd Drawer（声明式入口）.
+// drawer_state.go — Drawer。
+
+// Drawer builds one antd Drawer.
 func Drawer(props DrawerProps) Widget { return drawerWidget{props: props} }
 
 type drawerWidget struct{ props DrawerProps }

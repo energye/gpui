@@ -10,11 +10,13 @@
 
 package kit
 
-// color_picker_state.go — ColorPicker 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *ColorPickerInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// color_picker_state.go — ColorPicker。
 
 import "github.com/energye/gpui/ui/focus"
 
-// ColorPicker builds one antd ColorPicker（声明式入口）.
+// ColorPicker builds one antd ColorPicker.
 func ColorPicker(props ColorPickerProps) Widget { return colorPickerWidget{props: props} }
 
 type colorPickerWidget struct{ props ColorPickerProps }

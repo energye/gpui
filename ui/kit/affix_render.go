@@ -23,9 +23,8 @@ type AffixInstance struct {
 
 // BuildAffix constructs one Affix geometry snapshot.
 func BuildAffix(ctx ScopeCtx, p AffixProps) *AffixInstance {
-	c := ctx.Normalize()
 	in := &AffixInstance{props: p}
-	in.refresh(c)
+	in.refresh(ctx)
 	return in
 }
 

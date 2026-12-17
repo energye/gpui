@@ -10,14 +10,16 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *TreeSelectInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// tree_select_state.go — TreeSelect 声明式 Widget（Flutter W1-W7）。
+// tree_select_state.go — TreeSelect。
 
-// TreeSelect builds one antd TreeSelect（声明式入口）.
+// TreeSelect builds one antd TreeSelect.
 func TreeSelect(props TreeSelectProps) Widget { return treeSelectWidget{props: props} }
 
 type treeSelectWidget struct{ props TreeSelectProps }

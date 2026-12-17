@@ -10,13 +10,15 @@
 
 package kit
 
-// menu_state.go — Menu 声明式 Widget。子菜单浮层（纵向/横向）经窗口 PopupHost 出流。
+// 实现模式：INSTANCE（State 持 *MenuInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// menu_state.go — Menu。子菜单浮层（纵向/横向）经窗口 PopupHost 出流。
 
 import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Menu builds one antd Menu（声明式入口）.
+// Menu builds one antd Menu.
 func Menu(props MenuProps) Widget { return menuWidget{props: props} }
 
 type menuWidget struct{ props MenuProps }

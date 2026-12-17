@@ -10,11 +10,13 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *StepsInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import "strconv"
 
-// steps_state.go — Steps 声明式 Widget（Flutter W1-W7）。
+// steps_state.go — Steps。
 
-// Steps builds one antd Steps（声明式入口）.
+// Steps builds one antd Steps.
 func Steps(props StepsProps) Widget { return stepsWidget{props: props} }
 
 type stepsWidget struct{ props StepsProps }

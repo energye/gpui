@@ -10,7 +10,9 @@
 
 package kit
 
-// input_state.go — Input 声明式 Widget（Flutter W1-W7）。编辑内核走
+// 实现模式：INSTANCE（State 持 *InputInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// input_state.go — Input。编辑内核走
 // textinput.Box；焦点节点在 Build 时注册到窗口 FocusManager，Dispose 注销。
 
 import (
@@ -19,7 +21,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Input builds one antd Input（声明式入口）.
+// Input builds one antd Input.
 func Input(props InputProps) Widget { return inputWidget{props: props} }
 
 type inputWidget struct{ props InputProps }

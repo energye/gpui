@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 // image_preview_overlay.go — shared full-window image preview overlay
 // (antd Image.PreviewGroup shape): mask + centered scaled/rotated image +
 // toolbar + group prev/next counting. State (open/current/transform) stays

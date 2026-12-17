@@ -43,8 +43,7 @@ type ModalInstance struct {
 
 // BuildModal constructs one Modal render subtree.
 func BuildModal(ctx ScopeCtx, p ModalProps) *ModalInstance {
-	c := ctx.Normalize()
-	in := &ModalInstance{props: p, ctx: c, motion: popupMotionState{Progress: 1}}
+	in := &ModalInstance{props: p, ctx: ctx, motion: popupMotionState{Progress: 1}}
 	if p.OpenSet {
 		in.open = p.Open
 	}

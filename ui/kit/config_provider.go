@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 // config_provider.go — ConfigProvider 全局化配置（provider：为子树注入
 // theme/componentSize/direction/locale/componentDisabled/variant/浮层容器等；
 // 自身无外观，只透传 children）。覆写经 element 子树 ctx 继承（scopeProvider）。
@@ -76,5 +78,5 @@ func (w configProviderWidget) ProvideScope(parent scope.Ctx) scope.Ctx {
 	if p.HolderRender != nil {
 		parent.HolderRender = p.HolderRender
 	}
-	return parent
+	return parent.Normalize()
 }

@@ -10,14 +10,16 @@
 
 package kit
 
-// breadcrumb_state.go — Breadcrumb 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *BreadcrumbInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// breadcrumb_state.go — Breadcrumb。
 
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Breadcrumb builds one antd Breadcrumb（声明式入口）.
+// Breadcrumb builds one antd Breadcrumb.
 func Breadcrumb(props BreadcrumbProps) Widget { return breadcrumbWidget{props: props} }
 
 type breadcrumbWidget struct{ props BreadcrumbProps }

@@ -10,9 +10,11 @@
 
 package kit
 
-// cascader_state.go — Cascader 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *CascaderInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// Cascader builds one antd Cascader（声明式入口）.
+// cascader_state.go — Cascader。
+
+// Cascader builds one antd Cascader.
 func Cascader(props CascaderProps) Widget { return cascaderWidget{props: props} }
 
 type cascaderWidget struct{ props CascaderProps }

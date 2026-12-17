@@ -11,7 +11,7 @@
 package kit
 
 // tour_props.go — Tour 配置面（官方 TourProps + TourStep，复用 G3 引导语义）。
-// 声明式入口：Tour(TourProps{Steps: [...]}) → 遮罩打洞 + 引导卡片。
+// 入口：Tour(TourProps{Steps: [...]}) → 遮罩打洞 + 引导卡片。
 
 // TourType aliases the G3 panel skin (default/primary).
 type TourType = TourMaskType

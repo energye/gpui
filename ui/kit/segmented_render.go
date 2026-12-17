@@ -90,8 +90,7 @@ func (b *segmentedBlockBox) Layout(c rendering.Constraints) rendering.Size {
 
 // BuildSegmented constructs one Segmented render subtree.
 func BuildSegmented(ctx ScopeCtx, p SegmentedProps) *SegmentedInstance {
-	c := ctx.Normalize()
-	in := &SegmentedInstance{props: p, ctx: c, r: ResolveSegmented(c.Theme, p), hoverIdx: -1, focusIdx: -1}
+	in := &SegmentedInstance{props: p, ctx: ctx, r: ResolveSegmented(ctx.Theme, p), hoverIdx: -1, focusIdx: -1}
 	in.value = SegmentedResolveInitialValue(p)
 	if p.TrackID != "" {
 		in.tipID = p.TrackID + ".tip"

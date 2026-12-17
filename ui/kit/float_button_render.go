@@ -37,8 +37,7 @@ type FloatButtonInstance struct {
 
 // BuildFloatButton constructs one FloatButton render subtree.
 func BuildFloatButton(ctx ScopeCtx, p FloatButtonProps) *FloatButtonInstance {
-	c := ctx.Normalize()
-	in := &FloatButtonInstance{props: p, ctx: c, r: ResolveFloatButton(c.Theme, p)}
+	in := &FloatButtonInstance{props: p, ctx: ctx, r: ResolveFloatButton(ctx.Theme, p)}
 	in.refresh()
 	return in
 }

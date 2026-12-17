@@ -10,12 +10,14 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Result builds one antd Result（纯静态布局组件，widget 组合；status 图标走
+// Result builds one antd Result（纯静态布局组件；status 图标走
 // kit Icon filled 家族，404/500/403 内置插画矢量直绘见 result_image.go）.
 func Result(props ResultProps) Widget { return resultWidget{props: props} }
 

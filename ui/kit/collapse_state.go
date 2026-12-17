@@ -10,11 +10,13 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *CollapseInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import "github.com/energye/gpui/ui/rendering"
 
-// collapse_state.go — Collapse 声明式 Widget（Flutter W1-W7）。
+// collapse_state.go — Collapse。
 
-// Collapse builds one antd Collapse（声明式入口）.
+// Collapse builds one antd Collapse.
 func Collapse(props CollapseProps) Widget { return collapseWidget{props: props} }
 
 type collapseWidget struct{ props CollapseProps }

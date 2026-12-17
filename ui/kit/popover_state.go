@@ -10,7 +10,9 @@
 
 package kit
 
-// popover_state.go — Popover 声明式 Widget。触发内容包一层交互区（hover/click），
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// popover_state.go — Popover。触发内容包一层交互区（hover/click），
 // 气泡由窗口 PopupHost 出流渲染（placement/flip/shift；组件尺寸只算触发区）。
 
 import (
@@ -18,7 +20,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Popover builds one antd Popover（声明式入口）.
+// Popover builds one antd Popover.
 func Popover(props PopoverProps) Widget { return popoverWidget{props: props} }
 
 type popoverWidget struct{ props PopoverProps }

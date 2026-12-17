@@ -10,10 +10,12 @@
 
 package kit
 
-// tour_state.go — Tour 声明式 Widget（Flutter W1-W7）。open 时全屏打洞遮罩 +
+// 实现模式：INSTANCE（State 持 *TourInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// tour_state.go — Tour。open 时全屏打洞遮罩 +
 // 引导卡片；Build 注册 tour 浮层计数（K4）。
 
-// Tour builds one antd Tour（声明式入口）.
+// Tour builds one antd Tour.
 func Tour(props TourProps) Widget { return tourWidget{props: props} }
 
 type tourWidget struct{ props TourProps }

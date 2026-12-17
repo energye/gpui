@@ -10,7 +10,9 @@
 
 package kit
 
-// qrcode_state.go — QRCode 声明式 Widget（Flutter 对齐 W1-W7：Widget 不可变
+// 实现模式：INSTANCE（State 持 *QRCodeInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// qrcode_state.go — QRCode（Widget 不可变
 // 配置 + CreateState + Build 纯函数）。实例只产 base paint 面；cover 层在本
 // Build 里用 Stack 组合（statusRender 天然可组合）。loading 转圈由 ticker 推
 // spin 角（paint-only，零重建）。
@@ -20,7 +22,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// QRCode builds one antd QRCode (声明式入口).
+// QRCode builds one antd QRCode .
 func QRCode(props QRCodeProps) Widget { return qrcodeWidget{props: props} }
 
 type qrcodeWidget struct{ props QRCodeProps }

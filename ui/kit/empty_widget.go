@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 import (
 	"math"
 
@@ -44,7 +46,7 @@ func emptyHueMatrix(deg float64) [20]float32 {
 	}
 }
 
-// Empty builds one antd Empty（纯静态布局组件，widget 组合；内置插图矢量
+// Empty builds one antd Empty（纯静态布局组件；内置插图矢量
 // 直绘见 empty_image.go，几何/色值见 empty_theme.go）.
 func Empty(props EmptyProps) Widget { return emptyWidget{props: props} }
 

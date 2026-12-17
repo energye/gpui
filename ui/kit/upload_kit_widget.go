@@ -182,9 +182,8 @@ func ResolveUploadPaint(seed theme.Tokens, p UploadProps) UploadPaintResolved {
 
 // BuildUploadWidget constructs one Upload render subtree.
 func BuildUploadWidget(ctx ScopeCtx, p UploadProps) *UploadInstanceWidget {
-	c := ctx.Normalize()
-	in := &UploadInstanceWidget{props: p, ctx: c, r: ResolveUploadPaint(c.Theme, p), hover: -1}
-	in.core = newUploadInstance(c, p)
+	in := &UploadInstanceWidget{props: p, ctx: ctx, r: ResolveUploadPaint(ctx.Theme, p), hover: -1}
+	in.core = newUploadInstance(ctx, p)
 	in.refresh()
 	return in
 }

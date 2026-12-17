@@ -11,7 +11,7 @@
 package kit
 
 // tree_props.go — Tree 配置面（官方 TreeProps + TreeNode/DataNode）。
-// 声明式入口：Tree(TreeProps{TreeData: [...]}) → 展开/选中/勾选树。
+// 入口：Tree(TreeProps{TreeData: [...]}) → 展开/选中/勾选树。
 
 // TreeNode is one tree data node (official TreeDataNode:
 // {key, title, children, disabled, disableCheckbox, selectable}).

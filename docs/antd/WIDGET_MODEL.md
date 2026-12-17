@@ -174,6 +174,8 @@ func (w dividerWidget) Render(ctx BuildContext) rendering.RenderObject {
 // 有状态组件再加 <comp>_state.go：StatefulWidget.CreateState() → State 持可变字段 + SetState 标脏。
 ```
 
+> 实现模式二选一（INSTANCE 实例模式 / STATE-COMPOSE 组合模式）判据与文件头标注见 [`ARCHITECTURE.md`](./ARCHITECTURE.md) §4.1；Ctx 归一化边界见同文 §4.2。
+
 标杆验收看五样：纯函数 Build 了没（无 Instance 壳）、状态归 State 了没、三级主题走了没、
 L1/L2 接了没（无直调 render/gpu、无自写定位）、锚+用例块齐了没。五样缺一样不开工下一个。
 

@@ -37,8 +37,7 @@ type SkeletonInstance struct {
 
 // BuildSkeleton constructs one skeleton render subtree.
 func BuildSkeleton(ctx ScopeCtx, p SkeletonProps) *SkeletonInstance {
-	c := ctx.Normalize()
-	in := &SkeletonInstance{props: p, ctx: c, r: ResolveSkeleton(c.Theme, p)}
+	in := &SkeletonInstance{props: p, ctx: ctx, r: ResolveSkeleton(ctx.Theme, p)}
 	in.refresh()
 	return in
 }

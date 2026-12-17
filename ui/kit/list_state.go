@@ -10,11 +10,13 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *ListInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import "strconv"
 
-// list_state.go — List 声明式 Widget（Flutter W1-W7）。
+// list_state.go — List。
 
-// List builds one antd List（声明式入口）.
+// List builds one antd List.
 func List(props ListProps) Widget { return listWidget{props: props} }
 
 type listWidget struct{ props ListProps }

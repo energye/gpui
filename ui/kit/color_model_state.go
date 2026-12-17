@@ -57,7 +57,7 @@ type ColorModelInstance struct {
 }
 
 func newColorModelInstance(ctx scope.Ctx, props ColorModelProps) *ColorModelInstance {
-	in := &ColorModelInstance{props: props, ctx: ctx.Normalize()}
+	in := &ColorModelInstance{props: props, ctx: ctx}
 	if props.Value != nil {
 		in.ctlValue = true
 		in.value = *props.Value
@@ -139,7 +139,7 @@ func (in *ColorModelInstance) Update(ctx scope.Ctx, next ColorModelProps) {
 	}
 	in.mu.Lock()
 	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.props = next
 	if next.Value != nil {
 		in.ctlValue = true

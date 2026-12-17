@@ -10,9 +10,11 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *RateInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import "github.com/energye/gpui/ui/focus"
 
-// Rate builds one antd Rate（render 实例模式）.
+// Rate builds one antd Rate.
 func Rate(props RateProps) Widget { return rateWidget{props: props} }
 
 type rateWidget struct{ props RateProps }

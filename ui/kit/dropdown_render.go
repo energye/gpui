@@ -58,8 +58,7 @@ type DropdownInstance struct {
 
 // BuildDropdown constructs one Dropdown instance（trigger 由 widget 层包裹）.
 func BuildDropdown(ctx ScopeCtx, p DropdownProps) *DropdownInstance {
-	c := ctx.Normalize()
-	in := &DropdownInstance{props: p, ctx: c, r: ResolveDropdown(c.Theme, p)}
+	in := &DropdownInstance{props: p, ctx: ctx, r: ResolveDropdown(ctx.Theme, p)}
 	in.popupID = p.TrackID + ".popup"
 	in.subPopupID = in.popupID + ".sub"
 	if p.TrackID == "" {

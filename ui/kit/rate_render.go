@@ -61,8 +61,7 @@ type RateInstance struct {
 
 // BuildRate constructs one rate render subtree.
 func BuildRate(ctx ScopeCtx, p RateProps) *RateInstance {
-	c := ctx.Normalize()
-	in := &RateInstance{props: p, ctx: c, r: ResolveRate(c.Theme, p), tooltipStar: -1, popupID: "rate-tip-" + p.TrackID}
+	in := &RateInstance{props: p, ctx: ctx, r: ResolveRate(ctx.Theme, p), tooltipStar: -1, popupID: "rate-tip-" + p.TrackID}
 	in.value = p.DefaultValue
 	in.refresh()
 	return in

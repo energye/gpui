@@ -58,8 +58,7 @@ type PopoverInstance struct {
 
 // BuildPopover constructs one Popover instance（trigger 由 widget 层包裹）.
 func BuildPopover(ctx ScopeCtx, p PopoverProps) *PopoverInstance {
-	c := ctx.Normalize()
-	in := &PopoverInstance{props: p, ctx: c, r: ResolvePopover(c.Theme, p)}
+	in := &PopoverInstance{props: p, ctx: ctx, r: ResolvePopover(ctx.Theme, p)}
 	in.popupID = p.TrackID + ".popup"
 	if p.TrackID == "" {
 		in.popupID = fmt.Sprintf("popover-popup-%p", in)

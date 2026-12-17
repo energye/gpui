@@ -10,10 +10,12 @@
 
 package kit
 
-// float_button_group.go — FloatButton.Group（普通组 + 菜单模式 click/hover）
-// 与 FloatButton.BackTop（滚动到顶）。声明式 Widget，菜单展开走 State。
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
 
-// FloatButtonGroup builds one FloatButton.Group（声明式入口）.
+// float_button_group.go — FloatButton.Group（普通组 + 菜单模式 click/hover）
+// 与 FloatButton.BackTop（滚动到顶）。菜单展开走 State。
+
+// FloatButtonGroup builds one FloatButton.Group.
 func FloatButtonGroup(props FloatButtonGroupProps) Widget {
 	return floatButtonGroupWidget{props: props}
 }
@@ -240,7 +242,7 @@ func (s *floatButtonGroupState) Dispose() {
 	}
 }
 
-// FloatButtonBackTop builds one FloatButton.BackTop（声明式入口）.
+// FloatButtonBackTop builds one FloatButton.BackTop.
 func FloatButtonBackTop(props FloatButtonBackTopProps) Widget {
 	return floatButtonBackTopWidget{props: props}
 }

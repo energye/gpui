@@ -53,8 +53,7 @@ func (in *InputInstance) SetSpinPhase(p float64) {
 
 // BuildInput constructs one Input render subtree.
 func BuildInput(ctx ScopeCtx, p InputProps) *InputInstance {
-	c := ctx.Normalize()
-	in := &InputInstance{props: p, ctx: c, r: ResolveInput(c.Theme, p)}
+	in := &InputInstance{props: p, ctx: ctx, r: ResolveInput(ctx.Theme, p)}
 	in.refresh()
 	return in
 }

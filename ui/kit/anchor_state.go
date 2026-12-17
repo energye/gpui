@@ -10,9 +10,11 @@
 
 package kit
 
-// anchor_state.go — Anchor 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *AnchorInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// Anchor builds one antd Anchor（声明式入口）.
+// anchor_state.go — Anchor。
+
+// Anchor builds one antd Anchor.
 func Anchor(props AnchorProps) Widget { return anchorWidget{props: props} }
 
 type anchorWidget struct{ props AnchorProps }

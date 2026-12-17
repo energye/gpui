@@ -10,7 +10,9 @@
 
 package kit
 
-// select_state.go — Select 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *SelectInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// select_state.go — Select。
 
 import (
 	"github.com/energye/gpui/ui/focus"
@@ -18,7 +20,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Select builds one antd Select（声明式入口）.
+// Select builds one antd Select.
 func Select(props SelectProps) Widget { return selectWidget{props: props} }
 
 type selectWidget struct{ props SelectProps }

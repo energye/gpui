@@ -112,8 +112,7 @@ type WatermarkInstance struct {
 
 // BuildWatermark resolves one watermark without a face (facts/logic lane).
 func BuildWatermark(ctx ScopeCtx, p WatermarkProps) *WatermarkInstance {
-	c := ctx.Normalize()
-	return &WatermarkInstance{r: ResolveWatermark(c.Theme, p, nil)}
+	return &WatermarkInstance{r: ResolveWatermark(ctx.Theme, p, nil)}
 }
 
 // MarkCount reports how many repeat cells cover the container.

@@ -68,9 +68,8 @@ type TourInstance struct {
 
 // BuildTour constructs one Tour render subtree.
 func BuildTour(ctx ScopeCtx, p TourProps) *TourInstance {
-	c := ctx.Normalize()
-	in := &TourInstance{props: p, steps: append([]TourStepProps(nil), p.Steps...), ctx: c}
-	in.host = BuildTourMask(c, TourToMaskProps(p), TourStepsToMask(p.Steps))
+	in := &TourInstance{props: p, steps: append([]TourStepProps(nil), p.Steps...), ctx: ctx}
+	in.host = BuildTourMask(ctx, TourToMaskProps(p), TourStepsToMask(p.Steps))
 	in.open = p.Open
 	if p.CurrentSet {
 		in.current = p.Current

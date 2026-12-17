@@ -75,8 +75,7 @@ type TabsInstance struct {
 
 // BuildTabs constructs one Tabs render subtree.
 func BuildTabs(ctx ScopeCtx, p TabsProps) *TabsInstance {
-	c := ctx.Normalize()
-	in := &TabsInstance{props: p, ctx: c, r: ResolveTabs(c.Theme, p), tabRects: map[string]rendering.Rect{}}
+	in := &TabsInstance{props: p, ctx: ctx, r: ResolveTabs(ctx.Theme, p), tabRects: map[string]rendering.Rect{}}
 	in.active = TabsActiveKey(p)
 	in.swechPhase = 1
 	in.refresh()

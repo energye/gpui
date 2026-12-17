@@ -94,8 +94,7 @@ type TagInstance struct {
 
 // BuildTag constructs one tag render subtree (animation layers neutral).
 func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
-	c := ctx.Normalize()
-	in := &TagInstance{props: p, ctx: c, res: ResolveTag(c.Theme, p)}
+	in := &TagInstance{props: p, ctx: ctx, res: ResolveTag(ctx.Theme, p)}
 	r := in.res
 
 	in.label = prim.NewLabel(prim.LabelProps{
@@ -104,16 +103,16 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 			FontSize: r.FontSize,
 			Color:    r.TextColor,
 			HasColor: true,
-			LineMult: c.Theme.LineHeightSM,
+			LineMult: ctx.Theme.LineHeightSM,
 		},
-		Seed: c.Theme,
-		Face: c.Face,
+		Seed: ctx.Theme,
+		Face: ctx.Face,
 	})
 	lw := in.label.MeasureWidth(p.Children)
 
 	var iconW float64
 	if p.Icon != "" {
-		in.iconPaint = tagIconPaint(c, p.Icon, r.IconSize, func() theme.Color {
+		in.iconPaint = tagIconPaint(ctx, p.Icon, r.IconSize, func() theme.Color {
 			in.mu.Lock()
 			defer in.mu.Unlock()
 			return in.res.IconColor
@@ -130,7 +129,7 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 			ci = "close"
 		}
 		if isIconName(ci) {
-			in.closePaint = tagIconPaint(c, ci, r.IconSize, in.liveCloseColor)
+			in.closePaint = tagIconPaint(ctx, ci, r.IconSize, in.liveCloseColor)
 			closeW = r.IconSize
 		} else {
 			in.closeLabel = prim.NewLabel(prim.LabelProps{
@@ -139,10 +138,10 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 					FontSize: r.FontSize,
 					Color:    r.CloseColor,
 					HasColor: true,
-					LineMult: c.Theme.LineHeightSM,
+					LineMult: ctx.Theme.LineHeightSM,
 				},
-				Seed: c.Theme,
-				Face: c.Face,
+				Seed: ctx.Theme,
+				Face: ctx.Face,
 			})
 			closeW = in.closeLabel.MeasureWidth(ci)
 		}
@@ -157,7 +156,7 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 	}
 	in.h = r.LineHeightPx + 2*r.BorderWidth
 
-	lay := resolveTagInlineLayout(c.Dir == ScopeDirRTL, in.w, r.PaddingInline,
+	lay := resolveTagInlineLayout(ctx.Dir == ScopeDirRTL, in.w, r.PaddingInline,
 		iconW, r.ContentGap, lw, closeW, r.CloseMargin, p.Icon != "", p.Closable)
 
 	in.bg = prim.NewCustomPaint(in.w, in.h, func(pc *rendering.PaintContext, size rendering.Size) {
@@ -188,7 +187,7 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 			closeChild = in.closeLabel
 		}
 		in.closeRegion = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-			Disabled: p.Disabled || c.Disabled,
+			Disabled: p.Disabled || ctx.Disabled,
 			Label:    "close",
 			Role:     "button",
 		}, closeChild)
@@ -210,7 +209,7 @@ func BuildTag(ctx scope.Ctx, p TagProps) *TagInstance {
 	in.transform.FixedWidth, in.transform.FixedHeight = in.w, in.h
 
 	in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-		Disabled: p.Disabled || c.Disabled,
+		Disabled: p.Disabled || ctx.Disabled,
 		Label:    p.AriaLabel,
 	}, in.transform)
 	in.region.SetDebugName("tag-" + p.Children)
@@ -328,15 +327,14 @@ type CheckableTagInstance struct {
 
 // BuildCheckableTag constructs the checkable render subtree.
 func BuildCheckableTag(ctx scope.Ctx, p CheckableTagProps) *CheckableTagInstance {
-	c := ctx.Normalize()
-	in := &CheckableTagInstance{props: p, ctx: c}
-	r := ResolveTag(c.Theme, TagProps{Children: p.Children})
+	in := &CheckableTagInstance{props: p, ctx: ctx}
+	r := ResolveTag(ctx.Theme, TagProps{Children: p.Children})
 	in.w = r.PaddingInline * 2
 	in.h = r.LineHeightPx + 2*r.BorderWidth
 
 	var iconW float64
 	if p.Icon != "" {
-		in.iconPaint = tagIconPaint(c, p.Icon, r.IconSize, func() theme.Color {
+		in.iconPaint = tagIconPaint(ctx, p.Icon, r.IconSize, func() theme.Color {
 			return in.liveState().TextColor
 		})
 		iconW = r.IconSize
@@ -346,10 +344,10 @@ func BuildCheckableTag(ctx scope.Ctx, p CheckableTagProps) *CheckableTagInstance
 		Text: p.Children,
 		Style: prim.TextStyle{
 			FontSize: r.FontSize,
-			LineMult: c.Theme.LineHeightSM,
+			LineMult: ctx.Theme.LineHeightSM,
 		},
-		Seed: c.Theme,
-		Face: c.Face,
+		Seed: ctx.Theme,
+		Face: ctx.Face,
 	})
 	in.w += in.label.MeasureWidth(p.Children)
 
@@ -371,10 +369,10 @@ func BuildCheckableTag(ctx scope.Ctx, p CheckableTagProps) *CheckableTagInstance
 
 	clip := rendering.NewRenderClipRRect(canvas)
 	clip.FixedWidth, clip.FixedHeight = in.w, in.h
-	clip.Radius = c.Theme.RadiusSM
+	clip.Radius = ctx.Theme.RadiusSM
 
 	in.region = behavior.NewInteractiveRegion(behavior.InteractiveConfig{
-		Disabled:  p.Disabled || c.Disabled,
+		Disabled:  p.Disabled || ctx.Disabled,
 		Focusable: true,
 		Label:     p.AriaLabel,
 	}, clip)

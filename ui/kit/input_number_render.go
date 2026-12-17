@@ -45,8 +45,7 @@ type InputNumberInstance struct {
 
 // BuildInputNumber constructs one InputNumber render subtree.
 func BuildInputNumber(ctx ScopeCtx, p InputNumberProps) *InputNumberInstance {
-	c := ctx.Normalize()
-	in := &InputNumberInstance{props: p, ctx: c, r: ResolveInputNumber(c.Theme, p)}
+	in := &InputNumberInstance{props: p, ctx: ctx, r: ResolveInputNumber(ctx.Theme, p)}
 	if p.StringMode {
 		switch {
 		case p.ValueStrSet:

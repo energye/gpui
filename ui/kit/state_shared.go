@@ -23,7 +23,7 @@ import (
 func mountStateLocked(ctx ScopeCtx, mu *sync.Mutex, dst *ScopeCtx, mounted *bool) {
 	mu.Lock()
 	defer mu.Unlock()
-	*dst = ctx.Normalize()
+	*dst = ctx
 	*mounted = true
 }
 

@@ -10,9 +10,11 @@
 
 package kit
 
-// upload_component.go — Upload 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *UploadInstanceWidget，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// Upload builds one antd Upload（声明式入口）.
+// upload_component.go — Upload。
+
+// Upload builds one antd Upload.
 func Upload(props UploadProps) Widget { return uploadWidget{props: props} }
 
 type uploadWidget struct{ props UploadProps }

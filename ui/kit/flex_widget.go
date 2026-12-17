@@ -10,7 +10,9 @@
 
 package kit
 
-// flex_widget.go — Flex 声明式布局容器。children 走 FlexBox（justify/wrap
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// flex_widget.go — Flex 布局容器。children 走 FlexBox（justify/wrap
 // 由引擎 ui/rendering/flex.go 提供）；gap 取 paddingXS/padding/paddingLG。
 
 import (

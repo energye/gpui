@@ -73,8 +73,7 @@ type tsRow struct {
 
 // BuildTreeSelect constructs one TreeSelect render subtree.
 func BuildTreeSelect(ctx ScopeCtx, p TreeSelectProps) *TreeSelectInstance {
-	c := ctx.Normalize()
-	in := &TreeSelectInstance{props: p, ctx: c, r: ResolveTreeSelect(c.Theme, p), popupID: "ts-popup-" + p.TrackID}
+	in := &TreeSelectInstance{props: p, ctx: ctx, r: ResolveTreeSelect(ctx.Theme, p), popupID: "ts-popup-" + p.TrackID}
 	if p.ValueSet {
 		in.live = append([]string(nil), p.Value...)
 	} else {

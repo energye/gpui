@@ -10,8 +10,10 @@
 
 package kit
 
+// 实现模式（按组件）：InputTextArea=INSTANCE；InputSearch=INSTANCE；InputPassword=INSTANCE；InputOTP=STATE-COMPOSE；InputGroup=STATE-COMPOSE。
+
 // input_family.go — Input 家族子组件：TextArea / Search / Password / OTP / Group
-// （声明式 Widget，复用 Input 外壳 + textinput 内核）。
+// （复用 Input 外壳 + textinput 内核）。
 
 import (
 	"strconv"
@@ -19,6 +21,7 @@ import (
 )
 
 // InputTextArea builds one Input.TextArea.
+// 模式：INSTANCE（State 持 *Instance，Build 返回 renderObjectWidget{ro: inst.Outer()}）.
 func InputTextArea(props InputTextAreaProps) Widget { return inputTextAreaWidget{props: props} }
 
 type inputTextAreaWidget struct{ props InputTextAreaProps }
@@ -92,6 +95,7 @@ func (s *inputTextAreaState) Build(ctx BuildContext) Widget {
 func (s *inputTextAreaState) Dispose() { s.inst = nil }
 
 // InputSearch builds one Input.Search.
+// 模式：INSTANCE（State 持 *Instance，Build 返回 renderObjectWidget{ro: inst.Outer()}）.
 func InputSearch(props InputSearchProps) Widget { return inputSearchWidget{props: props} }
 
 type inputSearchWidget struct{ props InputSearchProps }
@@ -210,6 +214,7 @@ func (t *searchSpinTicker) Tick(dt float64) bool {
 func (t *searchSpinTicker) WantsFrame() bool { return true }
 
 // InputPassword builds one Input.Password.
+// 模式：INSTANCE（State 持 *Instance，Build 返回 renderObjectWidget{ro: inst.Outer()}）.
 func InputPassword(props InputPasswordProps) Widget { return inputPasswordWidget{props: props} }
 
 type inputPasswordWidget struct{ props InputPasswordProps }
@@ -262,6 +267,7 @@ func (s *inputPasswordState) Build(ctx BuildContext) Widget {
 func (s *inputPasswordState) Dispose() { s.inst = nil }
 
 // InputOTP builds one Input.OTP.
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func InputOTP(props InputOTPProps) Widget { return inputOTPWidget{props: props} }
 
 type inputOTPWidget struct{ props InputOTPProps }
@@ -486,6 +492,7 @@ func otpFormat(p InputOTPProps, s string) string {
 }
 
 // InputGroup builds one Input.Group (legacy; Space.Compact 语义).
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func InputGroup(props InputGroupProps) Widget { return inputGroupWidget{props: props} }
 
 type inputGroupWidget struct{ props InputGroupProps }

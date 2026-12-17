@@ -10,9 +10,11 @@
 
 package kit
 
-// notification_state.go — NotificationHost 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *NotificationHostInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// NotificationHost builds one Notification host（声明式入口）.
+// notification_state.go — NotificationHost。
+
+// NotificationHost builds one Notification host.
 func NotificationHost(props NoticeQueueProps) Widget { return notificationHostWidget{props: props} }
 
 // NotificationStack builds a Notification host seeded with initial cards

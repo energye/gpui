@@ -37,8 +37,7 @@ type ListInstance struct {
 
 // BuildList constructs one List render subtree.
 func BuildList(ctx ScopeCtx, p ListProps) *ListInstance {
-	c := ctx.Normalize()
-	in := &ListInstance{props: p, ctx: c, r: ResolveList(c.Theme, p)}
+	in := &ListInstance{props: p, ctx: ctx, r: ResolveList(ctx.Theme, p)}
 	in.refresh()
 	return in
 }

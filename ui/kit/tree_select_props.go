@@ -11,7 +11,7 @@
 package kit
 
 // tree_select_props.go — TreeSelect 配置面（官方 TreeSelectProps + 树数据）。
-// 声明式入口：TreeSelect(TreeSelectProps{TreeData: [...]}) → 触发框 + 树下拉。
+// 入口：TreeSelect(TreeSelectProps{TreeData: [...]}) → 触发框 + 树下拉。
 
 // TreeSelectNode is one tree-select data node (official treeData:
 // {value, title, children, disabled, isLeaf, disableCheckbox, selectable}).

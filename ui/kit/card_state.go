@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式（按组件）：Card=INSTANCE；CardGrid=STATE-COMPOSE。
+
 import (
 	"github.com/energye/gpui/ui/kit/internal/behavior"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -17,7 +19,8 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Card builds one antd Card（render 实例模式，摆位与官方几何见 card_render.go）.
+// Card builds one antd Card（摆位与官方几何见 card_render.go）.
+// 模式：INSTANCE（State 持 *Instance，Build 返回 renderObjectWidget{ro: inst.Outer()}）.
 func Card(props CardProps) Widget { return cardWidget{props: props} }
 
 type cardWidget struct{ props CardProps }
@@ -196,6 +199,7 @@ func (w cardGridShadowWidget) renderWithChild(ctx BuildContext, child rendering.
 }
 
 // CardGrid builds Card.Grid（33.33% 网格单元；widget 版已绿，无 flex 行溢出问题）.
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func CardGrid(props CardGridProps) Widget { return cardGridWidget{props: props} }
 
 type cardGridWidget struct{ props CardGridProps }

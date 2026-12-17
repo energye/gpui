@@ -10,9 +10,11 @@
 
 package kit
 
-// carousel_state.go — Carousel 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *CarouselInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// Carousel builds one antd Carousel（声明式入口）.
+// carousel_state.go — Carousel。
+
+// Carousel builds one antd Carousel.
 func Carousel(props CarouselProps) Widget { return carouselWidget{props: props} }
 
 type carouselWidget struct{ props CarouselProps }

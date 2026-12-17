@@ -10,9 +10,11 @@
 
 package kit
 
-// float_button_state.go — FloatButton 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *FloatButtonInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// FloatButton builds one antd FloatButton（声明式入口）.
+// float_button_state.go — FloatButton。
+
+// FloatButton builds one antd FloatButton.
 func FloatButton(props FloatButtonProps) Widget {
 	base := Widget(floatButtonWidget{props: props})
 	if props.Tooltip != "" {

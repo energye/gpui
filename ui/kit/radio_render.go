@@ -48,12 +48,11 @@ type RadioInstance struct {
 // BuildRadio constructs one radio render subtree（grp 供 Button 面消费；
 // 独立 Radio 传零值）.
 func BuildRadio(ctx ScopeCtx, p RadioProps, grp RadioGroupProps) *RadioInstance {
-	c := ctx.Normalize()
-	in := &RadioInstance{props: p, grp: grp, ctx: c, wave: &wavePaint{}}
+	in := &RadioInstance{props: p, grp: grp, ctx: ctx, wave: &wavePaint{}}
 	if p.Button {
-		in.r = ResolveRadioButtonFace(c.Theme, grp, p)
+		in.r = ResolveRadioButtonFace(ctx.Theme, grp, p)
 	} else {
-		in.r = ResolveRadio(c.Theme, p)
+		in.r = ResolveRadio(ctx.Theme, p)
 	}
 	in.checked = p.DefaultChecked
 	in.refresh()

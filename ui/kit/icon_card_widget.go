@@ -8,6 +8,8 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *IconCardInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 // IconCard builds one interactive icon catalog card (antd icon overview
 // page parity): hover highlights with primary tokens, click fires the
 // hook, disabled swallows. The example layer only passes demo data — the

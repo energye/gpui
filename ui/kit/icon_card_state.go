@@ -48,7 +48,7 @@ type IconCardInstance struct {
 }
 
 func newIconCardInstance(ctx scope.Ctx, props IconCardProps) *IconCardInstance {
-	return &IconCardInstance{props: props, ctx: ctx.Normalize()}
+	return &IconCardInstance{props: props, ctx: ctx}
 }
 
 // Mount snapshots the context (theme tokens for the palette).

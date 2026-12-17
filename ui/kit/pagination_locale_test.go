@@ -19,7 +19,7 @@ func TestPaginationShowTotalLocale(t *testing.T) {
 		{"", "共 50 条记录"}, // 空语言回退 zh-CN
 	}
 	for _, c := range cases {
-		in := &PaginationInstance{props: PaginationProps{Total: 50}, ctx: ScopeCtx{Locale: c.lang}}
+		in := &PaginationInstance{props: PaginationProps{Total: 50}, ctx: DefaultScopeCtx().WithLocale(c.lang)}
 		if got := in.showTotalText(); got != c.want {
 			t.Errorf("showTotalText(lang=%q) = %q want %q", c.lang, got, c.want)
 		}

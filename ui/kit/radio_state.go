@@ -10,13 +10,16 @@
 
 package kit
 
+// 实现模式（按组件）：Radio=INSTANCE；RadioGroup=STATE-COMPOSE。
+
 import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"strconv"
 )
 
-// Radio builds one antd Radio（render 实例模式）.
+// Radio builds one antd Radio.
+// 模式：INSTANCE（State 持 *Instance，Build 返回 renderObjectWidget{ro: inst.Outer()}）.
 func Radio(props RadioProps) Widget { return radioWidget{props: props} }
 
 type radioWidget struct{ props RadioProps }
@@ -84,6 +87,7 @@ func (s *radioState) Dispose() {
 // ---- Radio.Group（官方 Group：单值 toggleOption；optionType=button 直出按钮组） ----
 
 // RadioGroup builds one antd Radio.Group.
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func RadioGroup(props RadioGroupProps) Widget { return radioGroupWidget{props: props} }
 
 type radioGroupWidget struct{ props RadioGroupProps }

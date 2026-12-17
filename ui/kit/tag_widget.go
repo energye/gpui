@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *Instance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 // Tag builds one antd Tag (variant × color × closable × disabled). Close
 // animation + icon spin are owned by the component state (W3).
 func Tag(props TagProps) Widget { return tagWidget{props: props} }

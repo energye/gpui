@@ -61,8 +61,7 @@ type TooltipInstance struct {
 
 // BuildTooltip constructs one Tooltip instance（trigger 由 widget 层包裹）.
 func BuildTooltip(ctx ScopeCtx, p TooltipProps) *TooltipInstance {
-	c := ctx.Normalize()
-	in := &TooltipInstance{props: p, ctx: c, r: ResolveTooltip(c.Theme, p)}
+	in := &TooltipInstance{props: p, ctx: ctx, r: ResolveTooltip(ctx.Theme, p)}
 	in.popupID = p.TrackID + ".popup"
 	if p.TrackID == "" {
 		in.popupID = fmt.Sprintf("tooltip-popup-%p", in)

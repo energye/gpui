@@ -10,9 +10,11 @@
 
 package kit
 
-// tree_state.go — Tree 声明式 Widget（Flutter W1-W7）。Build 产出展平树面。
+// 实现模式：INSTANCE（State 持 *TreeInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// Tree builds one antd Tree（声明式入口）.
+// tree_state.go — Tree。Build 产出展平树面。
+
+// Tree builds one antd Tree.
 func Tree(props TreeProps) Widget { return treeWidget{props: props} }
 
 type treeWidget struct{ props TreeProps }

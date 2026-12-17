@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 // grid_widget.go — Grid 栅格（Row 容器 + Col 列）。Col 宽 = span/24 × 行宽，
 // 用 flex 份额（Col 占 span 份 + 尾部 spacer 补足 24）实现，复用引擎 Flex；
 // offset 用前置 spacer、order 用稳定排序。push/pull（相对 transform）挂 DIFF。

@@ -10,7 +10,9 @@
 
 package kit
 
-// space_widget.go — Space 声明式间距容器。children 之间插入分隔符，走 Flex
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// space_widget.go — Space 间距容器。children 之间插入分隔符，走 Flex
 // 布局（gap=small/middle/large，vertical/wrap/align 透传）。
 
 import (

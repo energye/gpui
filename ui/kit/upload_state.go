@@ -37,7 +37,7 @@ type UploadInstance struct {
 func newUploadInstance(ctx scope.Ctx, props UploadProps) *UploadInstance {
 	in := &UploadInstance{
 		props:   props,
-		ctx:     ctx.Normalize(),
+		ctx:     ctx,
 		pending: make(map[string]bool),
 		ctl:     props.Controlled,
 	}
@@ -67,7 +67,7 @@ func (in *UploadInstance) Update(ctx scope.Ctx, next UploadProps) {
 	}
 	in.mu.Lock()
 	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.props = next
 	in.ctl = next.Controlled
 }

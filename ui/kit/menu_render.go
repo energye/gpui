@@ -63,8 +63,7 @@ type menuRow struct {
 
 // BuildMenu constructs one Menu render subtree.
 func BuildMenu(ctx ScopeCtx, p MenuProps) *MenuInstance {
-	c := ctx.Normalize()
-	in := &MenuInstance{props: p, ctx: c, r: ResolveMenu(c.Theme, p)}
+	in := &MenuInstance{props: p, ctx: ctx, r: ResolveMenu(ctx.Theme, p)}
 	if p.SelectedSet {
 		in.selected = append([]string(nil), p.SelectedKeys...)
 	} else {

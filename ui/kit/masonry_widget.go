@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 // masonry_widget.go — Masonry 瀑布流（最短列分配；自动测高/Fresh；gutter/断点列）。
 
 import (

@@ -10,13 +10,15 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/kit/internal/scope"
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Alert builds one antd Alert（widget 组合；官方 root flex center + 四态
+// Alert builds one antd Alert（官方 root flex center + 四态
 // bg/border + icon/title/description/close/actions 面）.
 func Alert(props AlertProps) Widget { return alertWidget{props: props} }
 

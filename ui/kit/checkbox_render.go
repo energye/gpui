@@ -39,8 +39,7 @@ type CheckboxInstance struct {
 
 // BuildCheckbox constructs one checkbox render subtree.
 func BuildCheckbox(ctx ScopeCtx, p CheckboxProps) *CheckboxInstance {
-	c := ctx.Normalize()
-	in := &CheckboxInstance{props: p, ctx: c, r: ResolveCheckbox(c.Theme, p), wave: &wavePaint{}}
+	in := &CheckboxInstance{props: p, ctx: ctx, r: ResolveCheckbox(ctx.Theme, p), wave: &wavePaint{}}
 	in.checked = p.DefaultChecked
 	in.refresh()
 	return in

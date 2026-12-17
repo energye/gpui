@@ -10,9 +10,11 @@
 
 package kit
 
-// spin_state.go — Spin 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *SpinInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// Spin builds one antd Spin（声明式入口）.
+// spin_state.go — Spin。
+
+// Spin builds one antd Spin.
 func Spin(props SpinProps) Widget { return spinWidget{props: props} }
 
 type spinWidget struct{ props SpinProps }

@@ -61,14 +61,13 @@ type MentionsInstance struct {
 
 // BuildMentions constructs one Mentions render subtree.
 func BuildMentions(ctx ScopeCtx, p MentionsProps) *MentionsInstance {
-	c := ctx.Normalize()
-	in := &MentionsInstance{props: p, ctx: c, active: -1, popupID: "men-popup-" + p.TrackID}
+	in := &MentionsInstance{props: p, ctx: ctx, active: -1, popupID: "men-popup-" + p.TrackID}
 	if p.ValueSet {
 		in.search = p.Value
 	} else if p.DefaultValue != "" {
 		in.search = p.DefaultValue
 	}
-	in.r = ResolveSelect(c.Theme, SelectProps{Size: p.Size, Variant: p.Variant, VariantSet: p.VariantSet, Status: p.Status})
+	in.r = ResolveSelect(ctx.Theme, SelectProps{Size: p.Size, Variant: p.Variant, VariantSet: p.VariantSet, Status: p.Status})
 	in.refresh()
 	return in
 }

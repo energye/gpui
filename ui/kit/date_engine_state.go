@@ -45,7 +45,7 @@ func newDateEngineInstance(ctx scope.Ctx, props DateEngineProps, gen DateEngineG
 	if gen == nil {
 		gen = DefaultDateEngineGenerateConfig()
 	}
-	in := &DateEngineInstance{props: props, ctx: ctx.Normalize(), gen: gen}
+	in := &DateEngineInstance{props: props, ctx: ctx, gen: gen}
 	if props.DefaultValue != nil {
 		v := *props.DefaultValue
 		in.value = &v
@@ -95,7 +95,7 @@ func (in *DateEngineInstance) Update(ctx scope.Ctx, next DateEngineProps) {
 	}
 	in.mu.Lock()
 	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.props = next
 }
 

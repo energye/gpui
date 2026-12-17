@@ -54,8 +54,7 @@ type SplitterCollapseZone struct {
 
 // BuildSplitter constructs one Splitter render subtree.
 func BuildSplitter(ctx ScopeCtx, p SplitterProps, children ...rendering.RenderObject) *SplitterInstance {
-	c := ctx.Normalize()
-	in := &SplitterInstance{props: p, ctx: c, r: ResolveSplitter(c.Theme), dragging: -1, children: children}
+	in := &SplitterInstance{props: p, ctx: ctx, r: ResolveSplitter(ctx.Theme), dragging: -1, children: children}
 	in.sizes = SplitterInitialSizes(p.Panels)
 	in.refresh()
 	return in
@@ -63,7 +62,7 @@ func BuildSplitter(ctx ScopeCtx, p SplitterProps, children ...rendering.RenderOb
 
 // Update swaps props/children; panel count change resets sizes.
 func (in *SplitterInstance) Update(ctx ScopeCtx, p SplitterProps, children []rendering.RenderObject) {
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.props = p
 	in.children = children
 	if len(p.Panels) != len(in.sizes) {

@@ -44,8 +44,7 @@ type SwitchInstance struct {
 
 // BuildSwitch constructs one switch render subtree.
 func BuildSwitch(ctx ScopeCtx, p SwitchProps) *SwitchInstance {
-	c := ctx.Normalize()
-	in := &SwitchInstance{props: p, ctx: c, r: ResolveSwitch(c.Theme, p), wave: &wavePaint{}}
+	in := &SwitchInstance{props: p, ctx: ctx, r: ResolveSwitch(ctx.Theme, p), wave: &wavePaint{}}
 	// 受控初值：checked|value 别名合并（官方 useControlledState：
 	// checkedProp ?? value）；否则取 defaultChecked|defaultValue。
 	if p.CheckedSet {

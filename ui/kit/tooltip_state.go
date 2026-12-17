@@ -10,7 +10,9 @@
 
 package kit
 
-// tooltip_state.go — Tooltip 声明式 Widget（Flutter W1-W7）。
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// tooltip_state.go — Tooltip。
 // 触发内容包一层交互区（hover/click），气泡由窗口 PopupHost 出流渲染
 // （placement/flip/shift；组件自身 Size 只算触发区，不撑高、不被父裁剪）。
 
@@ -19,7 +21,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Tooltip builds one antd Tooltip（声明式入口）.
+// Tooltip builds one antd Tooltip.
 func Tooltip(props TooltipProps) Widget { return tooltipWidget{props: props} }
 
 type tooltipWidget struct{ props TooltipProps }

@@ -40,7 +40,7 @@ func newTourMaskInstance(ctx scope.Ctx, props TourMaskProps, steps []TourMaskSte
 	in := &TourMaskInstance{
 		props: props,
 		steps: append([]TourMaskStep(nil), steps...),
-		ctx:   ctx.Normalize(),
+		ctx:   ctx,
 	}
 	if props.CurrentSet {
 		in.controlled = true
@@ -110,7 +110,7 @@ func (in *TourMaskInstance) Update(ctx scope.Ctx, next TourMaskProps) {
 	}
 	in.mu.Lock()
 	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	wasOpen := in.open
 	next = normalizeTourMaskProps(next)
 	in.props = next

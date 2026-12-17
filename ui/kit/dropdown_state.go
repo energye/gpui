@@ -10,7 +10,9 @@
 
 package kit
 
-// dropdown_state.go — Dropdown 声明式 Widget。触发内容包一层交互区（hover 默认 /
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// dropdown_state.go — Dropdown。触发内容包一层交互区（hover 默认 /
 // click），菜单由窗口 PopupHost 出流渲染。
 
 import (
@@ -18,7 +20,7 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Dropdown builds one antd Dropdown（声明式入口）.
+// Dropdown builds one antd Dropdown.
 func Dropdown(props DropdownProps) Widget { return dropdownWidget{props: props} }
 
 type dropdownWidget struct{ props DropdownProps }

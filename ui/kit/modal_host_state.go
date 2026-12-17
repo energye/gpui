@@ -90,7 +90,7 @@ func newModalHostInstance(ctx scope.Ctx, props ModalHostProps) *ModalHostInstanc
 	}
 	return &ModalHostInstance{
 		props:   props,
-		ctx:     ctx.Normalize(),
+		ctx:     ctx,
 		handles: make(map[uint64]*ModalHostHandle),
 	}
 }
@@ -113,7 +113,7 @@ func (in *ModalHostInstance) Update(ctx scope.Ctx, next ModalHostProps) {
 	}
 	in.mu.Lock()
 	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.props = next
 	for i, e := range in.stack {
 		e.ZIndex = in.props.ZIndexBase + i*10

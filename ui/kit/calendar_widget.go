@@ -10,7 +10,9 @@
 
 package kit
 
-// calendar_widget.go — Calendar 声明式 Widget（Flutter W1-W7）：头部
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// calendar_widget.go — Calendar：头部
 // （年/月选择 + 月·年模式切换）+ 日面板 6×7 网格 / 年面板 12 月格。
 // 网格与周编号复用 G4 日期引擎（MonthDateEngineMatrix / WeekNumber）。
 

@@ -40,8 +40,7 @@ type ProgressInstance struct {
 
 // BuildProgress constructs one Progress render subtree.
 func BuildProgress(ctx ScopeCtx, p ProgressProps) *ProgressInstance {
-	c := ctx.Normalize()
-	in := &ProgressInstance{props: p, ctx: c, r: ResolveProgress(c.Theme)}
+	in := &ProgressInstance{props: p, ctx: ctx, r: ResolveProgress(ctx.Theme)}
 	in.percentFrom, in.percentTo, in.percentT = p.Percent, p.Percent, 1
 	in.refresh()
 	return in

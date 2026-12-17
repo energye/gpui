@@ -72,8 +72,7 @@ type CascaderInstance struct {
 
 // BuildCascader constructs one Cascader render subtree.
 func BuildCascader(ctx ScopeCtx, p CascaderProps) *CascaderInstance {
-	c := ctx.Normalize()
-	in := &CascaderInstance{props: p, ctx: c, r: ResolveCascader(c.Theme, p), popupID: "ca-popup-" + p.TrackID}
+	in := &CascaderInstance{props: p, ctx: ctx, r: ResolveCascader(ctx.Theme, p), popupID: "ca-popup-" + p.TrackID}
 	if p.ValueSet {
 		in.live = append([]string(nil), p.Value...)
 	} else {

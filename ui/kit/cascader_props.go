@@ -11,7 +11,7 @@
 package kit
 
 // cascader_props.go — Cascader 配置面（官方 CascaderProps + CascaderOption）。
-// 声明式入口：Cascader(CascaderProps{Options: [...]}) → 触发框 + 多列级联下拉。
+// 入口：Cascader(CascaderProps{Options: [...]}) → 触发框 + 多列级联下拉。
 
 // CascaderOption is one cascade option (official Option:
 // {value, label, children, disabled, isLeaf}).

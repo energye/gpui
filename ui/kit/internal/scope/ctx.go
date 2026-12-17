@@ -215,85 +215,85 @@ const (
 // WithTheme returns a copy with the token tables replaced.
 func (c Ctx) WithTheme(t theme.Tokens) Ctx {
 	c.Theme = t
-	return c
+	return c.Normalize()
 }
 
 // WithSize returns a copy with the size tier replaced.
 func (c Ctx) WithSize(s SizeType) Ctx {
 	c.Size = s
-	return c
+	return c.Normalize()
 }
 
 // WithDisabled returns a copy with the subtree disabled flag replaced.
 func (c Ctx) WithDisabled(disabled bool) Ctx {
 	c.Disabled = disabled
-	return c
+	return c.Normalize()
 }
 
 // WithDir returns a copy with the base direction replaced.
 func (c Ctx) WithDir(d Direction) Ctx {
 	c.Dir = d
-	return c
+	return c.Normalize()
 }
 
 // WithMotion returns a copy with the motion config replaced.
 func (c Ctx) WithMotion(m MotionConfig) Ctx {
 	c.Motion = m
-	return c
+	return c.Normalize()
 }
 
 // WithLocale returns a copy with the locale replaced.
 func (c Ctx) WithLocale(locale string) Ctx {
 	c.Locale = locale
-	return c
+	return c.Normalize()
 }
 
 // WithPopupContainer returns a copy with the mount point replaced.
 func (c Ctx) WithPopupContainer(ref TargetRef) Ctx {
 	c.PopupContainer = ref
-	return c
+	return c.Normalize()
 }
 
 // WithTargetContainer returns a copy with the scroll container replaced.
 func (c Ctx) WithTargetContainer(ref TargetRef) Ctx {
 	c.TargetContainer = ref
-	return c
+	return c.Normalize()
 }
 
 // WithPopupMatchWidth returns a copy with the match-width flag replaced.
 func (c Ctx) WithPopupMatchWidth(match *bool) Ctx {
 	c.PopupMatchWidth = match
-	return c
+	return c.Normalize()
 }
 
 // WithPopupOverflow returns a copy with the overflow mode replaced.
 func (c Ctx) WithPopupOverflow(mode OverflowMode) Ctx {
 	c.PopupOverflow = mode
-	return c
+	return c.Normalize()
 }
 
 // WithVirtual returns a copy with the global virtual-scroll switch replaced.
 func (c Ctx) WithVirtual(v bool) Ctx {
 	c.Virtual = v
-	return c
+	return c.Normalize()
 }
 
 // WithRenderEmpty returns a copy with the empty render replaced.
 func (c Ctx) WithRenderEmpty(fn EmptyFn) Ctx {
 	c.RenderEmpty = fn
-	return c
+	return c.Normalize()
 }
 
 // WithHolderRender returns a copy with the holder render replaced.
 func (c Ctx) WithHolderRender(fn HolderFn) Ctx {
 	c.HolderRender = fn
-	return c
+	return c.Normalize()
 }
 
 // WithVariant returns a copy with the global input look replaced.
 func (c Ctx) WithVariant(v VariantType) Ctx {
 	c.Variant = v
-	return c
+	return c.Normalize()
 }
 
 // ChangedAspects reports which aspects differ between two contexts.
@@ -372,6 +372,12 @@ func Subscribed(changed []Aspect, want ...Aspect) bool {
 
 // Normalize fills missing values with the F0-1 defaults so a
 // partially built Ctx still behaves like DefaultCtx.
+//
+// Normalization happens once at every Ctx production boundary: DefaultCtx,
+// the With* builders, ConfigProvider.ProvideScope, the element tree and the
+// scope Registry. Build*/Instance entry points assume an already-normalized
+// Ctx (from ScopeCtx(), DefaultScopeCtx() or With*); call Normalize explicitly
+// only when building a Ctx from a raw struct literal.
 func (c Ctx) Normalize() Ctx {
 	if c.Size == "" {
 		c.Size = SizeMedium

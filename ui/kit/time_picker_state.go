@@ -10,9 +10,11 @@
 
 package kit
 
-// time_picker_state.go — TimePicker 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *TimePickerInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// TimePicker builds one antd TimePicker（声明式入口）.
+// time_picker_state.go — TimePicker。
+
+// TimePicker builds one antd TimePicker.
 func TimePicker(props TimePickerProps) Widget { return timePickerWidget{props: props} }
 
 type timePickerWidget struct{ props TimePickerProps }

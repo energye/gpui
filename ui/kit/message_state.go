@@ -10,10 +10,12 @@
 
 package kit
 
-// message_state.go — MessageHost 声明式 Widget（Flutter W1-W7）。渲染顶部居中
+// 实现模式：INSTANCE（State 持 *MessageHostInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// message_state.go — MessageHost。渲染顶部居中
 // toast 列表；OpenMessage/MessageSuccess 等控制动词走 Core。
 
-// MessageHost builds one Message host（声明式入口）.
+// MessageHost builds one Message host.
 func MessageHost(props NoticeQueueProps) Widget { return messageHostWidget{props: props} }
 
 // MessageStack builds a Message host seeded with initial toasts (declarative

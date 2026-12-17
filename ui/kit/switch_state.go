@@ -10,12 +10,14 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *SwitchInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/scheduler"
 )
 
-// Switch builds one antd Switch（render 实例模式）.
+// Switch builds one antd Switch.
 func Switch(props SwitchProps) Widget { return switchWidget{props: props} }
 
 type switchWidget struct{ props SwitchProps }

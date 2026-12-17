@@ -55,9 +55,8 @@ type notificationCardLayout struct {
 
 // BuildNotificationHost constructs one Notification host render subtree.
 func BuildNotificationHost(ctx ScopeCtx, p NoticeQueueProps) *NotificationHostInstance {
-	c := ctx.Normalize()
-	in := &NotificationHostInstance{props: p, ctx: c}
-	in.core = BuildNoticeQueue(c, p)
+	in := &NotificationHostInstance{props: p, ctx: ctx}
+	in.core = BuildNoticeQueue(ctx, p)
 	in.refresh()
 	return in
 }

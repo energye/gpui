@@ -46,8 +46,7 @@ type CollapseInstance struct {
 
 // BuildCollapse constructs one Collapse render subtree.
 func BuildCollapse(ctx ScopeCtx, p CollapseProps) *CollapseInstance {
-	c := ctx.Normalize()
-	in := &CollapseInstance{props: p, ctx: c, r: ResolveCollapse(c.Theme, p),
+	in := &CollapseInstance{props: p, ctx: ctx, r: ResolveCollapse(ctx.Theme, p),
 		headerRects: map[string]rendering.Rect{}, bodyPhases: map[string]float64{}, arrowPhases: map[string]float64{}}
 	if p.ActiveKeySet {
 		in.active = append([]string(nil), p.ActiveKey...)

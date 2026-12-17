@@ -10,9 +10,11 @@
 
 package kit
 
-// progress_state.go — Progress 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *ProgressInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// Progress builds one antd Progress（声明式入口）.
+// progress_state.go — Progress。
+
+// Progress builds one antd Progress.
 func Progress(props ProgressProps) Widget { return progressWidget{props: props} }
 
 type progressWidget struct{ props ProgressProps }

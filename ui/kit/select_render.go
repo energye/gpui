@@ -86,8 +86,7 @@ type SelectInstance struct {
 
 // BuildSelect constructs one Select render subtree.
 func BuildSelect(ctx ScopeCtx, p SelectProps) *SelectInstance {
-	c := ctx.Normalize()
-	in := &SelectInstance{props: p, ctx: c, r: ResolveSelect(c.Theme, p), popupID: "sel-popup-" + p.TrackID}
+	in := &SelectInstance{props: p, ctx: ctx, r: ResolveSelect(ctx.Theme, p), popupID: "sel-popup-" + p.TrackID}
 	if p.ValueSet {
 		in.live = append([]string(nil), p.Value...)
 	} else {

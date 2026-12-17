@@ -48,9 +48,8 @@ type msgSnap struct {
 
 // BuildMessageHost constructs one Message host render subtree.
 func BuildMessageHost(ctx ScopeCtx, p NoticeQueueProps) *MessageHostInstance {
-	c := ctx.Normalize()
-	in := &MessageHostInstance{props: p, ctx: c}
-	in.core = BuildNoticeQueue(c, p)
+	in := &MessageHostInstance{props: p, ctx: ctx}
+	in.core = BuildNoticeQueue(ctx, p)
 	in.refresh()
 	return in
 }

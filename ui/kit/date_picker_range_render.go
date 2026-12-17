@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *DatePickerRangeInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 // date_picker_range.go — DatePicker.RangePicker（双面板区间选择）。
 // 复用日期网格共享绘制（paintDateGrid）与 token；两屏各自表头翻月，
 // 点两次完成区间（倒序自动交换），allowClear 清空。
@@ -133,10 +135,9 @@ type DatePickerRangeInstance struct {
 }
 
 func BuildDatePickerRange(ctx ScopeCtx, p DatePickerRangeProps) *DatePickerRangeInstance {
-	c := ctx.Normalize()
-	in := &DatePickerRangeInstance{props: p, ctx: c, popupID: "rp-popup-" + p.TrackID}
-	in.loc = ResolveDateEngineLocale(c.Locale)
-	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, c.Locale)
+	in := &DatePickerRangeInstance{props: p, ctx: ctx, popupID: "rp-popup-" + p.TrackID}
+	in.loc = ResolveDateEngineLocale(ctx.Locale)
+	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, ctx.Locale)
 	in.initTimeModel()
 	gen := DefaultDateEngineGenerateConfig()
 	if p.ValueSet {

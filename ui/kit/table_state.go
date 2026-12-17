@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 import (
 	"fmt"
 	"sort"
@@ -19,9 +21,9 @@ import (
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// table_state.go — Table 声明式 Widget 的 state（管道状态 + 控制器接线）。
+// table_state.go — Table 组件 state（管道状态 + 控制器接线）。
 
-// Table builds one antd Table（声明式入口；渲染见 table_render.go）.
+// Table builds one antd Table（渲染见 table_render.go）.
 func Table(props TableProps) Widget { return tableWidget{props: props} }
 
 type tableWidget struct{ props TableProps }

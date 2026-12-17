@@ -46,8 +46,7 @@ type SpinInstance struct {
 
 // BuildSpin constructs one Spin render subtree.
 func BuildSpin(ctx ScopeCtx, p SpinProps) *SpinInstance {
-	c := ctx.Normalize()
-	in := &SpinInstance{props: p, ctx: c, r: ResolveSpin(c.Theme)}
+	in := &SpinInstance{props: p, ctx: ctx, r: ResolveSpin(ctx.Theme)}
 	in.refresh()
 	return in
 }

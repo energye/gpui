@@ -80,8 +80,7 @@ type treeGhostRow struct {
 // BuildTree constructs one Tree render subtree.
 func BuildTree(ctx ScopeCtx, p TreeProps) *TreeInstance {
 	p = treeNormalizeRawData(p)
-	c := ctx.Normalize()
-	in := &TreeInstance{props: p, ctx: c, r: ResolveTree(c.Theme),
+	in := &TreeInstance{props: p, ctx: ctx, r: ResolveTree(ctx.Theme),
 		phases: map[string]float64{}, ghosts: map[string]*treeGhostRow{}}
 	switch {
 	case p.ExpandedKeysSet:

@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 // form_provider.go — Form.Provider 多表单事件总线（DIFF-003）。
 //
 // Provider 在构建期把自身压入一个构建栈，其子表单在 Build 时读取栈顶注册，

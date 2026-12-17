@@ -10,9 +10,11 @@
 
 package kit
 
-// date_picker_state.go — DatePicker 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *DatePickerInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
 
-// DatePicker builds one antd DatePicker（声明式入口）.
+// date_picker_state.go — DatePicker。
+
+// DatePicker builds one antd DatePicker.
 func DatePicker(props DatePickerProps) Widget { return datePickerWidget{props: props} }
 
 type datePickerWidget struct{ props DatePickerProps }

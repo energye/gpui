@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 import (
 	"github.com/energye/gpui/render/text"
 	"github.com/energye/gpui/ui/kit/internal/prim"
@@ -17,7 +19,7 @@ import (
 	"github.com/energye/gpui/ui/theme"
 )
 
-// Descriptions builds one antd Descriptions（widget 组合；官方 table fixed
+// Descriptions builds one antd Descriptions（官方 table fixed
 // 布局桌面等价为等分 flex 行——span 占 flex 份；bordered 网格由 decor 边框
 // 带 + label 列 bg 组成）.
 func Descriptions(props DescriptionsProps) Widget { return descriptionsWidget{props: props} }

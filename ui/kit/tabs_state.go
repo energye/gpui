@@ -10,14 +10,16 @@
 
 package kit
 
-// tabs_state.go — Tabs 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *TabsInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// tabs_state.go — Tabs。
 
 import (
 	"github.com/energye/gpui/ui/kit/internal/prim"
 	"github.com/energye/gpui/ui/rendering"
 )
 
-// Tabs builds one antd Tabs（声明式入口）.
+// Tabs builds one antd Tabs.
 func Tabs(props TabsProps) Widget { return tabsWidget{props: props} }
 
 type tabsWidget struct{ props TabsProps }

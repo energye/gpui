@@ -10,11 +10,13 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *PaginationInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import "github.com/energye/gpui/ui/focus"
 
-// pagination_state.go — Pagination 声明式 Widget（Flutter W1-W7）。
+// pagination_state.go — Pagination。
 
-// Pagination builds one antd Pagination（声明式入口）.
+// Pagination builds one antd Pagination.
 func Pagination(props PaginationProps) Widget { return paginationWidget{props: props} }
 
 type paginationWidget struct{ props PaginationProps }

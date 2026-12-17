@@ -10,7 +10,9 @@
 
 package kit
 
-// segmented_state.go — Segmented 声明式 Widget（Flutter W1-W7：Widget 不可变
+// 实现模式：INSTANCE（State 持 *SegmentedInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// segmented_state.go — Segmented（Widget 不可变
 // 配置 + CreateState + Build 纯函数）。实例产单 paint 面，切换选中零重建；
 // thumb 滑动/键盘焦点/Tooltip 走实例通道。
 
@@ -19,7 +21,7 @@ import (
 	"github.com/energye/gpui/ui/scheduler"
 )
 
-// Segmented builds one antd Segmented（声明式入口）.
+// Segmented builds one antd Segmented.
 func Segmented(props SegmentedProps) Widget { return segmentedWidget{props: props} }
 
 type segmentedWidget struct{ props SegmentedProps }

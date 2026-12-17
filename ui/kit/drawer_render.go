@@ -66,8 +66,7 @@ type DrawerInstance struct {
 
 // BuildDrawer constructs one Drawer render subtree.
 func BuildDrawer(ctx ScopeCtx, p DrawerProps) *DrawerInstance {
-	c := ctx.Normalize()
-	in := &DrawerInstance{props: p, ctx: c, motion: popupMotionState{Progress: 1},
+	in := &DrawerInstance{props: p, ctx: ctx, motion: popupMotionState{Progress: 1},
 		size: DrawerSize(p), lastSize: p.Size, lastSizeSet: p.SizeSet}
 	if p.OpenSet {
 		in.open = p.Open

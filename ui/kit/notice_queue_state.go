@@ -175,7 +175,7 @@ func newNoticeQueueInstance(ctx scope.Ctx, props NoticeQueueProps) *NoticeQueueI
 	props = normalizeNoticeQueueProps(props)
 	return &NoticeQueueInstance{
 		props:      props,
-		ctx:        ctx.Normalize(),
+		ctx:        ctx,
 		msgHandles: make(map[uint64]*NoticeQueueMessageHandle),
 		ntfHandles: make(map[uint64]*NoticeQueueNotificationHandle),
 	}
@@ -229,7 +229,7 @@ func (in *NoticeQueueInstance) Update(ctx scope.Ctx, next NoticeQueueProps) {
 	}
 	in.mu.Lock()
 	defer in.mu.Unlock()
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.props = normalizeNoticeQueueProps(next)
 }
 

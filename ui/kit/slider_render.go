@@ -75,8 +75,7 @@ type SliderInstance struct {
 
 // BuildSlider constructs one slider render subtree.
 func BuildSlider(ctx ScopeCtx, p SliderProps) *SliderInstance {
-	c := ctx.Normalize()
-	in := &SliderInstance{props: p, ctx: c, r: ResolveSlider(c.Theme, p)}
+	in := &SliderInstance{props: p, ctx: ctx, r: ResolveSlider(ctx.Theme, p)}
 	in.popupID = p.TrackID + ".slider-tip"
 	if p.TrackID == "" {
 		in.popupID = fmt.Sprintf("slider-tip-%p", in)

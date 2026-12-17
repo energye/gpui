@@ -10,7 +10,9 @@
 
 package kit
 
-// splitter_state.go — Splitter 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *SplitterInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// splitter_state.go — Splitter。
 
 import (
 	"fmt"

@@ -10,13 +10,15 @@
 
 package kit
 
-// input_number_state.go — InputNumber 声明式 Widget（Flutter W1-W7）。
+// 实现模式：INSTANCE（State 持 *InputNumberInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// input_number_state.go — InputNumber。
 
 import (
 	"github.com/energye/gpui/ui/focus"
 )
 
-// InputNumber builds one antd InputNumber（声明式入口）.
+// InputNumber builds one antd InputNumber.
 func InputNumber(props InputNumberProps) Widget { return inputNumberWidget{props: props} }
 
 type inputNumberWidget struct{ props InputNumberProps }

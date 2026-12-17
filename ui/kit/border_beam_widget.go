@@ -10,7 +10,9 @@
 
 package kit
 
-// border_beam_widget.go — BorderBeam 声明式 Widget（Flutter W1-W7）：
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
+// border_beam_widget.go — BorderBeam：
 // 包裹被装饰容器（随子尺寸），叠加沿圆角边框环跑动的渐变光带。
 // 动效由框架 ticker 驱动（RenderBorderBeam.SetPhase）；reduced-motion 时
 // 隐藏光带（对齐官方 prefers-reduced-motion 语义，亦用于指纹冻结）。

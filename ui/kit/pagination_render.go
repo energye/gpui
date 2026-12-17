@@ -56,8 +56,7 @@ type paginationItem struct {
 
 // BuildPagination constructs one Pagination render subtree.
 func BuildPagination(ctx ScopeCtx, p PaginationProps) *PaginationInstance {
-	c := ctx.Normalize()
-	in := &PaginationInstance{props: p, ctx: c, r: ResolvePagination(c.Theme)}
+	in := &PaginationInstance{props: p, ctx: ctx, r: ResolvePagination(ctx.Theme)}
 	in.current = PaginationCurrent(p)
 	in.refresh()
 	return in

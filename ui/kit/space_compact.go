@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）。
+
 // space_compact.go — Space.Compact（antd 紧凑拼）：把多个控件贴边拼成一组，
 // 相邻边框合并成一条（不双线）、首尾保留圆角、成员等高。官方向导：addon 已废弃，
 // 一律用 Space.Compact 拼 `{addon}<Input/>…`；Search enterButton 亦为此拼法。

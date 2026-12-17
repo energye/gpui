@@ -49,8 +49,7 @@ type CarouselInstance struct {
 
 // BuildCarousel constructs one Carousel render subtree.
 func BuildCarousel(ctx ScopeCtx, p CarouselProps) *CarouselInstance {
-	c := ctx.Normalize()
-	in := &CarouselInstance{props: p, ctx: c, r: ResolveCarousel(c.Theme)}
+	in := &CarouselInstance{props: p, ctx: ctx, r: ResolveCarousel(ctx.Theme)}
 	in.cur = CarouselCurrent(p)
 	in.prevIdx = in.cur
 	in.phaze = 1

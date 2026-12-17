@@ -10,12 +10,15 @@
 
 package kit
 
+// 实现模式（按组件）：Checkbox=INSTANCE；CheckboxGroup=STATE-COMPOSE。
+
 import (
 	"github.com/energye/gpui/ui/focus"
 	"strconv"
 )
 
-// Checkbox builds one antd Checkbox（render 实例模式）.
+// Checkbox builds one antd Checkbox.
+// 模式：INSTANCE（State 持 *Instance，Build 返回 renderObjectWidget{ro: inst.Outer()}）.
 func Checkbox(props CheckboxProps) Widget { return checkboxWidget{props: props} }
 
 type checkboxWidget struct{ props CheckboxProps }
@@ -117,6 +120,7 @@ func (s *checkboxState) Dispose() {
 // ---- Checkbox.Group（官方 Group：值列表 toggleOption；受控 Value 真值） ----
 
 // CheckboxGroup builds one antd Checkbox.Group.
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func CheckboxGroup(props CheckboxGroupProps) Widget { return checkboxGroupWidget{props: props} }
 
 type checkboxGroupWidget struct{ props CheckboxGroupProps }

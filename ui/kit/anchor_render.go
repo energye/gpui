@@ -43,8 +43,7 @@ type anchorRow struct {
 
 // BuildAnchor constructs one Anchor render subtree.
 func BuildAnchor(ctx ScopeCtx, p AnchorProps) *AnchorInstance {
-	c := ctx.Normalize()
-	in := &AnchorInstance{props: p, ctx: c, r: ResolveAnchor(c.Theme)}
+	in := &AnchorInstance{props: p, ctx: ctx, r: ResolveAnchor(ctx.Theme)}
 	in.active = AnchorActiveKey(p)
 	in.refresh()
 	return in

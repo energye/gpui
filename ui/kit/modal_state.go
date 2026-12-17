@@ -10,10 +10,12 @@
 
 package kit
 
-// modal_state.go — Modal 声明式 Widget（Flutter W1-W7）。open 时全屏叠遮罩+面板；
+// 实现模式：INSTANCE（State 持 *ModalInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// modal_state.go — Modal。open 时全屏叠遮罩+面板；
 // Build 注册 modal 浮层计数（K4）与窗口 Esc 拦截（keyboard 选项）。
 
-// Modal builds one antd Modal（声明式入口）.
+// Modal builds one antd Modal.
 func Modal(props ModalProps) Widget { return modalWidget{props: props} }
 
 type modalWidget struct{ props ModalProps }

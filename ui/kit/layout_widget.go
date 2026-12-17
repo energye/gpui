@@ -10,6 +10,8 @@
 
 package kit
 
+// 实现模式（按组件）：Layout=STATE-COMPOSE；Header=STATE-COMPOSE；Footer=STATE-COMPOSE；Content=STATE-COMPOSE；Sider=INSTANCE。
+
 // layout_widget.go — Layout 布局骨架（官方 Layout/Header/Sider/Content/Footer）。
 // Layout=纵向列（含 Sider 时其子区横向排）；Header 深色高 64；Sider 深色可折叠
 // 侧栏（宽 200/收起 80 + trigger）；Footer 布局底色。
@@ -22,6 +24,7 @@ import (
 )
 
 // Layout is the page layout root (vertical column).
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func Layout(props LayoutProps, children ...Widget) Widget {
 	return layoutRootWidget{props: props, children: children}
 }
@@ -47,16 +50,19 @@ func (w layoutRootWidget) renderWithChildren(ctx BuildContext, children []render
 }
 
 // Header is the top bar (height 64, dark bg).
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func Header(props HeaderProps, children ...Widget) Widget {
 	return layoutBandWidget{kind: "header", props: props, children: children}
 }
 
 // Footer is the bottom bar (layout bg, vertical padding).
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func Footer(props FooterProps, children ...Widget) Widget {
 	return layoutBandWidget{kind: "footer", props: FooterProps2Header(props), children: children}
 }
 
 // Content is the main content area.
+// 模式：STATE-COMPOSE（State Build 用 Widget 组合拼装）.
 func Content(props ContentProps, children ...Widget) Widget {
 	return layoutBandWidget{kind: "content", props: HeaderProps{TrackID: props.TrackID}, children: children}
 }
@@ -90,6 +96,7 @@ func (w layoutBandWidget) renderWithChildren(ctx BuildContext, children []render
 }
 
 // Sider is the collapsible side panel (stateful: trigger toggles collapse).
+// 模式：INSTANCE（State 持 *Instance，Build 返回 renderObjectWidget{ro: inst.Outer()}）.
 func Sider(props SiderProps, children ...Widget) Widget {
 	return siderWidget{props: props, children: children}
 }
@@ -191,8 +198,7 @@ type SiderInstance struct {
 
 // BuildSider constructs one interactive sider (trigger click toggles collapse).
 func BuildSider(ctx ScopeCtx, p SiderProps, children ...rendering.RenderObject) *SiderInstance {
-	c := ctx.Normalize()
-	in := &SiderInstance{props: p, ctx: c, children: children}
+	in := &SiderInstance{props: p, ctx: ctx, children: children}
 	in.collapsed = p.DefaultCollapsed
 	if p.CollapsedSet {
 		in.collapsed = p.Collapsed
@@ -259,7 +265,7 @@ func (in *SiderInstance) ZeroWidth() bool { return in.zeroWidth }
 // Update swaps props/children (external updates do not reset collapse state
 // unless the caller drives it explicitly).
 func (in *SiderInstance) Update(ctx ScopeCtx, p SiderProps, children []rendering.RenderObject) {
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.props = p
 	in.children = children
 	if p.CollapsedSet {

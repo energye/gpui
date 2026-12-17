@@ -73,7 +73,7 @@ const (
 func newTypographyInstance(ctx scope.Ctx, p TypographyProps, node *rendering.RenderText) *TypographyInstance {
 	in := &TypographyInstance{
 		props: p,
-		ctx:   ctx.Normalize(),
+		ctx:   ctx,
 		node:  node,
 	}
 	if p.Editable.EditingCtl != nil {
@@ -109,7 +109,7 @@ func (in *TypographyInstance) Mount(ctx scope.Ctx, relay scope.DirtyRelay) {
 		return
 	}
 	in.mu.Lock()
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	in.relay = relay
 	in.mounted = true
 	in.mu.Unlock()
@@ -123,7 +123,7 @@ func (in *TypographyInstance) UpdateCtx(ctx scope.Ctx) {
 		return
 	}
 	in.mu.Lock()
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	props := in.props
 	relay := in.relay
 	in.mu.Unlock()
@@ -171,7 +171,7 @@ func (in *TypographyInstance) Update(ctx scope.Ctx, next TypographyProps) {
 	in.mu.Lock()
 	old := in.props
 	in.props = next
-	in.ctx = ctx.Normalize()
+	in.ctx = ctx
 	if next.Editable.EditingCtl != nil {
 		in.editingCtl = true
 		in.editing = *next.Editable.EditingCtl

@@ -47,8 +47,7 @@ type ButtonInstance struct {
 
 // BuildButton constructs one button render subtree.
 func BuildButton(ctx ScopeCtx, p ButtonProps) *ButtonInstance {
-	c := ctx.Normalize()
-	in := &ButtonInstance{props: p, ctx: c, r: ResolveButton(c.Theme, p), wave: &wavePaint{}}
+	in := &ButtonInstance{props: p, ctx: ctx, r: ResolveButton(ctx.Theme, p), wave: &wavePaint{}}
 	in.refresh()
 	return in
 }

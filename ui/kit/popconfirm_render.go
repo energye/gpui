@@ -65,8 +65,7 @@ type PopconfirmInstance struct {
 
 // BuildPopconfirm constructs one Popconfirm instance（trigger 由 widget 层包裹）.
 func BuildPopconfirm(ctx ScopeCtx, p PopconfirmProps) *PopconfirmInstance {
-	c := ctx.Normalize()
-	in := &PopconfirmInstance{props: p, ctx: c, r: ResolvePopconfirm(c.Theme, p)}
+	in := &PopconfirmInstance{props: p, ctx: ctx, r: ResolvePopconfirm(ctx.Theme, p)}
 	in.popupID = p.TrackID + ".popup"
 	if p.TrackID == "" {
 		in.popupID = fmt.Sprintf("popconfirm-popup-%p", in)

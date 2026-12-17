@@ -109,6 +109,31 @@ Seed（种子，原样抄 antd 6.5.1 默认浅色）：主色 #1677ff、成功/�
 
 每个类在 `WIDGET_MODEL.md` 里各有一个清单（必须接哪些 L1/L2、状态有哪些、测试重点看什么），开工照单抓药，不许自创。
 
+### 4.1 组件实现模式判据（两套，二选一，文件头标注）
+
+`ui/kit` 的组件入口统一是 `func <Comp>(props <Comp>Props) Widget`（返回 `StatefulWidget`/`RenderWidget`），`State.Build` 的产出分两套模式，按「渲染根由谁产出」判定，不以组件复杂度或类别判定：
+
+| 模式 | 判据（可检查） | 适用场景 | 代表 |
+| --- | --- | --- | --- |
+| **INSTANCE**（实例模式） | `State` 持 `*<Comp>Instance`，`Build` 返回 `renderObjectWidget{ro: inst.Outer()}`（或包一层 trigger/body Widget 但仍以 `inst.Outer()` 为渲染根） | 需要实例级 hover/pressed/focus 状态机、手绘 paint 面、自管命中/弹层注册、跨重建保持渲染对象身份与零重建的交互组件 | Button、Switch、Checkbox、Radio、Slider、Tabs、Select、Input、InputNumber、Modal、Drawer、Menu、Tree、Upload、IconCard、Splitter、Sider |
+| **STATE-COMPOSE**（组合模式） | `State.Build` 直接用 Widget 组合（`Row`/`Column`/`Stack`/`Text`/`DecoratedBox`/prim 门面）拼装，不持有 `*Instance` 渲染根 | 纯声明式展示/布局/表单模型组件（状态在 State 字段或模型对象里，渲染由 Widget 树组合产出） | Alert、Avatar、Badge、Calendar、Card.Grid、Descriptions、Empty、Result、Statistic、Timeline、Tooltip、Popover、Popconfirm、Dropdown、Form、Table、Transfer、Watermark、Layout/Header/Footer/Content、Flex、Space、Grid |
+
+说明与边界：
+
+- **同一文件多个入口可混用**：`Card` 为 INSTANCE、`Card.Grid` 为 STATE-COMPOSE；`Checkbox`/`Checkbox.Group`、`Radio`/`Radio.Group`、`Input` 家族、`Layout`/`Sider` 同理。文件头按组件逐项标注。
+- **STATE-COMPOSE 仍可持控制器/宿主对象**：`TooltipInstance`/`PopconfirmInstance`/`DropdownInstance`/`PopoverInstance` 负责弹层注册与尺寸计算，`FormInstance` 是表单模型，`AppInstance` 是宿主控制器——它们的渲染根仍由 Widget 组合产出（`tooltipTriggerWidget`/`Form` 行组合等），故归 STATE-COMPOSE。
+- **INSTANCE 仍可组合 Widget**：如 `IconCard`/`Input` 在 `inst.Outer()` 外层拼 addon/子节点，判定只看渲染根是否由 `inst.Outer()` 提供。
+- **文件头标注（硬）**：每个组件入口文件 `package kit` 后第一行注释标注 `// 实现模式：INSTANCE（...）` 或 `// 实现模式：STATE-COMPOSE（...）`；混合文件写 `// 实现模式（按组件）：A=INSTANCE；B=STATE-COMPOSE。` 并在各入口注释保留 `// 模式：...` 行。新增组件按本判据二选一，不许造第三套。
+
+### 4.2 Ctx 归一化边界
+
+`scope.Ctx.Normalize()`（填 F0-1 缺省值：Size/Dir/Locale/PopupOverflow/Variant/RenderEmpty/HolderRender/Theme）只在 **Ctx 生产边界** 执行一次，入口消费方不再重复调用：
+
+- 生产边界（归一化发生处）：`scope.DefaultCtx()`、所有 `Ctx.With*()` 构造器、`ConfigProvider.ProvideScope()`、`elementTree`（`newElementTreeFor`/`SetCtx`）、`scope.Registry`（`NewRegistry`/`SetCtx`）。
+- 消费方（假定已归一）：组件层 `Build<Comp>(ctx, props)` 构造器与 `*Instance` 的 `Mount/Update/UpdateCtx` 直接使用传入的 `ScopeCtx`，不再 `c := ctx.Normalize()` 或 `in.ctx = ctx.Normalize()`。
+- 裸字面量：手写 `Ctx{...}` 的调用方须自行先 `Normalize()`（测试优先用 `DefaultScopeCtx().WithXxx(...)`）。
+- 幂等性：`Normalize()` 只补缺省值、不改已设值，重复调用无副作用；行为与收口前等价。
+
 ## 5. 依赖与开工顺序（新波次，旧 W0–W5 作废；**排期单源 = MASTER_PLAN §8，本表只保留依赖序逻辑**）
 
 旧 W0–W5 是按“谁被谁复用”排的，不管“地基稳不稳”，这正是返工的根。新波次按 Flutter 地基顺序排，前一波不绿，后一波不开工：

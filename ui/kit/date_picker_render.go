@@ -65,10 +65,9 @@ type DatePickerInstance struct {
 
 // BuildDatePicker constructs one DatePicker render subtree.
 func BuildDatePicker(ctx ScopeCtx, p DatePickerProps) *DatePickerInstance {
-	c := ctx.Normalize()
-	in := &DatePickerInstance{props: p, ctx: c, r: ResolveDatePicker(c.Theme, p), popupID: "dp-popup-" + p.TrackID}
-	in.loc = ResolveDateEngineLocale(in.localeName(c.Locale))
-	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, in.localeName(c.Locale))
+	in := &DatePickerInstance{props: p, ctx: ctx, r: ResolveDatePicker(ctx.Theme, p), popupID: "dp-popup-" + p.TrackID}
+	in.loc = ResolveDateEngineLocale(in.localeName(ctx.Locale))
+	in.weekStart = ResolveDateEngineWeekStart(DateEngineProps{}, in.localeName(ctx.Locale))
 	if p.Multiple {
 		if p.ValueMultipleSet {
 			in.multi = append([]DateEngineDate(nil), p.ValueMultiple...)

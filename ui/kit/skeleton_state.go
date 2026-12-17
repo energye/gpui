@@ -10,7 +10,9 @@
 
 package kit
 
-// Skeleton builds one antd Skeleton（render 实例模式）.
+// 实现模式：INSTANCE（State 持 *SkeletonInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
+// Skeleton builds one antd Skeleton.
 func Skeleton(props SkeletonProps) Widget { return skeletonWidget{props: props} }
 
 type skeletonWidget struct{ props SkeletonProps }

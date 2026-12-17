@@ -10,12 +10,14 @@
 
 package kit
 
+// 实现模式：INSTANCE（State 持 *SliderInstance，Build 返回 renderObjectWidget{ro: inst.Outer()}）。
+
 import (
 	"github.com/energye/gpui/ui/focus"
 	"github.com/energye/gpui/ui/scheduler"
 )
 
-// Slider builds one antd Slider（render 实例模式）.
+// Slider builds one antd Slider.
 func Slider(props SliderProps) Widget { return sliderWidget{props: props} }
 
 type sliderWidget struct{ props SliderProps }
