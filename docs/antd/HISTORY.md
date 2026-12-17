@@ -6173,3 +6173,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/hvar_cost.go`：NotoSansSC-VF.otf `NewFont+NewFace` 1.39MB→0.46MB（`/tmp/hvar_inuse.pprof` 改前 `parseDeltaSets` 794kB + `parseMap` 120kB 消失）；`/tmp/regression-hvar-headless.json` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true。
 - **未做（如实标注）**：登记项 `f9069bde` 中 warmHbFonts ~0.43MB 不做、5 项未量化卫生项仍未做（`fieldCache`/`maskR8.planes` 关闭不清、`fontIDCache` 不清、GLES `Buffer.data`/`mapped` Destroy 不清、`glExecState` 每次 Submit 新建 3 个 map 均为小对象/有界，未复现为可见内存增长，按规则先量再定）。
 - **提交**：本提交（`[引擎] go-text HVAR/VVAR 惰性解析`）。
+
+### 收口轮：内存整改四提交真窗全量回归（rwgpu + gwgpu，2026-12-17）
+
+- **实现**：对 4 个内存整改提交（`45c38f77` 轮廓表惰性解析、`532f9753` extentsCache 稀疏化、`4e025eec` hint 层 CFF 索引紧凑化、`127a89c5` HVAR/VVAR 惰性解析）补跑真窗全量回归：在硬件 Wayland/Xwayland（`:0`）会话串行执行 `GPUI_REGRESSION_ISOLATED=1 go run ./scripts/spectools regression --mode real`（rwgpu）与 `GPUI_REGRESSION_ISOLATED=1 GPUI_BACKEND=go ...`（gwgpu），覆盖 92 个窗口。
+- **冗余复盘**：复用既有 `spectools regression --mode real` 车道与隔离环境变量，不新增批跑脚本；无代码改动（纯验证与记录）。
+- **根因与修复层**：4 个提交改动落在引擎基座（`third_party/go-text/typesetting/font`、`render/text/hint`），按 AGENTS「改基座/引擎」门禁档必须补真窗全量回归——headless 车道只跑 `-spec-auto` 逻辑门禁，hint 层 CFF 索引改动在 CFF 字体栅格化路径上，须真窗 `--audit` 像素门兜底。
+- **方案取舍**：真窗车道仅按桌面安全红线在隔离标记 `GPUI_REGRESSION_ISOLATED=1` 下串行运行、不并发；每轮前查 Xwayland/显示存活（全程存活、无 Xorg/驱动异常）；首次后台任务因 600s 默认超时被终止（无残留窗口进程，显示健康），改用 40 分钟长超时重跑取得完整结果。
+- **完美形态四象限**：逻辑=4 个提交各自 headless 92 窗已绿（`/tmp/regression-lazy-headless.json`、`/tmp/regression-extents-headless.json`、`/tmp/regression-cffindex-headless.json`、`/tmp/regression-hvar-headless.json`）；视觉=rwgpu 92 窗 run_fail=0/skipped=17/pass=true、gwgpu 92 窗 run_fail=0/skipped=17/pass=true（真窗 `--audit` 像素门）；官方数值=未改公开 API 与绘制语义；回归=两后端 build_fail=0、显示进程全程存活、工作区无残留改动。
+- **验收证据**：`/tmp/regression-mem-rwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`/tmp/regression-mem-rwgpu.log` 末行 `mode=real windows=92 build_fail=0 run_fail=0 skipped=17 pass=true`）；`/tmp/regression-mem-gwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`/tmp/regression-mem-gwgpu.log` 同）；17 SKIP 与 K25/K31 基线逐项一致（15 无 `-audit` 通道基建窗 + f0-theme v2-only 退役 + modal-host audit deferred），无新增 SKIP 或红窗；显示 `:0` 全程 `xdpyinfo` 可连。
+- **未做（如实标注）**：无；`examples/ui_wr_m5_hdr/testdata/m5_hdr_final.png` 为会话前既有改动，未纳入提交。
+- **提交**：本提交（`[收敛] 内存整改四提交真窗全量回归 rwgpu+gwgpu 92 窗全绿`）。
