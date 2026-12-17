@@ -6096,3 +6096,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：实测 RSS：`ui_base_idle` 240MB→137MB、`ui_render_base_clipop` 322MB→205MB、`kit/button` 505MB→231MB；字体链常驻堆 25.3MB→9.0MB（总分配 227MB→10.2MB）；clipop 的 `CreateInstance` 调用 2→1（CPU 探针阶段不再开 Vulkan）；`go test ./render/text -run TestBuildHbFont` PASS（delta 2.6MB）；`go test ./render -run TestCPUOnlyContextSkipsAcceleratorMaskUpload|TestGPUContextStillUploadsMask` PASS；`go test ./ui/platform` 45.8s PASS。
 - **未做（如实标注）**：Vulkan 加载器仍会加载全部已装 ICD（含软件 lavapipe 的 42MB libLLVM）——进程内无标准过滤开关（`VK_LOADER_DRIVERS_DISABLE` 对 1.3.204 无效），需用户环境 `VK_ICD_FILENAMES` 或系统卸载软件 ICD；`ui/application` 的 `TestRunClosesExitedWindows` SIGSEGV 为改动前既有基线红（StubHost 1x1 surface），与本轮无关；`render/text` 全量包超时（300s）系既有 3000 字×65 档慢扫描测试（`TestB1TTFWqyCJKFull`），本轮定向测试全绿。
 - **提交**：本提交（`[引擎] 示例窗内存根因修复：TTC 单字面/CSD 惰性字体/表视图零拷贝/CPU-only 门/设备释放`）。
+
+### 内存整改轮：filter 缓存未命中临时 Context 泄漏修复（2026-12-17）
+
+- **实现**：`ui/scene/textured.go` 的 `ColorFilterLayer` / `ImageFilterLayer` 缓存未命中分支中，临时 `render.Context`（用于把子树栅格化 + 应用滤镜后导出 `ImageBuf`）在 `ExportImageBuf` 后补 `Close()`（导出已复制像素到独立 ImageBuf，关闭不影响结果）。此前 `tmp` 从不关闭：`ExportImageBuf` 内 `gpuCtxOps()` → `ensureGPUCtx()` → `registerGPUContext(c)` 把它永久挂在包级强引用 map `gpuCtxReg`，每次未命中泄漏一个 Context（约 0.96MB：Pixmap + SoftwareRenderer + 导出副本 + GPU 会话）。
+- **冗余复盘**：不新增池/缓存机制，只补生命周期出口；复用既有 `Context.Close()`（其内部已做 `flushGPUAccelerator`、`unregisterGPUContext`、释放 shadow cache owner 等）。
+- **根因与修复层**：根因=临时对象创建后无关闭（`ui/scene/textured.go:2133/2159`）；修复落在创建点，不涉及 render 层语义。
+- **方案取舍**：选「导出后立即 `tmp.Close()`」而非「defer」——`defer` 位于递归的 `compositeWalk` 内，会在整棵子树遍历结束才执行；也暂不复用 scratch Context（复用需处理尺寸/状态重置与嵌套 filter 的递归安全，改动面更大，本轮不引入）。
+- **完美形态四象限**：逻辑=新增回归测试 `ui/scene/textured_filter_ctx_test.go`（8 次缓存未命中后 `GPUContextCount` 必须回到基线）；修复前先红（泄漏 8 个，`GPUContextCount 1→9`）、修复后绿；复现脚本实测 60 次未命中后堆稳定（+2.3MB 为图片缓存 LRU 有界占用，不再增长）；视觉=仅资源生命周期，像素输出不变；官方数值=未改公开 API；回归=全仓 `go build ./...` ALL_BUILD_OK；`ui/scene` 全包失败项与基线一致（`TestWriteSliceBackdrop_ReplacesSlice`、`TestRetainedCaretToggle_BOnly`、`TestCaretTransparentRerecordClearsStale` 三个既有红）；`ui/rendering` 全包失败项与基线一致（`TestCaretBuild_NoQuadratic` 既有计时抖动，单独跑 3/3 通过）。
+- **验收证据**：`/tmp/repro_leak_size2.go`（修前 10 次未命中 gpuCtx +10、+9.62MB；修后 +0、60 次稳定 +2.3MB）；`/tmp/repro_tmpctx.go`（修前 GPUContextCount 1→21，修后恒为 1）；`go test ./ui/scene -run TestFilterCacheMissClosesTempContext` 先红后绿；`go build ./...` ALL_BUILD_OK；headless 回归 `mode=headless windows=92 build_fail=0 run_fail=0 skipped=1 pass=true`（`/tmp/regression-filterctx.json`）。
+- **未做（如实标注）**：临时 Context 每次未命中仍新建（未复用 scratch Context，可作后续优化）；filter 结果缓存 `FilterResultCache` 仍无字节上限（未量化，未动）。
+- **提交**：本提交（`[渲染] filter 缓存未命中临时 Context 泄漏修复`）。

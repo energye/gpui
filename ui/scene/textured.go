@@ -2138,7 +2138,9 @@ func compositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 						}
 						tmp.ApplyColorMatrix(cf.Matrix)
 						var buf *render.ImageBuf
-						if tmp.ExportImageBuf(&buf) {
+						exported := tmp.ExportImageBuf(&buf)
+						tmp.Close()
+						if exported {
 							fc.put(key, fp, buf, b.Min.X-pad, b.Min.Y-pad, w, h)
 							dc.DrawImage(buf, float64(b.Min.X-pad), float64(b.Min.Y-pad))
 							st.FiltersApplied += fst.FiltersApplied + 1
@@ -2166,7 +2168,9 @@ func compositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 							tmp.ApplyBlur(imf.BlurRadius)
 						}
 						var buf *render.ImageBuf
-						if tmp.ExportImageBuf(&buf) {
+						exported := tmp.ExportImageBuf(&buf)
+						tmp.Close()
+						if exported {
 							fc.put(key, fp, buf, b.Min.X-pad, b.Min.Y-pad, w, h)
 							dc.DrawImage(buf, float64(b.Min.X-pad), float64(b.Min.Y-pad))
 							st.FiltersApplied += fst.FiltersApplied + 1
