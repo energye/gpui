@@ -24,14 +24,6 @@ import (
 // Backend implements hal.Backend for OpenGL ES / OpenGL 3.3+.
 type Backend struct{}
 
-// NewBackend returns a GLES backend instance.
-func NewBackend() Backend { return Backend{} }
-
-// Variant returns the backend type identifier.
-func (Backend) Variant() gputypes.Backend {
-	return gputypes.BackendGL
-}
-
 // CreateInstance creates a new OpenGL instance.
 //
 // Creates a hidden 1×1 window and initializes a GL context on it. The context
@@ -205,6 +197,3 @@ func (i *Instance) RequestAdapter(opts *hal.RequestAdapterOptions) (hal.Adapter,
 	}
 	return adapters[0].Adapter, nil
 }
-
-// ProcessEvents is a no-op for GLES (synchronous, no async callbacks).
-func (i *Instance) ProcessEvents() {}

@@ -59,13 +59,6 @@ func NewAdapterContext(eglCtx *egl.Context, glCtx *gl.Context, owns bool) *Adapt
 	}
 }
 
-// retain adds one ownership claim (Device.Open).
-func (c *AdapterContext) retain() {
-	c.mu.Lock()
-	c.refs++
-	c.mu.Unlock()
-}
-
 // release drops one ownership claim and destroys the context when the last
 // claim drops (owned contexts only — borrowed ones are released by their
 // owner, see Instance.Release).
@@ -224,12 +217,6 @@ func (c *AdapterContext) UnlockKeepBinding() {
 // Windows twin: currentTid in adapter_context.go (GetCurrentThreadId).
 func currentTid() int {
 	return syscall.Gettid()
-}
-
-// GL returns the GL function table.
-// Safe to read without Lock; GL calls on the returned context require Lock.
-func (c *AdapterContext) GL() *gl.Context {
-	return c.gl
 }
 
 // EGL returns the underlying EGL context wrapper.

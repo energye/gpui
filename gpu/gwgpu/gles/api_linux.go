@@ -31,14 +31,6 @@ const driverOpenGL = "OpenGL"
 // Backend implements hal.Backend for OpenGL ES / OpenGL 3.3+ on Linux.
 type Backend struct{}
 
-// NewBackend returns a GLES backend instance.
-func NewBackend() Backend { return Backend{} }
-
-// Variant returns the backend type identifier.
-func (Backend) Variant() gputypes.Backend {
-	return gputypes.BackendGL
-}
-
 // CreateInstance creates a new OpenGL instance with an optional EGL context.
 // parity) for adapter enumeration without a surface. Uses surfaceless/pbuffer
 // context — same role as Windows hidden 1×1 HWND (v0.28.6).
@@ -431,6 +423,3 @@ func (i *Instance) RequestAdapter(opts *hal.RequestAdapterOptions) (hal.Adapter,
 		return adapters[0].Adapter, nil
 	}
 }
-
-// ProcessEvents is a no-op for GLES (synchronous, no async callbacks).
-func (i *Instance) ProcessEvents() {}

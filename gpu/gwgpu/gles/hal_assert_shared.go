@@ -35,3 +35,15 @@ var (
 	_ hal.RenderPassEncoder  = (*RenderPassEncoder)(nil)
 	_ hal.ComputePassEncoder = (*ComputePassEncoder)(nil)
 )
+
+// Platform-specific implementations (Device/Queue/Adapter/Instance/Surface
+// live in the _linux/_windows files; the assertions are identical for both).
+var (
+	_ hal.Backend        = Backend{}
+	_ hal.Instance       = (*Instance)(nil)
+	_ hal.Adapter        = (*Adapter)(nil)
+	_ hal.Device         = (*Device)(nil)
+	_ hal.Queue          = (*Queue)(nil)
+	_ hal.Surface        = (*Surface)(nil)
+	_ hal.SurfaceTexture = (*SurfaceTexture)(nil)
+)

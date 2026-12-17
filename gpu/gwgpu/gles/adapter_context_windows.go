@@ -68,13 +68,6 @@ func NewAdapterContext(hiddenDC wgl.HDC) *AdapterContext {
 	}
 }
 
-// retain adds one ownership claim (Device.Open).
-func (c *AdapterContext) retain() {
-	c.mu.Lock()
-	c.refs++
-	c.mu.Unlock()
-}
-
 // release drops one ownership claim and destroys when the last drops.
 func (c *AdapterContext) release() {
 	c.mu.Lock()
@@ -233,12 +226,6 @@ func (c *AdapterContext) UnlockKeepBinding() {
 	}
 	runtime.UnlockOSThread()
 	c.mu.Unlock()
-}
-
-// GL returns the GL function table.
-// Safe to read without Lock; GL calls on the returned context require Lock.
-func (c *AdapterContext) GL() *gl.Context {
-	return c.gl
 }
 
 // HGLRC returns the GL rendering context handle. Zero if not yet initialized.

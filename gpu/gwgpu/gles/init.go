@@ -8,7 +8,7 @@
 //
 //----------------------------------------
 
-//go:build windows && !(js && wasm)
+//go:build (windows || linux) && !(js && wasm)
 
 package gles
 
