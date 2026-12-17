@@ -6063,3 +6063,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/regression-conv-rwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`/tmp/regression-conv-rwgpu.log` 末行 `rwgpu_exit=0`）；`/tmp/regression-conv-gwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`/tmp/regression-conv-gwgpu.log` 末行 `gwgpu_exit=0`）；显示进程 `Xwayland :0`/`gnome-shell` 全程存活。
 - **未做（如实标注）**：无；首轮后台任务因 10 分钟默认超时被停止（显示进程未受影响），改用长超时重跑取得完整结果。
 - **提交**：本提交（`[收敛] 真窗全量回归 rwgpu+gwgpu 92 窗全绿`）。
+
+### 台账校正轮：CAPABILITY_ROADMAP 五条 🟡 与源码对账（2026-12-17）
+
+- **实现**：按当前源码逐条核对 CAPABILITY_ROADMAP 5 条 🟡 并改写为源码事实：① 全局 ctx 接线——列清 17 个已接组件 + 19 个带 `Disabled` 但未接 `ctx.Disabled` 组件，对照官方 antd 6.5.1 `DisabledContext` 消费方标出 checkbox/radio/switch/slider/rate/tree/transfer/float-button 八项为真缺口；locale 列出 19 个消费文件与 calendar/modal/tour 未回退 `ctx.Locale`；② 对账工具——`scripts/spectools/main.go` 无 domtruth/typegen/seqgen 三子命令，标注官方源数据位置（366 份 `.snap`、`scripts/browserbase/node_modules/antd/*.d.ts`、121 份含 fireEvent 官方测试）；③ Popover——`ContentWidget` 已建（`popover_props.go:21`、`popover_render.go:203`、`popover_state.go:86`），仅 `Title` 仍 `string`（`:17`，官方 `title?: ReactNode`）；④ Select——`optionRender` 未建（官方 `select/index.en-US.md:98` + 2 demo），**`hideSelected` 不是官方属性**（源码无字段，demo 是宿主过滤 options，kit 已有 `TestSelectHideSelectedHostFiltered`），旧表述系误记；⑤ A2——`PopupContainer`/`TargetContainer` 仅透传零消费（保留 DIFF-002），`renderEmpty` 只接 Empty/List/Select 三处，官方消费方还有 table/tree-select/cascader/transfer/mentions。
+- **冗余复盘**：只改台账表述不改代码；所有结论均带 file:line 证据，不新增文档或工具。
+- **根因与修复层**：根因=历次轮次只追加"已接"记录、未把"剩余"项与源码现状重新对账，导致旧表述滞后（Popover Content 已建仍写未建、hideSelected 无官方字段、renderEmpty 已接范围写宽）。修复落在台账文档层。
+- **方案取舍**：不顺手改源码（本轮只校正台账，缺口另按切片补齐）；保留 5 条 🟡 状态不降级，因为确认存在真缺口。
+- **完美形态四象限**：逻辑=台账每条结论均有 grep/file:line 复核；视觉/官方数值/回归=纯文档改动，不涉代码与门禁；`dockey.sh` 与 `roundgate.sh` 退出 0。
+- **验收证据**：`CAPABILITY_ROADMAP.md` 第 17/19/26/28/43 行改写；`bash tools/dockey.sh` OK、`bash tools/roundgate.sh` OK。
+- **未做（如实标注）**：缺口补齐随后续切片进行（ctx.Disabled 八组件、locale 回退、Popover TitleWidget、Select optionRender、renderEmpty 五组件、domtruth/typegen/seqgen 三工具）。
+- **提交**：本提交（`[台账] CAPABILITY_ROADMAP 五条 🟡 与源码对账校正`）。
