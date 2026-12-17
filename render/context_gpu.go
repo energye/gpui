@@ -11,10 +11,10 @@
 package render
 
 import (
+	"context"
 	"errors"
-	"fmt"
 	"image"
-	"os"
+	"log/slog"
 	"time"
 
 	gpucontext "github.com/energye/gpui/gpu/context"
@@ -631,8 +631,8 @@ func (c *Context) tryGPUOpRC(
 	if c.paint != nil && (c.paint.Shader != nil || len(c.paint.ImageFilter) > 0 || c.paint.MaskFilterRadius > 0) {
 		return pathFn(target, c.path, c.paint, totalM)
 	}
-	if c.paint != nil && os.Getenv("GPUI_DEBUG_USER_SHADER") == "1" {
-		fmt.Fprintf(os.Stderr, "[user_shader] tryGPUOpRC paint.Shader=%v brush=%T\n", c.paint.Shader, c.paint.Brush)
+	if c.paint != nil && Logger().Enabled(context.Background(), slog.LevelDebug) {
+		Logger().Debug("tryGPUOpRC", "shader", c.paint.Shader, "brush", c.paint.Brush)
 	}
 
 	shape := DetectShape(c.path)

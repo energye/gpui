@@ -59,7 +59,7 @@ func waitDeviceReady(inst hal.Instance, device hal.Device, label string) error {
 		if err == nil {
 			tex.Destroy()
 			if probed {
-				fmt.Fprintf(os.Stderr, "render: device ready after reclaim wait (%s)\n", label)
+				Logger().Info("device ready after reclaim wait", "label", label)
 			}
 			return nil
 		}
@@ -343,8 +343,7 @@ func NewPresentTargetWithBackend(ns PresentNativeSurface, logicalW, logicalH int
 		}
 		lastErr = err
 		if i < len(levels)-1 {
-			fmt.Fprintf(os.Stderr, "render: present level %q out of memory, trying %q\n",
-				lv.name, levels[i+1].name)
+			Logger().Warn("present level out of memory, trying next", "level", lv.name, "next", levels[i+1].name)
 		}
 	}
 	tried := make([]string, len(levels))
@@ -436,13 +435,9 @@ func buildPresentTarget(ns PresentNativeSurface, logicalW, logicalH int, scale f
 		ai = adapter.Info()
 	}
 	if forceFallback {
-		fmt.Fprintf(os.Stderr, "render: adapter policy=%s fell back to software adapter %q (type=%v)\n",
-			policy, ai.Name, ai.DeviceType)
+		Logger().Warn("adapter policy fell back to software adapter", "policy", policy, "adapter", ai.Name, "type", ai.DeviceType)
 	}
-	if os.Getenv("WR_RESIZE_DBG") == "1" {
-		fmt.Fprintf(os.Stderr, "DBG adapter=%q vendor=%q type=%v backend=%v\n",
-			ai.Name, ai.Vendor, ai.DeviceType, ai.Backend)
-	}
+	Logger().Debug("adapter selected", "name", ai.Name, "vendor", ai.Vendor, "type", ai.DeviceType, "backend", ai.Backend)
 
 	device, err := requestDeviceWithRetry(adapter, DeviceDescriptorForAdapter("ui-l1-present", adapter), "ui-l1-present")
 	if err != nil {

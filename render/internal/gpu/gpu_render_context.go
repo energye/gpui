@@ -4598,7 +4598,7 @@ func (rc *GPURenderContext) CreateOffscreenTextureFormat(w, h int, format types.
 		n := dbgPoolOut[rt]
 		dbgPoolOutMu.Unlock()
 		if n > 1 {
-			fmt.Fprintf(os.Stderr, "POOL_ALIAS_ACQ rt=%p n=%d %dx%d\n", rt, n, w, h)
+			slogger().Debug("POOL_ALIAS_ACQ", "rt", rt, "n", n, "w", w, "h", h)
 		}
 	}
 	retire := !poolOn
@@ -4611,7 +4611,7 @@ func (rc *GPURenderContext) CreateOffscreenTextureFormat(w, h int, format types.
 				n := dbgPoolOut[rt]
 				dbgPoolOutMu.Unlock()
 				if n < 0 {
-					fmt.Fprintf(os.Stderr, "POOL_ALIAS_REL rt=%p n=%d\n", rt, n)
+					slogger().Debug("POOL_ALIAS_REL", "rt", rt, "n", n)
 				}
 			}
 			// Pooled views may be handed to a different consumer on the next

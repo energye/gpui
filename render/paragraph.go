@@ -16,8 +16,8 @@
 package render
 
 import (
-	"fmt"
-	"os"
+	"context"
+	"log/slog"
 	"strings"
 
 	"github.com/energye/gpui/render/text"
@@ -308,10 +308,12 @@ func (c *Context) DrawParagraphStyled(p *Paragraph, x, y float64) {
 			if len(run.Glyphs) == 0 {
 				continue
 			}
-			if os.Getenv("GPUI_DEBUG_P33") == "1" {
+			if Logger().Enabled(context.Background(), slog.LevelDebug) {
 				st, _ := p.styleAt(run.Style)
-				fmt.Fprintf(os.Stderr, "[p33] run li=%d ri=%d style=%d cluster=%d glyphs=%d color=(%.2f,%.2f,%.2f,%.2f)\n",
-					li, ri, run.Style, run.Glyphs[0].Cluster, len(run.Glyphs), st.Color.R, st.Color.G, st.Color.B, st.Color.A)
+				Logger().Debug("p33 run",
+					"li", li, "ri", ri, "style", run.Style,
+					"cluster", run.Glyphs[0].Cluster, "glyphs", len(run.Glyphs),
+					"color", st.Color)
 			}
 			style, ok := p.styleAt(run.Style)
 			if !ok {

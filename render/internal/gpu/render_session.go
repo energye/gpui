@@ -13,9 +13,11 @@
 package gpu
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"image"
+	"log/slog"
 	"os"
 	"sync"
 	"unsafe"
@@ -27,7 +29,7 @@ import (
 	"github.com/energye/gpui/render/internal/gpu/res"
 )
 
-// glyphMaskDebugCount caps the GOGPU_TEXT_DEBUG dump to the first handful of
+// glyphMaskDebugCount caps the glyph-mask debug dump to the first handful of
 // batches so it captures one frame's text layers without spamming. Used to
 // diagnose text quality issues downstream of the (verified-correct) masks.
 var glyphMaskDebugCount int
@@ -39,17 +41,19 @@ func glyphMaskDebugLog(viewportW, viewportH, batchIdx int, b GlyphMaskBatch) {
 		return
 	}
 	if glyphMaskDebugCount == 0 {
-		fmt.Fprintf(os.Stderr, "[GOGPU_TEXT_DEBUG] viewport=%dx%d\n", viewportW, viewportH)
+		slogger().Debug("glyph mask debug", "viewportW", viewportW, "viewportH", viewportH)
 	}
 	glyphMaskDebugCount++
 	t := b.Transform
 	q := b.Quads[0]
 	devX := t.A*float64(q.X0) + t.B*float64(q.Y0) + t.C
 	devY := t.D*float64(q.X0) + t.E*float64(q.Y0) + t.F
-	fmt.Fprintf(os.Stderr,
-		"  batch %d: T{A=%.4f B=%.4f C=%.2f D=%.4f E=%.4f F=%.2f} quads=%d  quad0 user=(%.2f,%.2f) w=%.2f h=%.2f -> device=(%.3f,%.3f)\n",
-		batchIdx, t.A, t.B, t.C, t.D, t.E, t.F, len(b.Quads),
-		q.X0, q.Y0, float64(q.X1-q.X0), float64(q.Y1-q.Y0), devX, devY)
+	slogger().Debug("glyph mask batch",
+		"batch", batchIdx,
+		"A", t.A, "B", t.B, "C", t.C, "D", t.D, "E", t.E, "F", t.F,
+		"quads", len(b.Quads),
+		"userX", q.X0, "userY", q.Y0, "w", float64(q.X1-q.X0), "h", float64(q.Y1-q.Y0),
+		"deviceX", devX, "deviceY", devY)
 }
 
 // ScissorGroup holds a subset of draw commands that share the same scissor
@@ -755,7 +759,7 @@ type GPURenderSession struct {
 	// never leak into persistentContentViews.
 	presentTargetView hal.TextureView
 
-	// dbgFrame is a diagnostic frame counter used by WR_PASSDBG traces.
+	// dbgFrame is a diagnostic frame counter used by debug-level traces.
 	dbgFrame uint64
 
 	// scissorRect holds the current scissor rect in device pixels.
@@ -2311,11 +2315,11 @@ func (s *GPURenderSession) RenderFrameGrouped(target render.GPURenderTarget, gro
 	if !blitOnly && hasDamage && !(s.sampleCount == 1 && s.viewRendered(activeView)) {
 		target.DamageRects = nil
 	}
-	if os.Getenv("WR_PASSDBG") == "1" {
-		fmt.Fprintf(os.Stderr, "PASS f=%d view=%p %dx%d vr=%v carry=%v color=%v hasDmg=%v afterDmg=%d blit=%v sc=%d\n",
-			s.dbgFrame, activeView, w, h, s.viewRendered(activeView), s.isSurfaceCarry(activeView),
-			s.hasColorContent(activeView), hasDamage, len(target.DamageRects), blitOnly, s.sampleCount)
-	}
+	slogger().Debug("PASS",
+		"f", s.dbgFrame, "view", activeView, "w", w, "h", h,
+		"vr", s.viewRendered(activeView), "carry", s.isSurfaceCarry(activeView),
+		"color", s.hasColorContent(activeView), "hasDmg", hasDamage,
+		"afterDmg", len(target.DamageRects), "blit", blitOnly, "sc", s.sampleCount)
 
 	// ADR-017: shared encoder → record render pass without submit.
 	if sharedEncoder != nil {
@@ -6272,7 +6276,7 @@ func (s *GPURenderSession) buildGlyphMaskDrawCalls(batches []GlyphMaskBatch, vie
 		// Compose ortho with device-space CTM at flush time.
 		finalTransform := ortho.Multiply(batch.Transform)
 
-		if os.Getenv("GOGPU_TEXT_DEBUG") != "" {
+		if slogger().Enabled(context.Background(), slog.LevelDebug) {
 			bi := i
 			b := batch // capture
 			glyphMaskDebugLog(viewportW, viewportH, bi, b)
@@ -6739,10 +6743,10 @@ func (s *GPURenderSession) encodeSubmitSurface(
 	// always the correct initial state.
 	depthLoadOp := types.LoadOpClear
 
-	if os.Getenv("WR_PASSDBG") == "1" {
-		fmt.Fprintf(os.Stderr, "SURFPASS f=%d view=%p %dx%d colorOp=%v stencilOp=%v vr=%v carry=%v\n",
-			s.dbgFrame, view, w, h, colorLoadOp, stencilLoadOp, s.viewRendered(view), s.isSurfaceCarry(view))
-	}
+	slogger().Debug("SURFPASS",
+		"f", s.dbgFrame, "view", view, "w", w, "h", h,
+		"colorOp", colorLoadOp, "stencilOp", stencilLoadOp,
+		"vr", s.viewRendered(view), "carry", s.isSurfaceCarry(view))
 	rpDesc := s.surfaceRenderPassDesc("session_surface_pass", view, colorLoadOp, stencilLoadOp, depthLoadOp)
 
 	rp, rpErr := encoder.BeginRenderPass(rpDesc)
@@ -6820,7 +6824,7 @@ func (s *GPURenderSession) encodeSubmitSurface(
 // ledger (shared across its groups within the pass), offscreen record passes
 // pass nil and always take the full bind path.
 func (s *GPURenderSession) recordGroupDraws(rp hal.RenderPassEncoder, gr *groupResources, ledger *PassBindLedger) {
-	if os.Getenv("WR_GSC") == "1" {
+	if slogger().Enabled(context.Background(), slog.LevelDebug) {
 		nGpu, nImg, nText, nSDF, nConv, nSt := 0, 0, 0, 0, 0, 0
 		if gr.gpuTexRes != nil {
 			nGpu = len(gr.gpuTexRes.drawCalls)
@@ -6836,8 +6840,9 @@ func (s *GPURenderSession) recordGroupDraws(rp hal.RenderPassEncoder, gr *groupR
 			nConv = 1
 		}
 		nSt = len(gr.stencilRes)
-		fmt.Fprintf(os.Stderr, "GRP f=%d gpu=%d img=%d text=%d sdf=%d conv=%d stencil=%d\n",
-			s.dbgFrame, nGpu, nImg, nText, nSDF, nConv, nSt)
+		slogger().Debug("GRP",
+			"f", s.dbgFrame, "gpu", nGpu, "img", nImg, "text", nText,
+			"sdf", nSDF, "conv", nConv, "stencil", nSt)
 	}
 	// AFTER SetPipeline and BEFORE Draw. Vulkan requires a valid pipeline
 	// layout when calling vkCmdBindDescriptorSets.
@@ -6970,13 +6975,9 @@ func (s *GPURenderSession) applyGroupScissorWithDamageRects(rp hal.RenderPassEnc
 		return s.applyGroupScissor(rp, rect, w, h)
 	}
 	relevant := damageRectsRelevantToGroup(rect, w, h, damageRects)
-	if os.Getenv("WR_GSC") == "1" {
-		fmt.Fprintf(os.Stderr, "GSC f=%d clip=%v relevant=%v dmg=%v\n", s.dbgFrame, rect, relevant, damageRects)
-	}
+	slogger().Debug("GSC", "f", s.dbgFrame, "clip", rect, "relevant", relevant, "dmg", damageRects)
 	if relevant.Empty() {
-		if os.Getenv("WR_GROUPSKIP") == "1" {
-			fmt.Fprintf(os.Stderr, "GROUPSKIP rect=%v w=%d h=%d dmg=%v\n", rect, w, h, damageRects)
-		}
+		slogger().Debug("GROUPSKIP", "rect", rect, "w", w, "h", h, "dmg", damageRects)
 		return false
 	}
 	return s.applyGroupScissorWithDamage(rp, rect, w, h, relevant)
@@ -7439,10 +7440,10 @@ func (s *GPURenderSession) encodeSubmitSurfaceGrouped(
 	// validation-panic on submit. We still use one
 	// pass for throughput, but each Record* rebinds group 0 after SetPipeline.
 	// If a group's draw list is empty after damage scissor, it is skipped.
-	if os.Getenv("WR_PASSDBG") == "1" {
-		fmt.Fprintf(os.Stderr, "SURFPASS f=%d view=%p %dx%d colorOp=%v stencilOp=%v vr=%v carry=%v\n",
-			s.dbgFrame, view, w, h, colorLoadOp, stencilLoadOp, s.viewRendered(view), s.isSurfaceCarry(view))
-	}
+	slogger().Debug("SURFPASS",
+		"f", s.dbgFrame, "view", view, "w", w, "h", h,
+		"colorOp", colorLoadOp, "stencilOp", stencilLoadOp,
+		"vr", s.viewRendered(view), "carry", s.isSurfaceCarry(view))
 	rpDesc := s.surfaceRenderPassDesc("session_surface_pass", view, colorLoadOp, stencilLoadOp, depthLoadOp)
 
 	rp, rpErr := encoder.BeginRenderPass(rpDesc)

@@ -3,7 +3,6 @@
 package gpu
 
 import (
-	"fmt"
 	"os"
 	"time"
 )
@@ -24,8 +23,8 @@ func fgEmit(w, h int, wantPixels bool, tm *fgTiming, total time.Duration) {
 	if !filterGraphTimingOn {
 		return
 	}
-	fmt.Fprintf(os.Stderr,
-		"P43TIMING graph w=%d h=%d wantPixels=%v setup=%.3fms upload=%.3fms encode=%.3fms submit=%.3fms map=%.3fms total=%.3fms\n",
-		w, h, wantPixels,
-		fgMs(tm.Setup), fgMs(tm.Upload), fgMs(tm.Encode), fgMs(tm.Submit), fgMs(tm.Map), fgMs(total))
+	slogger().Debug("P43TIMING graph",
+		"w", w, "h", h, "wantPixels", wantPixels,
+		"setupMs", fgMs(tm.Setup), "uploadMs", fgMs(tm.Upload), "encodeMs", fgMs(tm.Encode),
+		"submitMs", fgMs(tm.Submit), "mapMs", fgMs(tm.Map), "totalMs", fgMs(total))
 }

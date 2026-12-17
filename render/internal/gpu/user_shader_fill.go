@@ -14,7 +14,6 @@ import (
 	"fmt"
 	"image"
 	"math"
-	"os"
 
 	"github.com/energye/gpui/gpu/hal"
 	"github.com/energye/gpui/gpu/types"
@@ -90,7 +89,7 @@ func (rc *GPURenderContext) fillShaderAsImage(target render.GPURenderTarget, pat
 			// stderr）。CPUFallbackOps 照每帧记——这一帧的像素确实来自 CPU 腿。
 			return render.ErrFallbackToCPU
 		}
-		fmt.Fprintln(os.Stderr, "[user_shader] pass1 err:", err)
+		slogger().Warn("user_shader pass1", "err", err)
 		// 后端编译/执行失败升具名错误，同时保持 ErrFallbackToCPU
 		// 链（调用方的 CPU 兜底判定不变）——双 %w 同链。
 		return fmt.Errorf("%w (%w)", render.ErrShaderBackendCompile, render.ErrFallbackToCPU)

@@ -16,7 +16,6 @@ import (
 	"github.com/energye/gpui/gpu/hal"
 	"github.com/energye/gpui/gpu/types"
 	"github.com/energye/gpui/gpu/webgpu"
-	"os"
 	"sync"
 	"time"
 )
@@ -31,7 +30,7 @@ func warnBlockingWaylandPresent(preferNonBlocking bool, mode string) {
 		return
 	}
 	waylandBlockingPresentWarn.Do(func() {
-		fmt.Fprintf(os.Stderr, "render: WARNING native Wayland selected blocking FIFO present (surface advertised no Mailbox/Immediate/FifoRelaxed); a compositor release stall can freeze the raster thread (I5 residual)\n")
+		Logger().Warn("native Wayland selected blocking FIFO present (surface advertised no Mailbox/Immediate/FifoRelaxed); a compositor release stall can freeze the raster thread (I5 residual)")
 	})
 }
 
@@ -390,17 +389,13 @@ func (t *PresentTarget) applyPendingSwapchainLocked() error {
 			t.dc.SetDeviceScale(t.scale)
 		}
 		if t.ns.Platform == PresentPlatformX11 {
-			if os.Getenv("WR_RESIZE_DBG") == "1" {
-				pw, ph := physicalSize(t.logicW, t.logicH, t.scale)
-				fmt.Fprintf(os.Stderr, "DBG swapchain apply %dx%d (logic %dx%d, deferred)\n", pw, ph, t.logicW, t.logicH)
-			}
+			pw, ph := physicalSize(t.logicW, t.logicH, t.scale)
+			Logger().Debug("swapchain apply", "w", pw, "h", ph, "logicW", t.logicW, "logicH", t.logicH, "deferred", true)
 			// The swapchain extent is reconfigured by BeginFrame's outdated-retry
 			// at the live window size; nothing to configure synchronously here.
 		} else {
 			pw, ph := physicalSize(t.logicW, t.logicH, t.scale)
-			if os.Getenv("WR_RESIZE_DBG") == "1" {
-				fmt.Fprintf(os.Stderr, "DBG swapchain apply %dx%d (logic %dx%d)\n", pw, ph, t.logicW, t.logicH)
-			}
+			Logger().Debug("swapchain apply", "w", pw, "h", ph, "logicW", t.logicW, "logicH", t.logicH)
 			if err := t.sc.Resize(pw, ph); err != nil {
 				// Keep the flag set: the next present retries the reconfigure.
 				t.swapchainPending = true
@@ -430,9 +425,7 @@ func (t *PresentTarget) applyPendingSwapchainLocked() error {
 		t.vsyncPending = false
 		mode := t.sc.PresentModeForVsync(t.vsyncOn)
 		if mode != t.sc.GetPresentMode() {
-			if os.Getenv("WR_RESIZE_DBG") == "1" {
-				fmt.Fprintf(os.Stderr, "DBG vsync %v -> %v\n", t.sc.GetPresentMode(), mode)
-			}
+			Logger().Debug("vsync switch", "from", t.sc.GetPresentMode(), "to", mode)
 			if err := t.sc.SetPresentModeForce(mode); err != nil {
 				t.vsyncPending = true
 				return err

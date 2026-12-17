@@ -13,14 +13,13 @@
 package gles
 
 import (
-	"fmt"
-	"os"
 	"sort"
 	"sync"
 	"sync/atomic"
 	"unsafe"
 
 	"github.com/energye/gpui/gpu/gwgpu/gles/gl"
+	"github.com/energye/gpui/gpu/hal"
 )
 
 // pendingWrite stages one Queue.WriteBuffer call. Data aliases the caller's
@@ -111,9 +110,9 @@ func noteStagedWriteOverlaps(buf *Buffer, writes, overlaps int, lastEnd uint64) 
 	if buf != nil {
 		label = buf.label
 	}
-	fmt.Fprintf(os.Stderr,
-		"gles: staged write overlap buf=%d label=%s writes=%d overlaps=%d last-end=%d\n",
-		bufID(buf), label, writes, overlaps, lastEnd)
+	hal.Logger().Warn("gles: staged write overlap",
+		"buf", bufID(buf), "label", label, "writes", writes,
+		"overlaps", overlaps, "lastEnd", lastEnd)
 }
 
 // bufID is a nil-safe buffer id read for the diagnostic line.

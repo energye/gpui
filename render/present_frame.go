@@ -14,7 +14,6 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	"os"
 	"time"
 
 	gpucontext "github.com/energye/gpui/gpu/context"
@@ -123,8 +122,8 @@ func (t *PresentTarget) noteOSPresentStats() {
 		return
 	}
 	cur := t.sc.PresentStats()
-	if os.Getenv("WR_OSPRESENT_DBG") == "1" && (t.osPresentPartial+t.osPresentFull == 0 || (cur.PartialCount+cur.FullCount)%120 == 0) {
-		fmt.Fprintf(os.Stderr, "DBG ospresent cur=%+v acc=(%d,%d)\n", cur, t.osPresentPartial, t.osPresentFull)
+	if t.osPresentPartial+t.osPresentFull == 0 || (cur.PartialCount+cur.FullCount)%120 == 0 {
+		Logger().Debug("ospresent", "cur", cur, "partial", t.osPresentPartial, "full", t.osPresentFull)
 	}
 	dP := cur.PartialCount - t.osStatsPrev.PartialCount
 	dF := cur.FullCount - t.osStatsPrev.FullCount
@@ -255,20 +254,15 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 	// thread, serialized with BeginFrame/EndFrame — so the surface tracks the
 	// window without stalling the UI thread and without Configure/present
 	// races dropping frames during interactive resize drags.
-	var pApply, pBegin, pEnd time.Time
-	if os.Getenv("WR_RESIZE_DBG") == "1" {
-		pApply = time.Now()
-	}
+	pApply := time.Now()
 	if err := t.applyPendingSwapchainLocked(); err != nil {
 		t.dc.setSurfaceContentValid(false)
 		return out, err
 	}
-	if os.Getenv("WR_RESIZE_DBG") == "1" {
-		if d := time.Since(pApply); d > 20*time.Millisecond {
-			fmt.Fprintf(os.Stderr, "DBG phase apply=%dms\n", d.Milliseconds())
-		}
-		pBegin = time.Now()
+	if d := time.Since(pApply); d > 20*time.Millisecond {
+		Logger().Debug("phase apply", "ms", d.Milliseconds())
 	}
+	pBegin := time.Now()
 	if t.postResizeFull > 0 || t.inResizeStormLocked() {
 		forceFull = true
 	}
@@ -290,11 +284,11 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 	if pw0, ph0 := physicalSize(t.logicW, t.logicH, t.scale); t.dc.compositeSurfaceStale(int(pw0), int(ph0)) {
 		t.dc.setCompositeSurfaceValid(false)
 	}
-	// WR_STORM_DBG: snapshot the scene-gate state this frame's draw encodes
-	// with (CompositeClipSafe on the composite-surface flow) so recreate
-	// events below can be correlated against black frames.
+	// Snapshot the scene-gate state this frame's draw encodes with
+	// (CompositeClipSafe on the composite-surface flow) so recreate events
+	// below can be correlated against black frames.
 	stormGateOn := false
-	if os.Getenv("WR_STORM_DBG") == "1" && t.dc.compositeSurfaceEnabled() {
+	if t.dc.compositeSurfaceEnabled() {
 		stormGateOn = t.dc.CompositeClipSafe()
 	}
 
@@ -324,9 +318,7 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 	// compositor damage below. The parallel clipPresentDamage copy is gone —
 	// the presented mode and the presented rects can no longer disagree.
 	plan := t.dc.PlanPresent(int(pw), int(ph))
-	if os.Getenv("WR_DAMAGE_DBG") == "1" {
-		fmt.Fprintf(os.Stderr, "PLAN mode=%v union=%v rects=%v\n", plan.Mode, plan.Union, plan.Rects)
-	}
+	Logger().Debug("present plan", "mode", plan.Mode, "union", plan.Union, "rects", plan.Rects)
 	t.lastDamageRectSum = damageRectsAreaSum(plan.Rects)
 	// Idle frames skip the swapchain entirely: acquiring a buffer and then
 	// discarding it without present leaves the image unrecycled in the
@@ -350,9 +342,7 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 	tAcquire := time.Now()
 	frame, err := t.sc.BeginFrame()
 	if err != nil {
-		if os.Getenv("WR_RESIZE_DBG") == "1" {
-			fmt.Fprintf(os.Stderr, "DBG present BeginFrame err=%v (logic %dx%d)\n", err, t.logicW, t.logicH)
-		}
+		Logger().Debug("present BeginFrame", "err", err, "logicW", t.logicW, "logicH", t.logicH)
 		// a lost shared device recovers once for ALL windows
 		// (abandon once + recreate once + reconfigure every swapchain)
 		// instead of each window racing its own recovery on a device it
@@ -391,15 +381,11 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 	// 恢复重试也在内：慢恢复属于等，不属于干活。失败路径直接返回，
 	// 不记 (调用方 err != nil 时不采样)。
 	noteAcquireWaitMs(tAcquire)
-	if os.Getenv("WR_RESIZE_DBG") == "1" {
-		if d := time.Since(pBegin); d > 20*time.Millisecond {
-			fmt.Fprintf(os.Stderr, "DBG phase begin=%dms (frame %dx%d)\n", d.Milliseconds(), frame.Width, frame.Height)
-		}
-		pEnd = time.Now()
+	if d := time.Since(pBegin); d > 20*time.Millisecond {
+		Logger().Debug("phase begin", "ms", d.Milliseconds(), "frameW", frame.Width, "frameH", frame.Height)
 	}
-	if os.Getenv("WR_RESIZE_DBG") == "1" {
-		fmt.Fprintf(os.Stderr, "DBG sc.frame %dx%d (logic %dx%d)\n", frame.Width, frame.Height, t.logicW, t.logicH)
-	}
+	pEnd := time.Now()
+	Logger().Debug("sc.frame", "w", frame.Width, "h", frame.Height, "logicW", t.logicW, "logicH", t.logicH)
 	// Extent check (Impeller KHRSwapchainVK::AcquireNextDrawable parity: a
 	// successful acquire is still reconfigured when
 	// `!out_of_date && size_ == GetSize()` fails). X11 does not report
@@ -414,17 +400,9 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 	// synchronous Configure costs ~1–5ms on real GPUs, and correctness
 	// (content tracks the window) outranks saving it on software raster.
 	if pw, ph := physicalSize(t.logicW, t.logicH, t.scale); frame.Width != pw || frame.Height != ph {
-		if os.Getenv("WR_RESIZE_DBG") == "1" {
-			fmt.Fprintf(os.Stderr, "DBG sc.frame stale %dx%d want %dx%d (force reconfig)\n", frame.Width, frame.Height, pw, ph)
-		}
-		if os.Getenv("WR_STORM_DBG") == "1" {
-			fmt.Fprintf(os.Stderr, "STORMDBG @%.3f extent-stale acquired=%dx%d want=%dx%d\n", float64(time.Now().UnixNano())/1e9, frame.Width, frame.Height, pw, ph)
-		}
+		Logger().Debug("sc.frame stale", "w", frame.Width, "h", frame.Height, "wantW", pw, "wantH", ph)
 		t.sc.DiscardFrame(frame)
-		var rApply time.Time
-		if os.Getenv("WR_RESIZE_DBG") == "1" {
-			rApply = time.Now()
-		}
+		rApply := time.Now()
 		if rerr := t.sc.Resize(pw, ph); rerr != nil {
 			t.swapchainPending = true
 			t.dc.setSurfaceContentValid(false)
@@ -435,15 +413,11 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 		t.dc.setSurfaceContentValid(false)
 		frame, err = t.sc.BeginFrame()
 		if err != nil {
-			if os.Getenv("WR_RESIZE_DBG") == "1" {
-				fmt.Fprintf(os.Stderr, "DBG present BeginFrame err=%v (logic %dx%d)\n", err, t.logicW, t.logicH)
-			}
+			Logger().Debug("present BeginFrame", "err", err, "logicW", t.logicW, "logicH", t.logicH)
 			t.dc.setSurfaceContentValid(false)
 			return out, fmt.Errorf("render: BeginFrame: %w", err)
 		}
-		if os.Getenv("WR_RESIZE_DBG") == "1" {
-			fmt.Fprintf(os.Stderr, "DBG sc.frame %dx%d (logic %dx%d, forced reconfig=%dms)\n", frame.Width, frame.Height, t.logicW, t.logicH, time.Since(rApply).Milliseconds())
-		}
+		Logger().Debug("sc.frame forced reconfig", "w", frame.Width, "h", frame.Height, "logicW", t.logicW, "logicH", t.logicH, "reconfigMs", time.Since(rApply).Milliseconds())
 	}
 	// Failed/timeout BeginFrames above return early and do NOT consume the
 	// post-resize full budget: the next frame still owes a full write.
@@ -458,10 +432,8 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 			return err
 		}
 		t.noteOSPresentStats()
-		if os.Getenv("WR_RESIZE_DBG") == "1" {
-			if d := time.Since(pEnd); d > 20*time.Millisecond {
-				fmt.Fprintf(os.Stderr, "DBG phase endframe=%dms (frame %dx%d)\n", d.Milliseconds(), frame.Width, frame.Height)
-			}
+		if d := time.Since(pEnd); d > 20*time.Millisecond {
+			Logger().Debug("phase endframe", "ms", d.Milliseconds(), "frameW", frame.Width, "frameH", frame.Height)
 		}
 		if t.postResizeFull > 0 {
 			t.postResizeFull--
@@ -484,10 +456,10 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 			presentView = cv
 			blitComposite = true
 			if recreated {
-				if os.Getenv("WR_STORM_DBG") == "1" {
-					fmt.Fprintf(os.Stderr, "STORMDBG @%.3f recreate frame=%dx%d phys=%dx%d gateOn=%v plan=%v postResizeFull=%d\n",
-						float64(time.Now().UnixNano())/1e9, int(frame.Width), int(frame.Height), int(pw), int(ph), stormGateOn, plan.Mode, t.postResizeFull)
-				}
+				Logger().Debug("composite surface recreate",
+					"frameW", int(frame.Width), "frameH", int(frame.Height),
+					"physW", int(pw), "physH", int(ph),
+					"gateOn", stormGateOn, "plan", plan.Mode, "postResizeFull", t.postResizeFull)
 				// (Re)allocated: content undefined → next composite re-seeds full.
 				t.dc.setCompositeSurfaceValid(false)
 			}
@@ -611,15 +583,13 @@ func (t *PresentTarget) Close() error {
 	t.closed = true
 	// drop the recovery-registry entry on every close path below.
 	defer unregisterSharedTarget(t)
-	// measurement: WR_MEMDIG=1 dumps the process VRAM ledger (live
-	// peak, count, budget) at window close for post-fix comparison.
+	// measurement: dumps the process VRAM ledger (live, peak, count,
+	// budget) at window close for post-fix comparison.
 	defer func() {
-		if os.Getenv("WR_MEMDIG") == "1" {
-			fmt.Fprintf(os.Stderr, "MEMDIG live=%.2fMiB peak=%.2fMiB count=%d budget=%dMiB\n",
-				float64(VramLiveBytes())/(1024*1024),
-				float64(VramPeakBytes())/(1024*1024),
-				VramLiveCount(), VramBudgetMB())
-		}
+		Logger().Debug("VRAM ledger on close",
+			"liveMiB", float64(VramLiveBytes())/(1024*1024),
+			"peakMiB", float64(VramPeakBytes())/(1024*1024),
+			"count", VramLiveCount(), "budgetMiB", VramBudgetMB())
 	}()
 	if t.dc != nil {
 		_ = t.dc.Close()
