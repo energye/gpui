@@ -54,6 +54,13 @@ func (s RenderPathStats) LogLine() string {
 }
 
 func (c *Context) gpuPathAvailable() bool {
+	// CPU-only (env or per-context) never uses the GPU accelerator: treating
+	// it as available made installGPUClipMask / SetMaskTexture upload through
+	// the accelerator and lazily open a standalone Vulkan device even though
+	// every draw is routed to the software rasterizer.
+	if c != nil && (CPUOnlyMode() || c.cpuOnly) {
+		return false
+	}
 	return c.gpuCtxOps() != nil || Accelerator() != nil
 }
 

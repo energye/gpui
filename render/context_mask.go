@@ -68,6 +68,9 @@ func (c *Context) ClearMask() {
 
 // clearGPUMaskTexture releases the MaskAware R8 plane and retained CPU copy.
 func (c *Context) clearGPUMaskTexture() {
+	if CPUOnlyMode() || c.cpuOnly {
+		return
+	}
 	if a := Accelerator(); a != nil {
 		if ma, ok := a.(MaskAware); ok {
 			ma.ClearMaskTexture()
@@ -78,6 +81,9 @@ func (c *Context) clearGPUMaskTexture() {
 // syncGPUMaskTexture uploads the MaskAware R8 plane, or deactivates it while
 // retaining its texture for a cheap reactivation (temporary clip masks).
 func (c *Context) syncGPUMaskTexture() {
+	if CPUOnlyMode() || c.cpuOnly {
+		return
+	}
 	a := Accelerator()
 	if a == nil {
 		return

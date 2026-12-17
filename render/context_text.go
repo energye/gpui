@@ -53,6 +53,9 @@ func (c *Context) TextMode() TextMode {
 //
 // Returns a no-op cleanup for call-site defer compatibility.
 func (c *Context) setupGPUMask() (func(), error) {
+	if CPUOnlyMode() || c.cpuOnly {
+		return func() {}, nil
+	}
 	a := Accelerator()
 	if a == nil {
 		return func() {}, nil

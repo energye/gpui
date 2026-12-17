@@ -58,6 +58,7 @@ type csdGlyphKey struct {
 var csdSysFontState = struct {
 	sync.Mutex
 	faces   []font.Face
+	files   []*os.File // ReaderAt backing for the lazy sfnt parsers
 	loaded  bool
 	loadErr error // cached first-load failure: don't rescan candidates per glyph
 	cache   map[csdGlyphKey]csdGlyph
@@ -84,24 +85,37 @@ func csdSysFontCandidates() []string {
 // loadCSDSysFaces parses every available font candidate into a chain of
 // font.Face (priority order). TTC collections take face 0 (e.g. Noto Sans CJK
 // JP variants, shape-compatible for the vast majority of han glyphs).
-func loadCSDSysFaces() ([]font.Face, error) {
+//
+// Fonts are read lazily through *os.File (ParseReaderAt), so a candidate
+// does not put its whole 15–20MB file into the Go heap; the returned files
+// back the lazy tables and must stay open as long as the faces live.
+func loadCSDSysFaces() ([]font.Face, []*os.File, error) {
 	var faces []font.Face
+	var files []*os.File
+	closeAll := func() {
+		for _, f := range files {
+			_ = f.Close()
+		}
+	}
 	for _, p := range csdSysFontCandidates() {
-		data, err := os.ReadFile(p)
+		fh, err := os.Open(p)
 		if err != nil {
 			continue
 		}
 		var f *opentype.Font
 		if filepath.Ext(p) == ".ttc" {
-			c, err := opentype.ParseCollection(data)
+			c, err := opentype.ParseCollectionReaderAt(fh)
 			if err != nil || c.NumFonts() == 0 {
+				_ = fh.Close()
 				continue
 			}
 			if f, err = c.Font(0); err != nil {
+				_ = fh.Close()
 				continue
 			}
 		} else {
-			if f, err = opentype.Parse(data); err != nil {
+			if f, err = opentype.ParseReaderAt(fh); err != nil {
+				_ = fh.Close()
 				continue
 			}
 		}
@@ -110,14 +124,18 @@ func loadCSDSysFaces() ([]font.Face, error) {
 			DPI:     72,
 			Hinting: font.HintingFull,
 		})
-		if err == nil {
-			faces = append(faces, face)
+		if err != nil {
+			_ = fh.Close()
+			continue
 		}
+		faces = append(faces, face)
+		files = append(files, fh)
 	}
 	if len(faces) == 0 {
-		return nil, fmt.Errorf("wayland csd: no system font for title text (tried %d candidates)", len(csdSysFontCandidates()))
+		closeAll()
+		return nil, nil, fmt.Errorf("wayland csd: no system font for title text (tried %d candidates)", len(csdSysFontCandidates()))
 	}
-	return faces, nil
+	return faces, files, nil
 }
 
 // fixedRound converts a 26.6 fixed value to the nearest integer pixel.
@@ -140,11 +158,12 @@ func csdSysGlyph(r rune) (csdGlyph, bool) {
 	defer csdSysFontState.Unlock()
 	if !csdSysFontState.loaded {
 		if csdSysFontState.loadErr == nil {
-			faces, err := loadCSDSysFaces()
+			faces, files, err := loadCSDSysFaces()
 			if err != nil {
 				csdSysFontState.loadErr = err
 			} else {
 				csdSysFontState.faces = faces
+				csdSysFontState.files = files
 			}
 		}
 		csdSysFontState.loaded = true

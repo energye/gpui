@@ -47,6 +47,16 @@ type Resource interface {
 	Seek(int64, int) (int64, error)
 }
 
+// ByteResource is an optional extension of [Resource] exposing the whole
+// backing bytes. When a Loader's file implements it, table data is viewed in
+// place instead of being copied into a fresh buffer on every RawTable call —
+// a CJK CFF table is ~15MB and copying it per face costs tens of MB of heap.
+// The returned bytes must stay valid for the lifetime of the Loader.
+type ByteResource interface {
+	Resource
+	Bytes() []byte
+}
+
 // tableSection represents a table within the font file.
 type tableSection struct {
 	offset  uint32 // Offset into the file this table starts.
@@ -60,9 +70,23 @@ type Loader struct {
 	file   Resource             // source, needed to parse each table
 	tables map[Tag]tableSection // header only, contents is processed on demand
 
+	// viewTables opts RawTable into viewing the backing bytes in place (see
+	// [Loader.ViewTables]) instead of copying each table.
+	viewTables bool
+
 	// Type represents the kind of this font being loaded.
 	// It is one of TrueType, TrueTypeApple, PostScript1, OpenType
 	Type Tag
+}
+
+// ViewTables makes RawTable view the backing bytes in place when the file
+// implements [ByteResource], instead of copying each table into a fresh
+// buffer. It is only valid for callers that never reuse a returned slice as
+// a destination buffer — [font.NewFont] reads every table through RawTable
+// with a nil destination, so it qualifies; [font.Describe] reuses the
+// previous slice as scratch and must keep the copying path.
+func (pr *Loader) ViewTables() {
+	pr.viewTables = true
 }
 
 // NewLoader reads the `file` header and returns
@@ -141,14 +165,25 @@ func (pr *Loader) findTableBuffer(s tableSection, dst []byte) ([]byte, error) {
 		if _, err := io.ReadFull(r, dst); err != nil {
 			return nil, err
 		}
-	} else {
-		if cap(dst) < int(s.length) {
-			dst = make([]byte, s.length)
+		return dst, nil
+	}
+	// Uncompressed table: view the backing bytes in place when the caller
+	// opted in via ViewTables and the resource exposes them. The returned
+	// slice aliases the file bytes and must be treated as read-only.
+	if pr.viewTables && dst == nil {
+		if br, ok := pr.file.(ByteResource); ok {
+			raw := br.Bytes()
+			if end := int64(s.offset) + int64(s.length); end <= int64(len(raw)) {
+				return raw[s.offset:end], nil
+			}
 		}
-		dst = dst[0:s.length]
-		if _, err := pr.file.ReadAt(dst, int64(s.offset)); err != nil {
-			return nil, err
-		}
+	}
+	if cap(dst) < int(s.length) {
+		dst = make([]byte, s.length)
+	}
+	dst = dst[0:s.length]
+	if _, err := pr.file.ReadAt(dst, int64(s.offset)); err != nil {
+		return nil, err
 	}
 	return dst, nil
 }

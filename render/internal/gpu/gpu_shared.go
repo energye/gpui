@@ -459,7 +459,10 @@ func (s *GPUShared) SetDeviceProvider(provider gpucontext.DeviceProvider) error 
 	// Full Skia abandon of device-owned objects (pipelines, caches, pools, mask).
 	// Incomplete teardown left dualTexBlend/mask caches + texture pool + sessions
 	// on the sticky-lost device → "resource already released" after AutoRecover.
-	s.abandonDeviceOwnedLocked(false /* releaseOwnedDevice */)
+	// A standalone device this holder opened itself is released here; a
+	// previously borrowed (external) device stays with its host.
+	releaseOwned := s.device != halDev
+	s.abandonDeviceOwnedLocked(releaseOwned)
 
 	// Use provided resources (caller owns device/queue lifetime).
 	s.device = halDev

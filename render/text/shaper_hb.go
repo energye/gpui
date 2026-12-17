@@ -27,6 +27,7 @@ import (
 	"sync"
 
 	"github.com/go-text/typesetting/font"
+	ot "github.com/go-text/typesetting/font/opentype"
 	hb "github.com/go-text/typesetting/harfbuzz"
 	"github.com/go-text/typesetting/language"
 )
@@ -175,25 +176,44 @@ func (s *HbShaper) getOrCreateHbFontLocked(source *FontSource, variations []Font
 	return e, nil
 }
 
+// byteSliceResource adapts the FontSource's backing bytes (mmap pages) to the
+// typesetting Resource interfaces, including the optional zero-copy Bytes view.
+type byteSliceResource struct {
+	*bytes.Reader
+	data []byte
+}
+
+func (r *byteSliceResource) Bytes() []byte { return r.data }
+
 // buildHbFont parses raw font bytes with typesetting (TTF/OTF, TTC fallback).
 func buildHbFont(source *FontSource, variations []FontVariation) (*hbFont, error) {
 	if source == nil || len(source.data) == 0 {
 		return nil, errors.New("text: empty font data")
 	}
-	rd := bytes.NewReader(source.data)
-	f, err := font.ParseTTF(rd)
+	// NewLoaders returns one cheap table-directory loader per face; NewFont
+	// parses only the selected face. ParseTTC parsed every face in a
+	// collection (a 10-face CJK TTC allocated ~220MB) while a FontSource
+	// addresses exactly one collectionIndex. byteSliceResource lets the table
+	// reader view the mmap'd bytes in place instead of copying a ~15MB CFF
+	// table into the Go heap.
+	res := &byteSliceResource{Reader: bytes.NewReader(source.data), data: source.data}
+	loaders, err := ot.NewLoaders(res)
 	if err != nil {
-		// TTC/OTC fallback (collection).
-		faces, ttcErr := font.ParseTTC(bytes.NewReader(source.data))
-		if ttcErr != nil || len(faces) == 0 {
-			return nil, err
-		}
-		idx := source.config.collectionIndex
-		if idx < 0 || idx >= len(faces) {
-			idx = 0
-		}
-		f = faces[idx]
+		return nil, err
 	}
+	if len(loaders) == 0 {
+		return nil, errors.New("text: empty font collection")
+	}
+	idx := source.config.collectionIndex
+	if idx < 0 || idx >= len(loaders) {
+		idx = 0
+	}
+	loaders[idx].ViewTables()
+	ft, err := font.NewFont(loaders[idx])
+	if err != nil {
+		return nil, err
+	}
+	f := font.NewFace(ft)
 	if len(variations) > 0 {
 		// hb.NewFont copies the face, and the shaper may run concurrently for
 		// different weights. Build a private face with its own caches instead
