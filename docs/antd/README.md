@@ -20,6 +20,7 @@
 | 术语/符号/口径 | [GLOSSARY.md](./GLOSSARY.md) | 状态符号、1:1 口径、DIFF、C11-A/B |
 | 窗标准 | [KIT_WINDOW_STANDARD.md](./KIT_WINDOW_STANDARD.md) | 一窗一种/白名单/API 表/目录 |
 | 验收判定（聚合索引） | [ACCEPTANCE.md](./ACCEPTANCE.md) | 怎么判绿/判 1:1（只聚合链接，不定义） |
+| 优化/性能规则（聚合索引 + 内存专项实操） | [OPTIMIZATION_RULES.md](./OPTIMIZATION_RULES.md) | 优化规则链接汇总、内存测量口径、已修/剩余清单 |
 | 架构（组件模型/分层） | [ARCHITECTURE.md](./ARCHITECTURE.md) + [WIDGET_MODEL.md](./WIDGET_MODEL.md) | 分层/声明式模型 |
 | 用户使用层 | [APP_USAGE_MODEL.md](./APP_USAGE_MODEL.md) | 面向使用者的 API 形态 |
 | 产品真值（每组件） | `docs/antd/<comp>.md` §1 外观/§2 功能/§3 API | 组件长什么样/有哪些参数 |
@@ -27,7 +28,7 @@
 
 ## 2. 文档地图（按层）
 
-- **L1 规范层（稳定少改）**：`COMPONENT_MASTER_PLAN.md`、`COMPONENT_DEV_MODE.md`、`KIT_WINDOW_STANDARD.md`、`COMPONENT_1TO1_VERIFY.md`（1:1 复刻完整性验证模板）、`ARCHITECTURE.md`、`WIDGET_MODEL.md`、`APP_USAGE_MODEL.md`。
+- **L1 规范层（稳定少改）**：`COMPONENT_MASTER_PLAN.md`、`COMPONENT_DEV_MODE.md`、`KIT_WINDOW_STANDARD.md`、`COMPONENT_1TO1_VERIFY.md`（1:1 复刻完整性验证模板）、`ARCHITECTURE.md`、`WIDGET_MODEL.md`、`APP_USAGE_MODEL.md`、`OPTIMIZATION_RULES.md`（优化规则聚合索引 + 内存专项实操）。
 - **L2 执行·状态层（高频改）**：`PROGRESS.md`（状态行）、`API_LEDGER.md`、`CAPABILITY_ROADMAP.md`、`ISSUES.md`、`HISTORY.md`。
 - **L3 组件层**：`docs/antd/<comp>.md`（产品真值）+ `examples/kit/<comp>/spec.json`（机器规格）+ `examples/kit/<comp>/`（真窗）。
 - **参考**：`ALIGNMENT_AUDIT.md`（底层与 Flutter 复用审计，≠官方 1:1 对账）、`ARCH_DIAGRAM.md` 等。
@@ -45,6 +46,7 @@
 | 缺什么能力/卡在哪/怎么解 | CAPABILITY_ROADMAP |
 | 剩余差异下一步怎么排/如何避免重复实现 | COMPONENT_DIFF_CLEAR_PLAN |
 | 冗余清理/收敛优化下一步怎么做 | COMPONENT_CONVERGENCE_PLAN |
+| 优化/性能规则怎么查、内存怎么测 | OPTIMIZATION_RULES |
 | 别线问题 | ISSUES |
 | 历史演进 | HISTORY |
 | 术语/状态符号/DIFF | GLOSSARY |

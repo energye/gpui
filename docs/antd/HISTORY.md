@@ -6118,3 +6118,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：实测数据来自 `/tmp/heapprof_idle3/heap_004s.pprof`（空闲窗 19.75MB 堆：parseIndexContent 3.2 + glyph.parseData 2.0 + hint.readIndex 2.5 + NewFace 1.4 + parsePoints 0.5）、`/tmp/heapprof_kb4/heap_005s.pprof`（kit/button 37.1MB 堆：parseIndexContent 5.1 + hint.readIndex 4.2 + NewFace 3.4 + parsePoints 1.5）、`/tmp/prof_mmap.go`（单字面 NewFont+NewFace 增量：DejaVu 1.91MB / NotoSansCJK 4.04MB）、`/tmp/chain_split.go`（链各字面独立增量）、hbFont 构建/使用计数（空闲窗 2/2、kit/button 6/4）。
 - **未做（如实标注）**：本轮只登记不动手；下一轮从 ①（go-text 轮廓表惰性解析）开始，先写复现再改；②③ 视收益与改动面排后；⑤ 先量再定。
 - **提交**：本提交（`[台账] 内存剩余优化项归位登记`）。
+
+### 文档轮：优化规则汇总成篇（2026-12-17）
+
+- **实现**：新增 [OPTIMIZATION_RULES.md](./OPTIMIZATION_RULES.md)——把散落在 AGENTS（动手修门槛、性能红线、渲染层对齐、收敛/删除依据、分层归位、后端解耦、录制覆盖）与 DEV_MODE §11（性能阈值、六条编码红线、病态处置流程）、§2.3.2（检查单/四必填块）的优化规则汇总为一页聚合索引（只链接不重定义），并补上 2026-12 内存整改轮沉淀的**内存专项实操口径**（测量口径 RSS/PSS/匿名页 vs 文件页/堆存活 vs 映射/分配峰值/驱动环境拆分；七类常见根因模式；正向通用三条判据；零拷贝写路径审计、递归 defer、计时测试干扰、测试夹具保活四个陷阱；已修与剩余清单）；README §1 真源层级表 / §2 L1 规范层 / §3 一问一源矩阵三处同步入口。
+- **冗余复盘**：不重复定义规则条文——每条均链接真源（AGENTS / DEV_MODE / HISTORY），本页只做聚合导航 + 内存专项唯一真源；不新增工具/脚本。
+- **根因与修复层**：根因=优化规则散落在 AGENTS 与 DEV_MODE 多处、内存测量口径与陷阱只留在轮次记录里，新会话开工要翻多处；修复落在文档层（新增聚合页 + README 索引）。
+- **方案取舍**：选「聚合索引页 + 内存专项实操」而非把条文复制进新文件——避免与 AGENTS/DEV_MODE 出现第二份定义（README §6 单一真源）；内存专项口径在别处没有成文真源，故放在本页作唯一真源并在文件头「地位」标明边界。
+- **完美形态四象限**：逻辑=规则条文逐条带链接（真源文件+章节名），内存数字与前两轮 HISTORY 一致；视觉/官方数值/回归=纯文档改动，不涉代码与门禁；`dockey.sh` 与 `roundgate.sh` 退出 0。
+- **验收证据**：`docs/antd/OPTIMIZATION_RULES.md`（§1 真源地图 / §2 通用流程 / §3 内存专项口径 / §4 已修与剩余 / §5 变更同步）；`docs/antd/README.md` 三处入口（§1 表、§2 L1 层、§3 矩阵）；`bash tools/dockey.sh` OK、`bash tools/roundgate.sh` OK。
+- **未做（如实标注）**：未把 AGENTS/DEV_MODE 原文改成只链接本页（条文定义仍在原处，本页只是索引）；未新增自动化检查来校验本页链接有效性（依赖 dockey 的入口链接检查）。
+- **提交**：本提交（`[文档] 优化规则汇总成篇 OPTIMIZATION_RULES`）。
