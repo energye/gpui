@@ -31,7 +31,7 @@ func (c *Context) RenderPathStats() RenderPathStats {
 	s := c.pathStats
 	if c.gpuCtx != nil {
 		s.StagedWriteOverlaps = c.gpuCtx.StagedWriteOverlaps()
-		if lf, ok := c.gpuCtx.(interface{ LinearFixedFunctionFallbacks() int64 }); ok {
+		if lf, ok := c.gpuCtx.(LinearFixedFunctionReporter); ok {
 			s.LinearFixedFunctionFallbacks = lf.LinearFixedFunctionFallbacks()
 		}
 	}

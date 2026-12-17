@@ -660,11 +660,8 @@ func (c *Context) seedTopLayerGPUFromPixmap() bool {
 	if top == nil || top.gpuView.IsNil() || top.pixmap == nil {
 		return false
 	}
-	type viewUploader interface {
-		UploadRGBAToView(view gpucontext.TextureView, data []byte, w, h int) error
-	}
 	raw := c.GPURenderContext()
-	vu, ok := raw.(viewUploader)
+	vu, ok := raw.(ViewUploader)
 	if !ok || vu == nil {
 		return false
 	}
@@ -674,9 +671,7 @@ func (c *Context) seedTopLayerGPUFromPixmap() bool {
 	// The upload lands outside a render pass; tell the session the view already
 	// has color content so its first pass loads instead of clearing the seed
 	// (Skia saveLayer-with-backdrop keeps the backdrop image).
-	if mk, ok := raw.(interface {
-		MarkViewSeeded(view gpucontext.TextureView)
-	}); ok && mk != nil {
+	if mk, ok := raw.(ViewSeedMarker); ok && mk != nil {
 		mk.MarkViewSeeded(top.gpuView)
 	}
 	// GPU RT matches pixmap; allow GPU Pop composite again.

@@ -33,8 +33,7 @@ func (c *Context) ExportImageBuf(dst **ImageBuf) bool {
 	// for content and only adds queue overhead.
 	pending := 0
 	if rc := c.gpuOps(); rc != nil {
-		type pcounter interface{ PendingCount() int }
-		if pc, ok := rc.(pcounter); ok {
+		if pc, ok := rc.(PendingCounter); ok {
 			pending = pc.PendingCount()
 		}
 	}

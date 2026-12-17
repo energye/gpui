@@ -57,8 +57,7 @@ func (c *Context) OffscreenFormatFallbacks() uint64 {
 	if rc == nil {
 		return 0
 	}
-	type stats interface{ OffscreenFormatFallbacks() uint64 }
-	if s, ok := rc.(stats); ok {
+	if s, ok := rc.(OffscreenFormatFallbackReporter); ok {
 		return s.OffscreenFormatFallbacks()
 	}
 	return 0

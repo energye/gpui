@@ -84,8 +84,7 @@ func (c *Context) SetEffectSurface(enabled bool) {
 	// 1x targets and must not be switched to 4x when the effect surface is
 	// turned off.
 	if rc := c.baseGpuCtx; rc != nil {
-		type sc1 interface{ SetPreferSampleCount1(bool) }
-		if s, ok := rc.(sc1); ok {
+		if s, ok := rc.(SampleCountPreferrer); ok {
 			s.SetPreferSampleCount1(enabled)
 		}
 	}

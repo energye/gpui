@@ -63,10 +63,7 @@ func (c *Context) compositeSurfaceEnabled() bool {
 		return false
 	}
 	if rc := c.gpuOps(); rc != nil {
-		_, ok := rc.(interface {
-			EnsureCompositeSurface(w, h int) (gpucontext.TextureView, bool, error)
-			BlitCompositeSurfaceTo(dst gpucontext.TextureView, w, h uint32) error
-		})
+		_, ok := rc.(CompositeSurfaceController)
 		if ok {
 			return true
 		}
@@ -102,9 +99,7 @@ func (c *Context) markSurfaceContentForPresent(view gpucontext.TextureView) {
 		return
 	}
 	if rc := c.gpuOps(); rc != nil {
-		if m, ok := rc.(interface {
-			MarkSurfaceContent(gpucontext.TextureView)
-		}); ok {
+		if m, ok := rc.(SurfaceContentMarker); ok {
 			m.MarkSurfaceContent(view)
 		}
 	}
@@ -137,9 +132,7 @@ func (c *Context) setCompositeSurfaceValid(valid bool) {
 // caller clears the validity gate.
 func (c *Context) ensureCompositeSurface(w, h int) (gpucontext.TextureView, bool, error) {
 	if rc := c.gpuOps(); rc != nil {
-		if p, ok := rc.(interface {
-			EnsureCompositeSurface(w, h int) (gpucontext.TextureView, bool, error)
-		}); ok {
+		if p, ok := rc.(CompositeSurfaceEnsurer); ok {
 			view, recreated, err := p.EnsureCompositeSurface(w, h)
 			if err == nil {
 				c.compositeSurfW, c.compositeSurfH = w, h
@@ -171,9 +164,7 @@ func (c *Context) compositeSurfaceStale(physW, physH int) bool {
 // composite surface onto the acquired swapchain view (full-screen quad).
 func (c *Context) blitCompositeSurfaceTo(dst gpucontext.TextureView, w, h uint32) error {
 	if rc := c.gpuOps(); rc != nil {
-		if p, ok := rc.(interface {
-			BlitCompositeSurfaceTo(dst gpucontext.TextureView, w, h uint32) error
-		}); ok {
+		if p, ok := rc.(CompositeSurfaceBlitter); ok {
 			return p.BlitCompositeSurfaceTo(dst, w, h)
 		}
 	}
@@ -221,9 +212,7 @@ func (c *Context) CompositeSurfaceImage() (image.Image, bool) {
 // GL uses the FBO path and never reaches here).
 func (c *Context) readCompositeSurfacePixels() ([]byte, int, int, bool) {
 	if rc := c.gpuOps(); rc != nil {
-		if p, ok := rc.(interface {
-			ReadCompositeSurfacePixels() ([]byte, int, int, bool)
-		}); ok {
+		if p, ok := rc.(CompositeSurfacePixelReader); ok {
 			return p.ReadCompositeSurfacePixels()
 		}
 	}

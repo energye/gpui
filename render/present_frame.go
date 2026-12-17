@@ -59,10 +59,7 @@ func (t *PresentTarget) ReadSurfacePixels() ([]byte, int, int, bool) {
 	if t.surf == nil {
 		return nil, 0, 0, false
 	}
-	r, ok := t.surf.(interface {
-		ReadPixels() []byte
-		FBOExtent() (int, int)
-	})
+	r, ok := t.surf.(SurfacePixelReader)
 	if !ok {
 		return nil, 0, 0, false
 	}

@@ -121,8 +121,7 @@ func (c *Context) tryApplyFilterGraphGPU(nodes ...ImageFilterNode) bool {
 
 	pending := 0
 	if rc := c.gpuOps(); rc != nil {
-		type pcounter interface{ PendingCount() int }
-		if pc, ok := rc.(pcounter); ok {
+		if pc, ok := rc.(PendingCounter); ok {
 			pending = pc.PendingCount()
 		}
 	}
@@ -206,8 +205,7 @@ func (c *Context) tryApplyFilterGraphGPU(nodes ...ImageFilterNode) bool {
 					// possible; try FromView/readback only.
 					pendingLeft := 0
 					if rc2 := c.gpuOps(); rc2 != nil {
-						type pcounter interface{ PendingCount() int }
-						if pc, ok := rc2.(pcounter); ok {
+						if pc, ok := rc2.(PendingCounter); ok {
 							pendingLeft = pc.PendingCount()
 						}
 					}
@@ -346,7 +344,7 @@ func (c *Context) foldPendingIntoPixmap() bool {
 		if err := rc.Flush(t); err != nil {
 			return false
 		}
-		if pc, ok := rc.(interface{ PendingCount() int }); ok && pc.PendingCount() != 0 {
+		if pc, ok := rc.(PendingCounter); ok && pc.PendingCount() != 0 {
 			return false
 		}
 		c.applyDitherIfEnabled()

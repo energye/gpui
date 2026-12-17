@@ -238,9 +238,7 @@ func (c *Context) PopLayer() {
 				// in this layer RT. Resolve it before the parent view is
 				// released, otherwise its dstView goes stale and the child
 				// never composites.
-				if pc, ok := rc.(interface {
-					HasPendingAdvancedFor(gpucontext.TextureView) bool
-				}); ok {
+				if pc, ok := rc.(PendingAdvancedViewReporter); ok {
 					needFlush = pc.HasPendingAdvancedFor(layer.gpuView)
 				}
 			}
@@ -277,9 +275,7 @@ func (c *Context) PopLayer() {
 	// (base 4x or the enclosing 1x layer), and the base session must not inherit
 	// the layer's 1x frame/load state.
 	if !layer.gpuView.IsNil() && c.layerGpuCtx != nil {
-		if u, ok := c.layerGpuCtx.(interface {
-			UnmarkViewSeeded(gpucontext.TextureView)
-		}); ok {
+		if u, ok := c.layerGpuCtx.(ViewSeedUnmarker); ok {
 			u.UnmarkViewSeeded(layer.gpuView)
 		}
 	}

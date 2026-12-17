@@ -122,11 +122,10 @@ func (c *Context) FlushGPU() error {
 	pending := 0
 	pendingAdvanced := false
 	if rc != nil {
-		type pcounter interface{ PendingCount() int }
-		if pc, ok := rc.(pcounter); ok {
+		if pc, ok := rc.(PendingCounter); ok {
 			pending = pc.PendingCount()
 		}
-		if pa, ok := rc.(interface{ HasPendingAdvanced() bool }); ok {
+		if pa, ok := rc.(PendingAdvancedReporter); ok {
 			pendingAdvanced = pa.HasPendingAdvanced()
 		}
 	}
@@ -457,7 +456,7 @@ func (c *Context) PendingGPUCount() int {
 	if c.gpuCtx == nil {
 		return 0
 	}
-	if p, ok := c.gpuCtx.(interface{ PendingCount() int }); ok {
+	if p, ok := c.gpuCtx.(PendingCounter); ok {
 		return p.PendingCount()
 	}
 	return 0
@@ -474,7 +473,7 @@ func (c *Context) DiscardPendingGPU() {
 	if c.gpuCtx == nil {
 		return
 	}
-	if d, ok := c.gpuCtx.(interface{ DiscardPending() }); ok {
+	if d, ok := c.gpuCtx.(PendingDiscarder); ok {
 		d.DiscardPending()
 	}
 }

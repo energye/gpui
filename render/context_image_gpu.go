@@ -25,7 +25,7 @@ import (
 // keeps the previous behavior; a nil device on either side is unknown, not a
 // mismatch.
 func videoDeviceMatches(rc gpuContextOps, slotDevice hal.Device) bool {
-	dp, ok := rc.(interface{ Device() hal.Device })
+	dp, ok := rc.(DeviceExposer)
 	if !ok {
 		return true
 	}
@@ -61,7 +61,7 @@ func (c *Context) tryGPUDrawImage(img *ImageBuf, opts DrawImageOptions, srcX, sr
 	// it. Without a device the queued quad never lands in the pixmap while
 	// the CPU fallback is skipped.
 	// Optional interface keeps third-party rc impls on old behavior.
-	if dr, ok := rc.(interface{ IsDeviceReady() bool }); ok && !dr.IsDeviceReady() {
+	if dr, ok := rc.(DeviceReadyReporter); ok && !dr.IsDeviceReady() {
 		c.recordCPUFallbackReason("image:no-device")
 		return false
 	}
@@ -334,7 +334,7 @@ func (c *Context) DrawVideoPlanes(slot *VideoPlaneSlot, opts VideoDrawOptions) b
 	}
 	// No-device gate (same as DrawVideoSlot): only claim the draw when
 	// the GPU session can execute it.
-	if dr, ok := rc.(interface{ IsDeviceReady() bool }); ok && !dr.IsDeviceReady() {
+	if dr, ok := rc.(DeviceReadyReporter); ok && !dr.IsDeviceReady() {
 		return false
 	}
 	if !videoDeviceMatches(rc, slot.device) {
@@ -343,9 +343,7 @@ func (c *Context) DrawVideoPlanes(slot *VideoPlaneSlot, opts VideoDrawOptions) b
 	}
 	// Optional queue port: sessions without the YUV entry keep the CPU
 	// fallback instead of breaking older implementers.
-	qp, ok := rc.(interface {
-		QueueGPUVideoPlanesDraw(target GPURenderTarget, yView, uvView gpucontext.TextureView, videoW, videoH int, dstX, dstY, dstW, dstH, opacity float32, vpW, vpH uint32) bool
-	})
+	qp, ok := rc.(VideoPlanesDrawer)
 	if !ok {
 		return false
 	}
@@ -426,7 +424,7 @@ func (c *Context) DrawVideoSlot(slot *VideoSlot, opts VideoDrawOptions) bool {
 	// No-device gate (same as tryGPUDrawImage): only claim the draw when
 	// the GPU session can execute it. Without a device the queued quad
 	// never lands in the pixmap while the CPU fallback is skipped.
-	if dr, ok := rc.(interface{ IsDeviceReady() bool }); ok && !dr.IsDeviceReady() {
+	if dr, ok := rc.(DeviceReadyReporter); ok && !dr.IsDeviceReady() {
 		return false
 	}
 	if !videoDeviceMatches(rc, slot.device) {

@@ -384,7 +384,7 @@ func (c *Context) applyRunDecorations(dec TextDecoration, runX, baselineY, runWi
 // baseRuns defers a slice to the base face when it can split itself
 // (MultiFace), or yields it whole when it cannot.
 func (f *styledFace) baseRuns(slice string) []text.FaceRun {
-	if fr, ok := f.Face.(interface{ Runs(string) []text.FaceRun }); ok {
+	if fr, ok := f.Face.(FaceRunProvider); ok {
 		return fr.Runs(slice)
 	}
 	return []text.FaceRun{{Face: f.Face, Text: slice}}

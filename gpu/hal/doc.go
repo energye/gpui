@@ -173,12 +173,62 @@
 //
 // The HAL Device interface declares the full method set. Backends implement
 // all of it, but optional capabilities are expressed through the optional
-// interfaces declared in this package (e.g. MaxStagingBufferSizer,
-// CrossThreadTextureWriter, PixelPresenter) and by returning capability
-// errors for unsupported operations. gles and rwgpu differ in which optional
-// interfaces they implement and in how Destroy* behaves (see above); a new
-// backend should implement the full Device interface and declare which
-// optional interfaces it supports.
+// interfaces declared in this package and by returning capability errors for
+// unsupported operations. gles and rwgpu differ in which optional interfaces
+// they implement and in how Destroy* behaves (see above); a new backend should
+// implement the full Device interface and declare which optional interfaces it
+// supports.
+//
+// # Optional capability checklist
+//
+// Core interfaces (every backend must implement): Backend, Instance, Adapter,
+// Device, Queue, CommandEncoder, RenderPassEncoder, ComputePassEncoder,
+// RenderBundle, RenderBundleEncoder, Surface, Swapchain, and the resource
+// interfaces (Buffer, Texture, TextureView, Sampler, ShaderModule,
+// BindGroupLayout, BindGroup, PipelineLayout, RenderPipeline,
+// ComputePipeline, CommandBuffer, Fence, QuerySet, SurfaceTexture).
+//
+// Optional interfaces in gpu/hal (probe by type assertion; absence means the
+// safe default):
+//
+//   - MaxStagingBufferSizer (Device): max safe staging buffer allocation.
+//     Absent → default 64MB.
+//   - CrossThreadTextureWriter (Queue): WriteTexture may run off the raster
+//     thread. Absent → false. Present: webgpu (true), metal (false), gles
+//     (false), noop (true).
+//   - PixelPresenter / PixelWriter / PixelReader (Surface): direct CPU pixel
+//     present/write/read. Software-style surfaces implement them; GPU
+//     backends use AcquireTexture → render pass → Present.
+//   - PersistentBackBuffer (Surface): back-buffer content survives acquires.
+//     gles implements it (true); webgpu reports false (swapchain rotation).
+//
+// Optional render-layer capability probes (not hal interfaces; declared in
+// render/capability_probes.go so the list is centralized):
+//   - GPUAccelerator: DeviceProviderAware, GPURenderContextProvider,
+//     FrameAware, MSAAAware, AdapterAware, ComputePipelineAware,
+//     PipelineModeAware, ForceSDFAware, ClipAware, RRectClipAware,
+//     PathClipAware, LCDLayoutAware, MaskAware, GPUTextAccelerator,
+//     GPUGlyphMaskAccelerator, GPUAliasedTextAccelerator,
+//     GPUColorGlyphAccelerator, GPUTransformMaskTextAccelerator,
+//     GPUShapedTextAccelerator, SurfaceResourcePurger,
+//     DeviceProviderAbandoner.
+//   - gpuContextOps (render/context_damage.go): the full method set is
+//     mandatory; narrower optional capabilities are probed through named
+//     interfaces (PendingCounter, PendingAdvancedReporter,
+//     PendingAdvancedViewReporter, PendingDiscarder, DeviceReadyReporter,
+//     DeviceExposer, LinearFixedFunctionReporter,
+//     OffscreenFormatFallbackReporter, ViewSeedMarker, ViewSeedUnmarker,
+//     ViewUploader, OffscreenPassBeginner, VideoPlanesDrawer,
+//     CompositeSurfaceController, CompositeSurfaceEnsurer,
+//     CompositeSurfaceBlitter, SurfaceContentMarker,
+//     CompositeSurfacePixelReader, SampleCountPreferrer).
+//   - Surface (render): SurfacePixelReader (FBOExtent + ReadPixels) for
+//     live-surface capture; FaceRunProvider (text.Face) for shaped runs.
+//
+// A new backend must implement the core interfaces and explicitly decide on
+// each optional interface above (implement or document why absent); the safe
+// default when absent is the conservative path (no staging cap override, no
+// cross-thread writes, no persistent back buffer, no composite surface).
 //
 // # Reference
 package hal

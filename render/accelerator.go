@@ -416,7 +416,7 @@ func PurgeAcceleratorSurfaceResources() {
 	if a == nil {
 		return
 	}
-	if p, ok := a.(interface{ PurgeSurfaceResources() }); ok {
+	if p, ok := a.(SurfaceResourcePurger); ok {
 		p.PurgeSurfaceResources()
 	}
 }
@@ -430,7 +430,7 @@ func AbandonAcceleratorDevice() {
 	if a == nil {
 		return
 	}
-	if ab, ok := a.(interface{ AbandonDeviceProvider() }); ok {
+	if ab, ok := a.(DeviceProviderAbandoner); ok {
 		ab.AbandonDeviceProvider()
 	}
 }

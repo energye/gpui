@@ -354,11 +354,8 @@ func (c *Context) publishShadowTile(key shadowCacheKey, bounds image.Rectangle) 
 		}
 		return
 	}
-	type viewUploader interface {
-		UploadRGBAToView(view gpucontext.TextureView, data []byte, w, h int) error
-	}
 	raw := c.GPURenderContext()
-	vu, ok := raw.(viewUploader)
+	vu, ok := raw.(ViewUploader)
 	if !ok || vu == nil {
 		release()
 		return

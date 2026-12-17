@@ -189,9 +189,7 @@ func (c *Context) SubmitSharedEncoder(encoder gpucontext.CommandEncoder) error {
 // GPU ops interface it returns a no-op func.
 func (c *Context) BeginOffscreenPass() func() {
 	rc := c.gpuOps()
-	bo, ok := rc.(interface {
-		BeginOffscreenPass(GPURenderTarget) func()
-	})
+	bo, ok := rc.(OffscreenPassBeginner)
 	if !ok {
 		return func() {}
 	}
