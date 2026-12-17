@@ -24,7 +24,6 @@ func (p *Path) MoveTo(x, y float64) {
 }
 
 // LineTo draws a line to a point.
-// LineTo draws a line to a point.
 func (p *Path) LineTo(x, y float64) {
 	p.verbs = append(p.verbs, LineTo)
 	p.coords = append(p.coords, x, y)
@@ -32,7 +31,6 @@ func (p *Path) LineTo(x, y float64) {
 	p.current = Pt(x, y)
 }
 
-// QuadraticTo draws a quadratic Bezier curve.
 // QuadraticTo draws a quadratic Bezier curve.
 func (p *Path) QuadraticTo(cx, cy, x, y float64) {
 	p.verbs = append(p.verbs, QuadTo)
@@ -42,7 +40,6 @@ func (p *Path) QuadraticTo(cx, cy, x, y float64) {
 	p.current = Pt(x, y)
 }
 
-// CubicTo draws a cubic Bezier curve.
 // CubicTo draws a cubic Bezier curve.
 func (p *Path) CubicTo(c1x, c1y, c2x, c2y, x, y float64) {
 	p.verbs = append(p.verbs, CubicTo)
@@ -72,13 +69,11 @@ func (p *Path) ConicTo(cx, cy, x, y, w float64) {
 }
 
 // Close closes the current subpath by drawing a line to the start point.
-// Close closes the current subpath by drawing a line to the start point.
 func (p *Path) Close() {
 	p.verbs = append(p.verbs, Close)
 	p.current = p.start
 }
 
-// Clear removes all elements from the path, releasing the underlying storage.
 // Clear removes all elements from the path, releasing the underlying storage.
 func (p *Path) Clear() {
 	p.verbs = p.verbs[:0]
@@ -88,8 +83,6 @@ func (p *Path) Clear() {
 	p.boundsValid = false
 }
 
-// Reset clears the path for reuse, keeping allocated capacity.
-// This is identical to Clear in the current implementation.
 // Reset clears the path for reuse, keeping allocated capacity.
 // This is identical to Clear in the current implementation.
 func (p *Path) Reset() {
@@ -159,7 +152,6 @@ func (p *Path) Transform(m Matrix) *Path {
 }
 
 // Rectangle adds a rectangle to the path.
-// Rectangle adds a rectangle to the path.
 func (p *Path) Rectangle(x, y, w, h float64) {
 	p.MoveTo(x, y)
 	p.LineTo(x+w, y)
@@ -168,7 +160,6 @@ func (p *Path) Rectangle(x, y, w, h float64) {
 	p.Close()
 }
 
-// Circle adds a circle to the path using cubic Bezier curves.
 // Circle adds a circle to the path using cubic Bezier curves.
 func (p *Path) Circle(cx, cy, r float64) {
 	// Magic constant for circle approximation with cubic Beziers
@@ -184,7 +175,6 @@ func (p *Path) Circle(cx, cy, r float64) {
 }
 
 // Ellipse adds an ellipse to the path.
-// Ellipse adds an ellipse to the path.
 func (p *Path) Ellipse(cx, cy, rx, ry float64) {
 	const k = 0.5522847498307936
 	ox := rx * k
@@ -198,8 +188,6 @@ func (p *Path) Ellipse(cx, cy, rx, ry float64) {
 	p.Close()
 }
 
-// Arc adds a circular arc to the path.
-// The arc is drawn from angle1 to angle2 (in radians) around center (cx, cy).
 // Arc adds a circular arc to the path.
 // The arc is drawn from angle1 to angle2 (in radians) around center (cx, cy).
 func (p *Path) Arc(cx, cy, r, angle1, angle2 float64) {
@@ -222,7 +210,6 @@ func (p *Path) Arc(cx, cy, r, angle1, angle2 float64) {
 	}
 }
 
-// arcSegment adds a single arc segment (<=90 degrees).
 // arcSegment adds a single arc segment (<=90 degrees).
 func (p *Path) arcSegment(cx, cy, r, a1, a2 float64) {
 	// Calculate control points for cubic Bezier approximation
@@ -247,7 +234,6 @@ func (p *Path) arcSegment(cx, cy, r, a1, a2 float64) {
 	p.CubicTo(c1x, c1y, c2x, c2y, x2, y2)
 }
 
-// RoundedRectangle adds a rectangle with rounded corners.
 // RoundedRectangle adds a rectangle with rounded corners.
 func (p *Path) RoundedRectangle(x, y, w, h, r float64) {
 	// Clamp radius to half of the smaller dimension
@@ -334,7 +320,6 @@ func (p *Path) RRect(rr RRect) {
 	p.Close()
 }
 
-// Clone creates a deep copy of the path.
 // Clone creates a deep copy of the path.
 func (p *Path) Clone() *Path {
 	result := &Path{

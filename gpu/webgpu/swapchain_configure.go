@@ -27,9 +27,6 @@ func (sc *Swapchain) NewHalSwapchain() hal.Swapchain {
 // NewSwapchain builds a swapchain for an existing surface + device.
 // Call Configure before BeginFrame.
 // Implements hal-facing flow (device stored as hal.Device interface).
-// NewSwapchain builds a swapchain for an existing surface + device.
-// Call Configure before BeginFrame.
-// Implements hal-facing flow (device stored as hal.Device interface).
 func NewSwapchain(surface hal.Surface, device hal.Device, width, height uint32) *Swapchain {
 	ws, _ := surface.(*Surface)
 	return &Swapchain{
@@ -66,12 +63,6 @@ func (sc *Swapchain) SetPreferVSync() {
 // steady Wayland mode, where the compositor's vblank swap guarantees no
 // tearing and a client-side Fifo wait would only block. Mailbox/Immediate
 // are fallbacks per availability.
-// SetPreferFifoRelaxed selects the non-blocking but vsync-preferring mode
-// (ENGINE_FRAME_PRESENT_STANDARD.md 块3): FifoRelaxed waits for the vblank
-// when the frame is ready in time and submits immediately when late — the
-// steady Wayland mode, where the compositor's vblank swap guarantees no
-// tearing and a client-side Fifo wait would only block. Mailbox/Immediate
-// are fallbacks per availability.
 func (sc *Swapchain) SetPreferFifoRelaxed() {
 	if sc == nil {
 		return
@@ -79,7 +70,6 @@ func (sc *Swapchain) SetPreferFifoRelaxed() {
 	sc.PreferPresentModes = []PresentMode{PresentModeFifoRelaxed, PresentModeMailbox, PresentModeImmediate}
 }
 
-// SetPreferLowLatency prefers Mailbox/Immediate when supported (gamesing; may tear).
 // SetPreferLowLatency prefers Mailbox/Immediate when supported (gamesing; may tear).
 func (sc *Swapchain) SetPreferLowLatency() {
 	if sc == nil {
@@ -104,8 +94,6 @@ func (sc *Swapchain) SetPreferNonBlocking() {
 	sc.PreferPresentModes = []PresentMode{PresentModeMailbox, PresentModeImmediate, PresentModeFifoRelaxed, PresentModeFifo}
 }
 
-// Configure applies SurfaceConfiguration to the underlying surface.
-// Prefer choosing Format/PresentMode from Adapter.GetSurfaceCapabilities when available.
 // Configure applies SurfaceConfiguration to the underlying surface.
 // Prefer choosing Format/PresentMode from Adapter.GetSurfaceCapabilities when available.
 func (sc *Swapchain) Configure() error {
@@ -152,7 +140,6 @@ func (sc *Swapchain) Configure() error {
 	return nil
 }
 
-// ConfigureFromCapabilities picks a supported format/present/alpha mode then configures.
 // ConfigureFromCapabilities picks a supported format/present/alpha mode then configures.
 func (sc *Swapchain) ConfigureFromCapabilities(adapter hal.Adapter) error {
 	if sc == nil || adapter == nil {
@@ -220,12 +207,6 @@ func pickPresentMode(available []PresentMode, prefer []PresentMode) PresentMode 
 // Callers should draw + Present a full frame immediately after a successful
 // size-changing Resize (Skia/Flutter: first frame after surface recreate must
 // be complete before the compositor samples it).
-// Resize updates extent and reconfigures when the size actually changes.
-// Same-size calls are no-ops to avoid Surface.Configure thrash (black flash).
-//
-// Callers should draw + Present a full frame immediately after a successful
-// size-changing Resize (Skia/Flutter: first frame after surface recreate must
-// be complete before the compositor samples it).
 func (sc *Swapchain) Resize(width, height uint32) error {
 	if sc == nil {
 		return fmt.Errorf("wgpu: swapchain is nil")
@@ -269,8 +250,6 @@ func (sc *Swapchain) SetPresentModeForce(mode PresentMode) error {
 	return sc.Configure()
 }
 
-// MarkNeedsReconfigure schedules a reconfigure on the next BeginFrame.
-// Call after window resize events or when the compositor reports outdated.
 // MarkNeedsReconfigure schedules a reconfigure on the next BeginFrame.
 // Call after window resize events or when the compositor reports outdated.
 func (sc *Swapchain) MarkNeedsReconfigure() {

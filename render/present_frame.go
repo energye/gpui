@@ -99,15 +99,10 @@ func (t *PresentTarget) PresentWith(draw func(dc *Context)) error {
 // so idle/damage/full modes follow FrameDamage from the draw callback.
 // Bootstrap/resize callers that must force a full path should use PresentWith.
 // Returns the PresentOutcome for metrics (damage mode, rect count).
-// PresentWithAuto begins a frame, runs draw, then presents via PresentFrameAuto
-// so idle/damage/full modes follow FrameDamage from the draw callback.
-// Bootstrap/resize callers that must force a full path should use PresentWith.
-// Returns the PresentOutcome for metrics (damage mode, rect count).
 func (t *PresentTarget) PresentWithAuto(draw func(dc *Context)) (PresentOutcome, error) {
 	return t.present(draw, false)
 }
 
-// LastPresentOutcome returns the outcome of the most recent present call.
 // LastPresentOutcome returns the outcome of the most recent present call.
 func (t *PresentTarget) LastPresentOutcome() PresentOutcome {
 	if t == nil {
@@ -159,8 +154,6 @@ func (t *PresentTarget) OSPresentStats() (partial, full uint64) {
 
 // Fallbacks reports how many downgrade levels were retried before this
 // target opened (0 = first level succeeded). Metrics JSON uses it.
-// Fallbacks reports how many downgrade levels were retried before this
-// target opened (0 = first level succeeded). Metrics JSON uses it.
 func (t *PresentTarget) Fallbacks() int {
 	if t == nil {
 		return 0
@@ -170,8 +163,6 @@ func (t *PresentTarget) Fallbacks() int {
 	return t.fallbacks
 }
 
-// GPUBackend reports the actual adapter category behind this target:
-// discrete, integrated, or software (CPU fallback). Metrics JSON uses it.
 // GPUBackend reports the actual adapter category behind this target:
 // discrete, integrated, or software (CPU fallback). Metrics JSON uses it.
 func (t *PresentTarget) GPUBackend() string {
@@ -193,8 +184,6 @@ func (t *PresentTarget) GPUBackend() string {
 	}
 }
 
-// LastDamageAreaPx returns physical-pixel area of the last frame's damage union
-// (0 when idle / unknown). Used for M-DAMAGE-AREA style metrics.
 // LastDamageAreaPx returns physical-pixel area of the last frame's damage union
 // (0 when idle / unknown). Used for M-DAMAGE-AREA style metrics.
 func (t *PresentTarget) LastDamageAreaPx() int64 {
@@ -590,11 +579,6 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 // Close paths call it before destroying view-bound caches (layer textures)
 // so deferred releases never execute while submissions still reference them.
 // Both backends implement it via hal.Device (native = wgpu wait, go = noop).
-// WaitIdle blocks until the device has finished all submitted GPU work.
-// Nil-safe and closed-safe: reports nil when there is no device to wait on.
-// Close paths call it before destroying view-bound caches (layer textures)
-// so deferred releases never execute while submissions still reference them.
-// Both backends implement it via hal.Device (native = wgpu wait, go = noop).
 func (t *PresentTarget) WaitIdle() error {
 	if t == nil {
 		return nil
@@ -611,10 +595,6 @@ func (t *PresentTarget) WaitIdle() error {
 	return dev.WaitIdle()
 }
 
-// Close releases GPU resources. Safe to call multiple times.
-// Windows on the borrowed share release only their own surface/swapchain/
-// context; the shared instance/adapter/device go when the last PresentTarget
-// (first or borrowed) closes.
 // Close releases GPU resources. Safe to call multiple times.
 // Windows on the borrowed share release only their own surface/swapchain/
 // context; the shared instance/adapter/device go when the last PresentTarget

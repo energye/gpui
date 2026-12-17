@@ -30,8 +30,6 @@ func LastUncapturedError() (ErrorType, string) {
 
 // PeekLastUncapturedError returns the sticky uncaptured error without clearing.
 // The second return is the native device handle that reported it (0 if unknown).
-// PeekLastUncapturedError returns the sticky uncaptured error without clearing.
-// The second return is the native device handle that reported it (0 if unknown).
 func PeekLastUncapturedError() (typ ErrorType, msg string, deviceHandle uintptr) {
 	lastUncapturedMu.Lock()
 	defer lastUncapturedMu.Unlock()
@@ -173,8 +171,6 @@ func callAdapterRequestDevice(adapter uintptr, options uintptr, callbackInfo *Re
 
 // fetchDeviceLimits calls wgpuDeviceGetLimits and converts the wire struct to public Limits.
 // Returns zero-value Limits on failure (non-fatal: limits remain valid defaults).
-// fetchDeviceLimits calls wgpuDeviceGetLimits and converts the wire struct to public Limits.
-// Returns zero-value Limits on failure (non-fatal: limits remain valid defaults).
 func fetchDeviceLimits(handle uintptr) Limits {
 	var wire limitsWire
 	status, _, _ := procDeviceGetLimits.Call(
@@ -187,9 +183,6 @@ func fetchDeviceLimits(handle uintptr) Limits {
 	return limitsFromWire(&wire)
 }
 
-// Queue returns the default queue for the device.
-// Returns nil when the device is nil/released or the sticky device-lost fuse is set
-// (avoids purego Call on a lost device handle).
 // Queue returns the default queue for the device.
 // Returns nil when the device is nil/released or the sticky device-lost fuse is set
 // (avoids purego Call on a lost device handle).
@@ -262,11 +255,6 @@ func (d *Device) Destroy() {
 // Returns true if the queue is empty.
 // This is a wgpu-native extension.
 // After device-lost, returns true without calling native (queue treated as empty).
-// Poll polls the device for completed work.
-// If wait is true, blocks until there is work to process.
-// Returns true if the queue is empty.
-// This is a wgpu-native extension.
-// After device-lost, returns true without calling native (queue treated as empty).
 func (d *Device) Poll(wait bool) bool {
 	if d == nil || d.handle == 0 {
 		return true
@@ -295,9 +283,6 @@ func (d *Device) Poll(wait bool) bool {
 // Release releases the device resources.
 // Nil-safe and idempotent. When the device is already lost, only Go-side
 // state is cleared — native DeviceRelease is skipped when lost.
-// Release releases the device resources.
-// Nil-safe and idempotent. When the device is already lost, only Go-side
-// state is cleared — native DeviceRelease is skipped when lost.
 func (d *Device) Release() {
 	if d == nil {
 		return
@@ -315,8 +300,6 @@ func (d *Device) Release() {
 	})
 }
 
-// Release releases the queue resources.
-// Nil-safe and idempotent. Skips native release when the parent device is lost.
 // Release releases the queue resources.
 // Nil-safe and idempotent. Skips native release when the parent device is lost.
 func (q *Queue) Release() {
@@ -357,8 +340,6 @@ type DeviceDescriptor struct {
 	RequiredLimits *Limits
 }
 
-// limitsToWire converts public Limits to the FFI-compatible limitsWire struct.
-// Used when passing required limits to wgpuAdapterRequestDevice.
 // limitsToWire converts public Limits to the FFI-compatible limitsWire struct.
 // Used when passing required limits to wgpuAdapterRequestDevice.
 func limitsToWire(l *Limits) limitsWire {
@@ -423,9 +404,6 @@ type QueueDescriptor struct {
 // CreateDepthTextureErr creates a depth texture and reports the native error
 // instead of swallowing it, so callers under VRAM pressure can tell OOM
 // (degrade/retry) from misuse (fail fast) instead of blind-retesting nil.
-// CreateDepthTextureErr creates a depth texture and reports the native error
-// instead of swallowing it, so callers under VRAM pressure can tell OOM
-// (degrade/retry) from misuse (fail fast) instead of blind-retesting nil.
 func (d *Device) CreateDepthTextureErr(width, height uint32, format types.TextureFormat) (*Texture, error) {
 	desc := TextureDescriptor{
 		Usage:         types.TextureUsageRenderAttachment,
@@ -446,23 +424,11 @@ func (d *Device) CreateDepthTextureErr(width, height uint32, format types.Textur
 // strand at most one texture estimate (~4MB at 1080p) until process exit —
 // negligible against the 768MB budget and far cheaper than a ledger mutex
 // around the native call.
-// CreateDepthTexture creates a depth texture with the specified dimensions and format.
-// This is a convenience function for creating depth buffers for render passes.
-// Returns nil on error (use CreateDepthTextureErr for full error handling).
-// The ledger charge in CreateTexture is best-effort: on failure this refunds
-// by handle is impossible (no handle), so the check-then-create gap can
-// strand at most one texture estimate (~4MB at 1080p) until process exit —
-// negligible against the 768MB budget and far cheaper than a ledger mutex
-// around the native call.
 func (d *Device) CreateDepthTexture(width, height uint32, format types.TextureFormat) *Texture {
 	t, _ := d.CreateDepthTextureErr(width, height, format)
 	return t
 }
 
-// Limits returns the resource limits of this device.
-//
-// Limits are cached at device creation time and returned by value.
-// No FFI call is made. Returns zero-value Limits if the device is nil.
 // Limits returns the resource limits of this device.
 //
 // Limits are cached at device creation time and returned by value.
@@ -474,9 +440,6 @@ func (d *Device) Limits() Limits {
 	return d.limits
 }
 
-// Features retrieves all features enabled on this device.
-// Returns a slice of FeatureName values.
-// Defense order: nil/zero handle → lost → init → native.
 // Features retrieves all features enabled on this device.
 // Returns a slice of FeatureName values.
 // Defense order: nil/zero handle → lost → init → native.
@@ -518,8 +481,6 @@ func (d *Device) Features() []FeatureName {
 
 // HasFeature checks if the device has a specific feature enabled.
 // Defense order: nil/zero handle → lost → init → native.
-// HasFeature checks if the device has a specific feature enabled.
-// Defense order: nil/zero handle → lost → init → native.
 func (d *Device) HasFeature(feature FeatureName) bool {
 	if d == nil || d.handle == 0 {
 		return false
@@ -539,7 +500,6 @@ func (d *Device) HasFeature(feature FeatureName) bool {
 	return Bool(result) == True
 }
 
-// pumpInstanceEvents runs wgpuInstanceProcessEvents (delivers DeviceLost callbacks).
 // pumpInstanceEvents runs wgpuInstanceProcessEvents (delivers DeviceLost callbacks).
 func pumpInstanceEvents(d *Device) {
 	if d == nil || d.instance == 0 || procInstanceProcessEvents == nil {

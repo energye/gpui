@@ -172,8 +172,6 @@ func (c *AttachDepthStencilCommand) Execute(ctx *gl.Context, st *glExecState) {
 
 // depthStencilAttachmentPoint returns the GL attachment point for a depth/stencil
 // texture format.
-// depthStencilAttachmentPoint returns the GL attachment point for a depth/stencil
-// texture format.
 func depthStencilAttachmentPoint(format gputypes.TextureFormat) uint32 {
 	switch format {
 	case gputypes.TextureFormatDepth24PlusStencil8, gputypes.TextureFormatDepth32FloatStencil8:
@@ -409,7 +407,6 @@ type SetPipelineStateCommand struct {
 }
 
 // cullFaceGL maps a CullMode to its GL face enum (only read when culling on).
-// cullFaceGL maps a CullMode to its GL face enum (only read when culling on).
 func cullFaceGL(m gputypes.CullMode) uint32 {
 	if m == gputypes.CullModeFront {
 		return gl.FRONT
@@ -452,7 +449,6 @@ func (c *SetPipelineStateCommand) Execute(ctx *gl.Context, st *glExecState) {
 	c.applyColorTargets(ctx, st)
 }
 
-// applyColorTargets sets blend and write-mask state per render target.
 // applyColorTargets sets blend and write-mask state per render target.
 func (c *SetPipelineStateCommand) applyColorTargets(ctx *gl.Context, st *glExecState) {
 	if len(c.colorTargets) == 0 {
@@ -499,7 +495,6 @@ func (c *SetPipelineStateCommand) applyColorTargets(ctx *gl.Context, st *glExecS
 	}
 }
 
-// applyDepthStencilState configures GL depth test and stencil test from pipeline state.
 // applyDepthStencilState configures GL depth test and stencil test from pipeline state.
 func (c *SetPipelineStateCommand) applyDepthStencilState(ctx *gl.Context, st *glExecState) {
 	if c.depthStencil == nil {
@@ -694,8 +689,6 @@ func (c *SetBindGroupCommand) Execute(ctx *gl.Context, st *glExecState) {
 
 // lookupSlot returns the GL slot index for a binding number using the
 // pre-computed GroupInfos from PipelineLayout. Returns 0xFF if not mapped.
-// lookupSlot returns the GL slot index for a binding number using the
-// pre-computed GroupInfos from PipelineLayout. Returns 0xFF if not mapped.
 func (c *SetBindGroupCommand) lookupSlot(binding uint32) uint32 {
 	if int(c.index) < len(c.groupInfos) {
 		info := c.groupInfos[c.index]
@@ -706,7 +699,6 @@ func (c *SetBindGroupCommand) lookupSlot(binding uint32) uint32 {
 	return 0xFF
 }
 
-// resolveSamplerUnit finds the texture unit for a sampler via SamplerBindMap.
 // resolveSamplerUnit finds the texture unit for a sampler via SamplerBindMap.
 func (c *SetBindGroupCommand) resolveSamplerUnit(glBinding uint32) uint32 {
 	if c.samplerBindMap == nil {
@@ -720,9 +712,6 @@ func (c *SetBindGroupCommand) resolveSamplerUnit(glBinding uint32) uint32 {
 	return glBinding
 }
 
-// resolveBufferTarget determines the GL buffer target (UNIFORM_BUFFER or SHADER_STORAGE_BUFFER)
-// and dynamic offset for a binding number by looking up the bind group layout entry.
-// Returns the GL target and the dynamic offset to apply (0 if none).
 // resolveBufferTarget determines the GL buffer target (UNIFORM_BUFFER or SHADER_STORAGE_BUFFER)
 // and dynamic offset for a binding number by looking up the bind group layout entry.
 // Returns the GL target and the dynamic offset to apply (0 if none).
@@ -964,7 +953,6 @@ type DispatchCommand struct {
 }
 
 // Execute dispatches compute work and inserts a memory barrier.
-// Execute dispatches compute work and inserts a memory barrier.
 func (c *DispatchCommand) Execute(ctx *gl.Context, st *glExecState) {
 	ctx.DispatchCompute(c.x, c.y, c.z)
 	// VERTEX_ATTRIB_ARRAY_BARRIER_BIT is required when compute writes an SSBO that
@@ -979,7 +967,6 @@ type DispatchIndirectCommand struct {
 	offset uint64
 }
 
-// Execute dispatches compute work from indirect buffer and inserts a memory barrier.
 // Execute dispatches compute work from indirect buffer and inserts a memory barrier.
 func (c *DispatchIndirectCommand) Execute(ctx *gl.Context, st *glExecState) {
 	// Bind the buffer containing dispatch parameters
@@ -1004,7 +991,6 @@ type CopyTextureToBufferCommand struct {
 	bytesPerRow uint32
 }
 
-// Execute reads pixels from the source texture's FBO into the destination buffer.
 // Execute reads pixels from the source texture's FBO into the destination buffer.
 func (c *CopyTextureToBufferCommand) Execute(ctx *gl.Context, st *glExecState) {
 	width := int32(c.copySize[0])
@@ -1226,7 +1212,6 @@ func (c *TimestampQueryCommand) Execute(ctx *gl.Context, st *glExecState) {
 }
 
 // vertexFormatToGL converts a WebGPU vertex format to GL component count and type.
-// vertexFormatToGL converts a WebGPU vertex format to GL component count and type.
 func vertexFormatToGL(format gputypes.VertexFormat) (size int32, typ uint32, normalized bool) {
 	switch format {
 	case gputypes.VertexFormatFloat32:
@@ -1291,7 +1276,6 @@ func vertexFormatToGL(format gputypes.VertexFormat) (size int32, typ uint32, nor
 }
 
 // stencilOpToGL converts a HAL stencil operation to the corresponding GL constant.
-// stencilOpToGL converts a HAL stencil operation to the corresponding GL constant.
 func stencilOpToGL(op gputypes.StencilOperation) uint32 {
 	switch op {
 	case hal.StencilOperationKeep:
@@ -1316,7 +1300,6 @@ func stencilOpToGL(op gputypes.StencilOperation) uint32 {
 }
 
 // compareFunctionToGL converts compare function to GL constant.
-// compareFunctionToGL converts compare function to GL constant.
 func compareFunctionToGL(fn gputypes.CompareFunction) uint32 {
 	switch fn {
 	case gputypes.CompareFunctionNever:
@@ -1340,7 +1323,6 @@ func compareFunctionToGL(fn gputypes.CompareFunction) uint32 {
 	}
 }
 
-// blendFactorToGL converts a WebGPU blend factor to the corresponding GL constant.
 // blendFactorToGL converts a WebGPU blend factor to the corresponding GL constant.
 func blendFactorToGL(f gputypes.BlendFactor) uint32 {
 	switch f {
@@ -1376,7 +1358,6 @@ func blendFactorToGL(f gputypes.BlendFactor) uint32 {
 }
 
 // blendOperationToGL converts a WebGPU blend operation to the corresponding GL constant.
-// blendOperationToGL converts a WebGPU blend operation to the corresponding GL constant.
 func blendOperationToGL(op gputypes.BlendOperation) uint32 {
 	switch op {
 	case gputypes.BlendOperationAdd:
@@ -1394,7 +1375,6 @@ func blendOperationToGL(op gputypes.BlendOperation) uint32 {
 	}
 }
 
-// primitiveTopologyToGL converts a WebGPU primitive topology to the corresponding GL constant.
 // primitiveTopologyToGL converts a WebGPU primitive topology to the corresponding GL constant.
 func primitiveTopologyToGL(topology gputypes.PrimitiveTopology) uint32 {
 	switch topology {

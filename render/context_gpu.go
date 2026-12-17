@@ -72,8 +72,6 @@ func (c *Context) BeginGPUFrame() {
 
 // MemDigCmdBufs returns retained GPU command buffer count after last submit.
 // prev=-1 means no GPU session yet. usedSurface indicates surface present path.
-// MemDigCmdBufs returns retained GPU command buffer count after last submit.
-// prev=-1 means no GPU session yet. usedSurface indicates surface present path.
 func (c *Context) MemDigCmdBufs() (prev int, usedSurface bool) {
 	if c == nil {
 		return -1, false
@@ -211,10 +209,6 @@ func (c *Context) FlushGPU() error {
 // requireAccel mirrors historical FlushGPUWithView behavior (ErrFallbackToCPU
 // when neither per-context ops nor a global accelerator is available); damage
 // variants leave err nil in that case.
-// flushGPUWithViewCore is the shared body for FlushGPUWithView* variants.
-// requireAccel mirrors historical FlushGPUWithView behavior (ErrFallbackToCPU
-// when neither per-context ops nor a global accelerator is available); damage
-// variants leave err nil in that case.
 func (c *Context) flushGPUWithViewCore(view gpucontext.TextureView, width, height uint32, damage []image.Rectangle, opName string, requireAccel bool) error {
 	return c.flushGPUWithViewCoreImpl(view, width, height, damage, opName, requireAccel, false)
 }
@@ -321,15 +315,6 @@ func (c *Context) FlushGPUWithViewOffscreen(view gpucontext.TextureView, width, 
 // This is the per-pass render target path for ggcanvas.RenderDirect.
 // When view is nil/zero, behaves identically to FlushGPU (CPU readback).
 // flushWithTiming走一遍上屏干活并单记耗时：三个Flush入口共用，不含 present 等。
-// FlushGPUWithView flushes pending GPU operations, resolving directly to the
-// given texture view instead of reading back to CPU. The view is passed
-// through GPURenderTarget.View so the render session uses it as the per-pass
-// resolve target, enabling multiple Contexts to render to different views
-// without cross-contamination.
-//
-// This is the per-pass render target path for ggcanvas.RenderDirect.
-// When view is nil/zero, behaves identically to FlushGPU (CPU readback).
-// flushWithTiming走一遍上屏干活并单记耗时：三个Flush入口共用，不含 present 等。
 func (c *Context) flushWithTiming(view gpucontext.TextureView, width, height uint32, damage []image.Rectangle, op string, full bool) error {
 	tFlush := time.Now()
 	err := c.flushGPUWithViewCore(view, width, height, damage, op, full)
@@ -384,7 +369,6 @@ func (c *Context) GPURenderContext() any {
 	return c.gpuCtx
 }
 
-// ensureGPUCtx lazily creates the per-context GPU render context.
 // ensureGPUCtx lazily creates the per-context GPU render context.
 func (c *Context) ensureGPUCtx() {
 	if c.baseGpuCtx != nil {
@@ -556,9 +540,6 @@ func (c *Context) gpuRenderTarget() GPURenderTarget {
 // warnGPUFallback logs a one-time warning when a GPU operation falls back to
 // the global accelerator instead of the per-context GPURenderContext. This
 // indicates shape leaking risk in multi-context scenarios (RepaintBoundary).
-// warnGPUFallback logs a one-time warning when a GPU operation falls back to
-// the global accelerator instead of the per-context GPURenderContext. This
-// indicates shape leaking risk in multi-context scenarios (RepaintBoundary).
 func (c *Context) warnGPUFallback(op string) {
 	if !c.gpuFallbackWarned {
 		c.gpuFallbackWarned = true
@@ -567,7 +548,6 @@ func (c *Context) warnGPUFallback(op string) {
 	}
 }
 
-// flushGPUAccelerator flushes pending GPU shapes before a CPU fallback operation.
 // flushGPUAccelerator flushes pending GPU shapes before a CPU fallback operation.
 func (c *Context) flushGPUAccelerator() {
 	// Callers flush before rasterizing on the CPU (FillRectCPU, bitmap text,
@@ -593,9 +573,6 @@ func (c *Context) flushGPUAccelerator() {
 // tryGPUFill attempts to fill the current path using the GPU accelerator.
 // When a mask is active and the accelerator implements MaskAware, the mask
 // is uploaded as a GPU texture. Otherwise, falls back to CPU.
-// tryGPUFill attempts to fill the current path using the GPU accelerator.
-// When a mask is active and the accelerator implements MaskAware, the mask
-// is uploaded as a GPU texture. Otherwise, falls back to CPU.
 func (c *Context) tryGPUFill() error {
 	cleanup, err := c.setupGPUMask()
 	if err != nil {
@@ -613,9 +590,6 @@ func (c *Context) tryGPUFill() error {
 	return c.tryGPUOp(a, a.FillShape, a.FillPath, AccelFill)
 }
 
-// tryGPUStroke attempts to stroke the current path using the GPU accelerator.
-// When a mask is active and the accelerator implements MaskAware, the mask
-// is uploaded as a GPU texture. Otherwise, falls back to CPU.
 // tryGPUStroke attempts to stroke the current path using the GPU accelerator.
 // When a mask is active and the accelerator implements MaskAware, the mask
 // is uploaded as a GPU texture. Otherwise, falls back to CPU.
@@ -671,15 +645,6 @@ func (c *Context) tryGPUOpRC(
 	return pathFn(target, c.path, c.paint, totalM)
 }
 
-// tryGPUOp attempts GPU rendering using shape-specific SDF first, then general path.
-//
-// When PipelineModeCompute is active and the accelerator supports compute,
-// all operations are routed directly to the path function (which accumulates
-// for the compute pipeline). Shape detection is skipped because the compute
-// pipeline handles all shapes uniformly.
-//
-// When PipelineModeRenderPass is active (or Auto selects RenderPass), the
-// existing tier-based approach is used: shape SDF first, then general path.
 // tryGPUOp attempts GPU rendering using shape-specific SDF first, then general path.
 //
 // When PipelineModeCompute is active and the accelerator supports compute,
@@ -774,9 +739,6 @@ func (c *Context) tryGPUFillWithMode(mode RasterizerMode) (bool, RasterizerMode)
 	return false, mode
 }
 
-// tryGPUStrokeWithMode attempts GPU stroke based on the rasterizer mode.
-// Returns (true, _) if GPU handled the stroke, or (false, cpuMode) with the
-// fallback CPU mode to use.
 // tryGPUStrokeWithMode attempts GPU stroke based on the rasterizer mode.
 // Returns (true, _) if GPU handled the stroke, or (false, cpuMode) with the
 // fallback CPU mode to use.

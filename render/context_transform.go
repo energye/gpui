@@ -27,13 +27,6 @@ func (c *Context) DeviceScale() float64 {
 //
 // Use this when the window moves to a display with a different scale factor.
 // Scale must be > 0; values <= 0 are ignored.
-// SetDeviceScale changes the device scale factor on an existing context.
-// This reallocates the internal pixmap at the new physical resolution
-// and adjusts the base transform. The logical dimensions (Width, Height)
-// remain unchanged.
-//
-// Use this when the window moves to a display with a different scale factor.
-// Scale must be > 0; values <= 0 are ignored.
 func (c *Context) SetDeviceScale(scale float64) {
 	if scale <= 0 || scale == math.Float64frombits(c.deviceScale.Load()) {
 		return
@@ -85,13 +78,11 @@ func (c *Context) Identity() {
 }
 
 // Translate applies a translation to the transformation matrix.
-// Translate applies a translation to the transformation matrix.
 func (c *Context) Translate(x, y float64) {
 
 	c.matrix = c.matrix.Multiply(Translate(x, y))
 }
 
-// Scale applies a scaling transformation.
 // Scale applies a scaling transformation.
 func (c *Context) Scale(x, y float64) {
 
@@ -99,13 +90,11 @@ func (c *Context) Scale(x, y float64) {
 }
 
 // Rotate applies a rotation (angle in radians).
-// Rotate applies a rotation (angle in radians).
 func (c *Context) Rotate(angle float64) {
 
 	c.matrix = c.matrix.Multiply(Rotate(angle))
 }
 
-// RotateAbout rotates around a specific point.
 // RotateAbout rotates around a specific point.
 func (c *Context) RotateAbout(angle, x, y float64) {
 	c.Translate(x, y)
@@ -114,14 +103,10 @@ func (c *Context) RotateAbout(angle, x, y float64) {
 }
 
 // Shear applies a shear transformation.
-// Shear applies a shear transformation.
 func (c *Context) Shear(x, y float64) {
 	c.matrix = c.matrix.Multiply(Shear(x, y))
 }
 
-// Transform multiplies the current transformation matrix by the given matrix.
-// This is similar to CanvasRenderingContext2D.transform() in web browsers.
-// The transformation is applied in the order: current * m.
 // Transform multiplies the current transformation matrix by the given matrix.
 // This is similar to CanvasRenderingContext2D.transform() in web browsers.
 // The transformation is applied in the order: current * m.
@@ -132,16 +117,10 @@ func (c *Context) Transform(m Matrix) {
 // SetTransform replaces the current transformation matrix with the given matrix.
 // This is similar to CanvasRenderingContext2D.setTransform() in web browsers.
 // Unlike Transform, this completely replaces the matrix rather than multiplying.
-// SetTransform replaces the current transformation matrix with the given matrix.
-// This is similar to CanvasRenderingContext2D.setTransform() in web browsers.
-// Unlike Transform, this completely replaces the matrix rather than multiplying.
 func (c *Context) SetTransform(m Matrix) {
 	c.matrix = m
 }
 
-// GetTransform returns a copy of the current transformation matrix.
-// This is similar to CanvasRenderingContext2D.getTransform() in web browsers.
-// The returned matrix is a copy, so modifying it will not affect the context.
 // GetTransform returns a copy of the current transformation matrix.
 // This is similar to CanvasRenderingContext2D.getTransform() in web browsers.
 // The returned matrix is a copy, so modifying it will not affect the context.
@@ -150,14 +129,11 @@ func (c *Context) GetTransform() Matrix {
 }
 
 // TransformPoint transforms a point by the current matrix.
-// TransformPoint transforms a point by the current matrix.
 func (c *Context) TransformPoint(x, y float64) (float64, float64) {
 	p := c.matrix.TransformPoint(Pt(x, y))
 	return p.X, p.Y
 }
 
-// InvertY inverts the Y axis (useful for coordinate system changes).
-// Uses logical height so the inversion works correctly at any device scale.
 // InvertY inverts the Y axis (useful for coordinate system changes).
 // Uses logical height so the inversion works correctly at any device scale.
 func (c *Context) InvertY() {

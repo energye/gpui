@@ -104,8 +104,6 @@ func (s *VideoPlaneSlot) destroy(device hal.Device) {
 
 // packedPlaneViews boxes the plane views for Context.DrawVideoPlanes.
 // Either nil yields the zero handle (fail closed).
-// packedPlaneViews boxes the plane views for Context.DrawVideoPlanes.
-// Either nil yields the zero handle (fail closed).
 func (s *VideoPlaneSlot) packedPlaneViews() (gpucontext.TextureView, gpucontext.TextureView) {
 	if s == nil || s.YView == nil || s.UVView == nil {
 		return gpucontext.TextureView{}, gpucontext.TextureView{}
@@ -127,8 +125,6 @@ type VideoPlanePool struct {
 
 // NewVideoPlanePool creates an independent NV12 plane pool on device.
 // Device is borrowed, not owned; Close destroys textures, not the device.
-// NewVideoPlanePool creates an independent NV12 plane pool on device.
-// Device is borrowed, not owned; Close destroys textures, not the device.
 func NewVideoPlanePool(device hal.Device) *VideoPlanePool {
 	return &VideoPlanePool{
 		device:   device,
@@ -137,7 +133,6 @@ func NewVideoPlanePool(device hal.Device) *VideoPlanePool {
 	}
 }
 
-// videoPlaneTexture builds one plane texture (R8 or RG8, copy-dst bound).
 // videoPlaneTexture builds one plane texture (R8 or RG8, copy-dst bound).
 func videoPlaneTexture(device hal.Device, label string, w, h int, format types.TextureFormat) (hal.Texture, hal.TextureView, error) {
 	tex, err := device.CreateTexture(&hal.TextureDescriptor{
@@ -166,9 +161,6 @@ func videoPlaneTexture(device hal.Device, label string, w, h int, format types.T
 	return tex, view, nil
 }
 
-// Acquire returns an exact-size idle plane slot or creates one.
-// NV12 needs even width and height; anything else reports an error so
-// the caller falls back to the RGBA path.
 // Acquire returns an exact-size idle plane slot or creates one.
 // NV12 needs even width and height; anything else reports an error so
 // the caller falls back to the RGBA path.
@@ -223,7 +215,6 @@ func (p *VideoPlanePool) Acquire(w, h int) (*VideoPlaneSlot, error) {
 }
 
 // Release returns a plane slot to idle for in-place rewrite reuse.
-// Release returns a plane slot to idle for in-place rewrite reuse.
 func (p *VideoPlanePool) Release(s *VideoPlaneSlot) {
 	if p == nil || s == nil {
 		return
@@ -237,7 +228,6 @@ func (p *VideoPlanePool) Release(s *VideoPlaneSlot) {
 	p.idle = append(p.idle, s)
 }
 
-// Stats snapshots plane pool health.
 // Stats snapshots plane pool health.
 func (p *VideoPlanePool) Stats() VideoPoolStats {
 	if p == nil {
@@ -255,7 +245,6 @@ func (p *VideoPlanePool) Stats() VideoPoolStats {
 }
 
 // Close destroys idle and live plane textures. Borrowed device untouched.
-// Close destroys idle and live plane textures. Borrowed device untouched.
 func (p *VideoPlanePool) Close() {
 	if p == nil {
 		return
@@ -272,8 +261,6 @@ func (p *VideoPlanePool) Close() {
 	p.live = make(map[*VideoPlaneSlot]struct{})
 }
 
-// AcquireForFrame reuses cur when the size matches, otherwise releases it
-// and acquires the new size. Nil pool or bad size errors to RGBA fallback.
 // AcquireForFrame reuses cur when the size matches, otherwise releases it
 // and acquires the new size. Nil pool or bad size errors to RGBA fallback.
 func (p *VideoPlanePool) AcquireForFrame(cur *VideoPlaneSlot, w, h int) (*VideoPlaneSlot, bool, error) {
@@ -297,7 +284,6 @@ func (p *VideoPlanePool) AcquireForFrame(cur *VideoPlaneSlot, w, h int) (*VideoP
 }
 
 // videoPlanePitch aligns one plane row to the backend row rule.
-// videoPlanePitch aligns one plane row to the backend row rule.
 func videoPlanePitch(w int) (uint32, bool) {
 	if w <= 0 {
 		return 0, false
@@ -309,7 +295,6 @@ func videoPlanePitch(w int) (uint32, bool) {
 	return uint32(pitch), true
 }
 
-// padPlaneRows copies tight rows into pitch-strided scratch (reused).
 // padPlaneRows copies tight rows into pitch-strided scratch (reused).
 func padPlaneRows(scratch []byte, pix []byte, w, rows, pitch int) []byte {
 	need := pitch * rows

@@ -39,8 +39,6 @@ func NewVideoTexturePool(device hal.Device) *VideoTexturePool {
 
 // Acquire returns an exact-size idle slot or creates one.
 // Size change creates a new texture; old sizes stay idle for reuse.
-// Acquire returns an exact-size idle slot or creates one.
-// Size change creates a new texture; old sizes stay idle for reuse.
 func (p *VideoTexturePool) Acquire(w, h int) (*VideoSlot, error) {
 	if p == nil || p.device == nil {
 		return nil, fmt.Errorf("render: video pool has no device")
@@ -98,7 +96,6 @@ func (p *VideoTexturePool) Acquire(w, h int) (*VideoSlot, error) {
 }
 
 // Release returns a slot to idle for in-place rewrite reuse.
-// Release returns a slot to idle for in-place rewrite reuse.
 func (p *VideoTexturePool) Release(s *VideoSlot) {
 	if p == nil || s == nil {
 		return
@@ -112,7 +109,6 @@ func (p *VideoTexturePool) Release(s *VideoSlot) {
 	p.idle = append(p.idle, s)
 }
 
-// Stats snapshots pool health.
 // Stats snapshots pool health.
 func (p *VideoTexturePool) Stats() VideoPoolStats {
 	if p == nil {
@@ -129,7 +125,6 @@ func (p *VideoTexturePool) Stats() VideoPoolStats {
 	}
 }
 
-// Close destroys idle and live textures. Borrowed device is untouched.
 // Close destroys idle and live textures. Borrowed device is untouched.
 func (p *VideoTexturePool) Close() {
 	if p == nil {
@@ -196,11 +191,6 @@ func videoBytesPerRow(w int) (uint32, bool) {
 // keeps the texture, so steady play pays one whole upload per new frame.
 // Unaligned widths and missing queue/device report an error so the caller
 // falls back to the generic DrawImage path and counts it.
-// Upload rewrites the slot texture in place with tight RGBA pixels.
-// Size must match the slot; len(pix) must hold w*h*4. Same-size reuse
-// keeps the texture, so steady play pays one whole upload per new frame.
-// Unaligned widths and missing queue/device report an error so the caller
-// falls back to the generic DrawImage path and counts it.
 func (p *VideoTexturePool) Upload(s *VideoSlot, pix []byte) error {
 	if p == nil || p.device == nil {
 		return fmt.Errorf("render: video upload has no device")
@@ -248,10 +238,6 @@ func (p *VideoTexturePool) Upload(s *VideoSlot, pix []byte) error {
 	return nil
 }
 
-// AcquireForFrame reuses cur when the size matches, otherwise releases it
-// and acquires the new size. It reports rebuilt=true only on size change,
-// so callers keep one texture per video route in steady play. Nil pool or
-// bad size returns an error so the caller falls back to the generic path.
 // AcquireForFrame reuses cur when the size matches, otherwise releases it
 // and acquires the new size. It reports rebuilt=true only on size change,
 // so callers keep one texture per video route in steady play. Nil pool or

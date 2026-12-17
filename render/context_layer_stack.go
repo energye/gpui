@@ -32,7 +32,6 @@ func (c *Context) LayerPoolStats() (gets, puts, hits, misses int) {
 }
 
 // ResetLayerPoolStats clears layer pool counters (tests).
-// ResetLayerPoolStats clears layer pool counters (tests).
 func (c *Context) ResetLayerPoolStats() {
 	if c == nil || c.layerStack == nil || c.layerStack.pool == nil {
 		return
@@ -80,10 +79,6 @@ func (c *Context) PushLayer(blendMode BlendMode, opacity float64) {
 	c.pushLayerSurface(blendMode, c.BlendSpace(), opacity, true, false)
 }
 
-// PushLayerIsolated is like PushLayer(BlendNormal, opacity) but always allocates
-// an offscreen isolation surface (Flutter Canvas.saveLayer semantics).
-// Use for overlapping draws within a group; prefer PushLayer(Normal) for cheap
-// non-overlapping opacity cards.
 // PushLayerIsolated is like PushLayer(BlendNormal, opacity) but always allocates
 // an offscreen isolation surface (Flutter Canvas.saveLayer semantics).
 // Use for overlapping draws within a group; prefer PushLayer(Normal) for cheap
@@ -644,8 +639,6 @@ func (c *Context) PushMaskLayer(mask *Mask) {
 	c.pixmap = layerPixmap
 }
 
-// applyMaskToPixmap applies a DestinationIn mask to a pixmap's pixel data.
-// For each pixel: all channels are scaled by mask.At(x,y) / 255.
 // applyMaskToPixmap applies a DestinationIn mask to a pixmap's pixel data.
 // For each pixel: all channels are scaled by mask.At(x,y) / 255.
 func (c *Context) applyMaskToPixmap(pm *Pixmap, mask *Mask) {

@@ -40,9 +40,6 @@ func (p *Path) expandBounds(x, y float64) {
 // Bounds returns the axis-aligned bounding box of the path as image.Rectangle.
 // Computed incrementally during path construction (O(1) per operation).
 // Returns empty rectangle for empty paths.
-// Bounds returns the axis-aligned bounding box of the path as image.Rectangle.
-// Computed incrementally during path construction (O(1) per operation).
-// Returns empty rectangle for empty paths.
 func (p *Path) Bounds() image.Rectangle {
 	if !p.boundsValid {
 		return image.Rectangle{}
@@ -63,13 +60,10 @@ func (p *Path) CurrentPoint() Point {
 
 // HasCurrentPoint returns true if the path has a current point.
 // A path has a current point after MoveTo, LineTo, or any curve operation.
-// HasCurrentPoint returns true if the path has a current point.
-// A path has a current point after MoveTo, LineTo, or any curve operation.
 func (p *Path) HasCurrentPoint() bool {
 	return len(p.verbs) > 0
 }
 
-// isEmpty returns true if the path has no elements.
 // isEmpty returns true if the path has no elements.
 func (p *Path) isEmpty() bool {
 	return len(p.verbs) == 0

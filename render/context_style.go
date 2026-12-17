@@ -26,7 +26,6 @@ func (c *Context) SetPipelineMode(mode PipelineMode) {
 }
 
 // PipelineMode returns the current pipeline mode.
-// PipelineMode returns the current pipeline mode.
 func (c *Context) PipelineMode() PipelineMode {
 	return c.pipelineMode
 }
@@ -37,17 +36,10 @@ func (c *Context) PipelineMode() PipelineMode {
 // Other modes force a specific algorithm, bypassing auto-selection.
 //
 // The mode is per-Context — different contexts can use different strategies.
-// SetRasterizerMode sets the rasterization strategy for this context.
-// RasterizerAuto (default) uses intelligent auto-selection based on path
-// complexity, bounding box area, and shape type.
-// Other modes force a specific algorithm, bypassing auto-selection.
-//
-// The mode is per-Context — different contexts can use different strategies.
 func (c *Context) SetRasterizerMode(mode RasterizerMode) {
 	c.rasterizerMode = mode
 }
 
-// RasterizerMode returns the current rasterizer mode.
 // RasterizerMode returns the current rasterizer mode.
 func (c *Context) RasterizerMode() RasterizerMode {
 	return c.rasterizerMode
@@ -64,22 +56,10 @@ func (c *Context) RasterizerMode() RasterizerMode {
 //
 // Text anti-aliasing is controlled independently via SetTextMode.
 // The anti-aliasing state participates in Push/Pop.
-// SetAntiAlias enables or disables anti-aliasing for geometry rendering.
-//
-// When enabled (default), shapes are rendered with smooth edges using analytic
-// anti-aliasing. When disabled, shapes are rendered with binary
-// coverage (fully inside or fully outside) producing crisp, aliased edges.
-//
-// This is useful for pixel art, retro-style graphics, technical drawings,
-// and any use case where sub-pixel blending is undesirable.
-//
-// Text anti-aliasing is controlled independently via SetTextMode.
-// The anti-aliasing state participates in Push/Pop.
 func (c *Context) SetAntiAlias(enabled bool) {
 	c.antiAlias = enabled
 }
 
-// AntiAlias returns whether anti-aliasing is enabled for geometry rendering.
 // AntiAlias returns whether anti-aliasing is enabled for geometry rendering.
 func (c *Context) AntiAlias() bool {
 	return c.antiAlias
@@ -90,10 +70,6 @@ func (c *Context) AntiAlias() bool {
 //
 // The mode is per-Context — different contexts can use different strategies.
 
-// SetEffectSurface marks this Context as a continuous effect offscreen (glow,
-// blur tile, saveLayer-like RT). Forces 1x GPU samples so every-frame flushes
-// skip 4x MSAA allocate/resolve — Skia-class for small filtered RTs.
-// Main/window contexts should leave this false for geometry AA quality.
 // SetEffectSurface marks this Context as a continuous effect offscreen (glow,
 // blur tile, saveLayer-like RT). Forces 1x GPU samples so every-frame flushes
 // skip 4x MSAA allocate/resolve — Skia-class for small filtered RTs.
@@ -151,7 +127,6 @@ func (c *Context) SetColor(col color.Color) {
 }
 
 // SetRGB sets the current color using RGB values (0-1).
-// SetRGB sets the current color using RGB values (0-1).
 func (c *Context) SetRGB(r, g, b float64) {
 	c.paint.solidColor = RGBA{R: r, G: g, B: b, A: 1}
 	c.paint.isSolid = true
@@ -160,7 +135,6 @@ func (c *Context) SetRGB(r, g, b float64) {
 }
 
 // SetRGBA sets the current color using RGBA values (0-1).
-// SetRGBA sets the current color using RGBA values (0-1).
 func (c *Context) SetRGBA(r, g, b, a float64) {
 	c.paint.solidColor = RGBA{R: r, G: g, B: b, A: a}
 	c.paint.isSolid = true
@@ -168,7 +142,6 @@ func (c *Context) SetRGBA(r, g, b, a float64) {
 	c.paint.Pattern = nil
 }
 
-// SetHexColor sets the current color using a hex string.
 // SetHexColor sets the current color using a hex string.
 func (c *Context) SetHexColor(hex string) {
 	c.paint.solidColor = Hex(hex)
@@ -220,21 +193,16 @@ func (c *Context) SetStrokeBrush(b Brush) {
 }
 
 // FillBrush returns the current fill brush.
-// FillBrush returns the current fill brush.
 func (c *Context) FillBrush() Brush {
 	return c.paint.GetBrush()
 }
 
 // StrokeBrush returns the current stroke brush.
 // Note: In the current implementation, fill and stroke share the same brush.
-// StrokeBrush returns the current stroke brush.
-// Note: In the current implementation, fill and stroke share the same brush.
 func (c *Context) StrokeBrush() Brush {
 	return c.paint.GetBrush()
 }
 
-// SetLineWidth sets the line width for stroking.
-// Also syncs paint.Stroke.Width when a Stroke struct is active (EffectiveLineWidth).
 // SetLineWidth sets the line width for stroking.
 // Also syncs paint.Stroke.Width when a Stroke struct is active (EffectiveLineWidth).
 func (c *Context) SetLineWidth(width float64) {
@@ -247,9 +215,6 @@ func (c *Context) SetLineWidth(width float64) {
 // SetLineCap sets the line cap style.
 // Also syncs paint.Stroke.Cap when a Stroke struct is active (EffectiveLineCap);
 // otherwise SetLineCap is ignored after any SetDash/SetStroke and ends stay Butt.
-// SetLineCap sets the line cap style.
-// Also syncs paint.Stroke.Cap when a Stroke struct is active (EffectiveLineCap);
-// otherwise SetLineCap is ignored after any SetDash/SetStroke and ends stay Butt.
 func (c *Context) SetLineCap(lineCap LineCap) {
 	c.paint.LineCap = lineCap
 	if c.paint.Stroke != nil {
@@ -257,8 +222,6 @@ func (c *Context) SetLineCap(lineCap LineCap) {
 	}
 }
 
-// SetLineJoin sets the line join style.
-// Also syncs paint.Stroke.Join when a Stroke struct is active (EffectiveLineJoin).
 // SetLineJoin sets the line join style.
 // Also syncs paint.Stroke.Join when a Stroke struct is active (EffectiveLineJoin).
 func (c *Context) SetLineJoin(join LineJoin) {
@@ -269,12 +232,10 @@ func (c *Context) SetLineJoin(join LineJoin) {
 }
 
 // SetFillRule sets the fill rule.
-// SetFillRule sets the fill rule.
 func (c *Context) SetFillRule(rule FillRule) {
 	c.paint.FillRule = rule
 }
 
-// SetMiterLimit sets the miter limit for line joins.
 // SetMiterLimit sets the miter limit for line joins.
 func (c *Context) SetMiterLimit(limit float64) {
 	c.paint.MiterLimit = limit
@@ -299,7 +260,6 @@ func (c *Context) SetStroke(stroke Stroke) {
 	c.paint.SetStroke(stroke)
 }
 
-// GetStroke returns the current stroke style.
 // GetStroke returns the current stroke style.
 func (c *Context) GetStroke() Stroke {
 	return c.paint.GetStroke()
@@ -344,8 +304,6 @@ func (c *Context) SetDash(lengths ...float64) {
 	c.paint.Stroke.Dash = dash
 }
 
-// SetDashOffset sets the starting offset into the dash pattern.
-// This has no effect if no dash pattern is set.
 // SetDashOffset sets the starting offset into the dash pattern.
 // This has no effect if no dash pattern is set.
 func (c *Context) SetDashOffset(offset float64) {

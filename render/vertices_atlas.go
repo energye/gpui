@@ -195,13 +195,10 @@ func (c *Context) drawAtlasCPU(img *ImageBuf, sprites []AtlasSprite) {
 
 // atlasTintIsIdentity 报告 Tint 是否为零结构体（白不透明，不染色）。
 // 只有全零才算无染色，{1,1,1,0} 这类显式零 A 仍按透明处理。
-// atlasTintIsIdentity 报告 Tint 是否为零结构体（白不透明，不染色）。
-// 只有全零才算无染色，{1,1,1,0} 这类显式零 A 仍按透明处理。
 func atlasTintIsIdentity(t RGBA) bool {
 	return t == (RGBA{})
 }
 
-// atlasTintFactors 将 Tint 折成 0..1 系数，零结构体返回全 1。
 // atlasTintFactors 将 Tint 折成 0..1 系数，零结构体返回全 1。
 func atlasTintFactors(t RGBA) (r, g, b, a float64) {
 	if atlasTintIsIdentity(t) {
@@ -210,7 +207,6 @@ func atlasTintFactors(t RGBA) (r, g, b, a float64) {
 	return t.R, t.G, t.B, t.A
 }
 
-// normalizeAtlasFilter 将零值映射为 Bilinear，其余仅收三种模式。
 // normalizeAtlasFilter 将零值映射为 Bilinear，其余仅收三种模式。
 func normalizeAtlasFilter(m InterpolationMode) (InterpolationMode, error) {
 	if m == 0 {
@@ -223,7 +219,6 @@ func normalizeAtlasFilter(m InterpolationMode) (InterpolationMode, error) {
 }
 
 // normalizeAtlasOpacity 沿用老路惯例：<=0 按 1（默认不透明），>1 钳 1。
-// normalizeAtlasOpacity 沿用老路惯例：<=0 按 1（默认不透明），>1 钳 1。
 func normalizeAtlasOpacity(o float64) float64 {
 	if o <= 0 {
 		return 1
@@ -234,7 +229,6 @@ func normalizeAtlasOpacity(o float64) float64 {
 	return o
 }
 
-// isFiniteAtlasSprite 检查精灵全部浮点字段（含 Tint）有限。
 // isFiniteAtlasSprite 检查精灵全部浮点字段（含 Tint）有限。
 func isFiniteAtlasSprite(sp AtlasSprite) bool {
 	for _, v := range []float64{sp.SrcX, sp.SrcY, sp.SrcW, sp.SrcH, sp.DstX, sp.DstY, sp.DstW, sp.DstH, sp.Opacity, sp.Rot, sp.PivotX, sp.PivotY} {
@@ -313,8 +307,6 @@ func (c *Context) atlasProjectSpriteCorners(sp AtlasSprite, own [4]float64) (dev
 
 // atlasSpriteCorners 算出设备四角（TL/TR/BR/BL），先绕轴心翻转再旋转。
 // 老路（Rot==0 且无翻转）走原直接式，保证与老 DrawAtlas 逐位一致。
-// atlasSpriteCorners 算出设备四角（TL/TR/BR/BL），先绕轴心翻转再旋转。
-// 老路（Rot==0 且无翻转）走原直接式，保证与老 DrawAtlas 逐位一致。
 func atlasSpriteCorners(sp AtlasSprite, ctm Matrix) (tl, tr, br, bl Point) {
 	if sp.Rot == 0 && !sp.FlipX && !sp.FlipY {
 		tl = ctm.TransformPoint(Pt(sp.DstX, sp.DstY))
@@ -347,9 +339,6 @@ func atlasSpriteCorners(sp AtlasSprite, ctm Matrix) (tl, tr, br, bl Point) {
 	return tl, tr, br, bl
 }
 
-// DrawAtlasEx 校验后按 R4 新分支绘制并返回降级标记（新函数，老路不动）。
-// 空批或全跳过返回 Skipped；非有限数与未知过滤返回哨兵错且什么都不画。
-// tint 染色走显卡逐顶点 premul 颜色（与 CPU 真采样同真值，只差采样舍入）。
 // DrawAtlasEx 校验后按 R4 新分支绘制并返回降级标记（新函数，老路不动）。
 // 空批或全跳过返回 Skipped；非有限数与未知过滤返回哨兵错且什么都不画。
 // tint 染色走显卡逐顶点 premul 颜色（与 CPU 真采样同真值，只差采样舍入）。
@@ -533,8 +522,6 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 	return AtlasDrawResult{Degraded: true, Reason: AtlasCPUFallbackReason, Drawn: n}, nil
 }
 
-// drawAtlasExCPU 用显卡同拆法逐像素真采样。
-// 与 GPU 同为 TL-TR-BL + TR-BR-BL，对角线归首三角；采样钳边与显卡一致。
 // drawAtlasExCPU 用显卡同拆法逐像素真采样。
 // 与 GPU 同为 TL-TR-BL + TR-BR-BL，对角线归首三角；采样钳边与显卡一致。
 func (c *Context) drawAtlasExCPU(img *ImageBuf, sprites []AtlasSprite, drawIdx []int) int {

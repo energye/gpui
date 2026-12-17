@@ -40,7 +40,6 @@ func (sc *Swapchain) EnableAutoRecover(adapter hal.Adapter, deviceLabel string, 
 }
 
 // Recoveries returns how many successful device recreations have completed.
-// Recoveries returns how many successful device recreations have completed.
 func (sc *Swapchain) Recoveries() uint64 {
 	if sc == nil {
 		return 0
@@ -48,8 +47,6 @@ func (sc *Swapchain) Recoveries() uint64 {
 	return sc.recoverAttempts
 }
 
-// ClearRecoverCooldown allows the next tryRecoverDeviceLocked to run immediately
-// (e.g. when the window becomes visible again after occlusion device-lost).
 // ClearRecoverCooldown allows the next tryRecoverDeviceLocked to run immediately
 // (e.g. when the window becomes visible again after occlusion device-lost).
 func (sc *Swapchain) ClearRecoverCooldown() {
@@ -89,10 +86,6 @@ func (sc *Swapchain) deviceKnownLostLocked() bool {
 	return sc != nil && sc.Device != nil && sc.Device.IsLost()
 }
 
-// requestDeviceWithVRAMProbe requests a device and verifies a 1x1 texture
-// allocation succeeds. Retries when the previous device heap is slow to reclaim
-// after Unconfigure + heavy GPU work (portable across vendors/sizes).
-// Returns hal.Device (7f Device→hal.Device).
 // requestDeviceWithVRAMProbe requests a device and verifies a 1x1 texture
 // allocation succeeds. Retries when the previous device heap is slow to reclaim
 // after Unconfigure + heavy GPU work (portable across vendors/sizes).
@@ -151,11 +144,6 @@ func (sc *Swapchain) requestDeviceWithVRAMProbe(label string, lim *types.Limits)
 	return nil, last
 }
 
-// ForceRecoverHealthy abandons the current device while it is still healthy
-// (native Release reclaims VRAM), then RequestDevice + recreate surface + Configure.
-// Used by hosts that can tear down before sticky-lost (force-lost proof, scheduled
-// context reset). Prefer over MarkLost alone when the .so leaves VRAM pinned after
-// Release-on-lost of a fully-loaded UI device.
 // ForceRecoverHealthy abandons the current device while it is still healthy
 // (native Release reclaims VRAM), then RequestDevice + recreate surface + Configure.
 // Used by hosts that can tear down before sticky-lost (force-lost proof, scheduled
@@ -268,15 +256,6 @@ func (sc *Swapchain) ForceRecoverHealthy() error {
 	return nil
 }
 
-// tryRecoverDeviceLocked creates a new device and reconfigures the surface.
-// Caller holds frameMu. Requires RecoveryAdapter; rate-limited by recoverCooldown.
-//
-// Measured on libwgpu_native (940MX):
-//   - wgpuDeviceDestroy → permanent CreateTexture/RequestDevice OOM
-//   - Unconfigure-after-lost + Configure same surface → SIGSEGV
-//   - Force-Release surface+device children, recreate Surface, Release-only old device → OK
-//
-// Skia/Flutter: abandon all resources, drop context, recreate surface+device.
 // tryRecoverDeviceLocked creates a new device and reconfigures the surface.
 // Caller holds frameMu. Requires RecoveryAdapter; rate-limited by recoverCooldown.
 //
@@ -406,8 +385,6 @@ func (sc *Swapchain) tryRecoverDeviceLocked() error {
 
 // ensureDeviceLocked recovers a lost device when EnableAutoRecover is armed.
 // No-op when the device is healthy. Caller must hold frameMu.
-// ensureDeviceLocked recovers a lost device when EnableAutoRecover is armed.
-// No-op when the device is healthy. Caller must hold frameMu.
 func (sc *Swapchain) ensureDeviceLocked() error {
 	if sc == nil || !sc.deviceKnownLostLocked() {
 		return nil
@@ -418,9 +395,6 @@ func (sc *Swapchain) ensureDeviceLocked() error {
 	return sc.tryRecoverDeviceLocked()
 }
 
-// takeRecoverGrace returns ErrRecovered while post-recover settle frames remain.
-// Must run after every ensureDeviceLocked that may have recovered — including the
-// GetCurrentTexture lost-retry path (user OOM: recover then same-frame Present).
 // takeRecoverGrace returns ErrRecovered while post-recover settle frames remain.
 // Must run after every ensureDeviceLocked that may have recovered — including the
 // GetCurrentTexture lost-retry path (user OOM: recover then same-frame Present).

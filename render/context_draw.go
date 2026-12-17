@@ -49,11 +49,6 @@ func (c *Context) Fill() error {
 // Otherwise, the software renderer handles the operation.
 // The RasterizerMode set via SetRasterizerMode controls algorithm selection.
 // Returns an error if the rendering operation fails.
-// Stroke strokes the current path and clears it.
-// If a GPU accelerator is registered and supports the path, it is used first.
-// Otherwise, the software renderer handles the operation.
-// The RasterizerMode set via SetRasterizerMode controls algorithm selection.
-// Returns an error if the rendering operation fails.
 func (c *Context) Stroke() error {
 	// Damage is tracked inside doStroke from the stroked outline: line width,
 	// caps, joins (miter spikes) and dashes paint outside the path bounds.
@@ -66,18 +61,10 @@ func (c *Context) Stroke() error {
 // If a GPU accelerator is registered and supports the path, it is used first.
 // Otherwise, the software renderer handles the operation.
 // Returns an error if the rendering operation fails.
-// FillPreserve fills the current path without clearing it.
-// If a GPU accelerator is registered and supports the path, it is used first.
-// Otherwise, the software renderer handles the operation.
-// Returns an error if the rendering operation fails.
 func (c *Context) FillPreserve() error {
 	return c.doFill()
 }
 
-// StrokePreserve strokes the current path without clearing it.
-// If a GPU accelerator is registered and supports the path, it is used first.
-// Otherwise, the software renderer handles the operation.
-// Returns an error if the rendering operation fails.
 // StrokePreserve strokes the current path without clearing it.
 // If a GPU accelerator is registered and supports the path, it is used first.
 // Otherwise, the software renderer handles the operation.
@@ -94,17 +81,6 @@ func (c *Context) SetPixel(x, y int, col RGBA) {
 	c.noteLayerCPUDraw()
 }
 
-// WritePixels writes a tight premul RGBA8 rectangle into the surface (S.07).
-// Coordinates are in surface pixel space (device pixels), not transformed by CTM.
-//
-// Pipeline:
-//  1. CPU pixmap mirror is updated (so Image/readback stay consistent).
-//  2. When a GPU accelerator is available, pixels are uploaded via the
-//     textured-quad path (queue.WriteTexture under the hood) and count as
-//     a GPU op — not a silent CPU-only store.
-//
-// pixels must be row-major premul RGBA8 with length >= width*height*4.
-// Out-of-bounds regions are clipped; the clipped sub-rectangle is uploaded.
 // WritePixels writes a tight premul RGBA8 rectangle into the surface (S.07).
 // Coordinates are in surface pixel space (device pixels), not transformed by CTM.
 //
@@ -168,8 +144,6 @@ func (c *Context) WritePixels(x, y, width, height int, pixels []byte) {
 	}
 }
 
-// tryGPUWritePixels uploads a clipped premul RGBA8 block via GPU image draw.
-// origW/srcOX/srcOY describe the source packing of the full WritePixels buffer.
 // tryGPUWritePixels uploads a clipped premul RGBA8 block via GPU image draw.
 // origW/srcOX/srcOY describe the source packing of the full WritePixels buffer.
 func (c *Context) tryGPUWritePixels(dstX, dstY, width, height int, pixels []byte, origW, srcOX, srcOY int) bool {
@@ -356,18 +330,6 @@ func (c *Context) doFillUnprojected() error {
 	return c.renderer.Fill(c.pixmap, devicePath, c.paint)
 }
 
-// doStroke performs the stroke operation respecting the current RasterizerMode.
-//
-// GPU strokes batch until PresentFrame /
-// Image / SavePNG — matching doFill. Per-op flush used to force a GPU submit on
-// every Stroke() and locked multi-stroke UI scenes to
-// ~20fps.
-//
-// Fallback (T.03): expand stroke in pure user space, transform the outline by
-// the CTM, then fill (NonZero). NonZero matches Skia stroke outlines and keeps
-// sharp open joins solid (EvenOdd punched holes at inner-pivot V-joins).
-// Closed stroke rings stay hollow via reverse inner contour winding.
-// HiDPI via deviceSpacePath in doFill; Image()/SavePNG() FlushGPU.
 // doStroke performs the stroke operation respecting the current RasterizerMode.
 //
 // GPU strokes batch until PresentFrame /

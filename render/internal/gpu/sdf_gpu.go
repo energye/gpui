@@ -264,7 +264,6 @@ func (a *SDFAccelerator) SetLogger(l *slog.Logger) {
 }
 
 // SetDeviceProvider switches the accelerator to use a shared GPU device.
-// SetDeviceProvider switches the accelerator to use a shared GPU device.
 func (a *SDFAccelerator) SetDeviceProvider(provider gpucontext.DeviceProvider) error {
 	a.mu.Lock()
 	if a.defaultCtx != nil {

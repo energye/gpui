@@ -88,8 +88,6 @@ func (c *Context) ExportImageBuf(dst **ImageBuf) bool {
 
 // pixmapToImageBuf converts a Pixmap to an ImageBuf.
 // This is a zero-copy operation that wraps the pixmap data.
-// pixmapToImageBuf converts a Pixmap to an ImageBuf.
-// This is a zero-copy operation that wraps the pixmap data.
 func (c *Context) pixmapToImageBuf(pm *Pixmap) *ImageBuf {
 	// Pixmap uses RGBA8 format
 	stride := pm.Width() * 4

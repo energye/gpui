@@ -385,21 +385,16 @@ func FiltersRegistered() bool {
 
 // RegisterGPUFilterGraph wires an optional GPU multi-RT image filter graph (F.03).
 // When set, ApplyImageFilterGraph prefers the GPU path for supported node sets.
-// RegisterGPUFilterGraph wires an optional GPU multi-RT image filter graph (F.03).
-// When set, ApplyImageFilterGraph prefers the GPU path for supported node sets.
 func RegisterGPUFilterGraph(fn func(src []byte, w, h int, nodes []ImageFilterNode) ([]byte, error)) {
 	gpuFilterGraphApply = fn
 }
 
 // RegisterGPUFilterGraphTexture wires a zero-readback GPU filter publisher.
 // Result textures are composited with DrawGPUTexture; CPU pixels materialise lazily.
-// RegisterGPUFilterGraphTexture wires a zero-readback GPU filter publisher.
-// Result textures are composited with DrawGPUTexture; CPU pixels materialise lazily.
 func RegisterGPUFilterGraphTexture(fn func(src []byte, w, h int, nodes []ImageFilterNode) (gpucontext.TextureView, func(), error)) {
 	gpuFilterGraphApplyTexture = fn
 }
 
-// RegisterGPUFilterGraphFromView wires a GPU→GPU filter path seeded from a texture view.
 // RegisterGPUFilterGraphFromView wires a GPU→GPU filter path seeded from a texture view.
 func RegisterGPUFilterGraphFromView(fn func(srcView gpucontext.TextureView, w, h int, nodes []ImageFilterNode) (gpucontext.TextureView, func(), error)) {
 	gpuFilterGraphApplyFromView = fn
@@ -420,14 +415,10 @@ func UnregisterGPUFilterGraphs() {
 }
 
 // GPUFilterGraphRegistered reports whether a GPU multi-RT filter graph is wired.
-// GPUFilterGraphRegistered reports whether a GPU multi-RT filter graph is wired.
 func GPUFilterGraphRegistered() bool {
 	return gpuFilterGraphApply != nil || gpuFilterGraphApplyTexture != nil || gpuFilterGraphApplyFromView != nil
 }
 
-// SwapGPUFilterGraph replaces the pixel-readback GPU filter graph and returns the previous one (tests).
-// Note: alone this does NOT disable texture/from-view publishers — use
-// DisableGPUFilterGraphForTest to force the pure CPU filter path.
 // SwapGPUFilterGraph replaces the pixel-readback GPU filter graph and returns the previous one (tests).
 // Note: alone this does NOT disable texture/from-view publishers — use
 // DisableGPUFilterGraphForTest to force the pure CPU filter path.
@@ -437,9 +428,6 @@ func SwapGPUFilterGraph(fn func(src []byte, w, h int, nodes []ImageFilterNode) (
 	return prev
 }
 
-// DisableGPUFilterGraphForTest clears pixel/texture/from-view GPU filter hooks so
-// ApplyBlur/ApplyImageFilterGraph exercise the CPU intermediate pool.
-// Returns a restore function that reinstalls the previous hooks.
 // DisableGPUFilterGraphForTest clears pixel/texture/from-view GPU filter hooks so
 // ApplyBlur/ApplyImageFilterGraph exercise the CPU intermediate pool.
 // Returns a restore function that reinstalls the previous hooks.
@@ -557,17 +545,6 @@ type ImageFilterNode struct {
 //  3. Write the final result back to the context surface.
 //
 // Requires render/filters registration (blank-import).
-// ApplyImageFilterGraph runs a multi-node image filter graph with intermediate
-// surface ping-pong.
-//
-// Pipeline:
-//  1. FlushGPU so the graph operates on real GPU-produced pixels when content
-//     was drawn on the native path.
-//  2. Apply nodes in order using two full-size intermediate pixmaps (ping-pong),
-//     matching multi-RT filter graphs without in-place clobber.
-//  3. Write the final result back to the context surface.
-//
-// Requires render/filters registration (blank-import).
 func (c *Context) ApplyImageFilterGraph(nodes ...ImageFilterNode) {
 	if c == nil || c.pixmap == nil || len(nodes) == 0 {
 		return
@@ -629,8 +606,6 @@ func (c *Context) ApplyImageFilterGraph(nodes ...ImageFilterNode) {
 
 // coalesceImageFilterNodes drops no-ops and merges consecutive color-matrix nodes.
 // Blur radii are NOT merged (Gaussian convolution is not a simple max/sum of radii).
-// coalesceImageFilterNodes drops no-ops and merges consecutive color-matrix nodes.
-// Blur radii are NOT merged (Gaussian convolution is not a simple max/sum of radii).
 func coalesceImageFilterNodes(nodes []ImageFilterNode) []ImageFilterNode {
 	if len(nodes) <= 1 {
 		return nodes
@@ -650,8 +625,6 @@ func coalesceImageFilterNodes(nodes []ImageFilterNode) []ImageFilterNode {
 	return out
 }
 
-// composeColorMatrix4x5 multiplies two 4x5 row-major color matrices: result applies a then b.
-// Layout: rows [R,G,B,A] × columns [R,G,B,A,bias].
 // composeColorMatrix4x5 multiplies two 4x5 row-major color matrices: result applies a then b.
 // Layout: rows [R,G,B,A] × columns [R,G,B,A,bias].
 func composeColorMatrix4x5(a, b [20]float32) [20]float32 {
@@ -777,9 +750,6 @@ func applyImageFilterNode(n ImageFilterNode, src, dst *Pixmap) {
 // attachFilterGPUResult stores a published filter texture for GPU compositing.
 // Double-buffered: the previous publish is released only when replaced again, so
 // the present path can still sample last frame's view during the current encode.
-// attachFilterGPUResult stores a published filter texture for GPU compositing.
-// Double-buffered: the previous publish is released only when replaced again, so
-// the present path can still sample last frame's view during the current encode.
 func (c *Context) attachFilterGPUResult(view gpucontext.TextureView, w, h int, release func()) {
 	if c == nil {
 		if release != nil {
@@ -801,7 +771,6 @@ func (c *Context) attachFilterGPUResult(view gpucontext.TextureView, w, h int, r
 }
 
 // releaseFilterGPUResult drops any published filter texture (and the prev slot).
-// releaseFilterGPUResult drops any published filter texture (and the prev slot).
 func (c *Context) releaseFilterGPUResult() {
 	if c == nil {
 		return
@@ -820,8 +789,6 @@ func (c *Context) releaseFilterGPUResult() {
 
 // GPUFilterTexture returns the latest GPU filter result for zero-copy present
 // (DrawGPUTexture). ok=false when no published filter texture is available.
-// GPUFilterTexture returns the latest GPU filter result for zero-copy present
-// (DrawGPUTexture). ok=false when no published filter texture is available.
 func (c *Context) GPUFilterTexture() (view gpucontext.TextureView, w, h int, ok bool) {
 	if c == nil || c.filterGPUView.IsNil() || c.filterGPUW <= 0 || c.filterGPUH <= 0 {
 		return gpucontext.TextureView{}, 0, 0, false
@@ -829,8 +796,6 @@ func (c *Context) GPUFilterTexture() (view gpucontext.TextureView, w, h int, ok 
 	return c.filterGPUView, c.filterGPUW, c.filterGPUH, true
 }
 
-// materializeFilterGPU readbacks a published filter texture into the pixmap when
-// pixmapFilterStale. Used by Image/Export/SavePNG and layer-coherent filter paths.
 // materializeFilterGPU readbacks a published filter texture into the pixmap when
 // pixmapFilterStale. Used by Image/Export/SavePNG and layer-coherent filter paths.
 func (c *Context) materializeFilterGPU() bool {
@@ -843,9 +808,6 @@ func (c *Context) materializeFilterGPU() bool {
 	return c.materializeFilterGPUTo(c.pixmap.Data(), nil)
 }
 
-// materializeFilterGPUTo readbacks the published filter texture into primary
-// (required) and optional secondary buffers in one Map.
-// secondary may be the pixmap when primary is an ImageBuf destination.
 // materializeFilterGPUTo readbacks the published filter texture into primary
 // (required) and optional secondary buffers in one Map.
 // secondary may be the pixmap when primary is an ImageBuf destination.

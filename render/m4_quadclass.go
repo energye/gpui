@@ -115,12 +115,10 @@ func quadHasNonFinite(q [4]Point) bool {
 }
 
 // quadAreaSum is the twin-split area (GPU TL-TR-BL + TR-BR-BL), degenerate near zero.
-// quadAreaSum is the twin-split area (GPU TL-TR-BL + TR-BR-BL), degenerate near zero.
 func quadAreaSum(q [4]Point) float64 {
 	return math.Abs(triArea(q[0], q[1], q[3])) + math.Abs(triArea(q[1], q[2], q[3]))
 }
 
-// quadBounds returns device-space AABB for damage and raster clamping.
 // quadBounds returns device-space AABB for damage and raster clamping.
 func quadBounds(dev [4]Point) (minX, minY, maxX, maxY float64) {
 	minX = math.Min(math.Min(dev[0].X, dev[1].X), math.Min(dev[2].X, dev[3].X))
@@ -144,7 +142,6 @@ func quadKindErr(k QuadKind) error {
 }
 
 // ClassifyQuad classifies user-space corners without drawing.
-// ClassifyQuad classifies user-space corners without drawing.
 func ClassifyQuad(corners [4]Point) QuadKind {
 	if quadHasNonFinite(corners) {
 		return QuadNonFinite
@@ -162,7 +159,6 @@ func triArea(a, b, c Point) float64 {
 	return (b.X-a.X)*(c.Y-a.Y) - (c.X-a.X)*(b.Y-a.Y)
 }
 
-// quadBowTie reports edge crossing of 0-1 vs 2-3 or 1-2 vs 3-0.
 // quadBowTie reports edge crossing of 0-1 vs 2-3 or 1-2 vs 3-0.
 func quadBowTie(q [4]Point) bool {
 	if segsCross(q[0], q[1], q[2], q[3]) {

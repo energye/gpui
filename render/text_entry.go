@@ -30,26 +30,10 @@ func (c *Context) SetFont(face text.Face) {
 
 // Font returns the current font face.
 // Returns nil if no font has been set.
-// Font returns the current font face.
-// Returns nil if no font has been set.
 func (c *Context) Font() text.Face {
 	return c.face
 }
 
-// DrawString draws text at position (x, y) where y is the baseline.
-// If no font has been set with SetFont, this function does nothing.
-//
-// If a GPU accelerator is registered and supports text rendering (implements
-// GPUTextAccelerator), the text is rendered via the GPU MSDF pipeline.
-// The CTM (Current Transform Matrix) is passed to the GPU so that Scale,
-// Rotate, and Skew transforms affect text rendering, not just position.
-// Otherwise, the CPU text pipeline is used with transform-aware rendering:
-//   - Translation-only: bitmap fast path (zero quality loss)
-//   - Uniform scale ≤256px: bitmap at device size
-//   - Everything else: glyph outlines as vector paths (Strategy B, Vello pattern)
-//
-// The baseline is the line on which most letters sit. Characters with
-// descenders (like 'g', 'j', 'p', 'q', 'y') extend below the baseline.
 // DrawString draws text at position (x, y) where y is the baseline.
 // If no font has been set with SetFont, this function does nothing.
 //
@@ -130,12 +114,6 @@ func (c *Context) DrawStringAnchored(s string, x, y, ax, ay float64) {
 //   - height is the line height (ascent + descent + line gap)
 //
 // If no font has been set, returns (0, 0).
-// MeasureString returns the dimensions of text in pixels.
-// Returns (width, height) where:
-//   - width is the horizontal advance of the text
-//   - height is the line height (ascent + descent + line gap)
-//
-// If no font has been set, returns (0, 0).
 func (c *Context) MeasureString(s string) (w, h float64) {
 	if c.face == nil {
 		return 0, 0
@@ -186,14 +164,6 @@ func (c *Context) WordWrap(s string, w float64) []string {
 // If no font face is set, returns (0, 0).
 //
 // This method is compatible with fogleman/gg's MeasureMultilineString.
-// MeasureMultilineString measures text that may contain newlines.
-// The lineSpacing parameter is a multiplier for the font's natural line height
-// (1.0 = normal spacing, 1.5 = 50% extra space between lines).
-// Returns (width, height) where width is the maximum line width and height
-// is the total height of all lines with the given line spacing.
-// If no font face is set, returns (0, 0).
-//
-// This method is compatible with fogleman/gg's MeasureMultilineString.
 func (c *Context) MeasureMultilineString(s string, lineSpacing float64) (width, height float64) {
 	if c.face == nil {
 		return 0, 0
@@ -213,19 +183,6 @@ func (c *Context) MeasureMultilineString(s string, lineSpacing float64) (width, 
 	return
 }
 
-// DrawStringWrapped wraps text to the given width and draws it with alignment.
-// The text is positioned relative to (x, y) using the anchor (ax, ay):
-//
-//	(0, 0) = top-left of the text block is at (x, y)
-//	(0.5, 0.5) = center of the text block is at (x, y)
-//	(1, 1) = bottom-right of the text block is at (x, y)
-//
-// The lineSpacing parameter multiplies the font's natural line height
-// (1.0 = normal, 1.5 = 50% extra space between lines).
-// The align parameter controls horizontal alignment within the wrapped width.
-// If no font face is set, this method does nothing.
-//
-// This method is compatible with fogleman/gg's DrawStringWrapped.
 // DrawStringWrapped wraps text to the given width and draws it with alignment.
 // The text is positioned relative to (x, y) using the anchor (ax, ay):
 //
@@ -345,16 +302,6 @@ func (c *Context) StrokeString(s string, x, y float64) {
 	c.path = savedPath
 }
 
-// StrokeStringAnchored strokes text outlines with an anchor point.
-// The anchor point is specified by ax and ay, which are in the range [0, 1].
-//
-//	(0, 0) = top-left
-//	(0.5, 0.5) = center
-//	(1, 1) = bottom-right
-//
-// The text is positioned so that the anchor point is at (x, y).
-// The stroke width, cap, join, and dash come from the current paint state.
-// Always uses vector outlines regardless of TextMode.
 // StrokeStringAnchored strokes text outlines with an anchor point.
 // The anchor point is specified by ax and ay, which are in the range [0, 1].
 //

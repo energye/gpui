@@ -206,9 +206,6 @@ func (c *Context) drawVerticesCPU(positions []Point, colors []RGBA, solid RGBA, 
 // drawVerticesGouraudCPU rasterizes device-space triangles with true Gouraud.
 // New function: old Draw signatures stay, new logic lives here.
 // Premultiplied barycentric matches GPU convex mesh (SkipAA, Normal source-over).
-// drawVerticesGouraudCPU rasterizes device-space triangles with true Gouraud.
-// New function: old Draw signatures stay, new logic lives here.
-// Premultiplied barycentric matches GPU convex mesh (SkipAA, Normal source-over).
 func (c *Context) drawVerticesGouraudCPU(dev []Point, colors []RGBA, mode VertexMode) {
 	if c == nil || c.pixmap == nil || len(dev) < 3 || len(colors) != len(dev) {
 		return
@@ -410,9 +407,6 @@ func isFiniteRGBA(c RGBA) bool {
 		!math.IsInf(c.R, 0) && !math.IsInf(c.G, 0) && !math.IsInf(c.B, 0) && !math.IsInf(c.A, 0)
 }
 
-// uniformVertColor reports whether every vertex color is identical.
-// A constant interpolant keeps the original AA Fill path: pixel-identical
-// to the old average fill and within the allowed AA-edge-only GPU diff.
 // uniformVertColor reports whether every vertex color is identical.
 // A constant interpolant keeps the original AA Fill path: pixel-identical
 // to the old average fill and within the allowed AA-edge-only GPU diff.

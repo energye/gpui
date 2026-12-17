@@ -190,7 +190,6 @@ func (c *Context) DrawImageQuad(img *ImageBuf, corners [4]Point, opts QuadDrawOp
 }
 
 // normalizeQuadInterp maps zero to Bilinear and rejects unknown modes.
-// normalizeQuadInterp maps zero to Bilinear and rejects unknown modes.
 func normalizeQuadInterp(m InterpolationMode) (InterpolationMode, error) {
 	if m == 0 {
 		m = InterpBilinear
@@ -201,7 +200,6 @@ func normalizeQuadInterp(m InterpolationMode) (InterpolationMode, error) {
 	return m, nil
 }
 
-// normalizeQuadOpacity maps zero to opaque (DrawImageEx convention) and clamps 0..1.
 // normalizeQuadOpacity maps zero to opaque (DrawImageEx convention) and clamps 0..1.
 func normalizeQuadOpacity(o float64) float64 {
 	if o == 0 {
@@ -216,7 +214,6 @@ func normalizeQuadOpacity(o float64) float64 {
 	return o
 }
 
-// isFinitePt reports finite coordinates (NaN/Inf safe for ClassifyQuad).
 // isFinitePt reports finite coordinates (NaN/Inf safe for ClassifyQuad).
 func isFinitePt(p Point) bool {
 	return !math.IsNaN(p.X) && !math.IsNaN(p.Y) &&

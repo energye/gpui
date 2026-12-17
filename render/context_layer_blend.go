@@ -64,12 +64,6 @@ func (c *Context) BlendSpace() BlendSpace {
 // When layer.damage is known and fullComposite is false, only the damaged
 // rectangle is blended (AA pad). This is required for continuous UI layers at
 // 60fps — full-surface SourceOver of 800x600 was ~50ms on Intel HD.
-// compositeLayer composites a layer onto a parent pixmap using the layer's
-// blend mode and opacity.
-//
-// When layer.damage is known and fullComposite is false, only the damaged
-// rectangle is blended (AA pad). This is required for continuous UI layers at
-// 60fps — full-surface SourceOver of 800x600 was ~50ms on Intel HD.
 func (c *Context) compositeLayer(layer *Layer, parent *Pixmap) {
 	r := image.Rect(0, 0, layer.pixmap.Width(), layer.pixmap.Height())
 	if layer.backdrop && layer.backdropBounded {
@@ -249,9 +243,6 @@ func compositePremulPorterDuff(src, dst *Pixmap, r image.Rectangle, mode BlendMo
 // noteLayerDamage unions a pixmap-space rectangle into the current top layer.
 // bounds should already be in the same pixel space as the layer pixmap
 // (physical when deviceScale!=1 after trackDamage scaling).
-// noteLayerDamage unions a pixmap-space rectangle into the current top layer.
-// bounds should already be in the same pixel space as the layer pixmap
-// (physical when deviceScale!=1 after trackDamage scaling).
 func (c *Context) noteLayerDamage(bounds image.Rectangle) {
 	if c == nil || c.layerStack == nil || len(c.layerStack.layers) == 0 || bounds.Empty() {
 		return
@@ -267,7 +258,6 @@ func (c *Context) noteLayerDamage(bounds image.Rectangle) {
 	top.damage = top.damage.Union(bounds)
 }
 
-// markLayerFullComposite forces the current top layer to full-surface Pop blend.
 // markLayerFullComposite forces the current top layer to full-surface Pop blend.
 func (c *Context) markLayerFullComposite() {
 	if c == nil || c.layerStack == nil || len(c.layerStack.layers) == 0 {
@@ -424,12 +414,6 @@ func (c *Context) enclosingNonOpacityPixmap() *Pixmap {
 // GPU flush (F1). View-nil Image/FlushGPU advanced resolve is handled in
 // GPURenderContext.resolvePendingAdvancedLayersEnc (CPU blend into pixmap Data
 // when the original target has no View).
-// queueLayerAdvancedGPU defers advanced blend to Flush when a present View exists.
-// Offscreen unit-test / Image() path has View-nil targets; deferred dual-tex
-// queueLayerAdvancedGPU defers advanced blend to dual-tex resolve on the next
-// GPU flush (F1). View-nil Image/FlushGPU advanced resolve is handled in
-// GPURenderContext.resolvePendingAdvancedLayersEnc (CPU blend into pixmap Data
-// when the original target has no View).
 func (c *Context) queueLayerAdvancedGPU(layer *Layer, parent *Pixmap) bool {
 	if c == nil || layer == nil || parent == nil || layer.gpuView.IsNil() {
 		return false
@@ -480,10 +464,6 @@ func (c *Context) queueLayerAdvancedGPU(layer *Layer, parent *Pixmap) bool {
 // pixmap draws (no GPU RT). Opacity-group layers intentionally keep the parent
 // GPU target — they must NOT force CPU (F1). Callers still mark
 // noteLayerCPUDraw on real CPU writes to isolation layers.
-// layerForceCPUDraw reports whether the current top layer must receive CPU
-// pixmap draws (no GPU RT). Opacity-group layers intentionally keep the parent
-// GPU target — they must NOT force CPU (F1). Callers still mark
-// noteLayerCPUDraw on real CPU writes to isolation layers.
 func (c *Context) layerForceCPUDraw() bool {
 	if c == nil || c.layerStack == nil || len(c.layerStack.layers) == 0 {
 		return false
@@ -519,8 +499,6 @@ func (b opacityMulBrush) ColorAt(x, y float64) RGBA {
 	return c
 }
 
-// applyLayerOpacityMul temporarily multiplies paint alpha by open opacity-group
-// layers. Returns a restore func (always non-nil; safe to defer).
 // applyLayerOpacityMul temporarily multiplies paint alpha by open opacity-group
 // layers. Returns a restore func (always non-nil; safe to defer).
 func (c *Context) applyLayerOpacityMul() func() {
@@ -562,9 +540,6 @@ func (c *Context) applyLayerOpacityMul() func() {
 // layerOpacityMul returns the product of opacityGroup layer opacities currently
 // on the stack (F1). Real isolation layers do not contribute here — their
 // opacity is applied at Pop composite time.
-// layerOpacityMul returns the product of opacityGroup layer opacities currently
-// on the stack (F1). Real isolation layers do not contribute here — their
-// opacity is applied at Pop composite time.
 func (c *Context) layerOpacityMul() float64 {
 	if c == nil || c.layerStack == nil {
 		return 1
@@ -584,8 +559,6 @@ func (c *Context) layerOpacityMul() float64 {
 	return m
 }
 
-// noteLayerCPUDraw marks that the current top layer received CPU pixmap writes.
-// PopLayer then uses CPU composite instead of GPU texture blit.
 // noteLayerCPUDraw marks that the current top layer received CPU pixmap writes.
 // PopLayer then uses CPU composite instead of GPU texture blit.
 func (c *Context) noteLayerCPUDraw() {
@@ -712,7 +685,6 @@ func (c *Context) seedTopLayerGPUFromPixmap() bool {
 }
 
 // compositeLayerMaskedGPU dual-path: GPU layer RT × R8 mask → parent.
-// compositeLayerMaskedGPU dual-path: GPU layer RT × R8 mask → parent.
 func (c *Context) compositeLayerMaskedGPU(layer *Layer, parent *Pixmap) bool {
 	if c == nil || layer == nil || parent == nil || layer.mask == nil || layer.gpuView.IsNil() {
 		return false
@@ -793,17 +765,6 @@ func (c *Context) queueMaskedLayerGPU(layer *Layer) bool {
 	return true
 }
 
-// drainLayerGPUReleases releases GPU layer textures whose composite draws have
-// already been flushed. Safe to call repeatedly.
-//
-// C5 fix (use-after-free): a queued-but-unencoded composite quad — pending OR
-// present-stashed — still references its layer texture. A later layer Pop's
-// mid-frame flush used to drain releases unconditionally, freeing a texture
-// whose composite quad was still stashed (earlier card vanished; R6 single
-// card never triggered it). Only release when the GPU side truly holds no
-// outstanding work; otherwise the releases ride to the next frame boundary
-// (BeginFrame fallback) — Skia GrSurfaceProxy keeps refs until submit, same
-// semantics.
 // drainLayerGPUReleases releases GPU layer textures whose composite draws have
 // already been flushed. Safe to call repeatedly.
 //

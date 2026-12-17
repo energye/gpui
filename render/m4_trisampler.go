@@ -37,7 +37,6 @@ func newTriSamplerPerspective(p0, p1, p2 Point, uv [3][2]float64, w0, w1, w2 flo
 }
 
 // uv interpolates UV with barycentric weights; shared diagonal goes to tri1.
-// uv interpolates UV with barycentric weights; shared diagonal goes to tri1.
 func (t *triSampler) uv(px, py float64) (float64, float64, bool) {
 	if t == nil || t.degen {
 		return 0, 0, false

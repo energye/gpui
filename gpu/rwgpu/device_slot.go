@@ -43,7 +43,6 @@ func deviceCallbackHandler(status uintptr, device uintptr, messageData uintptr, 
 }
 
 // initDeviceCallback creates the C callback function pointer using purego.
-// initDeviceCallback creates the C callback function pointer using purego.
 func initDeviceCallback() {
 	deviceCallbackPtr = purego.NewCallback(deviceCallbackHandler)
 }
@@ -94,7 +93,6 @@ func allocDeviceSlot() uintptr {
 }
 
 // bindDeviceSlot associates a userdata slot with the created *Device.
-// bindDeviceSlot associates a userdata slot with the created *Device.
 func bindDeviceSlot(slot uintptr, d *Device) {
 	if slot == 0 || d == nil {
 		return
@@ -104,7 +102,6 @@ func bindDeviceSlot(slot uintptr, d *Device) {
 }
 
 // freeDeviceSlot drops userdata routing for a released or failed device.
-// freeDeviceSlot drops userdata routing for a released or failed device.
 func freeDeviceSlot(slot uintptr) {
 	if slot == 0 {
 		return
@@ -112,7 +109,6 @@ func freeDeviceSlot(slot uintptr) {
 	deviceSlots.Delete(slot)
 }
 
-// deviceFromUserdata resolves the *Device registered for a callback Userdata1.
 // deviceFromUserdata resolves the *Device registered for a callback Userdata1.
 func deviceFromUserdata(userdata1 uintptr) *Device {
 	if userdata1 == 0 {
@@ -129,9 +125,6 @@ func deviceFromUserdata(userdata1 uintptr) *Device {
 // registerLiveDevice records handle → *Device for handle-based lost routing.
 // A newly registered device is healthy: any stale sticky lost mark for this
 // handle is dropped (tests reuse fake handles; native handles are unique).
-// registerLiveDevice records handle → *Device for handle-based lost routing.
-// A newly registered device is healthy: any stale sticky lost mark for this
-// handle is dropped (tests reuse fake handles; native handles are unique).
 func registerLiveDevice(d *Device) {
 	if d == nil || d.handle == 0 {
 		return
@@ -144,7 +137,6 @@ func registerLiveDevice(d *Device) {
 	}
 }
 
-// unregisterLiveDevice removes a device from callback routing (on Release).
 // unregisterLiveDevice removes a device from callback routing (on Release).
 func unregisterLiveDevice(d *Device) {
 	if d == nil {

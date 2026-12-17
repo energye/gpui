@@ -46,9 +46,6 @@ func QueryVideoBackend(device hal.Device) VideoBackendCaps {
 // BorrowVideoBackend borrows the shared present device for video.
 // Returned handles stay owned by the PresentTarget share; callers must not
 // Release them. ok=false means no window device is open yet.
-// BorrowVideoBackend borrows the shared present device for video.
-// Returned handles stay owned by the PresentTarget share; callers must not
-// Release them. ok=false means no window device is open yet.
 func BorrowVideoBackend() (device hal.Device, queue hal.Queue, adapter hal.Adapter, caps VideoBackendCaps, ok bool) {
 	_, adapter, device, borrowable, _ := peekShared()
 	if !borrowable || device == nil {
@@ -65,13 +62,10 @@ func BorrowVideoBackend() (device hal.Device, queue hal.Queue, adapter hal.Adapt
 var videoFallbackTotal atomic.Uint64
 
 // VideoFallbackTotal reports process-wide video fallback count.
-// VideoFallbackTotal reports process-wide video fallback count.
 func VideoFallbackTotal() uint64 {
 	return videoFallbackTotal.Load()
 }
 
-// RecordVideoFallback counts one fallback to the generic DrawImage path.
-// It funnels into the existing CPU fallback counter so soak tools see it.
 // RecordVideoFallback counts one fallback to the generic DrawImage path.
 // It funnels into the existing CPU fallback counter so soak tools see it.
 func (c *Context) RecordVideoFallback(reason string) {

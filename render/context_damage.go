@@ -31,8 +31,6 @@ func (c *Context) FrameDamage() []image.Rectangle {
 
 // FrameDamageUnion returns the bounding box of all damage rects this frame.
 // Convenience method for debug display or single-rect consumers.
-// FrameDamageUnion returns the bounding box of all damage rects this frame.
-// Convenience method for debug display or single-rect consumers.
 func (c *Context) FrameDamageUnion() image.Rectangle {
 	var r image.Rectangle
 	for _, dr := range c.frameDamageRects {
@@ -43,16 +41,10 @@ func (c *Context) FrameDamageUnion() image.Rectangle {
 
 // ResetFrameDamage clears the per-frame damage accumulator.
 // Call at the start of each frame before drawing operations.
-// ResetFrameDamage clears the per-frame damage accumulator.
-// Call at the start of each frame before drawing operations.
 func (c *Context) ResetFrameDamage() {
 	c.frameDamageRects = c.frameDamageRects[:0]
 }
 
-// SetDamageTracking enables or disables per-operation damage recording.
-// When disabled, Fill/Stroke do not append to FrameDamage.
-// Used by retained-mode compositors to suppress damage during replay
-// of cached (clean) scene content (ADR-021 false positive fix).
 // SetDamageTracking enables or disables per-operation damage recording.
 // When disabled, Fill/Stroke do not append to FrameDamage.
 // Used by retained-mode compositors to suppress damage during replay
@@ -72,28 +64,10 @@ func (c *Context) SetDamageTracking(enabled bool) {
 //
 // Bounds are in logical (user-space) coordinates. The context automatically
 // scales them to physical pixels via deviceScale for the OS compositor.
-// TrackDamageRect registers an external damage rectangle on the surface.
-// Use this for compositor operations that modify the surface but don't use
-// Fill/Stroke (e.g., DrawGPUTexture for dirty RepaintBoundary overlays).
-// No-op when damage tracking is disabled or rect is empty.
-//
-// Callers with retained-mode knowledge (e.g., ui widget tree) should call
-// this for each dirty boundary after compositing, so that FrameDamage()
-// accurately reflects which surface regions changed this frame.
-//
-// Bounds are in logical (user-space) coordinates. The context automatically
-// scales them to physical pixels via deviceScale for the OS compositor.
 func (c *Context) TrackDamageRect(bounds image.Rectangle) {
 	c.trackDamage(bounds)
 }
 
-// trackDamageDevicePoints unions a device/pixmap-space AABB of points into
-// frame + layer damage. Points are already in physical pixels (post-CTM);
-// do not apply deviceScale again.
-//
-// Fast-path: skip O(n) AABB scan when no isolation layer needs Pop damage
-// (base canvas / opacity-group / fullComposite). Large DrawMesh batches
-// (particle kitchen-sink) would otherwise pay a full vertex scan every frame.
 // trackDamageDevicePoints unions a device/pixmap-space AABB of points into
 // frame + layer damage. Points are already in physical pixels (post-CTM);
 // do not apply deviceScale again.
@@ -145,10 +119,6 @@ func (c *Context) trackDamageDevicePoints(pts []Point) {
 	c.noteLayerDamage(bounds)
 }
 
-// trackDamage adds a damage rectangle for the current draw operation.
-// No-op when damage tracking is disabled (cached scene replay).
-// If rect count exceeds maxDamageRects, coalesces via CoalesceDamageRects
-// (touch/overlap merge, then full-union only if still over the cap).
 // trackDamage adds a damage rectangle for the current draw operation.
 // No-op when damage tracking is disabled (cached scene replay).
 // If rect count exceeds maxDamageRects, coalesces via CoalesceDamageRects

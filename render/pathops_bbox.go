@@ -67,7 +67,6 @@ func (p *Path) BoundingBox() Rect {
 }
 
 // expandBBox expands the bounding box to include the point.
-// expandBBox expands the bounding box to include the point.
 func expandBBox(bbox Rect, pt Point) Rect {
 	return Rect{
 		Min: Point{X: math.Min(bbox.Min.X, pt.X), Y: math.Min(bbox.Min.Y, pt.Y)},
@@ -76,13 +75,11 @@ func expandBBox(bbox Rect, pt Point) Rect {
 }
 
 // quadBBox returns the tight bounding box of a quadratic Bezier.
-// quadBBox returns the tight bounding box of a quadratic Bezier.
 func quadBBox(p0, p1, p2 Point) Rect {
 	q := NewQuadBez(p0, p1, p2)
 	return q.BoundingBox()
 }
 
-// cubicBBox returns the tight bounding box of a cubic Bezier.
 // cubicBBox returns the tight bounding box of a cubic Bezier.
 func cubicBBox(p0, p1, p2, p3 Point) Rect {
 	c := NewCubicBez(p0, p1, p2, p3)
@@ -99,8 +96,6 @@ func conicBBox(p0, p1, p2 Point, w float64) Rect {
 
 // Flatten converts all curves to line segments with given tolerance.
 // tolerance is the maximum distance from the curve.
-// Flatten converts all curves to line segments with given tolerance.
-// tolerance is the maximum distance from the curve.
 func (p *Path) Flatten(tolerance float64) []Point {
 	if len(p.verbs) == 0 {
 		return nil
@@ -113,8 +108,6 @@ func (p *Path) Flatten(tolerance float64) []Point {
 	return points
 }
 
-// FlattenCallback calls fn for each point in the flattened path.
-// More efficient than Flatten() as it avoids allocation.
 // FlattenCallback calls fn for each point in the flattened path.
 // More efficient than Flatten() as it avoids allocation.
 func (p *Path) FlattenCallback(tolerance float64, fn func(pt Point)) {
@@ -166,13 +159,11 @@ func (p *Path) FlattenCallback(tolerance float64, fn func(pt Point)) {
 }
 
 // flattenQuad flattens a quadratic Bezier curve.
-// flattenQuad flattens a quadratic Bezier curve.
 func flattenQuad(p0, p1, p2 Point, tolerance float64, fn func(pt Point)) {
 	q := NewQuadBez(p0, p1, p2)
 	flattenQuadRecursive(q, tolerance*tolerance, fn, 0)
 }
 
-// flattenQuadRecursive recursively subdivides the quadratic.
 // flattenQuadRecursive recursively subdivides the quadratic.
 func flattenQuadRecursive(q QuadBez, toleranceSq float64, fn func(pt Point), depth int) {
 	// Max recursion depth to prevent stack overflow (e.g. NaN coordinates)
@@ -195,7 +186,6 @@ func flattenQuadRecursive(q QuadBez, toleranceSq float64, fn func(pt Point), dep
 	flattenQuadRecursive(q2, toleranceSq, fn, depth+1)
 }
 
-// flattenCubic flattens a cubic Bezier curve.
 // flattenCubic flattens a cubic Bezier curve.
 func flattenCubic(p0, p1, p2, p3 Point, tolerance float64, fn func(pt Point)) {
 	c := NewCubicBez(p0, p1, p2, p3)

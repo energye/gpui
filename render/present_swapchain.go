@@ -92,9 +92,6 @@ func peekShared() (inst hal.Instance, adapter hal.Adapter, device hal.Device, bo
 // buildSharedSurface opens a window on the borrowed share: own surface +
 // swapchain on the shared device. Non-OOM errors return directly; OOM-class
 // errors return for the downgrade chain to try a lower level.
-// buildSharedSurface opens a window on the borrowed share: own surface +
-// swapchain on the shared device. Non-OOM errors return directly; OOM-class
-// errors return for the downgrade chain to try a lower level.
 func buildSharedSurface(ns PresentNativeSurface, logicalW, logicalH int, scale float64) (*PresentTarget, error) {
 	// R0-3: pin a share ref across the slow ops below. Snapshotting the
 	// pointers without a ref lets the owner Close free them mid-build, so
@@ -207,8 +204,6 @@ func surfaceBackendFor(p PresentPlatform) string {
 
 // surfaceTargetFor maps a present platform + raw handles to a hal.SurfaceTarget.
 // Kind selects the window-system path; handles stay caller-owned.
-// surfaceTargetFor maps a present platform + raw handles to a hal.SurfaceTarget.
-// Kind selects the window-system path; handles stay caller-owned.
 func surfaceTargetFor(ns PresentNativeSurface) hal.SurfaceTarget {
 	var kind hal.SurfaceTargetKind
 	switch ns.Platform {
@@ -237,7 +232,6 @@ func physicalSize(logicalW, logicalH int, scale float64) (uint32, uint32) {
 }
 
 // Context returns the drawing context (logical size, device scale applied).
-// Context returns the drawing context (logical size, device scale applied).
 func (t *PresentTarget) Context() *Context {
 	if t == nil {
 		return nil
@@ -245,7 +239,6 @@ func (t *PresentTarget) Context() *Context {
 	return t.dc
 }
 
-// LogicalSize returns layout size in logical pixels.
 // LogicalSize returns layout size in logical pixels.
 func (t *PresentTarget) LogicalSize() (w, h int) {
 	if t == nil {
@@ -255,7 +248,6 @@ func (t *PresentTarget) LogicalSize() (w, h int) {
 }
 
 // Scale returns device pixel ratio.
-// Scale returns device pixel ratio.
 func (t *PresentTarget) Scale() float64 {
 	if t == nil || t.scale <= 0 {
 		return 1
@@ -263,10 +255,6 @@ func (t *PresentTarget) Scale() float64 {
 	return t.scale
 }
 
-// SetResizeStormWindow configures the storm window used by InFullRecovery /
-// the full-path forcing (see resizeStormWindow). <=0 disables storm awareness
-// (fixed postResizeFull budget only). Tests shrink the window to exercise the
-// storm boundary without waiting.
 // SetResizeStormWindow configures the storm window used by InFullRecovery /
 // the full-path forcing (see resizeStormWindow). <=0 disables storm awareness
 // (fixed postResizeFull budget only). Tests shrink the window to exercise the
@@ -280,13 +268,6 @@ func (t *PresentTarget) SetResizeStormWindow(d time.Duration) {
 	t.resizeStormWindow = d
 }
 
-// Resize records a new logical size / scale. Record-only (T3): the UI thread
-// only stores the size and arms swapchainPending; the drawing Context sync
-// (dc.Resize/SetDeviceScale) and the wgpu swapchain reconfigure both run on
-// the raster thread at the present boundary (applyPendingSwapchainLocked),
-// serialized with BeginFrame/EndFrame via mu. Same-size calls are no-ops.
-// This keeps render.Context raster-exclusive: the UI thread never blocks on
-// the surface and never touches dc off raster (T3 render-owns-raster).
 // Resize records a new logical size / scale. Record-only (T3): the UI thread
 // only stores the size and arms swapchainPending; the drawing Context sync
 // (dc.Resize/SetDeviceScale) and the wgpu swapchain reconfigure both run on
@@ -325,11 +306,6 @@ func (t *PresentTarget) Resize(logicalW, logicalH int, scale float64) error {
 // been reconfigured to a new logical size, before the first buffer of that
 // size is committed. The Wayland host uses it to declare xdg window geometry
 // in the same wire batch as the new-size buffer. A nil callback is a no-op.
-// SetOnSwapchainResized registers a callback fired on the raster thread
-// (inside the present critical section) immediately after the swapchain has
-// been reconfigured to a new logical size, before the first buffer of that
-// size is committed. The Wayland host uses it to declare xdg window geometry
-// in the same wire batch as the new-size buffer. A nil callback is a no-op.
 func (t *PresentTarget) SetOnSwapchainResized(fn func(logicalW, logicalH int)) {
 	if t == nil {
 		return
@@ -339,13 +315,6 @@ func (t *PresentTarget) SetOnSwapchainResized(fn func(logicalW, logicalH int)) {
 	t.onSwapchainResized = fn
 }
 
-// SetVsync switches the swapchain present mode at the next present boundary
-// (raster thread, serialized with BeginFrame/EndFrame): true = Fifo (vsync,
-// steady UI), false = Mailbox/Immediate (low-latency — used while an
-// interactive resize storm is active so content tracks the window instead of
-// waiting one Fifo vblank per frame). Record-only, like Resize: the UI
-// thread never blocks on the surface. The swapchain buffers are undefined
-// after a mode switch, so the switch arms the post-resize full-write budget.
 // SetVsync switches the swapchain present mode at the next present boundary
 // (raster thread, serialized with BeginFrame/EndFrame): true = Fifo (vsync,
 // steady UI), false = Mailbox/Immediate (low-latency — used while an
@@ -389,23 +358,6 @@ func (t *PresentTarget) PresentModeName() string {
 	return t.sc.PresentModeName()
 }
 
-// applyPendingSwapchain reconfigures the swapchain to the recorded logical
-// size, then arms the post-resize full-write budget. Runs on the raster
-// thread at the present boundary (serialized with BeginFrame/EndFrame via
-// mu). Caller must hold mu.
-//
-// X11/Xwayland: the reconfigure is deferred to the present boundary (the
-// extent check below, then BeginFrame's outdated-retry) instead of a
-// synchronous Configure here — on X11/Xwayland each Configure costs
-// 26–383ms (scaling with window size), so configuring synchronously on
-// every resize step — and again in BeginFrame when the window moved during
-// the Configure — doubled the per-step stall (the visible "content lags the
-// window" gap); measured +70% drag presents.
-//
-// Other platforms (Wayland/Windows/macOS/browser): wgpu does not report
-// "outdated" when the surface size changes, so the swapchain MUST be
-// reconfigured here or it stays at the stale extent (presented content
-// clipped/stretched); natively these Configure calls are ~1–5ms.
 // applyPendingSwapchain reconfigures the swapchain to the recorded logical
 // size, then arms the post-resize full-write budget. Runs on the raster
 // thread at the present boundary (serialized with BeginFrame/EndFrame via

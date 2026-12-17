@@ -97,9 +97,6 @@ func NewContext(width, height int, opts ...ContextOption) *Context {
 // NewContextForImage creates a context for drawing on an existing image.
 // Optional ContextOption arguments can be used for dependency injection.
 // The image dimensions are treated as physical pixel dimensions (deviceScale=1.0).
-// NewContextForImage creates a context for drawing on an existing image.
-// Optional ContextOption arguments can be used for dependency injection.
-// The image dimensions are treated as physical pixel dimensions (deviceScale=1.0).
 func NewContextForImage(img image.Image, opts ...ContextOption) *Context {
 	bounds := img.Bounds()
 	width := bounds.Dx()
@@ -179,16 +176,6 @@ func NewContextWithScale(width, height int, scale float64) *Context {
 // Note: Close does NOT shut down the global GPU accelerator itself,
 // since it may be shared by other contexts. To release GPU resources
 // at application shutdown, call [CloseAccelerator].
-// Close releases resources associated with the Context.
-// After Close, the Context should not be used.
-// Close is idempotent - multiple calls are safe.
-// Implements io.Closer.
-//
-// Close flushes any pending GPU accelerator operations to ensure all
-// queued draw commands are rendered before releasing context state.
-// Note: Close does NOT shut down the global GPU accelerator itself,
-// since it may be shared by other contexts. To release GPU resources
-// at application shutdown, call [CloseAccelerator].
 func (c *Context) Close() error {
 	if c.closed {
 		return nil
@@ -243,9 +230,6 @@ func (c *Context) Close() error {
 // propagated so the accelerator can route operations to the correct pipeline
 // (render pass vs compute).
 
-// DropGPURenderContext closes the per-context GPU session (device-bound textures
-// / pipelines bindings) without closing the Context itself. Call after
-// AutoRecover / SetDeviceProvider so the next Present rebuilds a clean session.
 // DropGPURenderContext closes the per-context GPU session (device-bound textures
 // / pipelines bindings) without closing the Context itself. Call after
 // AutoRecover / SetDeviceProvider so the next Present rebuilds a clean session.

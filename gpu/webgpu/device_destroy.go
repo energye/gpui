@@ -25,8 +25,6 @@ func (d *Device) MarkLost() {
 
 // IsLost reports whether this device handle was marked lost by WGPUDeviceLostCallback.
 // Per-device only; recreate via RequestDevice (and swapchain auto-recover) to continue.
-// IsLost reports whether this device handle was marked lost by WGPUDeviceLostCallback.
-// Per-device only; recreate via RequestDevice (and swapchain auto-recover) to continue.
 func (d *Device) IsLost() bool {
 	if d == nil || d.r == nil {
 		return false
@@ -34,10 +32,6 @@ func (d *Device) IsLost() bool {
 	return d.r.IsLost()
 }
 
-// FreeCommandBuffer releases a command buffer after GPU work that used it has
-// completed (or after WaitIdle). wgpu-native command buffers hold device
-// resources; leaving them unreleased prevents Device.Release from reclaiming
-// VRAM and causes subsequent CreateTexture failures under ResetAccelerator.
 // FreeCommandBuffer releases a command buffer after GPU work that used it has
 // completed (or after WaitIdle). wgpu-native command buffers hold device
 // resources; leaving them unreleased prevents Device.Release from reclaiming
@@ -62,14 +56,12 @@ func (d *Device) DestroyBuffer(buffer hal.Buffer) {
 }
 
 // DestroyTexture implements hal.Device: unwraps hal.Texture.
-// DestroyTexture implements hal.Device: unwraps hal.Texture.
 func (d *Device) DestroyTexture(texture hal.Texture) {
 	if wt, ok := texture.(*Texture); ok {
 		wt.Release()
 	}
 }
 
-// DestroyTextureView implements hal.Device: unwraps hal.TextureView.
 // DestroyTextureView implements hal.Device: unwraps hal.TextureView.
 func (d *Device) DestroyTextureView(view hal.TextureView) {
 	if wv, ok := view.(*TextureView); ok {
@@ -78,14 +70,12 @@ func (d *Device) DestroyTextureView(view hal.TextureView) {
 }
 
 // DestroySampler implements hal.Device: unwraps hal.Sampler.
-// DestroySampler implements hal.Device: unwraps hal.Sampler.
 func (d *Device) DestroySampler(sampler hal.Sampler) {
 	if ws, ok := sampler.(*Sampler); ok {
 		ws.Release()
 	}
 }
 
-// DestroyBindGroupLayout implements hal.Device: unwraps hal.BindGroupLayout.
 // DestroyBindGroupLayout implements hal.Device: unwraps hal.BindGroupLayout.
 func (d *Device) DestroyBindGroupLayout(layout hal.BindGroupLayout) {
 	if wl, ok := layout.(*BindGroupLayout); ok {
@@ -94,14 +84,12 @@ func (d *Device) DestroyBindGroupLayout(layout hal.BindGroupLayout) {
 }
 
 // DestroyBindGroup implements hal.Device: unwraps hal.BindGroup.
-// DestroyBindGroup implements hal.Device: unwraps hal.BindGroup.
 func (d *Device) DestroyBindGroup(group hal.BindGroup) {
 	if wg, ok := group.(*BindGroup); ok {
 		wg.Release()
 	}
 }
 
-// DestroyPipelineLayout implements hal.Device: unwraps hal.PipelineLayout.
 // DestroyPipelineLayout implements hal.Device: unwraps hal.PipelineLayout.
 func (d *Device) DestroyPipelineLayout(layout hal.PipelineLayout) {
 	if wl, ok := layout.(*PipelineLayout); ok {
@@ -110,7 +98,6 @@ func (d *Device) DestroyPipelineLayout(layout hal.PipelineLayout) {
 }
 
 // DestroyShaderModule implements hal.Device: unwraps hal.ShaderModule.
-// DestroyShaderModule implements hal.Device: unwraps hal.ShaderModule.
 func (d *Device) DestroyShaderModule(module hal.ShaderModule) {
 	if wm, ok := module.(*ShaderModule); ok {
 		wm.Release()
@@ -118,14 +105,12 @@ func (d *Device) DestroyShaderModule(module hal.ShaderModule) {
 }
 
 // DestroyRenderPipeline implements hal.Device: unwraps hal.RenderPipeline.
-// DestroyRenderPipeline implements hal.Device: unwraps hal.RenderPipeline.
 func (d *Device) DestroyRenderPipeline(pipeline hal.RenderPipeline) {
 	if wp, ok := pipeline.(*RenderPipeline); ok {
 		wp.Release()
 	}
 }
 
-// DestroyComputePipeline implements hal.Device: unwraps hal.ComputePipeline.
 // DestroyComputePipeline implements hal.Device: unwraps hal.ComputePipeline.
 func (d *Device) DestroyComputePipeline(pipeline hal.ComputePipeline) {
 	if wp, ok := pipeline.(*ComputePipeline); ok {
@@ -143,7 +128,6 @@ func (d *Device) UnmapBuffer(buffer hal.Buffer) error {
 	return wb.Unmap()
 }
 
-// Release releases the device and all associated resources.
 // Release releases the device and all associated resources.
 func (d *Device) Release() {
 	if d == nil || d.released {
@@ -180,14 +164,10 @@ func (d *Device) DestroyAccelerationStructure(_ hal.AccelerationStructure) {}
 
 // GetAccelerationStructureBuildSizes implements hal.Device: no ray tracing,
 // returns zero sizes.
-// GetAccelerationStructureBuildSizes implements hal.Device: no ray tracing,
-// returns zero sizes.
 func (d *Device) GetAccelerationStructureBuildSizes(_ *hal.GetAccelerationStructureBuildSizesDescriptor) hal.AccelerationStructureBuildSizes {
 	return hal.AccelerationStructureBuildSizes{}
 }
 
-// GetAccelerationStructureDeviceAddress implements hal.Device: no ray tracing,
-// returns 0.
 // GetAccelerationStructureDeviceAddress implements hal.Device: no ray tracing,
 // returns 0.
 func (d *Device) GetAccelerationStructureDeviceAddress(_ hal.AccelerationStructure) uint64 {

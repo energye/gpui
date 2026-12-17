@@ -311,9 +311,6 @@ func (c *Context) DrawImageRounded(img *ImageBuf, x, y, radius float64) {
 // DrawImageCircular draws an image at the specified center, clipped to a circle.
 // The image is drawn centered at (cx, cy) and clipped by a circle with the given
 // radius. The image is scaled to fit within the circle's bounding box.
-// DrawImageCircular draws an image at the specified center, clipped to a circle.
-// The image is drawn centered at (cx, cy) and clipped by a circle with the given
-// radius. The image is scaled to fit within the circle's bounding box.
 func (c *Context) DrawImageCircular(img *ImageBuf, cx, cy, radius float64) {
 	c.Push()
 	c.DrawCircle(cx, cy, radius)

@@ -28,9 +28,6 @@ func (c *Context) Width() int {
 // Height returns the logical height of the context.
 // This is the coordinate space used by drawing operations.
 // For the physical pixel dimensions, use PixelHeight.
-// Height returns the logical height of the context.
-// This is the coordinate space used by drawing operations.
-// For the physical pixel dimensions, use PixelHeight.
 func (c *Context) Height() int {
 	return c.height
 }
@@ -38,16 +35,10 @@ func (c *Context) Height() int {
 // PixelWidth returns the physical pixel width of the internal pixmap.
 // This equals Width() * DeviceScale(), rounded to int.
 // On non-HiDPI displays (scale=1.0), this equals Width().
-// PixelWidth returns the physical pixel width of the internal pixmap.
-// This equals Width() * DeviceScale(), rounded to int.
-// On non-HiDPI displays (scale=1.0), this equals Width().
 func (c *Context) PixelWidth() int {
 	return int(float64(c.width) * math.Float64frombits(c.deviceScale.Load()))
 }
 
-// PixelHeight returns the physical pixel height of the internal pixmap.
-// This equals Height() * DeviceScale(), rounded to int.
-// On non-HiDPI displays (scale=1.0), this equals Height().
 // PixelHeight returns the physical pixel height of the internal pixmap.
 // This equals Height() * DeviceScale(), rounded to int.
 // On non-HiDPI displays (scale=1.0), this equals Height().
@@ -74,26 +65,10 @@ func (c *Context) EncodePNG(w io.Writer) error {
 }
 
 // EncodeJPEG writes the image as JPEG with the given quality (1-100).
-// EncodeJPEG writes the image as JPEG with the given quality (1-100).
 func (c *Context) EncodeJPEG(w io.Writer, quality int) error {
 	return jpeg.Encode(w, c.Image(), &jpeg.Options{Quality: quality})
 }
 
-// Resize changes the context logical dimensions, reusing internal buffers where possible.
-// If the dimensions haven't changed, this is a no-op.
-// Returns an error if width or height is <= 0.
-//
-// The width and height are logical dimensions. The internal pixmap is
-// allocated at physical resolution (width*deviceScale x height*deviceScale).
-//
-// After Resize:
-//   - The pixmap is reallocated only if dimensions changed
-//   - The clip region is reset to the full rectangle
-//   - The transformation matrix is preserved (Push/Pop stack is preserved)
-//   - The current path is cleared
-//
-// This method is useful for UI frameworks that need to resize the canvas
-// when the window size changes, without creating a new Context.
 // Resize changes the context logical dimensions, reusing internal buffers where possible.
 // If the dimensions haven't changed, this is a no-op.
 // Returns an error if width or height is <= 0.
@@ -152,9 +127,6 @@ func (c *Context) Resize(width, height int) error {
 	return nil
 }
 
-// ResizeTarget returns the underlying pixmap for resize operations.
-// This is primarily used by renderers and advanced users who need
-// direct access to the target buffer during resize operations.
 // ResizeTarget returns the underlying pixmap for resize operations.
 // This is primarily used by renderers and advanced users who need
 // direct access to the target buffer during resize operations.

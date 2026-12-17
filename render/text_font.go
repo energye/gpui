@@ -126,11 +126,6 @@ func (c *Context) selectTextStrategy() TextMode {
 // in device pixels <= glyphMaskMaxSize. Rotated/sheared/non-uniform matrices
 // were already routed to outlines by selectTextStrategy, so no axis check is
 // needed here.
-// shouldUseGlyphMask returns true when auto-selection should prefer glyph
-// mask rendering (Tier 6). Conditions: GPU with glyph mask support, font size
-// in device pixels <= glyphMaskMaxSize. Rotated/sheared/non-uniform matrices
-// were already routed to outlines by selectTextStrategy, so no axis check is
-// needed here.
 func (c *Context) shouldUseGlyphMask() bool {
 	a := Accelerator()
 	if a == nil {
@@ -147,8 +142,6 @@ func (c *Context) shouldUseGlyphMask() bool {
 	return c.glyphMaskDeviceSize() <= glyphMaskMaxSize
 }
 
-// glyphMaskDeviceSize returns the effective font size in device pixels,
-// accounting for deviceScale and the Y scale component of the matrix.
 // glyphMaskDeviceSize returns the effective font size in device pixels,
 // accounting for deviceScale and the Y scale component of the matrix.
 func (c *Context) glyphMaskDeviceSize() float64 {
@@ -197,8 +190,6 @@ func (c *Context) LoadFontFace(path string, points float64) error {
 
 // LoadFontFaceWithVariations loads a variable font and applies axis values (X.09).
 // Example: dc.LoadFontFaceWithVariations("Cantarell.ttf", 16, text.NewFontVariation("wght", 700))
-// LoadFontFaceWithVariations loads a variable font and applies axis values (X.09).
-// Example: dc.LoadFontFaceWithVariations("Cantarell.ttf", 16, text.NewFontVariation("wght", 700))
 func (c *Context) LoadFontFaceWithVariations(path string, points float64, vars ...text.FontVariation) error {
 	source, err := text.NewFontSourceFromFile(path)
 	if err != nil {
@@ -212,7 +203,6 @@ func (c *Context) LoadFontFaceWithVariations(path string, points float64, vars .
 	return nil
 }
 
-// FontVariationAxes returns variation axes for the current face's font source (X.09).
 // FontVariationAxes returns variation axes for the current face's font source (X.09).
 func (c *Context) FontVariationAxes() []text.VariationAxis {
 	if c == nil || c.face == nil {

@@ -6184,3 +6184,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/regression-mem-rwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`/tmp/regression-mem-rwgpu.log` 末行 `mode=real windows=92 build_fail=0 run_fail=0 skipped=17 pass=true`）；`/tmp/regression-mem-gwgpu.json`：mode=real windows=92/build_fail=0/run_fail=0/skipped=17/pass=true（`/tmp/regression-mem-gwgpu.log` 同）；17 SKIP 与 K25/K31 基线逐项一致（15 无 `-audit` 通道基建窗 + f0-theme v2-only 退役 + modal-host audit deferred），无新增 SKIP 或红窗；显示 `:0` 全程 `xdpyinfo` 可连。
 - **未做（如实标注）**：无；`examples/ui_wr_m5_hdr/testdata/m5_hdr_final.png` 为会话前既有改动，未纳入提交。
 - **提交**：本提交（`[收敛] 内存整改四提交真窗全量回归 rwgpu+gwgpu 92 窗全绿`）。
+
+### 代码质量整改 Q1：重复文档注释整块清理（2026-12-17）
+
+- **实现**：删除 67 个 Go 文件中整块重复的文档注释（同一段 `//` 注释块连续出现两次的复制粘贴残留），共 1361 行纯注释删除、0 行代码改动；覆盖 `render/*.go`、`render/internal/gpu/*.go`、`gpu/gwgpu/gles/*.go`、`gpu/rwgpu/*.go`、`gpu/webgpu/*.go`；`render/context_layer_pass.go` 残留 3 处用最小周期判定再清 10 行。立项台账见 [OPTIMIZATION_RULES.md](OPTIMIZATION_RULES.md) §6 Q1。
+- **冗余复盘**：只删重复副本，不新增任何抽象/工具函数/脚本入库（去重脚本为一次性 `/tmp` 临时件）；保留每处注释的原意（删第二份、留第一份），未改写语义；未合并不同内容的注释块（仅删「相邻或近邻重复块」）。
+- **根因与修复层**：根因=历史批量重构/编辑时整段复制粘贴把同一 doc 注释留了两份，属于纯文本冗余（Go 编译器对重复 `//` 行无告警）；修复直接落在冗余所在的 Go 源文件层，无行为变化。
+- **方案取舍**：选「逐文件解析 `//` 块 + 相邻重复块折叠」而非「全局正则替换」——正则难以识别块边界与指令注释（`//go:`/`nolint`）；先扫描确认 0 个重复块含指令注释再删，避免破坏 `//go:build` 等语义；`context_layer_pass.go` 三处非严格相邻的重复块单独用最小周期检测清理，人工核对后确认无误。
+- **完美形态四象限**：逻辑=Go 改动经 `git diff` 过滤后 0 行非注释变更（`git diff -U0 -- '*.go' | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -vE '^[+-]\s*(//.*)?$' | wc -l` = 0）；`go build ./...` 绿；`render/internal/gpu` 包测试全绿；视觉=无任何行为/绘制变化；官方数值=未改公开 API 与绘制语义；回归=headless 92 窗 `build_fail=0 run_fail=0 skipped=1 pass=true`；`render`/`gpu` 包测试与既有存量红名单一致（`TestVertsMeshIndexedFromCases`、`TestConformanceDualBackend` 等为既有红，与纯注释改动无关）。
+- **验收证据**：重复块扫描剩余 0（`remaining duplicate doc blocks: 0`）；`git diff --stat`：70 files changed（含 `OPTIMIZATION_RULES.md`/`README.md` 台账新增），Go 文件 67 个纯删 1361 行；`go build ./...` → `BUILD_OK`；`go test ./render/internal/gpu -count=1` → `ok`；`/tmp/regression-q1-headless.json` → `mode=headless windows=92 build_fail=0 run_fail=0 skipped=1 pass=true`。
+- **未做（如实标注）**：`render` 包 10 例既有存量红（`TestConformanceDualBackend`、`TestP1_Capability_K02_DrawIndirectGPU`、`TestS3c_M3_*` 等）与 `gpu/gwgpu/gles` `TestRenderPassEncoderCountedIndirectRemainsUnsupported` 为会话前既有失败（本次仅删注释、diff 非注释行=0），未在本轮修复，归对应线另轮；`examples/ui_wr_m5_hdr/testdata/m5_hdr_final.png` 为会话前既有改动，未纳入提交。
+- **提交**：本提交（`[整改] Q1 重复文档注释整块清理`）。

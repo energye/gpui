@@ -20,7 +20,6 @@ func NewQuadBez(p0, p1, p2 Point) QuadBez {
 }
 
 // Eval evaluates the curve at parameter t (0 to 1) using de Casteljau's algorithm.
-// Eval evaluates the curve at parameter t (0 to 1) using de Casteljau's algorithm.
 func (q QuadBez) Eval(t float64) Point {
 	mt := 1.0 - t
 	return Point{
@@ -30,18 +29,15 @@ func (q QuadBez) Eval(t float64) Point {
 }
 
 // Start returns the starting point of the curve.
-// Start returns the starting point of the curve.
 func (q QuadBez) Start() Point {
 	return q.P0
 }
 
 // End returns the ending point of the curve.
-// End returns the ending point of the curve.
 func (q QuadBez) End() Point {
 	return q.P2
 }
 
-// Subdivide splits the curve at t=0.5 into two halves using de Casteljau.
 // Subdivide splits the curve at t=0.5 into two halves using de Casteljau.
 func (q QuadBez) Subdivide() (QuadBez, QuadBez) {
 	mid := q.Eval(0.5)
@@ -56,7 +52,6 @@ func (q QuadBez) Subdivide() (QuadBez, QuadBez) {
 		}
 }
 
-// Subsegment returns the portion of the curve from t0 to t1.
 // Subsegment returns the portion of the curve from t0 to t1.
 func (q QuadBez) Subsegment(t0, t1 float64) QuadBez {
 	p0 := q.Eval(t0)
@@ -82,8 +77,6 @@ func (q QuadBez) Subsegment(t0, t1 float64) QuadBez {
 	return QuadBez{P0: p0, P1: p1, P2: p2}
 }
 
-// Extrema returns parameter values where the derivative is zero (extrema points).
-// Used for computing tight bounding boxes.
 // Extrema returns parameter values where the derivative is zero (extrema points).
 // Used for computing tight bounding boxes.
 func (q QuadBez) Extrema() []float64 {
@@ -118,7 +111,6 @@ func (q QuadBez) Extrema() []float64 {
 }
 
 // BoundingBox returns the tight axis-aligned bounding box of the curve.
-// BoundingBox returns the tight axis-aligned bounding box of the curve.
 func (q QuadBez) BoundingBox() Rect {
 	// Start with endpoints
 	bbox := NewRect(q.P0, q.P2)
@@ -132,8 +124,6 @@ func (q QuadBez) BoundingBox() Rect {
 	return bbox
 }
 
-// Raise elevates the quadratic to a cubic Bezier curve.
-// Returns an exact cubic representation of this quadratic.
 // Raise elevates the quadratic to a cubic Bezier curve.
 // Returns an exact cubic representation of this quadratic.
 func (q QuadBez) Raise() CubicBez {

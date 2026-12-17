@@ -33,7 +33,6 @@ func (c *Context) acquireEffectPublishView() (view gpucontext.TextureView, w, h 
 }
 
 // Push saves the current state (transform, paint, clip, and mask).
-// Push saves the current state (transform, paint, clip, and mask).
 func (c *Context) Push() {
 
 	c.stack = append(c.stack, c.matrix)
@@ -61,9 +60,6 @@ func (c *Context) Push() {
 	c.antiAliasStack = append(c.antiAliasStack, c.antiAlias)
 }
 
-// Pop restores the last saved state.
-// Pop restores the last saved state.
-// Pop restores the last saved state.
 // Pop restores the last saved state.
 func (c *Context) Pop() {
 
@@ -127,16 +123,6 @@ func (c *Context) Pop() {
 //
 // Pass a zero-value CommandEncoder (IsNil() == true) to restore normal
 // per-context submit behavior.
-// Identity resets the user transformation matrix to the identity matrix.
-// Device scale is applied separately at rendering boundaries (not in the CTM),
-// so Identity() always resets to a pure identity matrix regardless of scale.
-// SetSharedEncoder sets a shared command encoder for single-command-buffer
-// frames (ADR-017, Flutter Impeller pattern). When set, FlushGPU/FlushGPUWithView
-// record render passes into this encoder instead of creating their own and
-// submitting. The caller is responsible for encoder.Finish() + queue.Submit().
-//
-// Pass a zero-value CommandEncoder (IsNil() == true) to restore normal
-// per-context submit behavior.
 func (c *Context) SetSharedEncoder(encoder gpucontext.CommandEncoder) {
 	if rc := c.gpuCtxOps(); rc != nil {
 		type encoderSetter interface {
@@ -148,21 +134,6 @@ func (c *Context) SetSharedEncoder(encoder gpucontext.CommandEncoder) {
 	}
 }
 
-// CreateSharedEncoder creates a command encoder for single-command-buffer
-// frames (ADR-017). Multiple render.Contexts record render passes into this
-// encoder via SetSharedEncoder. Call SubmitSharedEncoder after all contexts
-// have flushed to submit in one GPU call.
-// Returns a zero-value CommandEncoder (IsNil() == true) if GPU is not available.
-// CreateSharedEncoder creates a command encoder for single-command-buffer
-// frames (ADR-017). Multiple render.Contexts record render passes into this
-// encoder via SetSharedEncoder. Call SubmitSharedEncoder after all contexts
-// have flushed to submit in one GPU call.
-// Returns a zero-value CommandEncoder (IsNil() == true) if GPU is not available.
-// CreateSharedEncoder creates a command encoder for single-command-buffer
-// frames (ADR-017). Multiple render.Contexts record render passes into this
-// encoder via SetSharedEncoder. Call SubmitSharedEncoder after all contexts
-// have flushed to submit in one GPU call.
-// Returns a zero-value CommandEncoder (IsNil() == true) if GPU is not available.
 // CreateSharedEncoder creates a command encoder for single-command-buffer
 // frames (ADR-017). Multiple render.Contexts record render passes into this
 // encoder via SetSharedEncoder. Call SubmitSharedEncoder after all contexts
@@ -186,18 +157,6 @@ func (c *Context) CreateSharedEncoder() gpucontext.CommandEncoder {
 // command buffer to the GPU. Call after all contexts have flushed their
 // render passes into the encoder. Returns the command buffer submission
 // index for fence tracking, or error.
-// SubmitSharedEncoder finishes the shared encoder and submits the resulting
-// command buffer to the GPU. Call after all contexts have flushed their
-// render passes into the encoder. Returns the command buffer submission
-// index for fence tracking, or error.
-// SubmitSharedEncoder finishes the shared encoder and submits the resulting
-// command buffer to the GPU. Call after all contexts have flushed their
-// render passes into the encoder. Returns the command buffer submission
-// index for fence tracking, or error.
-// SubmitSharedEncoder finishes the shared encoder and submits the resulting
-// command buffer to the GPU. Call after all contexts have flushed their
-// render passes into the encoder. Returns the command buffer submission
-// index for fence tracking, or error.
 func (c *Context) SubmitSharedEncoder(encoder gpucontext.CommandEncoder) error {
 	rc := c.gpuCtxOps()
 	if rc == nil {
@@ -212,22 +171,6 @@ func (c *Context) SubmitSharedEncoder(encoder gpucontext.CommandEncoder) error {
 	return nil
 }
 
-// BeginGPUFrame resets per-context GPU frame state so the next render pass
-// uses LoadOpClear. Call this on persistent contexts before re-rendering
-// to the same view — without it, frameRendered=true from the previous frame
-// causes LoadOpLoad, preserving stale content.
-//
-// Not needed for one-shot contexts (NewContext + Close per frame).
-// Not needed when the view changes between frames (auto-reset on view change).
-// BeginOffscreenPass isolates an offscreen recording sub-pass from the main
-// frame stream: while active, all queued commands / clip timeline / LoadOp
-// tracking belong exclusively to the sub-pass target; the main pass state is
-// suspended and restored by the returned func. Callers MUST invoke the
-// restore func (defer) after flushing the sub-pass into its own view.
-//
-// This is what makes retained texture re-records safe mid-frame (Skia
-// GrRecordingContext / Flutter EntityPass pass-ownership semantics). With no
-// GPU ops interface it returns a no-op func.
 // BeginGPUFrame resets per-context GPU frame state so the next render pass
 // uses LoadOpClear. Call this on persistent contexts before re-rendering
 // to the same view — without it, frameRendered=true from the previous frame
@@ -284,16 +227,6 @@ func (c *Context) BeginOffscreenPass() func() {
 	}
 }
 
-// resetGPUClipForPass suspends the context's active canvas clip for the
-// duration of an offscreen sub-pass: offscreenPassDepth goes true so doFill's
-// setGPUClipRect / applyClipToPaint stay inert, and the canvas clip path is
-// parked aside. The clipStack itself is untouched — the caller's clip must
-// survive verbatim. GPU clip state and the scissor timeline stay owned by
-// Begin/EndOffscreenPass (suspend-and-restore): recording segments here would
-// attribute later main-stream draws to this clip, so this func records none.
-// Returns nil when no clip is active.
-// offscreenPassSuspended reports whether an offscreen recording sub-pass is
-// active and the surface clip must not leak into it.
 // resetGPUClipForPass suspends the context's active canvas clip for the
 // duration of an offscreen sub-pass: offscreenPassDepth goes true so doFill's
 // setGPUClipRect / applyClipToPaint stay inert, and the canvas clip path is

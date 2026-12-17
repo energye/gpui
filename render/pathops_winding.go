@@ -54,7 +54,6 @@ func (p *Path) Winding(pt Point) int {
 }
 
 // lineWinding computes the winding contribution of a line segment.
-// lineWinding computes the winding contribution of a line segment.
 func lineWinding(p0, p1, pt Point) int {
 	if p0.Y <= pt.Y && p1.Y > pt.Y {
 		// Upward crossing
@@ -71,12 +70,10 @@ func lineWinding(p0, p1, pt Point) int {
 }
 
 // isLeft returns positive if pt is left of line p0-p1, negative if right, 0 if on.
-// isLeft returns positive if pt is left of line p0-p1, negative if right, 0 if on.
 func isLeft(p0, p1, pt Point) float64 {
 	return (p1.X-p0.X)*(pt.Y-p0.Y) - (pt.X-p0.X)*(p1.Y-p0.Y)
 }
 
-// quadWinding computes the winding contribution of a quadratic Bezier.
 // quadWinding computes the winding contribution of a quadratic Bezier.
 func quadWinding(p0, p1, p2, pt Point) int {
 	// Early exit if point is outside the vertical range
@@ -97,7 +94,6 @@ func quadWinding(p0, p1, p2, pt Point) int {
 }
 
 // flattenQuadWinding computes winding by adaptively flattening the quadratic.
-// flattenQuadWinding computes winding by adaptively flattening the quadratic.
 func flattenQuadWinding(p0, p1, p2, pt Point) int {
 	q := NewQuadBez(p0, p1, p2)
 
@@ -108,7 +104,6 @@ func flattenQuadWinding(p0, p1, p2, pt Point) int {
 	return winding
 }
 
-// flattenQuadWindingRecursive recursively subdivides and accumulates winding.
 // flattenQuadWindingRecursive recursively subdivides and accumulates winding.
 func flattenQuadWindingRecursive(q QuadBez, pt Point, tolerance float64, winding *int, depth int) {
 	// Max recursion depth to prevent stack overflow (e.g. NaN coordinates)
@@ -155,7 +150,6 @@ func conicWinding(p0, p1, p2 Point, w float64, pt Point) int {
 }
 
 // cubicWinding computes the winding contribution of a cubic Bezier.
-// cubicWinding computes the winding contribution of a cubic Bezier.
 func cubicWinding(p0, p1, p2, p3, pt Point) int {
 	// Early exit if point is outside the vertical range
 	minY := math.Min(math.Min(p0.Y, p1.Y), math.Min(p2.Y, p3.Y))
@@ -175,7 +169,6 @@ func cubicWinding(p0, p1, p2, p3, pt Point) int {
 }
 
 // flattenCubicWinding computes winding by adaptively flattening the cubic.
-// flattenCubicWinding computes winding by adaptively flattening the cubic.
 func flattenCubicWinding(p0, p1, p2, p3, pt Point) int {
 	c := NewCubicBez(p0, p1, p2, p3)
 
@@ -185,7 +178,6 @@ func flattenCubicWinding(p0, p1, p2, p3, pt Point) int {
 	return winding
 }
 
-// flattenCubicWindingRecursive recursively subdivides and accumulates winding.
 // flattenCubicWindingRecursive recursively subdivides and accumulates winding.
 func flattenCubicWindingRecursive(c CubicBez, pt Point, tolerance float64, winding *int, depth int) {
 	// Max recursion depth to prevent stack overflow (e.g. NaN coordinates)
@@ -210,7 +202,6 @@ func flattenCubicWindingRecursive(c CubicBez, pt Point, tolerance float64, windi
 }
 
 // cubicFlatness returns the maximum distance from control points to the chord.
-// cubicFlatness returns the maximum distance from control points to the chord.
 func cubicFlatness(c CubicBez) float64 {
 	ux := 3.0*c.P1.X - 2.0*c.P0.X - c.P3.X
 	uy := 3.0*c.P1.Y - 2.0*c.P0.Y - c.P3.Y
@@ -220,7 +211,6 @@ func cubicFlatness(c CubicBez) float64 {
 	return math.Max(ux*ux+uy*uy, vx*vx+vy*vy)
 }
 
-// Contains tests if a point is inside the path using the non-zero fill rule.
 // Contains tests if a point is inside the path using the non-zero fill rule.
 func (p *Path) Contains(pt Point) bool {
 	return p.Winding(pt) != 0

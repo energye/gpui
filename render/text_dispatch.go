@@ -124,19 +124,11 @@ func (c *Context) drawFaceRuns(mf *text.MultiFace, s string, x, y float64, depth
 }
 
 // drawStringResolved is DrawString after MultiFace resolution (no decorations/clip re-entry).
-// drawStringResolved is DrawString after MultiFace resolution (no decorations/clip re-entry).
 func (c *Context) drawStringResolved(s string, x, y float64) {
 	// Shared strategy dispatch — single source of truth with DrawString.
 	c.dispatchText(s, x, y)
 }
 
-// DrawShapedGlyphs renders pre-shaped glyphs through the GPU text pipeline
-// without re-shaping. This implements the ADR-022 "shape once" guarantee:
-// glyphs are shaped at scene recording time, then rendered here with stored
-// positions. Falls back to DrawString (re-shaping) if the GPU accelerator
-// doesn't implement GPUShapedTextAccelerator.
-//
-// Enterprise pattern: matches Skia drawTextBlob, Vello draw_glyphs.
 // DrawShapedGlyphs renders pre-shaped glyphs through the GPU text pipeline
 // without re-shaping. This implements the ADR-022 "shape once" guarantee:
 // glyphs are shaped at scene recording time, then rendered here with stored
@@ -200,12 +192,6 @@ func (c *Context) DrawShapedGlyphs(glyphs []text.ShapedGlyph, face text.Face, x,
 // color accelerator the glyphs composite onto the CPU pixmap (translation
 // CTM) or fall back to outlines. Glyphs the font renders as plain outlines
 // are skipped — they belong to the mask pipeline, not this call.
-// DrawShapedColorGlyphs renders pre-shaped color glyphs (CBDT bitmaps,
-// COLR layers) at glyph.X positions plus the origin (x, y baseline).
-// The GPU path packs CPU-rasterized RGBA into color atlas pages; without a
-// color accelerator the glyphs composite onto the CPU pixmap (translation
-// CTM) or fall back to outlines. Glyphs the font renders as plain outlines
-// are skipped — they belong to the mask pipeline, not this call.
 func (c *Context) DrawShapedColorGlyphs(glyphs []text.ShapedGlyph, face text.Face, x, y float64) {
 	if c.projTextBlocked() {
 		return
@@ -229,9 +215,6 @@ func (c *Context) DrawShapedColorGlyphs(glyphs []text.ShapedGlyph, face text.Fac
 	c.drawShapedColorGlyphsCPU(glyphs, face, x, y)
 }
 
-// drawShapedColorGlyphsCPU composites cached color RGBA onto the CPU pixmap
-// under translation-only CTMs; other transforms use outlines (same tiering
-// as the string bitmap path).
 // drawShapedColorGlyphsCPU composites cached color RGBA onto the CPU pixmap
 // under translation-only CTMs; other transforms use outlines (same tiering
 // as the string bitmap path).
@@ -277,9 +260,6 @@ func (c *Context) drawShapedColorGlyphsCPU(glyphs []text.ShapedGlyph, face text.
 	}
 }
 
-// drawShapedGlyphsAsOutlines renders pre-shaped glyphs as vector outlines.
-// CPU fallback when GPU shaped text is unavailable.
-// When the face has variations, uses go-text for outline extraction (gvar support).
 // drawShapedGlyphsAsOutlines renders pre-shaped glyphs as vector outlines.
 // CPU fallback when GPU shaped text is unavailable.
 // When the face has variations, uses go-text for outline extraction (gvar support).
@@ -371,8 +351,6 @@ func (c *Context) drawStringCPU(s string, x, y float64) {
 
 // drawStringBitmap renders text via the bitmap rasterizer at the transformed position.
 // This is the fast path for identity/translation-only CTMs where no quality loss occurs.
-// drawStringBitmap renders text via the bitmap rasterizer at the transformed position.
-// This is the fast path for identity/translation-only CTMs where no quality loss occurs.
 func (c *Context) drawStringBitmap(s string, x, y float64) {
 	p := c.totalMatrix().TransformPoint(Pt(x, y))
 	c.flushGPUAccelerator()
@@ -391,9 +369,6 @@ func (c *Context) drawStringBitmap(s string, x, y float64) {
 	text.DrawWithEmoji(c.pixmap, s, face, p.X, p.Y, col)
 }
 
-// drawStringScaled renders text via bitmap rasterization at the device pixel size.
-// Strategy A: Create a face at the scaled size, render at the transformed position.
-// Falls back to drawStringBitmap if the face doesn't have a FontSource (e.g. MultiFace).
 // drawStringScaled renders text via bitmap rasterization at the device pixel size.
 // Strategy A: Create a face at the scaled size, render at the transformed position.
 // Falls back to drawStringBitmap if the face doesn't have a FontSource (e.g. MultiFace).
@@ -416,12 +391,6 @@ func (c *Context) drawStringScaled(s string, x, y float64, deviceSize float64) {
 	text.Draw(c.pixmap, s, deviceFace, p.X, p.Y, col)
 }
 
-// drawStringCPUAliased renders text with binary (non-anti-aliased) coverage on CPU.
-// Uses GlyphMaskRasterizer.RasterizeAliased (NoAAFiller) to produce per-glyph R8
-// masks with only 0 or 255 values, then composites via draw.DrawMask.
-//
-// For rotation/skew, routes through drawStringAsOutlines with AA disabled so the
-// normal fill pipeline uses NoAAFiller for vector outlines.
 // drawStringCPUAliased renders text with binary (non-anti-aliased) coverage on CPU.
 // Uses GlyphMaskRasterizer.RasterizeAliased (NoAAFiller) to produce per-glyph R8
 // masks with only 0 or 255 values, then composites via draw.DrawMask.

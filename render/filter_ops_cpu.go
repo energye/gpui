@@ -22,7 +22,6 @@ func FilterPoolStats() (gets, puts, hits, misses int) {
 }
 
 // ResetFilterPoolStats clears filter pool counters (tests).
-// ResetFilterPoolStats clears filter pool counters (tests).
 func ResetFilterPoolStats() {
 	filterPixmapPool.ResetStats()
 }
@@ -90,9 +89,6 @@ func (c *Context) applyFilterInPlace(fn filterApplyFunc) {
 // ApplyBlur applies a Gaussian blur to the current surface contents (F.01 / L.04).
 // Prefers the GPU multi-RT filter graph when registered (P0-4); otherwise CPU.
 // Requires render/filters registration (blank-import).
-// ApplyBlur applies a Gaussian blur to the current surface contents (F.01 / L.04).
-// Prefers the GPU multi-RT filter graph when registered (P0-4); otherwise CPU.
-// Requires render/filters registration (blank-import).
 func (c *Context) ApplyBlur(radius float64) {
 	if radius <= 0 || blurApply == nil {
 		return
@@ -110,8 +106,6 @@ func (c *Context) ApplyBlur(radius float64) {
 	c.markLayerEffect(pad)
 }
 
-// ApplyBlurXY applies an anisotropic Gaussian blur (L.04).
-// Prefers GPU filter graph when registered (P0-4).
 // ApplyBlurXY applies an anisotropic Gaussian blur (L.04).
 // Prefers GPU filter graph when registered (P0-4).
 func (c *Context) ApplyBlurXY(radiusX, radiusY float64) {
@@ -133,8 +127,6 @@ func (c *Context) ApplyBlurXY(radiusX, radiusY float64) {
 	c.markLayerEffect(pad)
 }
 
-// ApplyDropShadow composites a drop shadow under current surface contents (F.02 / L.04).
-// Prefers GPU filter graph when registered (P0-4).
 // ApplyDropShadow composites a drop shadow under current surface contents (F.02 / L.04).
 // Prefers GPU filter graph when registered (P0-4).
 func (c *Context) ApplyDropShadow(offsetX, offsetY, blurRadius float64, color RGBA) {
@@ -163,8 +155,6 @@ func (c *Context) ApplyDropShadow(offsetX, offsetY, blurRadius float64, color RG
 
 // ApplyColorMatrix applies a 4x5 color transformation matrix (F.04 / L.04).
 // Prefers GPU filter graph when registered (P0-4).
-// ApplyColorMatrix applies a 4x5 color transformation matrix (F.04 / L.04).
-// Prefers GPU filter graph when registered (P0-4).
 func (c *Context) ApplyColorMatrix(matrix [20]float32) {
 	if colorMatrixApply == nil {
 		return
@@ -177,8 +167,6 @@ func (c *Context) ApplyColorMatrix(matrix [20]float32) {
 	})
 }
 
-// ApplyGrayscale converts the surface to grayscale via color matrix (F.04 / L.04).
-// Prefers GPU filter graph when registered (P0-4).
 // ApplyGrayscale converts the surface to grayscale via color matrix (F.04 / L.04).
 // Prefers GPU filter graph when registered (P0-4).
 func (c *Context) ApplyGrayscale() {
@@ -195,8 +183,6 @@ func (c *Context) ApplyGrayscale() {
 
 // ApplyInvert inverts RGB channels via color matrix (F.04 / L.04).
 // Prefers GPU filter graph when registered (P0-4).
-// ApplyInvert inverts RGB channels via color matrix (F.04 / L.04).
-// Prefers GPU filter graph when registered (P0-4).
 func (c *Context) ApplyInvert() {
 	if invertApply == nil {
 		return
@@ -209,9 +195,6 @@ func (c *Context) ApplyInvert() {
 	})
 }
 
-// syncPublishedFilterBeforeDraw materializes a GPU-published filter result into
-// the CPU pixmap before subsequent draws so post-filter geometry participates in
-// Image/SavePNG and later GPU flushes (D133 class).
 // syncPublishedFilterBeforeDraw materializes a GPU-published filter result into
 // the CPU pixmap before subsequent draws so post-filter geometry participates in
 // Image/SavePNG and later GPU flushes (D133 class).

@@ -47,8 +47,6 @@ func glOffsetsEqual(a, b []uint32) bool {
 
 // resolveTargetSurface extracts the *Surface owning the resolve target (if the
 // resolve target is a surface texture view). Returns nil otherwise.
-// resolveTargetSurface extracts the *Surface owning the resolve target (if the
-// resolve target is a surface texture view). Returns nil otherwise.
 func (e *RenderPassEncoder) resolveTargetSurface() *Surface {
 	if len(e.desc.ColorAttachments) == 0 {
 		return nil
@@ -60,8 +58,6 @@ func (e *RenderPassEncoder) resolveTargetSurface() *Surface {
 	return rv.surfaceTex.surface
 }
 
-// emitMSAAResolve appends the appropriate MSAAResolveCommand when the pass has
-// an MSAA resolve target. Must only be called when e.msaaTexture != nil.
 // emitMSAAResolve appends the appropriate MSAAResolveCommand when the pass has
 // an MSAA resolve target. Must only be called when e.msaaTexture != nil.
 func (e *RenderPassEncoder) emitMSAAResolve() {
@@ -94,10 +90,6 @@ func (e *RenderPassEncoder) emitMSAAResolve() {
 // If MSAA resolve is needed, blits the MSAA FBO to the resolve target FBO.
 // If the pass was rendering to an offscreen FBO, rebinds the default framebuffer
 // so subsequent operations do not accidentally target the offscreen texture.
-// End finishes the render pass.
-// If MSAA resolve is needed, blits the MSAA FBO to the resolve target FBO.
-// If the pass was rendering to an offscreen FBO, rebinds the default framebuffer
-// so subsequent operations do not accidentally target the offscreen texture.
 func (e *RenderPassEncoder) End() error {
 	if e.msaaTexture != nil {
 		e.emitMSAAResolve()
@@ -119,8 +111,6 @@ func (e *RenderPassEncoder) End() error {
 	return nil
 }
 
-// SetPipeline sets the render pipeline. Same pointer twice emits once
-// (webgpu SetPipeline 对等：顶点重打也是同一布局，跳过无损).
 // SetPipeline sets the render pipeline. Same pointer twice emits once
 // (webgpu SetPipeline 对等：顶点重打也是同一布局，跳过无损).
 func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
@@ -160,8 +150,6 @@ func (e *RenderPassEncoder) SetPipeline(pipeline hal.RenderPipeline) {
 
 // SetBindGroup sets a bind group. Exact duplicates on the same index emit
 // once (webgpu SetBindGroup 对等）；显式空组永远下发，不记缓存.
-// SetBindGroup sets a bind group. Exact duplicates on the same index emit
-// once (webgpu SetBindGroup 对等）；显式空组永远下发，不记缓存.
 func (e *RenderPassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offsets []uint32) {
 	bg, ok := group.(*BindGroup)
 	if !ok {
@@ -191,12 +179,6 @@ func (e *RenderPassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offs
 		index, bg, offsets, e.encoder.maxTextureUnits, groupInfos, samplerMap))
 }
 
-// SetVertexBuffer sets a vertex buffer and configures vertex attributes.
-// In OpenGL, vertex attribute configuration (glVertexAttribPointer +
-// glEnableVertexAttribArray) must be done explicitly. The layout is taken
-// from the currently bound render pipeline's vertex buffer descriptors.
-// The offset is remembered so a later SetPipeline can re-emit the setup
-// with the new pipeline's layout (see SetPipeline).
 // SetVertexBuffer sets a vertex buffer and configures vertex attributes.
 // In OpenGL, vertex attribute configuration (glVertexAttribPointer +
 // glEnableVertexAttribArray) must be done explicitly. The layout is taken
@@ -238,7 +220,6 @@ func (e *RenderPassEncoder) SetVertexBuffer(slot uint32, buffer hal.Buffer, offs
 }
 
 // SetIndexBuffer sets the index buffer. Same buffer+format+offset emits once.
-// SetIndexBuffer sets the index buffer. Same buffer+format+offset emits once.
 func (e *RenderPassEncoder) SetIndexBuffer(buffer hal.Buffer, format gputypes.IndexFormat, offset uint64) {
 	buf, ok := buffer.(*Buffer)
 	if !ok {
@@ -259,7 +240,6 @@ func (e *RenderPassEncoder) SetIndexBuffer(buffer hal.Buffer, format gputypes.In
 }
 
 // SetViewport sets the viewport. Identical values emit once.
-// SetViewport sets the viewport. Identical values emit once.
 func (e *RenderPassEncoder) SetViewport(x, y, width, height, minDepth, maxDepth float32) {
 	vp := [6]float32{x, y, width, height, minDepth, maxDepth}
 	if e.stateVals.viewportOK && e.stateVals.viewport == vp {
@@ -275,9 +255,6 @@ func (e *RenderPassEncoder) SetViewport(x, y, width, height, minDepth, maxDepth 
 // SetScissorRect sets the scissor rectangle.
 // With ADJUST_COORDINATE_SPACE, no Y-flip is needed — coordinates pass through directly.
 // Identical values emit once.
-// SetScissorRect sets the scissor rectangle.
-// With ADJUST_COORDINATE_SPACE, no Y-flip is needed — coordinates pass through directly.
-// Identical values emit once.
 func (e *RenderPassEncoder) SetScissorRect(x, y, width, height uint32) {
 	box := [4]uint32{x, y, width, height}
 	if e.stateVals.scissorOK && e.stateVals.scissor == box {
@@ -289,7 +266,6 @@ func (e *RenderPassEncoder) SetScissorRect(x, y, width, height uint32) {
 	})
 }
 
-// SetBlendConstant sets the blend constant. Identical values emit once.
 // SetBlendConstant sets the blend constant. Identical values emit once.
 func (e *RenderPassEncoder) SetBlendConstant(color *gputypes.Color) {
 	c := [4]float32{float32(color.R), float32(color.G), float32(color.B), float32(color.A)}
@@ -305,8 +281,6 @@ func (e *RenderPassEncoder) SetBlendConstant(color *gputypes.Color) {
 	})
 }
 
-// SetStencilReference sets the stencil reference value. Same ref on the same
-// depth-stencil state emits once; ref 或管线变都照发，模板语义不动。
 // SetStencilReference sets the stencil reference value. Same ref on the same
 // depth-stencil state emits once; ref 或管线变都照发，模板语义不动。
 func (e *RenderPassEncoder) SetStencilReference(ref uint32) {
@@ -326,7 +300,6 @@ func (e *RenderPassEncoder) SetStencilReference(ref uint32) {
 }
 
 // Draw draws primitives.
-// Draw draws primitives.
 func (e *RenderPassEncoder) Draw(vertexCount, instanceCount, firstVertex, firstInstance uint32) {
 	topology := gputypes.PrimitiveTopologyTriangleList // default
 	if e.pipeline != nil {
@@ -336,7 +309,6 @@ func (e *RenderPassEncoder) Draw(vertexCount, instanceCount, firstVertex, firstI
 		vertexCount, instanceCount, firstVertex, firstInstance, topology))
 }
 
-// DrawIndexed draws indexed primitives.
 // DrawIndexed draws indexed primitives.
 func (e *RenderPassEncoder) DrawIndexed(indexCount, instanceCount, firstIndex uint32, baseVertex int32, firstInstance uint32) {
 	topology := gputypes.PrimitiveTopologyTriangleList // default
@@ -349,13 +321,11 @@ func (e *RenderPassEncoder) DrawIndexed(indexCount, instanceCount, firstIndex ui
 }
 
 // DrawIndirect draws a single indirect record.
-// DrawIndirect draws a single indirect record.
 func (e *RenderPassEncoder) DrawIndirect(buffer hal.Buffer, offset uint64) {
 	_ = buffer
 	_ = offset
 }
 
-// DrawIndexedIndirect draws a single indexed indirect record.
 // DrawIndexedIndirect draws a single indexed indirect record.
 func (e *RenderPassEncoder) DrawIndexedIndirect(buffer hal.Buffer, offset uint64) {
 	_ = buffer
@@ -363,20 +333,13 @@ func (e *RenderPassEncoder) DrawIndexedIndirect(buffer hal.Buffer, offset uint64
 }
 
 // DrawIndirectCount is not supported by the GLES backend.
-// DrawIndirectCount is not supported by the GLES backend.
 func (e *RenderPassEncoder) DrawIndirectCount(_ hal.Buffer, _ uint64, _ hal.Buffer, _ uint64, _ uint32) {
 }
 
 // DrawIndexedIndirectCount is not supported by the GLES backend.
-// DrawIndexedIndirectCount is not supported by the GLES backend.
 func (e *RenderPassEncoder) DrawIndexedIndirectCount(_ hal.Buffer, _ uint64, _ hal.Buffer, _ uint64, _ uint32) {
 }
 
-// ExecuteBundle executes a pre-recorded render bundle.
-// Note: Render bundles are not natively supported in OpenGL.
-// OpenGL uses display lists (deprecated) or VAO/VBO state caching.
-// This is a no-op - bundles are expanded inline in the command stream.
-// Nil bundles are ignored (nil-safe).
 // ExecuteBundle executes a pre-recorded render bundle.
 // Note: Render bundles are not natively supported in OpenGL.
 // OpenGL uses display lists (deprecated) or VAO/VBO state caching.

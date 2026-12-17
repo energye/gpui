@@ -104,9 +104,6 @@ func NewImagePatternFromSource(src ImagePatternSource) *ImagePattern {
 // SetFillPattern sets the fill pattern.
 // It also updates the Brush field for consistency with ColorAt precedence.
 // For solid patterns, stores the color inline (zero allocations).
-// SetFillPattern sets the fill pattern.
-// It also updates the Brush field for consistency with ColorAt precedence.
-// For solid patterns, stores the color inline (zero allocations).
 func (c *Context) SetFillPattern(pattern Pattern) {
 	if sp, ok := pattern.(*SolidPattern); ok {
 		c.paint.solidColor = sp.Color
@@ -120,9 +117,6 @@ func (c *Context) SetFillPattern(pattern Pattern) {
 	c.paint.isSolid = false
 }
 
-// SetStrokePattern sets the stroke pattern.
-// It also updates the Brush field for consistency with ColorAt precedence.
-// For solid patterns, stores the color inline (zero allocations).
 // SetStrokePattern sets the stroke pattern.
 // It also updates the Brush field for consistency with ColorAt precedence.
 // For solid patterns, stores the color inline (zero allocations).
@@ -172,10 +166,6 @@ type ImagePattern struct {
 // This offsets all coordinate lookups so the image appears at (x, y)
 // on the canvas rather than tiled from the origin.
 // The inverse transform is rebuilt to reflect the new anchor.
-// SetAnchor sets the canvas position where the pattern is anchored.
-// This offsets all coordinate lookups so the image appears at (x, y)
-// on the canvas rather than tiled from the origin.
-// The inverse transform is rebuilt to reflect the new anchor.
 func (p *ImagePattern) SetAnchor(x, y float64) {
 	p.anchorX = x
 	p.anchorY = y
@@ -183,23 +173,16 @@ func (p *ImagePattern) SetAnchor(x, y float64) {
 }
 
 // SetOpacity sets the opacity multiplier for the pattern (0.0 to 1.0).
-// SetOpacity sets the opacity multiplier for the pattern (0.0 to 1.0).
 func (p *ImagePattern) SetOpacity(opacity float64) {
 	p.opacity = opacity
 }
 
 // SetClamp enables clamp mode. When true, coordinates outside the image region
 // return transparent black instead of tiling/wrapping.
-// SetClamp enables clamp mode. When true, coordinates outside the image region
-// return transparent black instead of tiling/wrapping.
 func (p *ImagePattern) SetClamp(clamp bool) {
 	p.clamp = clamp
 }
 
-// SetScale sets the scale factors for the pattern. The source image is scaled
-// by these factors before being sampled. For example, SetScale(2, 2) makes
-// each source pixel cover 2x2 destination pixels.
-// The inverse transform is rebuilt to reflect the new scale.
 // SetScale sets the scale factors for the pattern. The source image is scaled
 // by these factors before being sampled. For example, SetScale(2, 2) makes
 // each source pixel cover 2x2 destination pixels.
@@ -213,16 +196,10 @@ func (p *ImagePattern) SetScale(sx, sy float64) {
 // SetTransform sets the full forward transform (image-space to drawing-space)
 // for the pattern. The inverse is computed and cached for sampling.
 // This overrides any anchor/scale settings.
-// SetTransform sets the full forward transform (image-space to drawing-space)
-// for the pattern. The inverse is computed and cached for sampling.
-// This overrides any anchor/scale settings.
 func (p *ImagePattern) SetTransform(m Matrix) {
 	p.inverse = m.Invert()
 }
 
-// rebuildInverse computes the inverse transform from the legacy anchor+scale fields.
-// The forward transform is: Translate(anchorX, anchorY) * Scale(scaleX, scaleY),
-// mapping image coordinates to drawing coordinates.
 // rebuildInverse computes the inverse transform from the legacy anchor+scale fields.
 // The forward transform is: Translate(anchorX, anchorY) * Scale(scaleX, scaleY),
 // mapping image coordinates to drawing coordinates.
@@ -242,10 +219,6 @@ func (p *ImagePattern) rebuildInverse() {
 	p.inverse = forward.Invert()
 }
 
-// ColorAt implements the Pattern interface.
-// It samples the image at the given device-space coordinates by applying the
-// pre-computed inverse transform to map back to image-space. In clamp mode,
-// out-of-bounds coordinates return transparent black; otherwise the pattern tiles.
 // ColorAt implements the Pattern interface.
 // It samples the image at the given device-space coordinates by applying the
 // pre-computed inverse transform to map back to image-space. In clamp mode,

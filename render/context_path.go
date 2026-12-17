@@ -28,8 +28,6 @@ func (c *Context) Clear() {
 
 // ClearWithColor fills the entire context with the specified color.
 // This is the recommended way to set a background color before drawing.
-// ClearWithColor fills the entire context with the specified color.
-// This is the recommended way to set a background color before drawing.
 func (c *Context) ClearWithColor(col RGBA) {
 	c.releaseFilterGPUResult()
 	c.pixmapFilterStale = false
@@ -99,13 +97,11 @@ func (c *Context) MoveTo(x, y float64) {
 }
 
 // LineTo adds a line to the current path.
-// LineTo adds a line to the current path.
 func (c *Context) LineTo(x, y float64) {
 	p := c.matrix.TransformPoint(Pt(x, y))
 	c.path.LineTo(p.X, p.Y)
 }
 
-// QuadraticTo adds a quadratic Bezier curve to the current path.
 // QuadraticTo adds a quadratic Bezier curve to the current path.
 func (c *Context) QuadraticTo(cx, cy, x, y float64) {
 	cp := c.matrix.TransformPoint(Pt(cx, cy))
@@ -113,7 +109,6 @@ func (c *Context) QuadraticTo(cx, cy, x, y float64) {
 	c.path.QuadraticTo(cp.X, cp.Y, p.X, p.Y)
 }
 
-// CubicTo adds a cubic Bezier curve to the current path.
 // CubicTo adds a cubic Bezier curve to the current path.
 func (c *Context) CubicTo(c1x, c1y, c2x, c2y, x, y float64) {
 	cp1 := c.matrix.TransformPoint(Pt(c1x, c1y))
@@ -132,13 +127,11 @@ func (c *Context) ConicTo(cx, cy, x, y, w float64) {
 }
 
 // ClosePath closes the current subpath.
-// ClosePath closes the current subpath.
 func (c *Context) ClosePath() {
 
 	c.path.Close()
 }
 
-// ClearPath clears the current path.
 // ClearPath clears the current path.
 func (c *Context) ClearPath() {
 	c.path.Clear()
@@ -166,10 +159,6 @@ func (c *Context) SetPath(p *Path) {
 	}
 }
 
-// AppendPath appends the elements of p to the current path without clearing it.
-// This allows combining multiple sub-paths before a single Fill or Stroke call.
-// Note: path coordinates are copied as-is (not transformed by the current matrix).
-// Use DrawPath for transform-aware path rendering.
 // AppendPath appends the elements of p to the current path without clearing it.
 // This allows combining multiple sub-paths before a single Fill or Stroke call.
 // Note: path coordinates are copied as-is (not transformed by the current matrix).
@@ -236,8 +225,6 @@ func (c *Context) DrawPath(p *Path) {
 
 // FillPath is a convenience method that replays path p through the current
 // transform, fills it, and clears the path. Equivalent to DrawPath(p) + Fill().
-// FillPath is a convenience method that replays path p through the current
-// transform, fills it, and clears the path. Equivalent to DrawPath(p) + Fill().
 func (c *Context) FillPath(p *Path) error {
 	c.DrawPath(p)
 	return c.Fill()
@@ -245,14 +232,11 @@ func (c *Context) FillPath(p *Path) error {
 
 // StrokePath is a convenience method that replays path p through the current
 // transform, strokes it, and clears the path. Equivalent to DrawPath(p) + Stroke().
-// StrokePath is a convenience method that replays path p through the current
-// transform, strokes it, and clears the path. Equivalent to DrawPath(p) + Stroke().
 func (c *Context) StrokePath(p *Path) error {
 	c.DrawPath(p)
 	return c.Stroke()
 }
 
-// NewSubPath starts a new subpath without closing the previous one.
 // NewSubPath starts a new subpath without closing the previous one.
 func (c *Context) NewSubPath() {
 	// In most implementations, just starting with MoveTo creates a new subpath
@@ -288,14 +272,12 @@ func (c *Context) DrawPoint(x, y, r float64) {
 }
 
 // DrawLine draws a line between two points.
-// DrawLine draws a line between two points.
 func (c *Context) DrawLine(x1, y1, x2, y2 float64) {
 
 	c.MoveTo(x1, y1)
 	c.LineTo(x2, y2)
 }
 
-// DrawRectangle draws a rectangle.
 // DrawRectangle draws a rectangle.
 func (c *Context) DrawRectangle(x, y, w, h float64) {
 
@@ -311,18 +293,11 @@ func (c *Context) DrawRectangle(x, y, w, h float64) {
 // The corner radius r is clamped to half the smaller dimension.
 // All coordinates are transformed through the current matrix,
 // ensuring correct rendering on HiDPI/Retina displays.
-// DrawRoundedRectangle draws a rectangle with rounded corners.
-//
-// The corner radius r is clamped to half the smaller dimension.
-// All coordinates are transformed through the current matrix,
-// ensuring correct rendering on HiDPI/Retina displays.
 func (c *Context) DrawRoundedRectangle(x, y, w, h, r float64) {
 
 	c.DrawRoundedRectangleXY(x, y, w, h, r, r)
 }
 
-// DrawRoundedRectangleXY draws a rounded rectangle with independent X/Y corner radii
-// . Radii are clamped to half width/height.
 // DrawRoundedRectangleXY draws a rounded rectangle with independent X/Y corner radii
 // . Radii are clamped to half width/height.
 func (c *Context) DrawRoundedRectangleXY(x, y, w, h, rx, ry float64) {
@@ -415,7 +390,6 @@ func (c *Context) appendUserPath(p *Path) {
 }
 
 // DrawCircle draws a circle.
-// DrawCircle draws a circle.
 func (c *Context) DrawCircle(x, y, r float64) {
 
 	const k = 0.5522847498307936
@@ -430,7 +404,6 @@ func (c *Context) DrawCircle(x, y, r float64) {
 }
 
 // DrawEllipse draws an ellipse.
-// DrawEllipse draws an ellipse.
 func (c *Context) DrawEllipse(x, y, rx, ry float64) {
 	const k = 0.5522847498307936
 	ox := rx * k
@@ -444,7 +417,6 @@ func (c *Context) DrawEllipse(x, y, rx, ry float64) {
 	c.ClosePath()
 }
 
-// DrawArc draws a circular arc.
 // DrawArc draws a circular arc.
 func (c *Context) DrawArc(x, y, r, angle1, angle2 float64) {
 	const twoPi = 2 * math.Pi
@@ -471,14 +443,6 @@ func (c *Context) DrawArc(x, y, r, angle1, angle2 float64) {
 // Pure-rotation CTMs only: the radius stays unscaled, matching the
 // historical behavior for uniform transforms (T.03 user-space expansion
 // owns non-uniform scale/skew for strokes, ellipseArcSegment owns radii).
-// arcSegment draws a single arc segment.
-// Endpoints and control handles go through the CTM (exactly like
-// MoveTo/CubicTo and ellipseArcSegment) so rotation/scale apply to the
-// arc shape; previously only the center was transformed, so a rotated
-// arc (loading spinner, sync icon) painted unrotated and never animated.
-// Pure-rotation CTMs only: the radius stays unscaled, matching the
-// historical behavior for uniform transforms (T.03 user-space expansion
-// owns non-uniform scale/skew for strokes, ellipseArcSegment owns radii).
 func (c *Context) arcSegment(cx, cy, r, a1, a2 float64) {
 	alpha := math.Sin(a2-a1) * (math.Sqrt(4+3*math.Tan((a2-a1)/2)*math.Tan((a2-a1)/2)) - 1) / 3
 
@@ -496,7 +460,6 @@ func (c *Context) arcSegment(cx, cy, r, a1, a2 float64) {
 	c.path.CubicTo(c1.X, c1.Y, c2.X, c2.Y, p2.X, p2.Y)
 }
 
-// DrawEllipticalArc draws an elliptical arc (advanced).
 // DrawEllipticalArc draws an elliptical arc (advanced).
 func (c *Context) DrawEllipticalArc(x, y, rx, ry, angle1, angle2 float64) {
 	// Build the arc from parametric ellipse points p(θ) = (x+rx·cosθ, y+ry·sinθ)
@@ -521,10 +484,6 @@ func (c *Context) DrawEllipticalArc(x, y, rx, ry, angle1, angle2 float64) {
 	}
 }
 
-// ellipseArcSegment appends one elliptical arc segment (≤90°) using the same
-// cubic approximation as arcSegment but with per-axis radii rx/ry. Endpoints
-// and control handles are transformed by the CTM before path insertion so the
-// ellipse participates in user transforms exactly like MoveTo/CubicTo.
 // ellipseArcSegment appends one elliptical arc segment (≤90°) using the same
 // cubic approximation as arcSegment but with per-axis radii rx/ry. Endpoints
 // and control handles are transformed by the CTM before path insertion so the

@@ -87,9 +87,6 @@ func videoCrossThreadWrites(device hal.Device) bool {
 // EnsureDevice attaches the pool device when the window device opens after
 // the bridge was created fallback-only. No-op when already attached.
 // Both the RGBA pool and the NV12 plane pool share the device.
-// EnsureDevice attaches the pool device when the window device opens after
-// the bridge was created fallback-only. No-op when already attached.
-// Both the RGBA pool and the NV12 plane pool share the device.
 func (b *VideoBridge) EnsureDevice(device hal.Device) {
 	if b == nil || device == nil {
 		return
@@ -109,17 +106,10 @@ func (b *VideoBridge) EnsureDevice(device hal.Device) {
 // zero-upload quad was queued, false when the generic fallback was used.
 // Either way the picture is drawn when ok=true; ok=false means nothing was
 // drawn (bad args or fallback buffer failure).
-// Show uploads one new frame and draws it. It returns direct=true when the
-// zero-upload quad was queued, false when the generic fallback was used.
-// Either way the picture is drawn when ok=true; ok=false means nothing was
-// drawn (bad args or fallback buffer failure).
 func (b *VideoBridge) Show(c *Context, w, h int, pix []byte, opts VideoDrawOptions) (direct, ok bool) {
 	return b.showImpl(0, false, c, w, h, pix, opts)
 }
 
-// ShowSeq uploads frame seq once then draws it; repeat calls with the same
-// seq redraw the uploaded frame into another rect without re-uploading.
-// Either way the picture is drawn when ok=true.
 // ShowSeq uploads frame seq once then draws it; repeat calls with the same
 // seq redraw the uploaded frame into another rect without re-uploading.
 // Either way the picture is drawn when ok=true.
@@ -712,11 +702,6 @@ func (b *VideoBridge) publishPendingPlaneLocked() {
 	b.slot = nil
 }
 
-// UploadPlanesFrame uploads one new NV12 frame into the plane slot
-// without drawing. Same tick/paint split and ownership as UploadFrame:
-// y (w*h) plus uv (w*h/2) are copied synchronously and may be recycled
-// after it returns. Even sizes only; anything else reports false so the
-// caller falls back to the RGBA shape.
 // UploadPlanesFrame uploads one new NV12 frame into the plane slot
 // without drawing. Same tick/paint split and ownership as UploadFrame:
 // y (w*h) plus uv (w*h/2) are copied synchronously and may be recycled

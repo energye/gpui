@@ -41,7 +41,6 @@ func (sc *Swapchain) Stats() SwapchainStats {
 }
 
 // ResetStats clears counters (configuration retained).
-// ResetStats clears counters (configuration retained).
 func (sc *Swapchain) ResetStats() {
 	if sc == nil {
 		return
@@ -233,8 +232,6 @@ func (sc *Swapchain) BeginFrame() (*Frame, error) {
 
 // reconfigureThrottled runs Configure at most once per 500ms to avoid native
 // Surface.Configure thrash under long multi-module stress.
-// reconfigureThrottled runs Configure at most once per 500ms to avoid native
-// Surface.Configure thrash under long multi-module stress.
 func (sc *Swapchain) reconfigureThrottled() error {
 	const minInterval = 500 * time.Millisecond
 	if sc == nil {
@@ -260,11 +257,6 @@ func (sc *Swapchain) reconfigureThrottled() error {
 	return nil
 }
 
-// acquireSurfaceTexture calls Surface.GetCurrentTexture with a bounded wait.
-// On timeout the acquire is latched hung (see acquireHung) and the error
-// routes BeginFrame into the DiscardTexture+Configure recreate path — the
-// Skia/Flutter swapchain-recreate-on-failure model. The stuck cgo goroutine
-// is abandoned once; the latch prevents per-frame goroutine leaks.
 // acquireSurfaceTexture calls Surface.GetCurrentTexture with a bounded wait.
 // On timeout the acquire is latched hung (see acquireHung) and the error
 // routes BeginFrame into the DiscardTexture+Configure recreate path — the
@@ -309,11 +301,6 @@ func (sc *Swapchain) acquireSurfaceTexture() (*SurfaceTexture, bool, error) {
 // the frame loop never blocks on a dead surface again (Chrome
 // SyntheticBeginFrameSource-style fallback for the swapchain). Caller holds
 // frameMu.
-// acquireHungLocked is the BeginFrame gate: while the acquire is latched
-// hung, skip the cgo call entirely and route to the throttled recreate so
-// the frame loop never blocks on a dead surface again (Chrome
-// SyntheticBeginFrameSource-style fallback for the swapchain). Caller holds
-// frameMu.
 func (sc *Swapchain) acquireHungLocked() error {
 	if sc == nil || !sc.acquireHung.Load() {
 		return nil
@@ -331,13 +318,10 @@ func (sc *Swapchain) acquireHungLocked() error {
 }
 
 // EndFrame presents the frame to the platform surface.
-// EndFrame presents the frame to the platform surface.
 func (sc *Swapchain) EndFrame(frame *Frame) error {
 	return sc.endFrame(frame, nil)
 }
 
-// EndFrameWithDamage presents the frame, forwarding damage rects when the
-// backend supports partial present.
 // EndFrameWithDamage presents the frame, forwarding damage rects when the
 // backend supports partial present.
 func (sc *Swapchain) EndFrameWithDamage(frame *Frame, rects []image.Rectangle) error {
@@ -397,8 +381,6 @@ func (sc *Swapchain) endFrame(frame *Frame, rects []image.Rectangle) error {
 	return err
 }
 
-// DiscardFrame drops an acquired frame without presenting.
-// Releases the surface texture immediately (ReturnedWithOwnership).
 // DiscardFrame drops an acquired frame without presenting.
 // Releases the surface texture immediately (ReturnedWithOwnership).
 func (sc *Swapchain) DiscardFrame(frame *Frame) {

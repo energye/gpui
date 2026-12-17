@@ -28,18 +28,15 @@ func (d *Device) Queue() hal.Queue {
 }
 
 // Features returns the device's enabled features.
-// Features returns the device's enabled features.
 func (d *Device) Features() Features {
 	return d.features
 }
 
 // Limits returns the device's resource limits.
-// Limits returns the device's resource limits.
 func (d *Device) Limits() Limits {
 	return d.limits
 }
 
-// CreateBuffer creates a GPU buffer.
 // CreateBuffer creates a GPU buffer.
 func (d *Device) CreateBuffer(desc *hal.BufferDescriptor) (hal.Buffer, error) {
 	if err := prepareDeviceCall(d); err != nil {
@@ -61,7 +58,6 @@ func (d *Device) CreateBuffer(desc *hal.BufferDescriptor) (hal.Buffer, error) {
 	return &Buffer{r: rb, device: d}, nil
 }
 
-// CreateTexture creates a GPU texture.
 // CreateTexture creates a GPU texture.
 func (d *Device) CreateTexture(desc *hal.TextureDescriptor) (hal.Texture, error) {
 	if err := prepareDeviceCall(d); err != nil {
@@ -87,9 +83,6 @@ func (d *Device) CreateTexture(desc *hal.TextureDescriptor) (hal.Texture, error)
 	return &Texture{r: rt, device: d, format: desc.Format}, nil
 }
 
-// CreateTextureView creates a view into a texture.
-// In rwgpu, CreateView is a method on Texture, not Device.
-// Takes hal.Texture (片7d); internal unpack to concrete handle.
 // CreateTextureView creates a view into a texture.
 // In rwgpu, CreateView is a method on Texture, not Device.
 // Takes hal.Texture (片7d); internal unpack to concrete handle.
@@ -135,7 +128,6 @@ func (d *Device) CreateTextureView(texture hal.Texture, desc *hal.TextureViewDes
 }
 
 // CreateSampler creates a texture sampler.
-// CreateSampler creates a texture sampler.
 func (d *Device) CreateSampler(desc *hal.SamplerDescriptor) (hal.Sampler, error) {
 	if err := prepareDeviceCall(d); err != nil {
 		return nil, err
@@ -166,7 +158,6 @@ func (d *Device) CreateSampler(desc *hal.SamplerDescriptor) (hal.Sampler, error)
 }
 
 // CreateShaderModule creates a shader module.
-// CreateShaderModule creates a shader module.
 func (d *Device) CreateShaderModule(desc *hal.ShaderModuleDescriptor) (hal.ShaderModule, error) {
 	if err := prepareDeviceCall(d); err != nil {
 		return nil, err
@@ -193,7 +184,6 @@ func (d *Device) CreateShaderModule(desc *hal.ShaderModuleDescriptor) (hal.Shade
 	return &ShaderModule{r: rm, device: d}, nil
 }
 
-// CreateBindGroupLayout creates a bind group layout.
 // CreateBindGroupLayout creates a bind group layout.
 func (d *Device) CreateBindGroupLayout(desc *hal.BindGroupLayoutDescriptor) (hal.BindGroupLayout, error) {
 	if err := prepareDeviceCall(d); err != nil {
@@ -225,7 +215,6 @@ func (d *Device) CreateBindGroupLayout(desc *hal.BindGroupLayoutDescriptor) (hal
 	return &BindGroupLayout{r: rl, device: d}, nil
 }
 
-// CreatePipelineLayout creates a pipeline layout.
 // CreatePipelineLayout creates a pipeline layout.
 func (d *Device) CreatePipelineLayout(desc *hal.PipelineLayoutDescriptor) (hal.PipelineLayout, error) {
 	if err := prepareDeviceCall(d); err != nil {
@@ -262,9 +251,6 @@ func (d *Device) CreatePipelineLayout(desc *hal.PipelineLayoutDescriptor) (hal.P
 	return &PipelineLayout{r: rl, device: d}, nil
 }
 
-// CreateBindGroup creates a bind group.
-// Takes hal.BindGroupDescriptor;
-// internal unpack of hal interfaces to concrete handles.
 // CreateBindGroup creates a bind group.
 // Takes hal.BindGroupDescriptor;
 // internal unpack of hal interfaces to concrete handles.
@@ -307,7 +293,6 @@ func (d *Device) CreateBindGroup(desc *hal.BindGroupDescriptor) (hal.BindGroup, 
 }
 
 // CreateRenderPipeline creates a render pipeline.
-// CreateRenderPipeline creates a render pipeline.
 func (d *Device) CreateRenderPipeline(desc *hal.RenderPipelineDescriptor) (hal.RenderPipeline, error) {
 	if err := prepareDeviceCall(d); err != nil {
 		return nil, err
@@ -329,7 +314,6 @@ func (d *Device) CreateRenderPipeline(desc *hal.RenderPipelineDescriptor) (hal.R
 	return &RenderPipeline{r: rp, device: d}, nil
 }
 
-// CreateComputePipeline creates a compute pipeline.
 // CreateComputePipeline creates a compute pipeline.
 func (d *Device) CreateComputePipeline(desc *hal.ComputePipelineDescriptor) (hal.ComputePipeline, error) {
 	if err := prepareDeviceCall(d); err != nil {
@@ -364,8 +348,6 @@ func (d *Device) CreateComputePipeline(desc *hal.ComputePipelineDescriptor) (hal
 	return &ComputePipeline{r: rp, device: d}, nil
 }
 
-// CreateCommandEncoder creates a command encoder for recording GPU commands.
-// Implements hal.Device (returns hal.CommandEncoder interface).
 // CreateCommandEncoder creates a command encoder for recording GPU commands.
 // Implements hal.Device (returns hal.CommandEncoder interface).
 func (d *Device) CreateCommandEncoder(desc *hal.CommandEncoderDescriptor) (hal.CommandEncoder, error) {

@@ -311,8 +311,6 @@ func (c *Context) ensureOutlineExtractor() *text.OutlineExtractor {
 
 // ensureGlyphCache lazily initializes the glyph cache reference.
 // Uses the global shared cache to benefit from cross-Context reuse.
-// ensureGlyphCache lazily initializes the glyph cache reference.
-// Uses the global shared cache to benefit from cross-Context reuse.
 func (c *Context) ensureGlyphCache() *text.GlyphCache {
 	if c.glyphCache == nil {
 		c.glyphCache = text.GetGlobalGlyphCache()
@@ -320,9 +318,6 @@ func (c *Context) ensureGlyphCache() *text.GlyphCache {
 	return c.glyphCache
 }
 
-// computeTextFontID generates a stable hash identifier for a font source.
-// Uses FNV-1a hash of font name and glyph count as a lightweight fingerprint.
-// Same algorithm as internal/gpu/gpu_text.go:computeFontID.
 // computeTextFontID generates a stable hash identifier for a font source.
 // Uses FNV-1a hash of font name and glyph count as a lightweight fingerprint.
 // Same algorithm as internal/gpu/gpu_text.go:computeFontID.
@@ -348,7 +343,6 @@ func textFontIDWithVariations(base uint64, variations []text.FontVariation) uint
 	return h.Sum64()
 }
 
-// fontHeight returns the font's natural line height (ascent + descent + line gap).
 // fontHeight returns the font's natural line height (ascent + descent + line gap).
 func (c *Context) fontHeight() float64 {
 	if c.face == nil {

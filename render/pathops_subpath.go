@@ -36,8 +36,6 @@ func flattenCubicRecursive(c CubicBez, toleranceSq float64, fn func(pt Point), d
 
 // Reversed returns a new path with reversed direction.
 // Each subpath is reversed independently.
-// Reversed returns a new path with reversed direction.
-// Each subpath is reversed independently.
 func (p *Path) Reversed() *Path {
 	if len(p.verbs) == 0 {
 		return NewPath()
@@ -68,7 +66,6 @@ type subpathSOA struct {
 	closed bool
 }
 
-// collectSubpaths splits the path into separate subpaths using SOA iteration.
 // collectSubpaths splits the path into separate subpaths using SOA iteration.
 func (p *Path) collectSubpaths() []subpathSOA {
 	var subpaths []subpathSOA
@@ -101,7 +98,6 @@ func (p *Path) collectSubpaths() []subpathSOA {
 	return subpaths
 }
 
-// reverseSubpath reverses a single subpath and appends to result.
 // reverseSubpath reverses a single subpath and appends to result.
 func reverseSubpath(sp subpathSOA, result *Path) {
 	if len(sp.verbs) == 0 {
@@ -149,7 +145,6 @@ func reverseSubpath(sp subpathSOA, result *Path) {
 }
 
 // getSubpathEndpointSOA returns the endpoint of a subpath.
-// getSubpathEndpointSOA returns the endpoint of a subpath.
 func getSubpathEndpointSOA(sp subpathSOA) Point {
 	if len(sp.verbs) == 0 {
 		return Point{}
@@ -183,7 +178,6 @@ func verbEndPoint(coords []float64, ci int, v PathVerb) (Point, bool) {
 }
 
 // getSOAElementStartPoint returns the start point of element at index i.
-// getSOAElementStartPoint returns the start point of element at index i.
 func getSOAElementStartPoint(sp subpathSOA, entries []soaVerbEntry, i int) Point {
 	if i == 0 {
 		if sp.verbs[0] == MoveTo {
@@ -200,8 +194,6 @@ func getSOAElementStartPoint(sp subpathSOA, entries []soaVerbEntry, i int) Point
 	return Point{}
 }
 
-// Length returns the total arc length of the path.
-// accuracy controls the precision of the approximation (smaller = more accurate).
 // Length returns the total arc length of the path.
 // accuracy controls the precision of the approximation (smaller = more accurate).
 func (p *Path) Length(accuracy float64) float64 {
@@ -260,14 +252,11 @@ func conicLength(p0, p1, p2 Point, w float64, accuracy float64) float64 {
 
 // quadLength computes the arc length of a quadratic Bezier.
 // Uses adaptive subdivision.
-// quadLength computes the arc length of a quadratic Bezier.
-// Uses adaptive subdivision.
 func quadLength(p0, p1, p2 Point, accuracy float64) float64 {
 	q := NewQuadBez(p0, p1, p2)
 	return quadLengthRecursive(q, accuracy*accuracy, 0)
 }
 
-// quadLengthRecursive recursively computes quadratic arc length.
 // quadLengthRecursive recursively computes quadratic arc length.
 func quadLengthRecursive(q QuadBez, accuracySq float64, depth int) float64 {
 	// Max recursion depth to prevent stack overflow (e.g. NaN coordinates)
@@ -292,14 +281,11 @@ func quadLengthRecursive(q QuadBez, accuracySq float64, depth int) float64 {
 
 // cubicLength computes the arc length of a cubic Bezier.
 // Uses adaptive subdivision.
-// cubicLength computes the arc length of a cubic Bezier.
-// Uses adaptive subdivision.
 func cubicLength(p0, p1, p2, p3 Point, accuracy float64) float64 {
 	c := NewCubicBez(p0, p1, p2, p3)
 	return cubicLengthRecursive(c, accuracy*accuracy, 0)
 }
 
-// cubicLengthRecursive recursively computes cubic arc length.
 // cubicLengthRecursive recursively computes cubic arc length.
 func cubicLengthRecursive(c CubicBez, accuracySq float64, depth int) float64 {
 	// Max recursion depth to prevent stack overflow (e.g. NaN coordinates)
@@ -322,10 +308,6 @@ func cubicLengthRecursive(c CubicBez, accuracySq float64, depth int) float64 {
 	return cubicLengthRecursive(c1, accuracySq, depth+1) + cubicLengthRecursive(c2, accuracySq, depth+1)
 }
 
-// Trim returns a new open path containing the portion of this path between
-// normalized arc-length parameters t0 and t1 in [0,1].
-// Curves are approximated via Flatten. Multi-subpath paths are concatenated in order.
-// If t1<=t0 or the path has no measurable length, returns an empty path.
 // Trim returns a new open path containing the portion of this path between
 // normalized arc-length parameters t0 and t1 in [0,1].
 // Curves are approximated via Flatten. Multi-subpath paths are concatenated in order.
@@ -416,9 +398,6 @@ func (p *Path) Trim(t0, t1 float64) *Path {
 	return out
 }
 
-// WithCorners returns a new path where sharp polyline corners are rounded with
-// the given radius (E.02 CornerPathEffect subset). Curves are first flattened.
-// radius <= 0 returns a clone of the flattened polyline path.
 // WithCorners returns a new path where sharp polyline corners are rounded with
 // the given radius (E.02 CornerPathEffect subset). Curves are first flattened.
 // radius <= 0 returns a clone of the flattened polyline path.
@@ -521,12 +500,6 @@ func (p *Path) WithCorners(radius float64) *Path {
 	return out
 }
 
-// Discrete returns a path of short line segments sampled along p at approximately
-// segLen spacing, with optional perpendicular deviation (E.02 DiscretePathEffect / 1D–2D).
-// One period is segLen: its first half is drawn, the second half is a gap, so
-// deviation == 0 yields a dashed polyline of ~segLen/2 drawn then gap.
-// When deviation != 0, sample points are offset perpendicularly by ±deviation
-// (deterministic, sides alternating per drawn piece).
 // Discrete returns a path of short line segments sampled along p at approximately
 // segLen spacing, with optional perpendicular deviation (E.02 DiscretePathEffect / 1D–2D).
 // One period is segLen: its first half is drawn, the second half is a gap, so

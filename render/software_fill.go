@@ -98,12 +98,6 @@ const (
 // width (O(width * edges)) while tile-based cost grows with fill area.
 // The formula 2048/sqrt(area) produces: 100x100 -> 20, 50x50 -> 29, 200x200 -> 10.
 // Results are clamped to [minElementThreshold, maxElementThreshold].
-// adaptiveThreshold computes the element count threshold for switching from
-// AnalyticFiller to CoverageFiller based on bounding box area.
-// Larger bounding boxes lower the threshold because scanline cost grows with
-// width (O(width * edges)) while tile-based cost grows with fill area.
-// The formula 2048/sqrt(area) produces: 100x100 -> 20, 50x50 -> 29, 200x200 -> 10.
-// Results are clamped to [minElementThreshold, maxElementThreshold].
 func adaptiveThreshold(bboxArea float64) int {
 	if bboxArea <= 0 {
 		return maxElementThreshold
@@ -118,9 +112,6 @@ func adaptiveThreshold(bboxArea float64) int {
 	return threshold
 }
 
-// pathBounds computes the axis-aligned bounding box of a path by iterating
-// over all path elements. Returns (minX, minY, maxX, maxY).
-// For an empty path, returns (0, 0, 0, 0).
 // pathBounds computes the axis-aligned bounding box of a path by iterating
 // over all path elements. Returns (minX, minY, maxX, maxY).
 // For an empty path, returns (0, 0, 0, 0).
@@ -172,10 +163,6 @@ func pathBounds(p *Path) (minX, minY, maxX, maxY float64) {
 	return minX, minY, maxX, maxY
 }
 
-// shouldUseTileRasterizer returns true if the path is complex enough to
-// benefit from tile-based rasterization. It uses a bounding box area check
-// (not per-dimension) so that wide-but-short dense paths (e.g. text outlines
-// at 16px with hundreds of path elements) can be routed to the tile rasterizer.
 // shouldUseTileRasterizer returns true if the path is complex enough to
 // benefit from tile-based rasterization. It uses a bounding box area check
 // (not per-dimension) so that wide-but-short dense paths (e.g. text outlines
@@ -281,8 +268,6 @@ func hasNestedContours(p *Path) bool {
 
 // fillWithCoverageFiller rasterizes the path using the tile-based CoverageFiller
 // and composites the result onto the pixmap.
-// fillWithCoverageFiller rasterizes the path using the tile-based CoverageFiller
-// and composites the result onto the pixmap.
 func (r *SoftwareRenderer) fillWithCoverageFiller(
 	pixmap *Pixmap, p *Path, paint *Paint, filler CoverageFiller,
 ) {
@@ -301,8 +286,6 @@ func (r *SoftwareRenderer) fillWithCoverageFiller(
 
 // fillCoverageSolidPath fills using the CoverageFiller with a solid color,
 // applying optional clip and mask coverage.
-// fillCoverageSolidPath fills using the CoverageFiller with a solid color,
-// applying optional clip and mask coverage.
 func (r *SoftwareRenderer) fillCoverageSolidPath(
 	pixmap *Pixmap, p *Path, filler CoverageFiller,
 	fillRule FillRule, color RGBA, clipFn func(x, y float64) byte, maskFn func(x, y int) uint8,
@@ -318,8 +301,6 @@ func (r *SoftwareRenderer) fillCoverageSolidPath(
 		})
 }
 
-// fillCoveragePaintPath fills using the CoverageFiller with a paint pattern,
-// applying optional clip and mask coverage.
 // fillCoveragePaintPath fills using the CoverageFiller with a paint pattern,
 // applying optional clip and mask coverage.
 func (r *SoftwareRenderer) fillCoveragePaintPath(
@@ -340,9 +321,6 @@ func (r *SoftwareRenderer) fillCoveragePaintPath(
 // applyClipCoverage multiplies pixel coverage by the clip mask coverage.
 // Returns 0 if the pixel is fully clipped. When clipFn is nil, returns the
 // original coverage unchanged.
-// applyClipCoverage multiplies pixel coverage by the clip mask coverage.
-// Returns 0 if the pixel is fully clipped. When clipFn is nil, returns the
-// original coverage unchanged.
 func applyClipCoverage(clipFn func(x, y float64) byte, px, py int, coverage uint8) uint8 {
 	if clipFn == nil {
 		return coverage
@@ -360,9 +338,6 @@ func applyClipCoverage(clipFn func(x, y float64) byte, px, py int, coverage uint
 // applyMaskCoverage multiplies pixel coverage by the alpha mask coverage.
 // Returns 0 if the pixel is fully masked out. When maskFn is nil, returns the
 // original coverage unchanged. Uses int coords because masks are pixel-aligned.
-// applyMaskCoverage multiplies pixel coverage by the alpha mask coverage.
-// Returns 0 if the pixel is fully masked out. When maskFn is nil, returns the
-// original coverage unchanged. Uses int coords because masks are pixel-aligned.
 func applyMaskCoverage(maskFn func(x, y int) uint8, px, py int, coverage uint8) uint8 {
 	if maskFn == nil {
 		return coverage
@@ -377,13 +352,6 @@ func applyMaskCoverage(maskFn func(x, y int) uint8, px, py int, coverage uint8) 
 	return uint8(uint16(coverage) * uint16(mc) / 255)
 }
 
-// Fill implements Renderer.Fill using analytic anti-aliasing.
-// For complex paths, it auto-selects the registered CoverageFiller (tile-based
-// rasterizer) when available, using an adaptive threshold based on both path
-// element count and bounding box area.
-//
-// When rasterizerMode is set (via Context.SetRasterizerMode), the forced
-// algorithm is used instead of auto-selection.
 // Fill implements Renderer.Fill using analytic anti-aliasing.
 // For complex paths, it auto-selects the registered CoverageFiller (tile-based
 // rasterizer) when available, using an adaptive threshold based on both path
@@ -497,10 +465,6 @@ func (r *SoftwareRenderer) Fill(pixmap *Pixmap, p *Path, paint *Paint) error {
 // Uses a dedicated NoAAFiller that produces solid horizontal spans with
 // binary coverage (0 or 255). This is a completely separate code path
 // from the AA rasterizer.
-// fillNoAA renders a filled path without anti-aliasing.
-// Uses a dedicated NoAAFiller that produces solid horizontal spans with
-// binary coverage (0 or 255). This is a completely separate code path
-// from the AA rasterizer.
 func (r *SoftwareRenderer) fillNoAA(pixmap *Pixmap, p *Path, paint *Paint) error {
 	// Lazy-init the no-AA edge builder and filler.
 	if r.noAAEdgeBuilder == nil {
@@ -559,7 +523,6 @@ func (r *SoftwareRenderer) fillNoAA(pixmap *Pixmap, p *Path, paint *Paint) error
 }
 
 // blitNoAASolidSpan blits a solid-color span with optional clip and mask.
-// blitNoAASolidSpan blits a solid-color span with optional clip and mask.
 func (r *SoftwareRenderer) blitNoAASolidSpan(
 	pixmap *Pixmap, y, left, spanWidth int, color RGBA,
 	clipFn func(float64, float64) byte, maskFn func(int, int) uint8,
@@ -573,7 +536,6 @@ func (r *SoftwareRenderer) blitNoAASolidSpan(
 	}
 }
 
-// blitNoAAPaintSpan blits a paint-sampled span with optional clip and mask.
 // blitNoAAPaintSpan blits a paint-sampled span with optional clip and mask.
 func (r *SoftwareRenderer) blitNoAAPaintSpan(
 	pixmap *Pixmap, y, left, spanWidth int, paint *Paint,
@@ -589,8 +551,6 @@ func (r *SoftwareRenderer) blitNoAAPaintSpan(
 	}
 }
 
-// noaaPixelCoverage computes per-pixel coverage from clip and mask functions.
-// Returns 0 if the pixel is fully clipped/masked, 255 if no clip/mask is active.
 // noaaPixelCoverage computes per-pixel coverage from clip and mask functions.
 // Returns 0 if the pixel is fully clipped/masked, 255 if no clip/mask is active.
 func noaaPixelCoverage(x, y int, clipFn func(float64, float64) byte, maskFn func(int, int) uint8) byte {
@@ -616,8 +576,6 @@ func noaaPixelCoverage(x, y int, clipFn func(float64, float64) byte, maskFn func
 	return cov
 }
 
-// blendCoverageSolid blends a single pixel with solid color and coverage.
-// Uses premultiplied source-over compositing.
 // blendCoverageSolid blends a single pixel with solid color and coverage.
 // Uses premultiplied source-over compositing.
 func (r *SoftwareRenderer) blendCoverageSolid(pixmap *Pixmap, x, y int, coverage uint8, color RGBA) {
@@ -647,8 +605,6 @@ func (r *SoftwareRenderer) blendCoverageSolid(pixmap *Pixmap, x, y int, coverage
 	)
 }
 
-// blendCoveragePaint blends a single pixel with paint-sampled color and coverage.
-// Uses premultiplied source-over compositing.
 // blendCoveragePaint blends a single pixel with paint-sampled color and coverage.
 // Uses premultiplied source-over compositing.
 func (r *SoftwareRenderer) blendCoveragePaint(pixmap *Pixmap, x, y int, coverage uint8, paint *Paint) {
@@ -683,9 +639,6 @@ func (r *SoftwareRenderer) blendCoveragePaint(pixmap *Pixmap, x, y int, coverage
 // forcedFiller returns the CoverageFiller for a forced rasterizer mode.
 // If the registered filler implements ForceableFiller, the specific sub-filler
 // (SparseStrips or TileCompute) is returned. Otherwise, the filler is used as-is.
-// forcedFiller returns the CoverageFiller for a forced rasterizer mode.
-// If the registered filler implements ForceableFiller, the specific sub-filler
-// (SparseStrips or TileCompute) is returned. Otherwise, the filler is used as-is.
 func (r *SoftwareRenderer) forcedFiller(mode RasterizerMode) CoverageFiller {
 	filler := GetCoverageFiller()
 	if filler == nil {
@@ -707,8 +660,6 @@ func (r *SoftwareRenderer) forcedFiller(mode RasterizerMode) CoverageFiller {
 
 // solidColorFromPaint returns the solid color if paint is solid.
 // Returns (color, true) for solid paints, (zero, false) for patterns/gradients.
-// solidColorFromPaint returns the solid color if paint is solid.
-// Returns (color, true) for solid paints, (zero, false) for patterns/gradients.
 func solidColorFromPaint(paint *Paint) (RGBA, bool) {
 	// Fast path: inline solid color (zero allocation, no interface dispatch).
 	if paint.isSolid {
@@ -728,10 +679,6 @@ func solidColorFromPaint(paint *Paint) (RGBA, bool) {
 	return RGBA{}, false
 }
 
-// blendAlphaRunsFromCoreRuns blends alpha values from raster.AlphaRuns to the pixmap.
-// Uses source-over compositing for proper alpha blending.
-// When clipFn is non-nil, each pixel's alpha is multiplied by the clip coverage.
-// When maskFn is non-nil, each pixel's alpha is multiplied by the mask coverage.
 // blendAlphaRunsFromCoreRuns blends alpha values from raster.AlphaRuns to the pixmap.
 // Uses source-over compositing for proper alpha blending.
 // When clipFn is non-nil, each pixel's alpha is multiplied by the clip coverage.

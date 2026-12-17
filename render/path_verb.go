@@ -77,7 +77,6 @@ type Path struct {
 }
 
 // NewPath creates a new empty path with stack-backed buffers.
-// NewPath creates a new empty path with stack-backed buffers.
 func NewPath() *Path {
 	p := &Path{}
 	p.verbs = p.verbsBuf[:0]
@@ -116,18 +115,15 @@ func (p *Path) Iterate(fn func(verb PathVerb, coords []float64)) {
 }
 
 // Verbs returns the verb stream. The returned slice must not be modified.
-// Verbs returns the verb stream. The returned slice must not be modified.
 func (p *Path) Verbs() []PathVerb {
 	return p.verbs
 }
 
 // Coords returns the coordinate stream. The returned slice must not be modified.
-// Coords returns the coordinate stream. The returned slice must not be modified.
 func (p *Path) Coords() []float64 {
 	return p.coords
 }
 
-// NumVerbs returns the number of verbs in the path.
 // NumVerbs returns the number of verbs in the path.
 func (p *Path) NumVerbs() int {
 	return len(p.verbs)

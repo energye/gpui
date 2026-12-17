@@ -267,10 +267,6 @@ func compositeAdvancedLinear(pixmap *Pixmap, x, y int, color RGBA, coverage uint
 // the paint color at each pixel instead of using a single constant color.
 // When clipFn is non-nil, each pixel's alpha is multiplied by the clip coverage.
 // When maskFn is non-nil, each pixel's alpha is multiplied by the mask coverage.
-// blendAlphaRunsFromCoreRunsPaint is like blendAlphaRunsFromCoreRuns but samples
-// the paint color at each pixel instead of using a single constant color.
-// When clipFn is non-nil, each pixel's alpha is multiplied by the clip coverage.
-// When maskFn is non-nil, each pixel's alpha is multiplied by the mask coverage.
 func min3u8(a, b uint8) uint8 { return min(a, b) }
 func max3u8(a, b uint8) uint8 { return max(a, b) }
 func absDiff3u8(a, b uint8) uint8 {

@@ -35,20 +35,12 @@ func (d *Device) CreateFence() (hal.Fence, error) {
 // Implements hal.Device (takes hal.Fence interface, internal unpack).
 //
 // Deprecated: Use Fence.Release() instead.
-// DestroyFence destroys a fence.
-// On the wgpu-native backend, fences are no-ops — this is a no-op.
-// Implements hal.Device (takes hal.Fence interface, internal unpack).
-//
-// Deprecated: Use Fence.Release() instead.
 func (d *Device) DestroyFence(fence hal.Fence) {
 	if wf, ok := fence.(*Fence); ok && wf != nil {
 		wf.Release()
 	}
 }
 
-// ResetFence resets a fence to the unsignaled state.
-// On the wgpu-native backend, fences are no-ops — this always succeeds.
-// Implements hal.Device (takes hal.Fence interface, internal unpack).
 // ResetFence resets a fence to the unsignaled state.
 // On the wgpu-native backend, fences are no-ops — this always succeeds.
 // Implements hal.Device (takes hal.Fence interface, internal unpack).
@@ -66,9 +58,6 @@ func (d *Device) ResetFence(fence hal.Fence) error {
 // GetFenceStatus returns true if the fence is signaled (non-blocking).
 // On the wgpu-native backend, fences are no-ops — always reports signaled.
 // Implements hal.Device (takes hal.Fence interface, internal unpack).
-// GetFenceStatus returns true if the fence is signaled (non-blocking).
-// On the wgpu-native backend, fences are no-ops — always reports signaled.
-// Implements hal.Device (takes hal.Fence interface, internal unpack).
 func (d *Device) GetFenceStatus(fence hal.Fence) (bool, error) {
 	if d.released {
 		return false, ErrReleased
@@ -80,9 +69,6 @@ func (d *Device) GetFenceStatus(fence hal.Fence) (bool, error) {
 	return true, nil
 }
 
-// WaitForFence waits for a fence to reach the specified value.
-// On the wgpu-native backend, fences are no-ops — polls the device and returns immediately.
-// Implements hal.Device (takes hal.Fence interface, internal unpack).
 // WaitForFence waits for a fence to reach the specified value.
 // On the wgpu-native backend, fences are no-ops — polls the device and returns immediately.
 // Implements hal.Device (takes hal.Fence interface, internal unpack).
@@ -101,17 +87,12 @@ func (d *Device) WaitForFence(fence hal.Fence, _ uint64, _ time.Duration) (bool,
 
 // PushErrorScope pushes a new error scope onto the device's error scope stack.
 // Implements hal.Device (takes hal.ErrorFilter).
-// PushErrorScope pushes a new error scope onto the device's error scope stack.
-// Implements hal.Device (takes hal.ErrorFilter).
 func (d *Device) PushErrorScope(filter hal.ErrorFilter) {
 	if d.r != nil {
 		d.r.PushErrorScope(rwgpu.ErrorFilter(filter)) //nolint:gosec // G115: ErrorFilter values are small enum constants that fit uint32
 	}
 }
 
-// PopErrorScope pops the most recently pushed error scope.
-// Returns the captured error, or nil if no error occurred.
-// Implements hal.Device (returns *hal.GPUError).
 // PopErrorScope pops the most recently pushed error scope.
 // Returns the captured error, or nil if no error occurred.
 // Implements hal.Device (returns *hal.GPUError).
@@ -133,7 +114,6 @@ func (d *Device) PopErrorScope() *hal.GPUError {
 }
 
 // WaitIdle waits for all GPU work to complete.
-// WaitIdle waits for all GPU work to complete.
 func (d *Device) WaitIdle() error {
 	if err := prepareDeviceCall(d); err != nil {
 		return err
@@ -143,10 +123,6 @@ func (d *Device) WaitIdle() error {
 	return nil
 }
 
-// Poll drives the per-device pending-map triage loop and pumps instance
-// callbacks when available (device-lost / map async). Prefer calling Poll
-// (or Instance.ProcessEvents) once per frame before Swapchain.BeginFrame.
-// Takes hal.PollType (canonical, 片7a以 hal 为准).
 // Poll drives the per-device pending-map triage loop and pumps instance
 // callbacks when available (device-lost / map async). Prefer calling Poll
 // (or Instance.ProcessEvents) once per frame before Swapchain.BeginFrame.
@@ -161,8 +137,6 @@ func (d *Device) Poll(pollType hal.PollType) bool {
 	return d.r.Poll(pollType == hal.PollWait)
 }
 
-// FlushCallbacks pumps pending wgpu callbacks and folds Uncaptured/DeviceLost
-// into sticky IsLost. Safe on nil / released / lost devices.
 // FlushCallbacks pumps pending wgpu callbacks and folds Uncaptured/DeviceLost
 // into sticky IsLost. Safe on nil / released / lost devices.
 func (d *Device) FlushCallbacks() {
@@ -182,8 +156,6 @@ func (d *Device) FlushCallbacks() {
 
 // SyncLostState pumps callbacks and folds pending lost signals into sticky IsLost.
 // Safe on nil / released / lost devices.
-// SyncLostState pumps callbacks and folds pending lost signals into sticky IsLost.
-// Safe on nil / released / lost devices.
 func (d *Device) SyncLostState() {
 	if d == nil || d.released || d.r == nil {
 		return
@@ -201,7 +173,6 @@ func (d *Device) TlasInstanceToBytes(_ hal.TlasInstance) []byte { return nil }
 
 // --- Descriptor conversion helpers ---
 
-// convertBindGroupLayoutEntry converts a gputypes.BindGroupLayoutEntry to rwgpu.
 // convertBindGroupLayoutEntry converts a gputypes.BindGroupLayoutEntry to rwgpu.
 func convertBindGroupLayoutEntry(e BindGroupLayoutEntry) rwgpu.BindGroupLayoutEntry {
 	re := rwgpu.BindGroupLayoutEntry{
@@ -237,8 +208,6 @@ func convertBindGroupLayoutEntry(e BindGroupLayoutEntry) rwgpu.BindGroupLayoutEn
 	return re
 }
 
-// convertBindGroupEntry converts a hal.BindGroupEntry to rwgpu.BindGroupEntry.
-// Internal unpack: hal interfaces hold *Buffer/*Sampler/*TextureView concretes.
 // convertBindGroupEntry converts a hal.BindGroupEntry to rwgpu.BindGroupEntry.
 // Internal unpack: hal interfaces hold *Buffer/*Sampler/*TextureView concretes.
 func convertBindGroupEntry(e hal.BindGroupEntry) rwgpu.BindGroupEntry {
@@ -299,8 +268,6 @@ func releaseRPLConvertScratch(sc *rplConvertScratch) {
 
 // convertRenderPipelineDesc converts hal RenderPipelineDescriptor to rwgpu.
 // Heap-owning fallback for callers outside CreateRenderPipeline.
-// convertRenderPipelineDesc converts hal RenderPipelineDescriptor to rwgpu.
-// Heap-owning fallback for callers outside CreateRenderPipeline.
 func convertRenderPipelineDesc(desc *hal.RenderPipelineDescriptor) (*rwgpu.RenderPipelineDescriptor, [][]rwgpu.VertexAttribute) {
 	sc := acquireRPLConvertScratch()
 	rDesc, keep := convertRenderPipelineDescInto(sc, desc)
@@ -348,8 +315,6 @@ func convertRenderPipelineDesc(desc *hal.RenderPipelineDescriptor) (*rwgpu.Rende
 
 // convertRenderPipelineDescInto fills sc and returns pointers into it.
 // Caller must runtime.KeepAlive(sc) until after native CreateRenderPipeline returns.
-// convertRenderPipelineDescInto fills sc and returns pointers into it.
-// Caller must runtime.KeepAlive(sc) until after native CreateRenderPipeline returns.
 func convertRenderPipelineDescInto(sc *rplConvertScratch, desc *hal.RenderPipelineDescriptor) (*rwgpu.RenderPipelineDescriptor, [][]rwgpu.VertexAttribute) {
 	sc.rDesc = rwgpu.RenderPipelineDescriptor{Label: desc.Label}
 	if desc.Layout != nil {
@@ -395,7 +360,6 @@ func convertRenderPipelineDescInto(sc *rplConvertScratch, desc *hal.RenderPipeli
 	return &sc.rDesc, keepAlive
 }
 
-// convertVertexBufferLayouts converts vertex buffer layouts (heap-owning).
 // convertVertexBufferLayouts converts vertex buffer layouts (heap-owning).
 func convertVertexBufferLayouts(layouts []VertexBufferLayout) ([]rwgpu.VertexBufferLayout, [][]rwgpu.VertexAttribute) {
 	sc := acquireRPLConvertScratch()
@@ -471,7 +435,6 @@ func convertVertexBufferLayoutsInto(sc *rplConvertScratch, layouts []VertexBuffe
 }
 
 // convertDepthStencilState converts depth-stencil state (heap).
-// convertDepthStencilState converts depth-stencil state (heap).
 func convertDepthStencilState(ds *hal.DepthStencilState) *rwgpu.DepthStencilState {
 	out := &rwgpu.DepthStencilState{}
 	convertDepthStencilStateInto(out, ds)
@@ -503,7 +466,6 @@ func convertDepthStencilStateInto(out *rwgpu.DepthStencilState, ds *hal.DepthSte
 	}
 }
 
-// convertFragmentState converts fragment state (heap-owning).
 // convertFragmentState converts fragment state (heap-owning).
 func convertFragmentState(fs *hal.FragmentState) *rwgpu.FragmentState {
 	sc := acquireRPLConvertScratch()
@@ -574,7 +536,6 @@ func convertFragmentStateInto(sc *rplConvertScratch, fs *hal.FragmentState) {
 	sc.fragment.Targets = targets
 }
 
-// convertErrorType maps rwgpu ErrorType to hal.ErrorFilter.
 // convertErrorType maps rwgpu ErrorType to hal.ErrorFilter.
 func convertErrorType(et rwgpu.ErrorType) hal.ErrorFilter {
 	switch et {

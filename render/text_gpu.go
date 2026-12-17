@@ -47,12 +47,6 @@ func SplitColorGlyphs(cf text.ColorFont, glyphs []text.ShapedGlyph) (color, outl
 // without color tables (the common case) return false before shaping, so the
 // normal dispatch is untouched. Explicit Vector/Bitmap modes keep their CPU
 // semantics and bypass this route.
-// tryGPUColorGlyphText routes single-face color runs to the RGBA color atlas
-// path before the strategy switch. Without this, color strings fall into the
-// mask pipeline, hit the explicit refusal, and fall back every frame. Faces
-// without color tables (the common case) return false before shaping, so the
-// normal dispatch is untouched. Explicit Vector/Bitmap modes keep their CPU
-// semantics and bypass this route.
 func (c *Context) tryGPUColorGlyphText(s string, x, y float64) bool {
 	face := c.face
 	if face == nil || s == "" {
@@ -85,12 +79,6 @@ func (c *Context) tryGPUColorGlyphText(s string, x, y float64) bool {
 	return true
 }
 
-// submitColorGlyphs queues pre-shaped color glyphs on the first available
-// color accelerator (per-context GPU ops, then the global accelerator).
-// Shared by the string shunt and the shaped entry point so the two call
-// sites cannot drift apart. The second result reports whether the
-// per-context accelerator exposes the color interface, so callers can
-// attribute a CPU fallback exactly as before.
 // submitColorGlyphs queues pre-shaped color glyphs on the first available
 // color accelerator (per-context GPU ops, then the global accelerator).
 // Shared by the string shunt and the shaped entry point so the two call
@@ -185,10 +173,6 @@ const glyphMaskMaxSize = 1024.0
 // (Tier 6). Glyphs are CPU-rasterized at the exact device pixel size into an
 // R8 alpha atlas, then drawn as textured quads by the GPU.
 // Returns true if text was successfully queued for glyph mask rendering.
-// tryGPUGlyphMaskText attempts to render text via the GPU glyph mask pipeline
-// (Tier 6). Glyphs are CPU-rasterized at the exact device pixel size into an
-// R8 alpha atlas, then drawn as textured quads by the GPU.
-// Returns true if text was successfully queued for glyph mask rendering.
 func (c *Context) tryGPUGlyphMaskText(s string, x, y float64) bool {
 	// Re-apply per-context LCD layout so suite tests cannot leak global layout.
 	if a := Accelerator(); a != nil {
@@ -232,12 +216,6 @@ func (c *Context) tryGPUGlyphMaskText(s string, x, y float64) bool {
 	return false
 }
 
-// tryGPUTransformMask renders auto-selected vector text (rotated/sheared/
-// non-uniform CTM) through the kTransformedMask semantic: the whole string's
-// outline path — identical to the geometry the CPU Tier2 sketch path uses —
-// is handed to the GPU accelerator, which CPU-rasterizes it to an alpha mask
-// with the same Skia-AAA software filler and draws it as one textured quad.
-// The GPU output therefore matches the CPU rendering bit-exactly.
 // tryGPUTransformMask renders auto-selected vector text (rotated/sheared/
 // non-uniform CTM) through the kTransformedMask semantic: the whole string's
 // outline path — identical to the geometry the CPU Tier2 sketch path uses —

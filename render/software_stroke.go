@@ -118,8 +118,6 @@ func (r *SoftwareRenderer) Stroke(pixmap *Pixmap, p *Path, paint *Paint) error {
 
 // convertVerbsToStroke converts render.PathVerb slice to stroke.PathVerb slice.
 // Both types have identical byte values, so this is a simple cast.
-// convertVerbsToStroke converts render.PathVerb slice to stroke.PathVerb slice.
-// Both types have identical byte values, so this is a simple cast.
 func convertVerbsToStroke(verbs []PathVerb) []stroke.PathVerb {
 	result := make([]stroke.PathVerb, len(verbs))
 	for i, v := range verbs {
@@ -128,8 +126,6 @@ func convertVerbsToStroke(verbs []PathVerb) []stroke.PathVerb {
 	return result
 }
 
-// strokeResultToPath converts stroke output (verbs+coords) into dst Path.
-// Reuses dst to avoid per-stroke allocation (Skia fOuter.reset() pattern).
 // strokeResultToPath converts stroke output (verbs+coords) into dst Path.
 // Reuses dst to avoid per-stroke allocation (Skia fOuter.reset() pattern).
 func strokeResultToPath(dst *Path, verbs []stroke.PathVerb, coords []float64) {
@@ -156,7 +152,6 @@ func strokeResultToPath(dst *Path, verbs []stroke.PathVerb, coords []float64) {
 }
 
 // convertLineCap converts render.LineCap to stroke.LineCap.
-// convertLineCap converts render.LineCap to stroke.LineCap.
 func convertLineCap(c LineCap) stroke.LineCap {
 	switch c {
 	case LineCapButt:
@@ -171,7 +166,6 @@ func convertLineCap(c LineCap) stroke.LineCap {
 }
 
 // convertLineJoin converts render.LineJoin to stroke.LineJoin.
-// convertLineJoin converts render.LineJoin to stroke.LineJoin.
 func convertLineJoin(join LineJoin) stroke.LineJoin {
 	switch join {
 	case LineJoinMiter:
@@ -185,8 +179,6 @@ func convertLineJoin(join LineJoin) stroke.LineJoin {
 	}
 }
 
-// dashPath converts a path to a dashed path using the given dash pattern.
-// This walks along the path and outputs only the "dash" portions, skipping gaps.
 // dashPath converts a path to a dashed path using the given dash pattern.
 // This walks along the path and outputs only the "dash" portions, skipping gaps.
 func dashPath(p *Path, dash *Dash) *Path {
@@ -266,7 +258,6 @@ func dashPath(p *Path, dash *Dash) *Path {
 }
 
 // dashStateAtOffset calculates the pattern state at a given offset.
-// dashStateAtOffset calculates the pattern state at a given offset.
 func dashStateAtOffset(pattern []float64, offset float64) (idx int, pos float64, inDash bool) {
 	patternLen := 0.0
 	for _, l := range pattern {
@@ -294,7 +285,6 @@ func dashStateAtOffset(pattern []float64, offset float64) (idx int, pos float64,
 	return 0, 0, true
 }
 
-// dashLine dashes a line segment from (currentX, currentY) to (x, y).
 // dashLine dashes a line segment from (currentX, currentY) to (x, y).
 func dashLine(result *Path, currentX, currentY *float64, x, y float64,
 	pattern []float64, patternIdx *int, patternPos *float64, inDash *bool) {
@@ -353,7 +343,6 @@ func dashLine(result *Path, currentX, currentY *float64, x, y float64,
 }
 
 // dashQuad dashes a quadratic bezier curve by flattening it.
-// dashQuad dashes a quadratic bezier curve by flattening it.
 func dashQuad(result *Path, currentX, currentY *float64, control, end Point,
 	pattern []float64, patternIdx *int, patternPos *float64, inDash *bool) {
 	// Flatten quadratic to line segments (shared path_ops flattener).
@@ -389,7 +378,6 @@ func dashConic(result *Path, currentX, currentY *float64, control, end Point, w 
 }
 
 // dashCubic dashes a cubic bezier curve by flattening it.
-// dashCubic dashes a cubic bezier curve by flattening it.
 func dashCubic(result *Path, currentX, currentY *float64, c1, c2, end Point,
 	pattern []float64, patternIdx *int, patternPos *float64, inDash *bool) {
 	// Keep dash-specific cubic flatten: path_ops cubicFlatness metric differs
@@ -405,7 +393,6 @@ func dashCubic(result *Path, currentX, currentY *float64, c1, c2, end Point,
 }
 
 // pathEndAt checks if the path ends at the given point.
-// pathEndAt checks if the path ends at the given point.
 func pathEndAt(p *Path, x, y float64) bool {
 	if p.isEmpty() {
 		return false
@@ -414,7 +401,6 @@ func pathEndAt(p *Path, x, y float64) bool {
 	return math.Abs(cp.X-x) < 1e-10 && math.Abs(cp.Y-y) < 1e-10
 }
 
-// flattenCubicForDash flattens a cubic bezier to line points.
 // flattenCubicForDash flattens a cubic bezier to line points.
 func flattenCubicForDash(x0, y0, c1x, c1y, c2x, c2y, x1, y1, tolerance float64) []float64 {
 	points := []float64{x0, y0}
@@ -458,7 +444,6 @@ func flattenCubicRecForDash(x0, y0, c1x, c1y, c2x, c2y, x1, y1, tolerance float6
 	flattenCubicRecForDash(x0123, y0123, x123, y123, x23, y23, x1, y1, tolerance, points, depth+1)
 }
 
-// pointLineDistance calculates perpendicular distance from point to line.
 // pointLineDistance calculates perpendicular distance from point to line.
 func pointLineDistance(px, py, x0, y0, x1, y1 float64) float64 {
 	dx := x1 - x0

@@ -486,16 +486,6 @@ func (c *Context) clipDeviceBounds() (image.Rectangle, bool) {
 //
 // If no clip is active or the accelerator doesn't support ClipAware, the
 // returned function is a no-op.
-// setGPUClipRect sets the GPU scissor rect, RRect clip, or depth clip path if a
-// clip region is active. Returns a cleanup function that must be deferred to
-// clear the clip state. Handles three cases:
-//
-//  1. Rect-only clip → hardware scissor rect (free, zero per-pixel cost)
-//  2. RRect clip → scissor rect (bounding box) + SDF in fragment shader
-//  3. Path clip → scissor rect (bounding box) + depth buffer (GPU-CLIP-003a)
-//
-// If no clip is active or the accelerator doesn't support ClipAware, the
-// returned function is a no-op.
 func (c *Context) setGPUClipRect() func() {
 	// Offscreen sub-pass: the surface clip must not leak into the pass stream
 	// (its scissor coords are meaningless in the small offscreen viewport).
@@ -593,10 +583,6 @@ func (c *Context) setGPUClipRect() func() {
 	return func() { ca.ClearClipRect() }
 }
 
-// setGPUClipPath handles arbitrary path clips by sending the device-space clip
-// path to the GPU depth clip pipeline (GPU-CLIP-003a). Returns a cleanup
-// function that clears the depth clip state after drawing completes.
-// If no GPU context is available or no clip path is stored, returns a no-op.
 // setGPUClipPath handles arbitrary path clips by sending the device-space clip
 // path to the GPU depth clip pipeline (GPU-CLIP-003a). Returns a cleanup
 // function that clears the depth clip state after drawing completes.

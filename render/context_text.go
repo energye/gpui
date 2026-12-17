@@ -32,7 +32,6 @@ func (c *Context) SetTextMode(mode TextMode) {
 }
 
 // TextMode returns the current text rendering strategy.
-// TextMode returns the current text rendering strategy.
 func (c *Context) TextMode() TextMode {
 	return c.textMode
 }

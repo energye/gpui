@@ -24,18 +24,15 @@ func NewRect(p1, p2 Point) Rect {
 }
 
 // Width returns the width of the rectangle.
-// Width returns the width of the rectangle.
 func (r Rect) Width() float64 {
 	return r.Max.X - r.Min.X
 }
 
 // Height returns the height of the rectangle.
-// Height returns the height of the rectangle.
 func (r Rect) Height() float64 {
 	return r.Max.Y - r.Min.Y
 }
 
-// Union returns the smallest rectangle containing both r and other.
 // Union returns the smallest rectangle containing both r and other.
 func (r Rect) Union(other Rect) Rect {
 	return Rect{
@@ -44,7 +41,6 @@ func (r Rect) Union(other Rect) Rect {
 	}
 }
 
-// Contains returns true if the point is inside the rectangle.
 // Contains returns true if the point is inside the rectangle.
 func (r Rect) Contains(p Point) bool {
 	return p.X >= r.Min.X && p.X <= r.Max.X && p.Y >= r.Min.Y && p.Y <= r.Max.Y

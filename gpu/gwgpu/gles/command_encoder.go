@@ -34,7 +34,6 @@ func recycleCommandList(cmds []Command) {
 }
 
 // acquireCommandList takes a recycled command slice backing.
-// acquireCommandList takes a recycled command slice backing.
 func acquireCommandList() []Command {
 	return commandListPool.Get().([]Command) //nolint:forcetypeassert
 }
@@ -67,7 +66,6 @@ var (
 )
 
 // acquireDrawCommand takes a pooled DrawCommand with all fields set.
-// acquireDrawCommand takes a pooled DrawCommand with all fields set.
 func acquireDrawCommand(vertexCount, instanceCount, firstVertex, firstInstance uint32, topology gputypes.PrimitiveTopology) *DrawCommand {
 	c := drawCommandPool.Get().(*DrawCommand) //nolint:forcetypeassert
 	c.vertexCount = vertexCount
@@ -78,7 +76,6 @@ func acquireDrawCommand(vertexCount, instanceCount, firstVertex, firstInstance u
 	return c
 }
 
-// acquireDrawIndexedCommand takes a pooled DrawIndexedCommand with all fields set.
 // acquireDrawIndexedCommand takes a pooled DrawIndexedCommand with all fields set.
 func acquireDrawIndexedCommand(indexCount, instanceCount, firstIndex uint32, baseVertex int32, firstInstance uint32, indexFormat gputypes.IndexFormat, topology gputypes.PrimitiveTopology) *DrawIndexedCommand {
 	c := drawIndexedCommandPool.Get().(*DrawIndexedCommand) //nolint:forcetypeassert
@@ -93,7 +90,6 @@ func acquireDrawIndexedCommand(indexCount, instanceCount, firstIndex uint32, bas
 }
 
 // acquireSetBindGroupCommand takes a pooled SetBindGroupCommand with all fields set.
-// acquireSetBindGroupCommand takes a pooled SetBindGroupCommand with all fields set.
 func acquireSetBindGroupCommand(index uint32, group *BindGroup, offsets []uint32, maxUnits int32, infos []BindGroupLayoutInfo, smap *[maxTextureSlots]int8) *SetBindGroupCommand {
 	c := setBindGroupCommandPool.Get().(*SetBindGroupCommand) //nolint:forcetypeassert
 	c.index = index
@@ -106,7 +102,6 @@ func acquireSetBindGroupCommand(index uint32, group *BindGroup, offsets []uint32
 }
 
 // acquireSetVertexBufferCommand takes a pooled SetVertexBufferCommand with all fields set.
-// acquireSetVertexBufferCommand takes a pooled SetVertexBufferCommand with all fields set.
 func acquireSetVertexBufferCommand(slot uint32, buffer *Buffer, offset uint64, layout *gputypes.VertexBufferLayout) *SetVertexBufferCommand {
 	c := setVertexBufferCommandPool.Get().(*SetVertexBufferCommand) //nolint:forcetypeassert
 	c.slot = slot
@@ -117,14 +112,12 @@ func acquireSetVertexBufferCommand(slot uint32, buffer *Buffer, offset uint64, l
 }
 
 // acquireUseProgramCommand takes a pooled UseProgramCommand with all fields set.
-// acquireUseProgramCommand takes a pooled UseProgramCommand with all fields set.
 func acquireUseProgramCommand(programID uint32) *UseProgramCommand {
 	c := useProgramCommandPool.Get().(*UseProgramCommand) //nolint:forcetypeassert
 	c.programID = programID
 	return c
 }
 
-// acquireSetPipelineStateCommand takes a pooled SetPipelineStateCommand with all fields set.
 // acquireSetPipelineStateCommand takes a pooled SetPipelineStateCommand with all fields set.
 func acquireSetPipelineStateCommand(topology gputypes.PrimitiveTopology, cullMode gputypes.CullMode, frontFace gputypes.FrontFace, depthStencil *hal.DepthStencilState, colorTargets []ColorTargetDesc, stencilRef uint32) *SetPipelineStateCommand {
 	c := setPipelineStateCommandPool.Get().(*SetPipelineStateCommand) //nolint:forcetypeassert
@@ -137,11 +130,6 @@ func acquireSetPipelineStateCommand(topology gputypes.PrimitiveTopology, cullMod
 	return c
 }
 
-// releasePooledCommand returns a hot-path command to its pool after Execute.
-// Unknown (cold-path) types are dropped for the GC: pooling covers only the
-// six per-draw types above. Field clearing is unnecessary — every acquire
-// helper overwrites all fields — except reference fields, which are cleared
-// here so a pooled struct never pins buffers/groups/pipelines across frames.
 // releasePooledCommand returns a hot-path command to its pool after Execute.
 // Unknown (cold-path) types are dropped for the GC: pooling covers only the
 // six per-draw types above. Field clearing is unnecessary — every acquire
@@ -185,9 +173,6 @@ var commandEncoderPool = sync.Pool{
 // acquireCommandEncoder takes a pooled encoder and resets it for recording.
 // The backing (commands slice) is reused — either the encoder's own kept
 // backing or a command-list pool take — so steady frames stay alloc-free.
-// acquireCommandEncoder takes a pooled encoder and resets it for recording.
-// The backing (commands slice) is reused — either the encoder's own kept
-// backing or a command-list pool take — so steady frames stay alloc-free.
 func acquireCommandEncoder() *CommandEncoder {
 	e := commandEncoderPool.Get().(*CommandEncoder) //nolint:forcetypeassert
 	if e.commands == nil {
@@ -198,9 +183,6 @@ func acquireCommandEncoder() *CommandEncoder {
 	return e
 }
 
-// releaseCommandEncoder returns an encoder after Finish/Discard: clears the
-// headers (interface words only — pointed-to payloads belong to the frame
-// and are released with their own owners) and keeps the backing.
 // releaseCommandEncoder returns an encoder after Finish/Discard: clears the
 // headers (interface words only — pointed-to payloads belong to the frame
 // and are released with their own owners) and keeps the backing.
@@ -220,14 +202,12 @@ func releaseCommandEncoder(e *CommandEncoder) {
 }
 
 // BeginEncoding begins command recording.
-// BeginEncoding begins command recording.
 func (e *CommandEncoder) BeginEncoding(label string) error {
 	e.label = label
 	e.commands = e.commands[:0]
 	return nil
 }
 
-// EndEncoding finishes command recording and returns a command buffer.
 // EndEncoding finishes command recording and returns a command buffer.
 func (e *CommandEncoder) EndEncoding() (hal.CommandBuffer, error) {
 	cmdBuf := &CommandBuffer{
@@ -239,12 +219,10 @@ func (e *CommandEncoder) EndEncoding() (hal.CommandBuffer, error) {
 }
 
 // Finish implements hal.CommandEncoder: same as EndEncoding.
-// Finish implements hal.CommandEncoder: same as EndEncoding.
 func (e *CommandEncoder) Finish() (hal.CommandBuffer, error) {
 	return e.EndEncoding()
 }
 
-// DiscardEncoding discards the encoder.
 // DiscardEncoding discards the encoder.
 func (e *CommandEncoder) DiscardEncoding() {
 	e.commands = e.commands[:0]
@@ -252,18 +230,13 @@ func (e *CommandEncoder) DiscardEncoding() {
 }
 
 // ResetAll resets command buffers for reuse.
-// ResetAll resets command buffers for reuse.
 func (e *CommandEncoder) ResetAll(_ []hal.CommandBuffer) {
 	// No-op for OpenGL
 }
 
 // Destroy is a no-op for OpenGL (no persistent GPU resources owned by encoder).
-// Destroy is a no-op for OpenGL (no persistent GPU resources owned by encoder).
 func (e *CommandEncoder) Destroy() {}
 
-// TransitionBuffers emits memory barriers for buffer state transitions.
-// GLES only needs explicit barriers when transitioning FROM storage write
-// (compute shader output) to any other usage (vertex, uniform, draw).
 // TransitionBuffers emits memory barriers for buffer state transitions.
 // GLES only needs explicit barriers when transitioning FROM storage write
 // (compute shader output) to any other usage (vertex, uniform, draw).
@@ -284,9 +257,6 @@ func (e *CommandEncoder) TransitionBuffers(barriers []hal.BufferBarrier) {
 // TransitionTextures emits memory barriers for texture state transitions.
 // GLES only needs explicit barriers when transitioning FROM storage write
 // to any other usage (texture fetch, framebuffer attachment).
-// TransitionTextures emits memory barriers for texture state transitions.
-// GLES only needs explicit barriers when transitioning FROM storage write
-// to any other usage (texture fetch, framebuffer attachment).
 func (e *CommandEncoder) TransitionTextures(barriers []hal.TextureBarrier) {
 	var bits uint32
 	for _, bar := range barriers {
@@ -302,7 +272,6 @@ func (e *CommandEncoder) TransitionTextures(barriers []hal.TextureBarrier) {
 }
 
 // ClearBuffer clears a buffer region to zero.
-// ClearBuffer clears a buffer region to zero.
 func (e *CommandEncoder) ClearBuffer(buffer hal.Buffer, offset, size uint64) {
 	buf, ok := buffer.(*Buffer)
 	if !ok {
@@ -315,7 +284,6 @@ func (e *CommandEncoder) ClearBuffer(buffer hal.Buffer, offset, size uint64) {
 	})
 }
 
-// CopyBufferToBuffer copies data between buffers.
 // CopyBufferToBuffer copies data between buffers.
 func (e *CommandEncoder) CopyBufferToBuffer(src hal.Buffer, srcOffset uint64, dst hal.Buffer, dstOffset uint64, size uint64) {
 	srcBuf, srcOk := src.(*Buffer)
@@ -333,9 +301,6 @@ func (e *CommandEncoder) CopyBufferToBuffer(src hal.Buffer, srcOffset uint64, ds
 	})
 }
 
-// CopyBufferToTexture copies buffer data to a texture via PBO (pixel unpack buffer).
-// Binds the source buffer as GL_PIXEL_UNPACK_BUFFER, then calls glTexSubImage2D
-// with offset 0 so that GL reads pixel data from the bound PBO.
 // CopyBufferToTexture copies buffer data to a texture via PBO (pixel unpack buffer).
 // Binds the source buffer as GL_PIXEL_UNPACK_BUFFER, then calls glTexSubImage2D
 // with offset 0 so that GL reads pixel data from the bound PBO.
@@ -360,9 +325,6 @@ func (e *CommandEncoder) CopyBufferToTexture(src hal.Buffer, dst hal.Texture, re
 // CopyTextureToBuffer copies texture data to a buffer via FBO + glReadPixels.
 // For each region, it binds the source texture's FBO and reads pixels into the
 // destination buffer's CPU-side data slice.
-// CopyTextureToBuffer copies texture data to a buffer via FBO + glReadPixels.
-// For each region, it binds the source texture's FBO and reads pixels into the
-// destination buffer's CPU-side data slice.
 func (e *CommandEncoder) CopyTextureToBuffer(src hal.Texture, dst hal.Buffer, regions []hal.BufferTextureCopy) {
 	srcTex, srcOK := src.(*Texture)
 	dstBuf, dstOK := dst.(*Buffer)
@@ -383,9 +345,6 @@ func (e *CommandEncoder) CopyTextureToBuffer(src hal.Texture, dst hal.Buffer, re
 	}
 }
 
-// CopyTextureToTexture copies between textures using FBO read + glCopyTexSubImage2D.
-// Attaches the source texture to the read framebuffer, then copies pixels into the
-// destination texture. This works on GL 3.0+ / ES 3.0+ without glCopyImageSubData.
 // CopyTextureToTexture copies between textures using FBO read + glCopyTexSubImage2D.
 // Attaches the source texture to the read framebuffer, then copies pixels into the
 // destination texture. This works on GL 3.0+ / ES 3.0+ without glCopyImageSubData.
@@ -413,10 +372,6 @@ func (e *CommandEncoder) CopyTextureToTexture(src, dst hal.Texture, regions []ha
 // Each result is a uint64 (8 bytes) written starting at destinationOffset.
 // Uses glGetQueryObjectui64v to read results, then glBufferSubData to write them.
 // Nil or foreign query sets/buffers are ignored (nil-safe).
-// ResolveQuerySet copies query results from a query set into a destination buffer.
-// Each result is a uint64 (8 bytes) written starting at destinationOffset.
-// Uses glGetQueryObjectui64v to read results, then glBufferSubData to write them.
-// Nil or foreign query sets/buffers are ignored (nil-safe).
 func (e *CommandEncoder) ResolveQuerySet(querySet hal.QuerySet, firstQuery, queryCount uint32, destination hal.Buffer, destinationOffset uint64) {
 	qs, qsOK := querySet.(*QuerySet)
 	dstBuf, bufOK := destination.(*Buffer)
@@ -434,24 +389,19 @@ func (e *CommandEncoder) ResolveQuerySet(querySet hal.QuerySet, firstQuery, quer
 }
 
 // BuildAccelerationStructures is a no-op (GLES has no ray tracing).
-// BuildAccelerationStructures is a no-op (GLES has no ray tracing).
 func (e *CommandEncoder) BuildAccelerationStructures(_ []hal.BuildAccelerationStructureDescriptor) {}
 
 // PlaceAccelerationStructureBarrier is a no-op (GLES has no ray tracing).
-// PlaceAccelerationStructureBarrier is a no-op (GLES has no ray tracing).
 func (e *CommandEncoder) PlaceAccelerationStructureBarrier(_ hal.AccelerationStructureBarrier) {}
 
-// CopyAccelerationStructure is a no-op (GLES has no ray tracing).
 // CopyAccelerationStructure is a no-op (GLES has no ray tracing).
 func (e *CommandEncoder) CopyAccelerationStructure(_, _ hal.AccelerationStructure, _ gputypes.AccelerationStructureCopyMode) {
 }
 
 // ReadAccelerationStructureCompactSize is a no-op (GLES has no ray tracing).
-// ReadAccelerationStructureCompactSize is a no-op (GLES has no ray tracing).
 func (e *CommandEncoder) ReadAccelerationStructureCompactSize(_ hal.AccelerationStructure, _ hal.Buffer, _ uint64) {
 }
 
-// BeginRenderPass begins a render pass.
 // BeginRenderPass begins a render pass.
 func (e *CommandEncoder) BeginRenderPass(desc *hal.RenderPassDescriptor) (hal.RenderPassEncoder, error) {
 	rpe := &RenderPassEncoder{
@@ -690,7 +640,6 @@ func (e *CommandEncoder) setupOffscreenTarget(
 }
 
 // BeginComputePass begins a compute pass.
-// BeginComputePass begins a compute pass.
 func (e *CommandEncoder) BeginComputePass(desc *hal.ComputePassDescriptor) (hal.ComputePassEncoder, error) {
 	cpe := &ComputePassEncoder{
 		encoder: e,
@@ -706,8 +655,6 @@ func (e *CommandEncoder) BeginComputePass(desc *hal.ComputePassDescriptor) (hal.
 	return cpe, nil
 }
 
-// emitTimestamp records a glQueryCounter command for a timestamp write index.
-// Used for render/compute pass beginning/end timestamp queries.
 // emitTimestamp records a glQueryCounter command for a timestamp write index.
 // Used for render/compute pass beginning/end timestamp queries.
 func (e *CommandEncoder) emitTimestamp(querySet hal.QuerySet, index *uint32) {

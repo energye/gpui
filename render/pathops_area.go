@@ -54,8 +54,6 @@ func (p *Path) Area() float64 {
 
 // lineArea computes the contribution of a line segment to the signed area.
 // Uses the shoelace formula: 0.5 * (x0*y1 - x1*y0)
-// lineArea computes the contribution of a line segment to the signed area.
-// Uses the shoelace formula: 0.5 * (x0*y1 - x1*y0)
 func lineArea(p0, p1 Point) float64 {
 	return 0.5 * (p0.X*p1.Y - p1.X*p0.Y)
 }
@@ -78,8 +76,6 @@ func quadArea(p0, p1, p2 Point) float64 {
 	return integral - 0.5*(p2.X*p2.Y-p0.X*p0.Y)
 }
 
-// cubicArea computes the contribution of a cubic Bezier to the signed area.
-// Integrates x*dy using the parametric form and Green's theorem.
 // cubicArea computes the contribution of a cubic Bezier to the signed area.
 // Integrates x*dy using the parametric form and Green's theorem.
 func cubicArea(p0, p1, p2, p3 Point) float64 {

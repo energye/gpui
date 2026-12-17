@@ -23,7 +23,6 @@ func (c *Context) SetDither(enabled bool) {
 }
 
 // Dither reports whether ordered dithering is enabled.
-// Dither reports whether ordered dithering is enabled.
 func (c *Context) Dither() bool {
 	if c == nil {
 		return false

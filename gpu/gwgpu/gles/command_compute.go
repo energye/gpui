@@ -26,7 +26,6 @@ func (e *ComputePassEncoder) End() error {
 }
 
 // SetPipeline sets the compute pipeline.
-// SetPipeline sets the compute pipeline.
 func (e *ComputePassEncoder) SetPipeline(pipeline hal.ComputePipeline) {
 	p, ok := pipeline.(*ComputePipeline)
 	if !ok {
@@ -37,7 +36,6 @@ func (e *ComputePassEncoder) SetPipeline(pipeline hal.ComputePipeline) {
 		p.programID))
 }
 
-// SetBindGroup sets a bind group.
 // SetBindGroup sets a bind group.
 func (e *ComputePassEncoder) SetBindGroup(index uint32, group hal.BindGroup, offsets []uint32) {
 	bg, ok := group.(*BindGroup)
@@ -53,14 +51,12 @@ func (e *ComputePassEncoder) SetBindGroup(index uint32, group hal.BindGroup, off
 }
 
 // Dispatch dispatches compute work.
-// Dispatch dispatches compute work.
 func (e *ComputePassEncoder) Dispatch(x, y, z uint32) {
 	e.encoder.commands = append(e.encoder.commands, &DispatchCommand{
 		x: x, y: y, z: z,
 	})
 }
 
-// DispatchIndirect dispatches compute work with GPU-generated parameters.
 // DispatchIndirect dispatches compute work with GPU-generated parameters.
 func (e *ComputePassEncoder) DispatchIndirect(buffer hal.Buffer, offset uint64) {
 	buf, ok := buffer.(*Buffer)

@@ -20,7 +20,6 @@ func NewCubicBez(p0, p1, p2, p3 Point) CubicBez {
 }
 
 // Eval evaluates the curve at parameter t (0 to 1) using de Casteljau's algorithm.
-// Eval evaluates the curve at parameter t (0 to 1) using de Casteljau's algorithm.
 func (c CubicBez) Eval(t float64) Point {
 	mt := 1.0 - t
 	mt2 := mt * mt
@@ -35,18 +34,15 @@ func (c CubicBez) Eval(t float64) Point {
 }
 
 // Start returns the starting point of the curve.
-// Start returns the starting point of the curve.
 func (c CubicBez) Start() Point {
 	return c.P0
 }
 
 // End returns the ending point of the curve.
-// End returns the ending point of the curve.
 func (c CubicBez) End() Point {
 	return c.P3
 }
 
-// Subdivide splits the curve at t=0.5 into two halves using de Casteljau.
 // Subdivide splits the curve at t=0.5 into two halves using de Casteljau.
 func (c CubicBez) Subdivide() (CubicBez, CubicBez) {
 	// De Casteljau subdivision at t=0.5
@@ -61,7 +57,6 @@ func (c CubicBez) Subdivide() (CubicBez, CubicBez) {
 		CubicBez{P0: mid, P1: p123, P2: p23, P3: c.P3}
 }
 
-// Subsegment returns the portion of the curve from t0 to t1.
 // Subsegment returns the portion of the curve from t0 to t1.
 func (c CubicBez) Subsegment(t0, t1 float64) CubicBez {
 	p0 := c.Eval(t0)
@@ -102,8 +97,6 @@ func (c CubicBez) Subsegment(t0, t1 float64) CubicBez {
 
 // Extrema returns parameter values where the derivative is zero (extrema points).
 // For a cubic Bezier, there can be up to 4 extrema (2 for x, 2 for y).
-// Extrema returns parameter values where the derivative is zero (extrema points).
-// For a cubic Bezier, there can be up to 4 extrema (2 for x, 2 for y).
 func (c CubicBez) Extrema() []float64 {
 	// Pre-allocate for max 4 extrema (2 for x, 2 for y)
 	result := make([]float64, 0, 4)
@@ -133,7 +126,6 @@ func (c CubicBez) Extrema() []float64 {
 }
 
 // BoundingBox returns the tight axis-aligned bounding box of the curve.
-// BoundingBox returns the tight axis-aligned bounding box of the curve.
 func (c CubicBez) BoundingBox() Rect {
 	// Start with endpoints
 	bbox := NewRect(c.P0, c.P3)
@@ -147,9 +139,6 @@ func (c CubicBez) BoundingBox() Rect {
 	return bbox
 }
 
-// Inflections returns the parameter values of inflection points.
-// An inflection point is where the curvature changes sign.
-// A cubic can have 0, 1, or 2 inflection points.
 // Inflections returns the parameter values of inflection points.
 // An inflection point is where the curvature changes sign.
 // A cubic can have 0, 1, or 2 inflection points.
@@ -181,8 +170,6 @@ func (c CubicBez) Inflections() []float64 {
 
 // Deriv returns the derivative curve (a quadratic Bezier).
 // The derivative gives the tangent direction at any point.
-// Deriv returns the derivative curve (a quadratic Bezier).
-// The derivative gives the tangent direction at any point.
 func (c CubicBez) Deriv() QuadBez {
 	return QuadBez{
 		P0: Point{X: 3 * (c.P1.X - c.P0.X), Y: 3 * (c.P1.Y - c.P0.Y)},
@@ -192,14 +179,12 @@ func (c CubicBez) Deriv() QuadBez {
 }
 
 // Tangent returns the tangent vector at parameter t.
-// Tangent returns the tangent vector at parameter t.
 func (c CubicBez) Tangent(t float64) Vec2 {
 	deriv := c.Deriv()
 	p := deriv.Eval(t)
 	return Vec2(p)
 }
 
-// Normal returns the normal vector (perpendicular to tangent) at parameter t.
 // Normal returns the normal vector (perpendicular to tangent) at parameter t.
 func (c CubicBez) Normal(t float64) Vec2 {
 	tan := c.Tangent(t)

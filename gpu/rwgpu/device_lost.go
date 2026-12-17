@@ -31,7 +31,6 @@ func markDeviceLost(handle uintptr) {
 }
 
 // markDeviceObjectLost marks one *Device sticky-lost (userdata primary path).
-// markDeviceObjectLost marks one *Device sticky-lost (userdata primary path).
 func markDeviceObjectLost(d *Device) {
 	if d == nil {
 		return
@@ -42,12 +41,6 @@ func markDeviceObjectLost(d *Device) {
 	}
 }
 
-// markDeviceLostFromCallback routes a native device-lost signal onto exactly
-// one Device when possible:
-//  1. userdata1 slot (preferred — multi-window / multi-device)
-//  2. native device handle from callback arg
-//
-// Never marks unrelated live devices.
 // markDeviceLostFromCallback routes a native device-lost signal onto exactly
 // one Device when possible:
 //  1. userdata1 slot (preferred — multi-window / multi-device)
@@ -75,8 +68,6 @@ func markDeviceLostFromCallback(devicePtr, userdata1 uintptr) {
 
 // noteLostMessage marks sticky lost for one known device handle only.
 // If deviceHandle is 0, no device is marked (caller must pass the owner).
-// noteLostMessage marks sticky lost for one known device handle only.
-// If deviceHandle is 0, no device is marked (caller must pass the owner).
 func noteLostMessage(deviceHandle uintptr, msg string) {
 	if !looksLikeDeviceLost(msg) || deviceHandle == 0 {
 		return
@@ -84,9 +75,6 @@ func noteLostMessage(deviceHandle uintptr, msg string) {
 	markDeviceLost(deviceHandle)
 }
 
-// IsDeviceHandleLost reports sticky lost state for a native device handle.
-// Survives Device.Release (liveDevices unregister) so child Release/Destroy
-// still skip native after the parent Device object is gone.
 // IsDeviceHandleLost reports sticky lost state for a native device handle.
 // Survives Device.Release (liveDevices unregister) so child Release/Destroy
 // still skip native after the parent Device object is gone.
@@ -106,14 +94,10 @@ func IsDeviceHandleLost(handle uintptr) bool {
 }
 
 // IsLost reports DeviceLostCallback state for this device. Safe on nil.
-// IsLost reports DeviceLostCallback state for this device. Safe on nil.
 func (d *Device) IsLost() bool {
 	return d != nil && d.lost.Load()
 }
 
-// MarkLost sets sticky device-lost state (same effect as DeviceLostCallback /
-// uncaptured "Parent device is lost"). Safe on nil. Used by facade tests and
-// recovery paths that inject lost without a native callback.
 // MarkLost sets sticky device-lost state (same effect as DeviceLostCallback /
 // uncaptured "Parent device is lost"). Safe on nil. Used by facade tests and
 // recovery paths that inject lost without a native callback.
@@ -127,13 +111,6 @@ func (d *Device) MarkLost() {
 	}
 }
 
-// uncapturedErrorHandler records validation/OOM/etc. When the message looks
-// like device-lost (e.g. "Parent device is lost"), also marks the owning
-// device sticky-lost so subsequent public calls refuse with ErrDeviceLost
-// instead of treating the device as healthy.
-//
-// We must mark sticky on the FIRST uncaptured lost message so the next
-// GetCurrentTexture refuses before purego Call.
 // uncapturedErrorHandler records validation/OOM/etc. When the message looks
 // like device-lost (e.g. "Parent device is lost"), also marks the owning
 // device sticky-lost so subsequent public calls refuse with ErrDeviceLost
@@ -175,9 +152,6 @@ var deviceLostEnterHook func()
 // deviceLostHandler is WGPUDeviceLostCallback — primary writer of Device.lost.
 // userdata1 is the per-device slot allocated at RequestDevice (multi-window safe).
 // Always logs ENTER so soaks can see whether native delivered into Go before GCT abort.
-// deviceLostHandler is WGPUDeviceLostCallback — primary writer of Device.lost.
-// userdata1 is the per-device slot allocated at RequestDevice (multi-window safe).
-// Always logs ENTER so soaks can see whether native delivered into Go before GCT abort.
 func deviceLostHandler(devicePtr, reason, messageData, messageLength, userdata1, userdata2 uintptr) uintptr {
 	_ = userdata2
 	if deviceLostEnterHook != nil {
@@ -197,11 +171,6 @@ func deviceLostHandler(devicePtr, reason, messageData, messageLength, userdata1,
 	return 0
 }
 
-// deviceHandleFromCallbackArg extracts a WGPUDevice handle from the C callback's
-// first argument. webgpu.h passes WGPUDevice const* (pointer-to-handle); some
-// purego/ABI paths may pass the handle value directly.
-// Returns 0 when the pointed-to device is null (e.g. FailedCreation) — does not
-// mark any other device lost.
 // deviceHandleFromCallbackArg extracts a WGPUDevice handle from the C callback's
 // first argument. webgpu.h passes WGPUDevice const* (pointer-to-handle); some
 // purego/ABI paths may pass the handle value directly.
@@ -267,10 +236,6 @@ func (d *Device) absorbLostUncapturedLocked() bool {
 // into sticky IsLost. Does not call WriteBuffer canary —
 // soft native returns errors from GetCurrentTexture/Submit instead of SIGABRT.
 // Safe and idempotent on nil / already-lost devices.
-// SyncLostState pumps instance events and folds pending Uncaptured/DeviceLost
-// into sticky IsLost. Does not call WriteBuffer canary —
-// soft native returns errors from GetCurrentTexture/Submit instead of SIGABRT.
-// Safe and idempotent on nil / already-lost devices.
 func (d *Device) SyncLostState() {
 	if d == nil || d.IsLost() {
 		return
@@ -284,7 +249,6 @@ func (d *Device) SyncLostState() {
 	_ = d.absorbLostUncapturedLocked()
 }
 
-// syncLostStateLocked is for call sites that already hold gpuMu.
 // syncLostStateLocked is for call sites that already hold gpuMu.
 func (d *Device) syncLostStateLocked() {
 	if d == nil || d.IsLost() {

@@ -39,12 +39,10 @@ func (c *Context) RenderPathStats() RenderPathStats {
 }
 
 // ResetRenderPathStats clears GPU/CPU routing counters.
-// ResetRenderPathStats clears GPU/CPU routing counters.
 func (c *Context) ResetRenderPathStats() {
 	c.pathStats = RenderPathStats{}
 }
 
-// LogLine formats counters for visualcmd stdout (parsed by STRICT tests).
 // LogLine formats counters for visualcmd stdout (parsed by STRICT tests).
 func (s RenderPathStats) LogLine() string {
 	if s.LastCPUFallbackReason == "" {
@@ -75,13 +73,10 @@ func (c *Context) PixmapForTest() *Pixmap {
 
 // RecordCPUFallbackForTest routes through the production fallback funnel
 // (marks scratch dirty when a pass swap is active). Tests only.
-// RecordCPUFallbackForTest routes through the production fallback funnel
-// (marks scratch dirty when a pass swap is active). Tests only.
 func (c *Context) RecordCPUFallbackForTest(reason string) {
 	c.recordCPUFallbackReason(reason)
 }
 
-// LastCPUFallbackReason returns the most recent fallback reason, if any.
 // LastCPUFallbackReason returns the most recent fallback reason, if any.
 func (c *Context) LastCPUFallbackReason() string {
 	if c == nil {

@@ -253,29 +253,10 @@ func (c *Context) prepareGPUTextureDraw(view gpucontext.TextureView, x, y float6
 //
 // This is the Skia GrSurfaceProxyView direct-bind pattern for cached
 // offscreen rendering (RepaintBoundary, layer compositing).
-// DrawGPUTexture composites an existing GPU texture view as a textured quad
-// at (x, y) with the given dimensions. No CPU readback or upload — pure
-// GPU-to-GPU compositing. The view must be from the same device (e.g.,
-// FlushGPUWithView output). CTM and scissor clip are applied.
-//
-// This is the Skia GrSurfaceProxyView direct-bind pattern for cached
-// offscreen rendering (RepaintBoundary, layer compositing).
 func (c *Context) DrawGPUTexture(view gpucontext.TextureView, x, y float64, width, height int) {
 	c.DrawGPUTextureWithOpacity(view, x, y, width, height, 1.0)
 }
 
-// DrawGPUTextureWithOpacity composites a GPU texture view as an overlay with
-// the specified opacity (0.0 = fully transparent, 1.0 = fully opaque).
-// Same as DrawGPUTexture but with alpha blending for fade transitions
-// and OpacityLayer compositing (Flutter pattern).
-//
-// R6 group-opacity fix: a texture blit inside an open opacity-group layer
-// (F1 PushLayer(Normal, α) fast path) must inherit the group alpha exactly
-// like vector fills do via applyLayerOpacityMul. Without this, an animating
-// RenderOpacity whose child rides a retained texture cache blits at full
-// strength every frame — the card stops breathing (vector snapshot paths
-// looked correct, masking the split). Skia saveLayer multiplies group alpha
-// into every draw record; same semantics here.
 // DrawGPUTextureWithOpacity composites a GPU texture view as an overlay with
 // the specified opacity (0.0 = fully transparent, 1.0 = fully opaque).
 // Same as DrawGPUTexture but with alpha blending for fade transitions
@@ -330,11 +311,6 @@ func (c *Context) drawGPUTextureWithOpacity(view gpucontext.TextureView, x, y fl
 	c.recordGPUOp()
 }
 
-// DrawVideoPlanes composites one uploaded NV12 plane slot with GPU-side
-// YUV→RGB conversion (P3-A layer 4: uniform + Y + UV + sampler through
-// the YUV convert pipeline, both backends from one WGSL source). Same
-// fail-closed contract as DrawVideoSlot: false draws nothing and the
-// caller keeps the CPU fallback (bridge converts into its owned buffer).
 // DrawVideoPlanes composites one uploaded NV12 plane slot with GPU-side
 // YUV→RGB conversion (P3-A layer 4: uniform + Y + UV + sampler through
 // the YUV convert pipeline, both backends from one WGSL source). Same
@@ -431,17 +407,6 @@ func (c *Context) DrawVideoPlanes(slot *VideoPlaneSlot, opts VideoDrawOptions) b
 // the caller then falls back to DrawVideoFrame (generic DrawImage) and
 // counts one CPU fallback. Sampling uses the GPU default (bilinear-grade);
 // per-mode interpolation selection stays on the generic path.
-// DrawVideoSlot composites one uploaded video slot as a textured quad.
-// Fast path for P2 direct upload: the slot texture was rewritten in place
-// by VideoTexturePool.Upload, so this call queues zero-upload GPU-to-GPU
-// compositing and returns true. It reuses the DrawGPUTexture queue path
-// (CTM + scissor clip + group-opacity inherit) and adds no work to the
-// generic DrawImage path: existing callers never enter here.
-//
-// Fail-closed: no GPU session, nil slot/view, or bad size returns false;
-// the caller then falls back to DrawVideoFrame (generic DrawImage) and
-// counts one CPU fallback. Sampling uses the GPU default (bilinear-grade);
-// per-mode interpolation selection stays on the generic path.
 func (c *Context) DrawVideoSlot(slot *VideoSlot, opts VideoDrawOptions) bool {
 	if c == nil || slot == nil || slot.View == nil || slot.Texture == nil {
 		return false
@@ -515,9 +480,6 @@ func (c *Context) DrawVideoSlot(slot *VideoSlot, opts VideoDrawOptions) bool {
 	return true
 }
 
-// DrawGPUTextureWithOpacityUV composites a sub-rectangle of a GPU texture with
-// opacity. u0..v1 are normalized source UVs (F1 damage-tight layer composite).
-// Inherits open opacity-group alpha, same as DrawGPUTextureWithOpacity.
 // DrawGPUTextureWithOpacityUV composites a sub-rectangle of a GPU texture with
 // opacity. u0..v1 are normalized source UVs (F1 damage-tight layer composite).
 // Inherits open opacity-group alpha, same as DrawGPUTextureWithOpacity.
@@ -601,14 +563,6 @@ func (c *Context) DrawGPUTextureBase(view gpucontext.TextureView, x, y float64, 
 // CreateOffscreenTexture / DrawGPUTexture* handles.
 type TextureView = gpucontext.TextureView
 
-// CreateOffscreenTexture allocates a GPU texture for offscreen rendering.
-// The texture can be rendered to via FlushGPUWithView and composited via
-// DrawGPUTexture. Returns (nil, nil) if GPU is not available.
-//
-// The returned TextureView is valid until release() is called.
-// Call release() to return the texture resources to the GPU.
-//
-// Usage flags: RenderAttachment | CopySrc | TextureBinding.
 // CreateOffscreenTexture allocates a GPU texture for offscreen rendering.
 // The texture can be rendered to via FlushGPUWithView and composited via
 // DrawGPUTexture. Returns (nil, nil) if GPU is not available.
