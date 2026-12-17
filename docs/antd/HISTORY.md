@@ -6140,3 +6140,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/lazy_baseline.go` 同口径改前/改后（`NewFontSourceFromFile`+`Face(16)`+`Shape("Hello 你好")` 后常驻堆）：wqy-microhei.ttf 13.00MB→1.33MB、NotoSansSC-VF.otf 2.77MB→2.03MB、goregular.ttf 0.24MB→0.05MB；`/tmp/chain_inuse.go` 默认字体链（9 字面）常驻堆 8.72MB→4.33MB（`/tmp/chain_inuse.pprof`，`cff.parseIndexContent` 2.58MB 与 `ParseGlyf` 1.79MB 消失）；`/tmp/lazy_equiv.go` 7 字体 mismatch=0；`go test ./render/text -run TestBuildHbFont` 三项 PASS（惰性 delta 1.23MB）；`/tmp/regression-lazy-headless.json` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true。
 - **未做（如实标注）**：CFF2 可变字体仍有 `HVAR` 的 `ItemVariationData.parseDeltaSets` 0.79MB（NotoSansSC-VF）——变体 advance 计算需要，属独立项未动；`NewFace` 的 `extentsCache`（1.40MB，登记项 ③）、hint 层 CFF 缓存（登记项 ②）、5 项未量化卫生项（登记项 ⑤）仍未做；单字形按需解析未做（见方案取舍）。
 - **提交**：本提交（`[引擎] go-text 轮廓表惰性解析`）。
+
+### 内存整改轮：go-text extentsCache 稀疏化（2026-12-17）
+
+- **实现**：`third_party/go-text/typesetting/font/cache.go` 的 `extentsCache` 由按全字形数预分配的稠密切片（`[]glyphExtents`，每字形约 20B）改为 `map[GID]GlyphExtents` 稀疏缓存（只存有效条目，map 存在即有效）；`NewFace` 不再 `make(extentsCache, font.nGlyphs)`；`SetPpem`/`SetCoords` 的失效改为 `*ec = nil`（不再 O(nGlyphs) 清零）。
+- **冗余复盘**：不新增缓存/结构——沿用 `extentsCache` 同名同职责，只换底层容器；`GlyphExtents` 的 get/raw/set 流程不变。
+- **根因与修复层**：根因=`NewFace` 按字形总数预分配 extents 缓存，而整形路径只在 fallback mark positioning（`ot_shape_fallback.go` 的 `positionMark`/`positionAroundBase`）调用 `GlyphExtents`，常规文本路径从不填充该缓存——默认字体链 9 个字面合计白占 5.54MB（4 个 Noto CJK 字面各 1.31MB、2 个 DejaVu 字面各 0.14MB）；修复落在 `third_party/go-text/typesetting/font`（能力所在层），`render/text` 零改动。
+- **方案取舍**：选「稀疏 map」而非「保持稠密切片但懒分配」——懒分配在首次 `GlyphExtents` 后仍会按 nGlyphs 分配 1.3MB；也非「删缓存」（重复 `GlyphExtents` 会重复解析轮廓）；map 查询对 fallback mark 的少量字形足够快，且 `reset` 从 O(nGlyphs) 降为 O(1)。
+- **完美形态四象限**：逻辑=新增 `third_party/go-text/typesetting/font/lazy_test.go` 的 `TestFaceExtentsCacheSparse`（`NewFace` 后 `len(face.extentsCache)==0`、首次 `GlyphExtents` 后为 1、`SetCoords` 后清空）；go-text `./font/... ./shaping/... ./harfbuzz/...` 全绿；视觉=字形/整形/渲染输出逐值不变；官方数值=未改公开 API 与绘制语义；回归=全仓 `go build ./...` 绿、headless 92 窗 `build_fail=0 run_fail=0 skipped=1 pass=true`、`render/text` 9 个受影响测试文件逐文件全绿。
+- **验收证据**：`/tmp/extents_newface.go` 逐字面 NewFace 增量：改前合计 5.54MB（NotoSansCJK 4 字面各 1.31MB + DejaVu 2 字面各 0.14MB + 其余 0.03MB），改后全部 0.00MB；`/tmp/chain_inuse.go` 默认字体链常驻堆 4.33MB→2.90MB（`/tmp/chain_inuse.pprof`）；`/tmp/regression-extents-headless.json` windows=92 build_fail=0 run_fail=0 skipped=1 pass=true。
+- **未做（如实标注）**：登记项 ② hint 层 CFF 缓存（2.5/4.2MB）、CFF2 HVAR `parseDeltaSets` ~0.8MB、5 项未量化卫生项仍未做；`extentsCache` 用 map 后并发访问需调用方串行（`Face` 本来就不是并发安全的，文档已注明，无新增约束）。
+- **提交**：本提交（`[引擎] go-text extentsCache 稀疏化`）。

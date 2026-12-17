@@ -1,32 +1,25 @@
 package font
 
-type glyphExtents struct {
-	valid   bool
-	extents GlyphExtents
+// extentsCache is a sparse GID -> GlyphExtents cache. It used to be a dense
+// slice sized to the font's glyph count (nGlyphs × ~20B), which cost ~1.3MB
+// per CJK face even though only fallback mark positioning ever queries it.
+// Only valid extents are stored, so map presence implies validity.
+type extentsCache map[GID]GlyphExtents
+
+func (ec *extentsCache) get(gid GID) (GlyphExtents, bool) {
+	e, ok := (*ec)[gid]
+	return e, ok
 }
 
-type extentsCache []glyphExtents
-
-func (ec extentsCache) get(gid GID) (GlyphExtents, bool) {
-	if int(gid) >= len(ec) {
-		return GlyphExtents{}, false
+func (ec *extentsCache) set(gid GID, extents GlyphExtents) {
+	if *ec == nil {
+		*ec = make(extentsCache, 16)
 	}
-	ge := ec[gid]
-	return ge.extents, ge.valid
+	(*ec)[gid] = extents
 }
 
-func (ec extentsCache) set(gid GID, extents GlyphExtents) {
-	if int(gid) >= len(ec) {
-		return
-	}
-	ec[gid].valid = true
-	ec[gid].extents = extents
-}
-
-func (ec extentsCache) reset() {
-	for i := range ec {
-		ec[i] = glyphExtents{}
-	}
+func (ec *extentsCache) reset() {
+	*ec = nil
 }
 
 func (f *Face) GlyphExtents(glyph GID) (GlyphExtents, bool) {

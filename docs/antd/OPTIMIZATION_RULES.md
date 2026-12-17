@@ -66,8 +66,8 @@
 
 ## 4. 已修与剩余（链接 HISTORY）
 
-- 已修：`a06c0327`（字体链 4 项 + CPU-only 门 + 设备释放）、`70325177`（filter 缓存未命中临时 Context 泄漏）、`[引擎] go-text 轮廓表惰性解析`（`ViewTables` 模式下 glyf/CFF/CFF2/gvar 首次使用才解析；wqy 常驻 13.0→1.3MB、默认字体链 8.7→4.3MB）。
-- 剩余（已登记）：`f9069bde` 未完成项——hint CFF 缓存 2.5/4.2MB、NewFace extentsCache 1.4/3.4MB、CFF2 HVAR `parseDeltaSets` ~0.8MB、warmHbFonts ~0.43MB 不做、5 项未量化卫生项。
+- 已修：`a06c0327`（字体链 4 项 + CPU-only 门 + 设备释放）、`70325177`（filter 缓存未命中临时 Context 泄漏）、`45c38f77`（go-text 轮廓表惰性解析：wqy 常驻 13.0→1.3MB、默认字体链 8.7→4.3MB）、`[引擎] go-text extentsCache 稀疏化`（NewFace 不再按字形数预分配，默认字体链 4.3→2.9MB）。
+- 剩余（已登记）：`f9069bde` 未完成项——hint CFF 缓存 2.5/4.2MB、CFF2 HVAR `parseDeltaSets` ~0.8MB、warmHbFonts ~0.43MB 不做、5 项未量化卫生项。
 
 ## 5. 变更同步
 

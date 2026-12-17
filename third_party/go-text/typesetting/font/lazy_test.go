@@ -105,3 +105,23 @@ func TestLazyOutlineConcurrentAccess(t *testing.T) {
 	wg.Wait()
 	tu.Assert(t, ft.lazy.glyf != nil)
 }
+
+// TestFaceExtentsCacheSparse pins the sparse extents cache: NewFace must not
+// preallocate a dense per-glyph slice (a CJK face has ~65k glyphs and the
+// dense cache cost ~1.3MB each, while shaping only queries it for fallback
+// mark positioning).
+func TestFaceExtentsCacheSparse(t *testing.T) {
+	file, err := td.Files.ReadFile("common/NotoSansCJKjp-VF.otf")
+	tu.AssertNoErr(t, err)
+	ft := viewFont(t, file)
+	face := NewFace(ft)
+
+	tu.Assert(t, len(face.extentsCache) == 0)
+	_, ok := face.GlyphExtents(1)
+	tu.Assert(t, ok)
+	tu.Assert(t, len(face.extentsCache) == 1)
+
+	// Invalidation drops the cache.
+	face.SetCoords(nil)
+	tu.Assert(t, len(face.extentsCache) == 0)
+}
