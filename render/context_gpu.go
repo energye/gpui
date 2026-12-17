@@ -136,9 +136,9 @@ func (c *Context) FlushGPU() error {
 	offscreen := !t.View.IsNil()
 	var err error
 
-	// F14: effect offscreen — flush into pooled TextureBinding RT and publish for
+	// effect offscreen — flush into pooled TextureBinding RT and publish for
 	// zero-readback DrawGPUTexture. Skip when a layer already owns a GPU view
-	// (P0-1) so we do not steal the layer destination.
+	// so we do not steal the layer destination.
 	if (pending > 0 || pendingAdvanced) && c.effectSurface && t.View.IsNil() {
 		if view, w, h, rel, ok := c.acquireEffectPublishView(); ok {
 			t.View = view
@@ -242,11 +242,11 @@ func (c *Context) flushGPUWithViewCoreImpl(view gpucontext.TextureView, width, h
 		t.DamageRects = damage
 	}
 	// 无 pending 且 pixmap 是唯一真相（CPU 滤镜/CPU 直写后）：no-op present
-	// 会把陈旧视图留在面上，后续视图同步用旧内容盖回 pixmap（O13 发现第五件
+	// 会把陈旧视图留在面上，后续视图同步用旧内容盖回 pixmap
 	// 的另一半）。置种子标记，pending==0 早退分支据此把 pixmap 真相上传视图
 	// （uploadPixmapToView），视图与 pixmap 重新一致。
 	// 视图内容领先 pixmap 时（上一 damage/全量 flush 刚落地） pixmap 不是真
-	// 相——置种子会用陈旧 pixmap 整幅覆盖刚 flush 的 view（O13 深挖批：
+	// 相——置种子会用陈旧 pixmap 整幅覆盖刚 flush 的 view
 	// gpuframe B.双矩形损伤 flush 的 rect2 被盖回陈旧底色，rectNew 碰巧与
 	// 陈 pixmap 一致而假绿）。
 	if c.PendingGPUCount() == 0 && c.pixmapBaseContent && !c.viewContentAheadOfPixmap {
@@ -254,7 +254,7 @@ func (c *Context) flushGPUWithViewCoreImpl(view gpucontext.TextureView, width, h
 	}
 	var err error
 	if rc := c.gpuCtxOps(); rc != nil {
-		// P6 P1: surface-content registration does NOT happen here. This core
+		// surface-content registration does NOT happen here. This core
 		// is shared by the real surface present AND layer/effect flushes
 		// (recordLocal → FlushGPUWithView); only the present path
 		// (PresentTarget.present → markSurfaceContentForPresent) may mark.
@@ -282,9 +282,9 @@ func (c *Context) flushGPUWithViewCoreImpl(view gpucontext.TextureView, width, h
 		// pending 实际落地到 view：视图内容现在领先 pixmap（fillRect 等走 GPU
 		// pending 的绘制不落 pixmap）。登记视图领先，让后续 no-op present 不
 		// 用陈旧 pixmap SeedFromData 覆盖（上面同因），Image() 经
-		// syncViewFlushIntoPixmap 读回正确内容（O13 深挖批）。层自 flush
+		// syncViewFlushIntoPixmap 读回正确内容。层自 flush
 		// （offscreen 分支）的 view 是隔离层 RT，不是呈现面——登记它会把层
-		// 内容读进 pixmap 盖掉 CPU 混合腿需要的 base（D140 misc_draw 红根因）。
+		// 内容读进 pixmap 盖掉 CPU 混合腿需要的 base（misc_draw 红根因）。
 		if !view.IsNil() && hadPending && !offscreen {
 			c.markViewFlush(view, int(width), int(height))
 		}
@@ -490,19 +490,19 @@ func (c *Context) gpuCtxOps() gpuContextOps {
 }
 
 // gpuRenderTarget returns the current context's pixel buffer as a GPU render target.
-// When the top PushLayer has a GPU offscreen RT (P0-1), View is set so queued
+// When the top PushLayer has a GPU offscreen RT, View is set so queued
 // fills/strokes resolve into the layer texture instead of the CPU pixmap.
 // gpuRenderTarget returns the current context's pixel buffer as a GPU render target.
-// When the top PushLayer has a GPU offscreen RT (P0-1), View is set so queued
+// When the top PushLayer has a GPU offscreen RT, View is set so queued
 // fills/strokes resolve into the layer texture instead of the CPU pixmap.
-// compositeReasonReporter is the optional GPU-context hook for the P0
+// compositeReasonReporter is the optional GPU-context hook for the
 // composite observation. CPU-only contexts do not implement it and report "".
 type compositeReasonReporter interface {
 	LastCompositeFullReason() string
 }
 
 // lastCompositeFullReason returns why the last GPU surface composite was
-// full ("" = damage-scissored). P0 observation only; never changes behavior.
+// full ("" = damage-scissored). Observation only; never changes behavior.
 func (c *Context) lastCompositeFullReason() string {
 	if c == nil {
 		return ""
@@ -613,7 +613,7 @@ func (c *Context) tryGPUStroke() error {
 // setupGPUMask uploads the active alpha mask to the GPU accelerator.
 // The mask remains bound until ClearMask/SetMask(nil) or a replacement
 // SetMaskTexture — it must survive until FlushGPU so cover-inline R8 sampling
-// (L.06) can bind the texture during RecordDraws.
+// can bind the texture during RecordDraws.
 //
 // Returns a no-op cleanup for call-site defer compatibility.
 // tryGPUOpRC routes GPU operations through the per-context GPURenderContext.
@@ -624,7 +624,7 @@ func (c *Context) tryGPUOpRC(
 ) error {
 	target := c.gpuRenderTarget()
 
-	// P3.2/P3.4: a Shader paint or a paint carrying paint-level filters
+	// a Shader paint or a paint carrying paint-level filters
 	// (ImageFilter graph / MaskFilterRadius) has no SDF shape path — route
 	// straight to the path function so FillPath's shader/filtered branches
 	// own it instead of the shape shortcut silently dropping them.
@@ -695,7 +695,7 @@ func (c *Context) tryGPUOp(
 // Returns (true, _) if GPU handled the fill, or (false, cpuMode) with the
 // fallback CPU mode to use.
 func (c *Context) tryGPUFillWithMode(mode RasterizerMode) (bool, RasterizerMode) {
-	// P3.2: a Shader paint is GPU-only by contract — with no accelerator the
+	// a Shader paint is GPU-only by contract — with no accelerator the
 	// draw is skipped silently (same semantics as DrawGPUTexture; never a
 	// CPU fallback that would paint the ambient solid instead of the
 	// effect, and never counted as one).
@@ -703,7 +703,7 @@ func (c *Context) tryGPUFillWithMode(mode RasterizerMode) (bool, RasterizerMode)
 		return true, mode
 	}
 	noteShaderBackend := func(err error) {
-		// P3.7 批 3d：后端编译失败可观测（design §1.3）——skip 语义不变。
+		// 后端编译失败可观测（design §1.3）——skip 语义不变。
 		if err != nil && errors.Is(err, ErrShaderBackendCompile) {
 			c.pathStats.ShaderBackendFails++
 		}

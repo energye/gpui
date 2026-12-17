@@ -19,7 +19,7 @@ import (
 
 // cpuCompositeAdvancedLayer blends a premul RGBA layer (from GPU readback)
 // onto parent pixmap Data using the same intImage path as Context.compositeLayer.
-// Used for View-nil FlushGPU advanced Pop resolve (D05) so dual-tex Multiply
+// Used for View-nil FlushGPU advanced Pop resolve so dual-tex Multiply
 // does not wipe transparent outside regions.
 //
 // parentData is mutated in place via FromRaw zero-copy wrap.

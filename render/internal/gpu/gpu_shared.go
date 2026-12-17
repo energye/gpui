@@ -84,14 +84,14 @@ func (s gpuRenderStrategy) String() string {
 type GPUShared struct {
 	mu sync.Mutex
 
-	// userShader holds the P3.2 user-shader pass-1 cache (per-effect
+	// userShader holds the user-shader pass-1 cache (per-effect
 	// pipelines + uniform buffers; bound images upload per draw).
 	userShader userShaderCache
 
 	// linearFixedFunctionFallbacks counts paints that requested linear
-	// blending (P3.1 BlendSpaceLinear) on a mode whose only GPU path is a
+	// blending (BlendSpaceLinear) on a mode whose only GPU path is a
 	// fixed-function blend state: those draws proceed in the sRGB domain
-	// until the P3.1b sRGB-target format switch. Telemetry only — the
+	// until the sRGB-target format switch. Telemetry only — the
 	// drawing result is identical to an sRGB-space paint by design.
 	linearFixedFunctionFallbacks atomic.Int64
 
@@ -108,7 +108,7 @@ type GPUShared struct {
 	queue    hal.Queue
 
 	// offscreenFormatProbe caches "a 1×1 clear pass accepted this format" per
-	// device generation (M5 P2). webgpu.Adapter.TextureFormatCapabilities is a
+	// device generation. webgpu.Adapter.TextureFormatCapabilities is a
 	// stub, so a real pass is the only cross-backend answer.
 	offscreenFormatProbe    map[types.TextureFormat]bool
 	offscreenFormatProbeGen uint64
@@ -129,7 +129,7 @@ type GPUShared struct {
 	// sharedLayoutsDev is the device the two layouts above were created on.
 	// A nil-check alone cannot tell a live handle from a foreign device's:
 	// passing another device's bind group layout to CreatePipelineLayout is a
-	// non-unwinding abort inside wgpu-native (H19), not an error return.
+	// non-unwinding abort inside wgpu-native, not an error return.
 	sharedLayoutsDev hal.Device
 
 	// Text/glyph atlas engines (append-only, shared across contexts).
@@ -160,7 +160,7 @@ type GPUShared struct {
 	// its entries; device loss invalidates it wholesale.
 	resReg *res.Registry
 
-	// Dual-texture advanced blend (B.03 Multiply/Screen/Overlay) pipeline cache.
+	// Dual-texture advanced blend (Multiply/Screen/Overlay) pipeline cache.
 	dualTexBlend           dualTexBlendCache
 	maskR8                 maskR8Cache
 	linearRampMask         linearRampMaskCache
@@ -169,7 +169,7 @@ type GPUShared struct {
 	texturedStencilPattern texturedStencilPatternCache
 	filterGPU              filterGPUCache
 
-	// surfaceCache is the device-level surface trio pool (P2.4d): session,
+	// surfaceCache is the device-level surface trio pool: session
 	// shared stencil renderer and textured stencil caches acquire same-size
 	// MSAA/depth/resolve sets from this one cache instead of keeping four
 	// private copies. Created lazily while s.mu is held (the struct only —
@@ -188,7 +188,7 @@ type GPUShared struct {
 	// holder's domains reported.
 	poolLabel string
 
-	// L.06 GPU-resident alpha mask (MaskAware). Full-surface R8 plane + texture.
+	// GPU-resident alpha mask (MaskAware). Full-surface R8 plane + texture.
 	maskData   []byte
 	maskW      int
 	maskH      int
@@ -223,7 +223,7 @@ type GPUShared struct {
 	deviceGen uint64
 
 	// closed latches once Close ran. A closed shared must never come back to
-	// life (H20): a stale closure or surviving RC calling ensureGPU on it used
+	// life: a stale closure or surviving RC calling ensureGPU on it used
 	// to install a brand-new device on the closed holder, and the handles that
 	// came out of it crossed devices at the next readback — wgpu treats a
 	// foreign-device texture id as a non-unwinding abort, not an error.
@@ -234,7 +234,7 @@ type GPUShared struct {
 	// same Close discipline as the Unregister{PurgeEvictable,
 	// GPUPoolStatsCollector,ShaderEffectEvictor} trio above. Leaving them
 	// registered kept the closed shared alive inside global closures, and the
-	// next filter op resurrected it (H20).
+	// next filter op resurrected it.
 	filterGraphHooksRegistered bool
 
 	// liveCtxs: per-window GPURenderContexts that hold session MSAA/depth textures.
@@ -242,7 +242,7 @@ type GPUShared struct {
 	// stays pinned → CreateTexture OOM on the recovered device (minimize recover).
 	liveCtxs map[*GPURenderContext]struct{}
 
-	// fieldCache memoizes ColorAt gradient fields (C1): stable brushes stop
+	// fieldCache memoizes ColorAt gradient fields: stable brushes stop
 	// rebuilding a ≤512² RGBA buffer every fill.
 	fieldCache fieldCache
 }
@@ -271,7 +271,7 @@ func NewGPUShared() *GPUShared {
 	// domains it exercised instead of trusting that pooling happened.
 	render.RegisterGPUPoolStatsCollector(s, s.poolStats)
 	// ShaderEffect.Close evicts this holder's per-effect pipeline caches
-	// (L2-P0-1); keyed by the pool label so GPUShared.Close unregisters it.
+	// keyed by the pool label so GPUShared.Close unregisters it.
 	render.RegisterShaderEffectEvictor(s.poolLabel, s.userShader.evictEffect)
 	return s
 }
@@ -705,7 +705,7 @@ func (s *GPUShared) abandonDeviceOwnedLocked(releaseOwnedDevice bool) {
 // used to assign a new device with no abandon at all, so cached device-owned
 // handles — shared clip/mask bind group layouts first — survived the swap and
 // were fed to the new device. wgpu-native treats that as a non-unwinding abort,
-// not an error return (H19). Identity decides because abandoning on an identical
+// not an error return. Identity decides because abandoning on an identical
 // rebind would throw away caches that are still valid for this device.
 func (s *GPUShared) installDeviceGuardLocked(dev hal.Device) {
 	if s.device == nil || dev == nil || s.device == dev {
@@ -726,7 +726,7 @@ func (s *GPUShared) Close() {
 		// The render-package filter hooks capture THIS shared in their
 		// closures; leaving them registered resurrected the closed shared on
 		// the next filter op, which installed a fresh device on it and fed
-		// its views to the current shared's device at readback (H20). Same
+		// its views to the current shared's device at readback. Same
 		// Close discipline as the three Unregister calls above.
 		render.UnregisterGPUFilterGraphs()
 		s.filterGraphHooksRegistered = false
@@ -815,13 +815,13 @@ func resolveSampleCount(_ hal.Device) uint32 {
 // ensureGPU lazily initializes a standalone GPU device if no shared device
 // was provided. Must be called with s.mu held.
 func (s *GPUShared) ensureGPU() error {
-	// A closed shared stays closed (H20): resurrecting it here used to install
+	// A closed shared stays closed: resurrecting it here used to install
 	// a brand-new device on the closed holder whose handles then crossed
 	// devices at readback. Callers get an error and fall back to CPU.
 	if s.closed {
 		return fmt.Errorf("gpu-shared: closed")
 	}
-	// J5 campaign: a Released device reports IsLost — re-create instead of
+	// campaign: a Released device reports IsLost — re-create instead of
 	// handing sessions a released device (the stale wrapper SIGSEGVs on the
 	// next CreateTexture).
 	if s.device != nil && !s.device.IsLost() {
@@ -832,7 +832,7 @@ func (s *GPUShared) ensureGPU() error {
 		// The bound device is lost (its owner released it): tear down everything
 		// it owns before re-creating. Dropping only the Go reference left the
 		// shared clip/mask layouts and the device-owned caches pointing at the
-		// dead device, which the next install then reused (H19's abort path).
+		// dead device, which the next install then reused (abort path).
 		s.abandonDeviceOwnedLocked(false /* already released by its owner */)
 	}
 	if err := s.initGPU(); err != nil {
@@ -853,7 +853,7 @@ func (s *GPUShared) ensureSharedLayoutsLocked() error {
 		// The device changed under us (install, loss-recreate, provider swap):
 		// the cached pair belongs to the previous one. Recreating beats
 		// handing those handles to this device's CreatePipelineLayout, which
-		// aborts inside wgpu-native rather than returning an error (H19).
+		// aborts inside wgpu-native rather than returning an error.
 		// Sessions rebuild on the deviceGen bump that accompanies every install.
 		s.destroySharedLayoutsLocked()
 	}
@@ -1027,7 +1027,7 @@ func (s *GPUShared) ensureTextEngine() {
 // probe/offscreen passes run before any window exists, borrow when present,
 // open policy-selected only when absent.
 func (s *GPUShared) initGPU() error {
-	// A closed shared stays closed (H20 — see ensureGPU).
+	// A closed shared stays closed (see ensureGPU).
 	if s.closed {
 		return fmt.Errorf("gpu-shared: closed")
 	}
@@ -1053,7 +1053,7 @@ func (s *GPUShared) initGPU() error {
 		return nil
 	}
 	// Standalone open goes through the single creation funnel
-	// (render.OpenStandaloneDevice, P2.4a): strict Vulkan mask, window-policy
+	// (render.OpenStandaloneDevice): strict Vulkan mask, window-policy
 	// adapter selection (Default prefers integrated on hybrid machines so a
 	// probe device never parks on the small dGPU while windows present on
 	// the iGPU), OOM-retried device request. Cleanup on partial failure
@@ -1222,7 +1222,7 @@ func (s *GPUShared) clearMaskLocked() {
 // deactivateMaskLocked stops sampling the mask without destroying its R8
 // texture/plane. Clip masks are installed around every masked fill and removed
 // in the cleanup callback; keeping the upload lets the next fill with the same
-// clip (R7 replays one viewport clip across many pictures) reactivate the
+// clip (replays one viewport clip across many pictures) reactivate the
 // existing texture instead of copying ~1MB and re-uploading it each time.
 // Caller must hold s.mu.
 func (s *GPUShared) deactivateMaskLocked() {
@@ -1239,7 +1239,7 @@ func maskDataKey(data []byte) uintptr {
 	return uintptr(unsafe.Pointer(&data[0]))
 }
 
-// SetMaskTexture uploads a full-surface R8 alpha mask (L.06 MaskAware).
+// SetMaskTexture uploads a full-surface R8 alpha mask (MaskAware).
 // data is width*height bytes; nil deactivates the mask but keeps its texture
 // for cheap reactivation. Pass through ClearMaskTexture to release memory.
 func (s *GPUShared) SetMaskTexture(data []byte, width, height int) {
@@ -1370,7 +1370,7 @@ func (s *GPUShared) MaskTextureView() (hal.TextureView, bool) {
 var gpuFilterGraphRegistered bool
 
 func (s *GPUShared) registerFilterGraphIfNeeded() {
-	// A closed shared stays closed (H20): it must not (re)register hooks that
+	// A closed shared stays closed: it must not (re)register hooks that
 	// capture it.
 	if s.closed {
 		return

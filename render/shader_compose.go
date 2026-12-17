@@ -16,14 +16,14 @@ import (
 	"github.com/energye/gpui/gpu/shader/ir"
 )
 
-// P3.7 批 3a（D-3a-1 拍板 A）：用户片元进管线走「引擎模板合成」——Godot
+// 用户片元进管线走「引擎模板合成」——Godot
 // canvas.glsl 的 `#CODE : FRAGMENT` 同构（用户代码贴进引擎的片元主管线，
 // 用户代码之后引擎还有输出段）。组合在 NewShaderEffect 期完成，组合产物重跑
 // Parse→Lower→Validate 全链，任何手术偏差当场具名拒绝、不进后端。
 //
 //   - quad 变体（材质腿）：引擎顶点模块（36B 顶点，位置按 hom_w 缩放出真
 //     clip-space w）+ 用户函数（按声明前缀传参）+ 引擎输出段（乘 opacity ×
-//     RRect SDF 覆盖；tint 按 T2「声明即接管」：用户声明了 tint 输入就不再
+//     RRect SDF 覆盖；tint 按「声明即接管」：用户声明了 tint 输入就不再
 //     乘）。引擎数据 @group(1)（transform+opacity，逐绘制）、@group(2)
 //     （ClipParams，与 textured_quad 管线的裁剪绑定组同布局同对象）。
 //   - fill 变体（填充路 pass-1）：现有全屏三角顶点（只出 uv）+ 用户函数
@@ -31,8 +31,7 @@ import (
 //     路的 coverage/裁剪仍由读回后的 mask 链承担。
 //
 // 组合保持引擎乘链与标准 FS 同序（texel * opacity * tint），恒等材质（用户
-// 字面返回纹理采样）与无材质逐位相同（探针 P3 实证，证据
-// evidence/P3.7/batch3a/probe-p3-premul.txt §三）。
+// 字面返回纹理采样）与无材质逐位相同（探针实证，证据
 
 const composedUserEntry = "gpui_user_fs_main"
 
@@ -99,7 +98,7 @@ func fragmentParams(mod *ir.Module) (int, error) {
 // callable function, strips the @fragment attribute and every entry-point IO
 // attribute (parameter @location(...) and return @location(...)) — WGSL only
 // allows IO attributes on entry points, so a non-entry function keeps none
-// (probe P3 round 1: a surviving return attribute made naga reject the module).
+// (probe round 1: a surviving return attribute made naga reject the module).
 func rewriteUserFragment(userWGSL string) (string, error) {
 	src := strings.ReplaceAll(userWGSL, "fs_main", composedUserEntry)
 	src = strings.ReplaceAll(src, "@fragment", "")
@@ -219,7 +218,7 @@ struct GpuiEngFSIn {
 fn fs_main(in: GpuiEngFSIn) -> @location(0) vec4<f32> {
     let user = gpui_user_fs_main{{ARGS}};
     let opacity = gpui_eng_draw.opacity_pad.x * gpui_eng_clip_cov(in.position.xy);
-    // T2 (batch 3a): a fragment that declares the tint input owns tint
+    // a fragment that declares the tint input owns tint
     // application — the engine only multiplies opacity × clip coverage after
     // user code. Without the declaration the engine keeps the historic
     // texel * opacity * tint order (identity vs the standard FS bit-for-bit).

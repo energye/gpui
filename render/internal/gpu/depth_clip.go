@@ -96,7 +96,7 @@ type DepthClipPipeline struct {
 	sampleCount uint32 // MSAA sample count (4 or 1), from GPUShared
 
 	// colorFormat is the render-pass color attachment format these pipelines are
-	// built for. Zero means the historical BGRA8 session target (M5 P1); a float
+	// built for. Zero means the historical BGRA8 session target; a float
 	// target sets it before the pipelines are created.
 	colorFormat types.TextureFormat
 
@@ -150,7 +150,7 @@ type DepthClipPipeline struct {
 	vertexStaged []byte     // CPU staging buffer for vertex data
 
 	// geomCache shares one tessellated fan/cover/band vertex set across all
-	// groups that clip to the same path in a frame. R7 splits one viewport
+	// groups that clip to the same path in a frame. splits one viewport
 	// clip into ~23 scissor groups; before this cache each group tessellated
 	// the path and uploaded its own buffers (BuildClipResources was ~4.3s of
 	// a 60s run). Entries are released after frame encoding via
@@ -159,7 +159,7 @@ type DepthClipPipeline struct {
 	geomCache map[uint64]*depthClipGeom
 
 	// maskCache reuses the full-frame R8 coverage mask for identical clip
-	// paths. A scene can split one clip into many scissor groups (R7: ~23
+	// paths. A scene can split one clip into many scissor groups (~23
 	// groups sharing the 620x656 viewport clip). Without reuse, each group
 	// rasterized and uploaded its own full-frame mask every frame, turning
 	// one visual clip into ~140ms of raster work per frame. Entries are
@@ -199,8 +199,8 @@ var (
 	// never reference an entry we evict.
 	maskCacheTTL = render.DefaultBudget(render.BudgetClipMask).TTL
 	// maskCacheMaxBytes/maxEntries bound the cache; 16 MiB covers ~17
-	// full-HD R8 masks. R7's shared viewport clip needs one entry.
-	// P2.4b: values come from the declaration table (render/budget.go).
+	// full-HD R8 masks. shared viewport clip needs one entry.
+	// values come from the declaration table (render/budget.go).
 	maskCacheMaxBytes   = render.DefaultBudget(render.BudgetClipMask).MaxBytes
 	maskCacheMaxEntries = render.DefaultBudget(render.BudgetClipMask).MaxEntries
 )
@@ -628,7 +628,7 @@ func clipPathCoverageMask(clipPath *render.Path, fillRule render.FillRule, w, h 
 	// The mask is a local Gray8 buffer; read its backing bytes once instead of
 	// calling GetRGBA per pixel. GetRGBA takes an RWMutex for every pixel via
 	// PixelBytes, which turned a 1200x800 full-frame mask into ~1M lock/unlock
-	// pairs (R7 measured 1fps; the raster thread was stuck here). The buffer
+	// pairs (measured 1fps; the raster thread was stuck here). The buffer
 	// cannot be Disposed concurrently because MaskClipper is local to this
 	// call, so the bulk read is safe and byte-identical to GetRGBA for Gray8.
 	src := m.Data()
@@ -636,7 +636,7 @@ func clipPathCoverageMask(clipPath *render.Path, fillRule render.FillRule, w, h 
 	if src == nil || stride < mw || len(src) < (mh-1)*stride+mw {
 		return nil
 	}
-	// Clip the mask bbox to the destination and copy whole row spans. R7's
+	// Clip the mask bbox to the destination and copy whole row spans.
 	// clip is fully inside the surface, so this is one memmove per row rather
 	// than a bounds-checked byte loop over 640x658 pixels.
 	x0, x1 := max(0, offX), min(w, offX+mw)
@@ -664,7 +664,7 @@ func clipPathCoverageMask(clipPath *render.Path, fillRule render.FillRule, w, h 
 //
 // Identical clip paths share one cached mask texture/bind group. A scene can
 // split a single visual clip into many scissor groups; rasterizing and
-// uploading a fresh 620x656 mask for each group cost R7 ~23 masks/frame and
+// uploading a fresh 620x656 mask for each group cost~23 masks/frame and
 // capped it at 8fps. Skia's clip mask cache has the same shape: the clip
 // element owns the mask, all draws under it borrow it.
 //
@@ -940,7 +940,7 @@ func (p *DepthClipPipeline) BuildClipResources(
 		return nil, nil //nolint:nilnil // empty clip path, nothing to draw
 	}
 
-	// Geometry depends only on the path and the fixed sample count. R7 pushes
+	// Geometry depends only on the path and the fixed sample count. pushes
 	// the same viewport clip around every picture it replays, producing ~23
 	// scissor groups per frame; sharing the tessellation drops 22 redundant
 	// tessellate+upload passes per frame.

@@ -45,7 +45,7 @@ type StencilRenderer struct {
 	sampleCount uint32 // MSAA sample count (4 or 1), from GPUShared
 
 	// colorFormat is the render-pass color attachment format these pipelines are
-	// built for. Zero means the historical BGRA8 session target (M5 P1); a float
+	// built for. Zero means the historical BGRA8 session target; a float
 	// target sets it before the pipelines are created.
 	colorFormat types.TextureFormat
 
@@ -126,7 +126,7 @@ type StencilRenderer struct {
 	aaBandPipeline      hal.RenderPipeline
 	aaInnerBandPipeline hal.RenderPipeline
 
-	// coverBlendPipelines caches cover pipelines for non-SourceOver modes (B.02).
+	// coverBlendPipelines caches cover pipelines for non-SourceOver modes.
 	coverBlendPipelines map[render.BlendMode]hal.RenderPipeline
 
 	// Session-inline textured cover (gradient ramp) — v3.7 GPU_FIRST.
@@ -317,7 +317,7 @@ type stencilCoverBuffers struct {
 	slabInnerBuf   hal.Buffer
 	slabInnerOff   uint64
 	slabInnerValid bool
-	// F2 sticky marks (per pool entry): last uploaded stencil uniform bytes
+	// sticky marks (per pool entry): last uploaded stencil uniform bytes
 	// (viewport + matrix + color) and band content fingerprints. Static draws
 	// skip their WriteBuffers after the first frame.
 	lastStencilUni  []byte
@@ -608,7 +608,7 @@ func (sr *StencilRenderer) createRenderBuffers(
 // color is premultiplied RGBA (StencilPathCommand.Color contract).
 // fanVerts are USER-space (transform in the uniform); coverQuad is
 // device-space (pre-placed, shader has no cover transform). matrix maps
-// user → device; Identity reproduces the pre-F2 baked behavior exactly.
+// user → device; Identity reproduces the previous baked behavior exactly.
 // slabVertView is one entry's view into a session vertex slab: shared
 // buffer + byte offset. Nil buf = entry keeps its own per-entry buffer.
 type slabVertView struct {
@@ -1167,7 +1167,7 @@ func (sr *StencilRenderer) RecordPath(rp hal.RenderPassEncoder, bufs *stencilCov
 	//      and cover meet seamlessly.
 	if !useDepthClip && blendMode == render.BlendNormal &&
 		!bufs.isPattern && !bufs.isTextured {
-		// F2: bands share the stencil uniform (viewport + matrix + color).
+		// bands share the stencil uniform (viewport + matrix + color).
 		if bufs.bandVertexCount > 0 && sr.aaBandPipeline != nil && bufs.stencilBindGroup != nil {
 			rp.SetPipeline(sr.aaBandPipeline)
 			rp.SetBindGroup(0, bufs.stencilBindGroup, nil)
@@ -1196,7 +1196,7 @@ func (sr *StencilRenderer) RecordPath(rp hal.RenderPassEncoder, bufs *stencilCov
 		}
 	}
 
-	// Pass 2: Cover (clip + L.06 mask applied here — writes color output).
+	// Pass 2: Cover (clip +mask applied here — writes color output).
 	// Pixels already drawn (and stencil-cleared) by the interior band are
 	// skipped via the NotEqual(0) test.
 	if bufs.isPattern && bufs.texturedCoverBG != nil && sr.patternCoverPipeline != nil {

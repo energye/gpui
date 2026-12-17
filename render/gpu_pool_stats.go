@@ -12,7 +12,7 @@ package render
 
 import "sync"
 
-// PoolDomainStats is one GPU pool domain's reuse snapshot (P2.4d probe).
+// PoolDomainStats is one GPU pool domain's reuse snapshot (probe).
 // The GPU layer owns its pools internally; this is the read-only shape the
 // engine publishes so a real window can assert that same-size reuse actually
 // happens (hits > 0) instead of trusting a pool that silently allocates every

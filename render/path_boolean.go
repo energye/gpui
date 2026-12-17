@@ -16,7 +16,7 @@ import (
 	"github.com/ctessum/go.clipper"
 )
 
-// PathBooleanOp selects a path boolean operation (H.04 / SkPath::Op).
+// PathBooleanOp selects a path boolean operation (SkPath::Op).
 type PathBooleanOp int
 
 const (
@@ -52,7 +52,7 @@ const (
 // valid under both FillRuleNonZero and FillRuleEvenOdd. Output geometry is
 // preserved to 1/1024px and is not capped by region size.
 //
-// Curve segments survive the operation (P3.5 批 5, Skia SkPath::Op semantics):
+// Curve segments survive the operation (Skia SkPath::Op semantics)
 // the flattened samples carry their source segment id and parameter, and every
 // run of consecutive samples in the solution comes back as that segment's exact
 // subsegment (QuadTo/CubicTo/ConicTo). Straight edges and the vertices Clipper

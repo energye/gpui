@@ -26,7 +26,7 @@ func filteredFillDamageBounds(pathBounds image.Rectangle, maskBlur float64) imag
 }
 
 // fillPaintFilteredCPU is the CPU twin of internal/gpu's fillPaintFilteredAsImage
-// (P3.4 paint-level filters): content raster with the filters stripped →
+// (paint-level filters): content raster with the filters stripped →
 // MaskFilter blur (premul content, blur keeps the storage invariant) →
 // ImageFilter nodes (CPU ops) → mask×clip modulation → premul SourceOver
 // paste-back into the pixmap. It runs on the doFill CPU fallback (CPU-only

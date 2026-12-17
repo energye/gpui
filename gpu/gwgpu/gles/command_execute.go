@@ -275,7 +275,7 @@ func (c *MSAAResolveCommand) Execute(ctx *gl.Context, st *glExecState) {
 // GL_READ_FRAMEBUFFER (GLES3 §4.4.1), clobbering the MSAA read source the
 // caller bound just before the blit — the resolve then blitted the resolve
 // FBO onto itself and every offscreen 4x readback read zeros (go4x black
-// snapshot; P4.1 batch 4, evidence/P4.1/batch4/go4x-diagnosis.md).
+// snapshot).
 func (c *MSAAResolveCommand) ensureResolveFBO(ctx *gl.Context) bool {
 	if c.resolveTexture.fbo == 0 {
 		fbo := ctx.GenFramebuffers(1)

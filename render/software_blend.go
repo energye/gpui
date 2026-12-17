@@ -36,10 +36,10 @@ func compositeAdvanced(pixmap *Pixmap, x, y int, color RGBA, coverage uint8, mod
 	if srcA <= 0 && !blendAppliesAtZeroSrc(mode) {
 		return
 	}
-	// P3.1 D1 contract: Linear takes the linear-light path for the ADVANCED
+	// contract: Linear takes the linear-light path for the ADVANCED
 	// family only; the Porter-Duff fixed-function modes below keep executing
 	// their coverage-aware formulas (explicit sRGB degradation, matching the
-	// GPU fixed-function leg — 深审 L1-P1-2: this branch used to hijack all
+	// GPU fixed-function leg —: this branch used to hijack all
 	// modes into a second Porter-Duff implementation that ignored coverage).
 	if linear && IsAdvancedBlendMode(mode) {
 		compositeAdvancedLinear(pixmap, x, y, color, coverage, mode, srcA)
@@ -48,7 +48,7 @@ func compositeAdvanced(pixmap *Pixmap, x, y int, color RGBA, coverage uint8, mod
 	dst := pixmap.GetPixel(x, y)
 	cov := float64(coverage) / 255.0
 
-	// Porter-Duff fixed modes (B.02): premul ops with coverage as source alpha scale.
+	// Porter-Duff fixed modes: premul ops with coverage as source alpha scale.
 	switch mode {
 	case BlendClear:
 		inv := 1.0 - cov
@@ -98,7 +98,7 @@ func compositeAdvanced(pixmap *Pixmap, x, y int, color RGBA, coverage uint8, mod
 		)
 		return
 	case BlendDestinationOver:
-		// B.02 DstOver: out = S*(1-Da) + D
+		// DstOver: out = S*(1-Da) + D
 		sa := color.A * cov
 		dr, dg, db, da := pixmap.getPremul(x, y)
 		invDa := 1.0 - da
@@ -110,19 +110,19 @@ func compositeAdvanced(pixmap *Pixmap, x, y int, color RGBA, coverage uint8, mod
 		)
 		return
 	case BlendSourceIn:
-		// B.02 SrcIn: out = S*Da
+		// SrcIn: out = S*Da
 		sa := color.A * cov
 		_, _, _, da := pixmap.getPremul(x, y)
 		pixmap.setPremul(x, y, color.R*sa*da, color.G*sa*da, color.B*sa*da, sa*da)
 		return
 	case BlendDestinationIn:
-		// B.02 DstIn: out = D*Sa (ApplyMask family).
+		// DstIn: out = D*Sa (ApplyMask family).
 		sa := color.A * cov
 		dr, dg, db, da := pixmap.getPremul(x, y)
 		pixmap.setPremul(x, y, dr*sa, dg*sa, db*sa, da*sa)
 		return
 	case BlendSourceOut:
-		// B.02 SrcOut: out = S*(1-Da)
+		// SrcOut: out = S*(1-Da)
 		sa := color.A * cov
 		_, _, _, da := pixmap.getPremul(x, y)
 		invDa := 1.0 - da
@@ -156,7 +156,7 @@ func compositeAdvanced(pixmap *Pixmap, x, y int, color RGBA, coverage uint8, mod
 		)
 		return
 	case BlendDestinationAtop:
-		// B.02 DstAtop: out = S*(1-Da) + D*Sa (alpha = Sa).
+		// DstAtop: out = S*(1-Da) + D*Sa (alpha = Sa).
 		sa := color.A * cov
 		dr, dg, db, da := pixmap.getPremul(x, y)
 		invDa := 1.0 - da
@@ -236,7 +236,7 @@ func overlayChannelU8(src, dst uint8) uint8 {
 
 // compositeAdvancedLinear blends in linear light via the shared u8 premul
 // blend core (intBlend.GetBlendFuncLinear — the same math the straight image
-// path adapts to). P3.1 precision envelope: CPU linear blending runs in the
+// path adapts to). precision envelope: CPU linear blending runs in the
 // u8 domain end to end, ±2/255 against a float reference; the GPU dual-tex
 // path is the float-precision route. Alpha never undergoes gamma.
 func compositeAdvancedLinear(pixmap *Pixmap, x, y int, color RGBA, coverage uint8, mode BlendMode, srcA float64) {

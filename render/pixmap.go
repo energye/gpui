@@ -491,7 +491,7 @@ func (p *Pixmap) FillSpanBlend(x1, x2, y int, c RGBA) {
 	}
 
 	// For longer spans, use the same scalar blending.
-	// NOTE (T5-01 closed 2026-10-08): kept scalar on purpose. FillSpanBlend
+	// NOTE (closed 2026-10-08): kept scalar on purpose. FillSpanBlend
 	// has zero production callers (bench + unit test only), so the >=16px
 	// branch never runs online; wiring the wide.BatchState fast path buys
 	// nothing and risks pixel-formula drift. Revisit if a caller appears.

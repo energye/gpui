@@ -201,7 +201,7 @@ func (c *Context) FlushGPUWithViewDamageRects(view gpucontext.TextureView, width
 type gpuContextOps interface {
 	FillShape(target GPURenderTarget, shape DetectedShape, paint *Paint) error
 	StrokeShape(target GPURenderTarget, shape DetectedShape, paint *Paint) error
-	// F2: FillPath/StrokePath take the total user→device matrix; path stays
+	// FillPath/StrokePath take the total user→device matrix; path stays
 	// device-space (baked). The GPU backend unbakes to user space for
 	// transform-independent caching when the matrix is a similarity.
 	FillPath(target GPURenderTarget, path *Path, paint *Paint, matrix Matrix) error
@@ -219,7 +219,7 @@ type gpuContextOps interface {
 		tlX, tlY, trX, trY, brX, brY, blX, blY, opacity float32, viewportW, viewportH uint32,
 		u0, v0, u1, v1 float32, tintR, tintG, tintB, tintA float32, nearest bool, bicubic ...bool)
 	// QueueImageDrawMaterial is QueueImageDrawTint plus the quad-material leg
-	// (P3.7 batch 3b): the command rides the composed-module pipeline (per
+	// the command rides the composed-module pipeline (per
 	// effect × leg) with the sprite texture in the user's declared binding
 	// slots and the engine transform/opacity block per draw. Required method
 	// (Tint/Blend/QuadW 同族：所有后端必须实现，旧桩随接口一起补). material
@@ -233,7 +233,7 @@ type gpuContextOps interface {
 		u0, v0, u1, v1 float32, tintR, tintG, tintB, tintA float32,
 		perspLeg bool, weights [4]float32, material *ShaderEffect, nearest, bicubic bool)
 	// QueueImageDrawBlend is QueueImageDrawTint plus a fixed-function Porter-Duff
-	// blend mode (B.02): the quad composites with the mode's blend factors
+	// blend mode: the quad composites with the mode's blend factors
 	// instead of premultiplied SourceOver (DestinationIn mask draws and other
 	// destination-dependent compositing). Advanced (destination-sampling) modes
 	// have no fixed-function variant and must stay on the CPU path.
@@ -241,16 +241,16 @@ type gpuContextOps interface {
 		tlX, tlY, trX, trY, brX, brY, blX, blY, opacity float32, viewportW, viewportH uint32,
 		u0, v0, u1, v1 float32, tintR, tintG, tintB, tintA float32, blendMode BlendMode, nearest bool, bicubic ...bool)
 	// QueueImageDrawQuadW is QueueImageDraw plus per-corner homogeneous weights
-	// (P3.5 batch 3 perspective quads): the vertex path emits clip-space w so
+	// (perspective quads): the vertex path emits clip-space w so
 	// hardware perspective-correct interpolation matches the CPU 1/w twin.
 	// Never merges with affine quads and has no blend/bicubic variants.
-	// P3.7 batch 1b added the per-vertex premul tint channel (the 36-byte
+	// added the per-vertex premul tint channel (the 36-byte
 	// layout and the WGSL @location(2) input already carried it).
 	QueueImageDrawQuadW(target GPURenderTarget, pixelData []byte, genID uint64, src intImage.GenWatched, mip intImage.MipmapMode, imgWidth, imgHeight, imgStride int,
 		tlX, tlY, trX, trY, brX, brY, blX, blY, tlW, trW, brW, blW, opacity float32, viewportW, viewportH uint32,
 		u0, v0, u1, v1 float32, tintR, tintG, tintB, tintA float32, nearest bool)
-	// QueueColoredMesh draws triangle list/fan with optional per-vertex colors (V.01).
-	// blendMode is the paint's Porter-Duff blend for this mesh (P4.1 batch1);
+	// QueueColoredMesh draws triangle list/fan with optional per-vertex colors.
+	// blendMode is the paint's Porter-Duff blend for this mesh
 	// advanced modes never reach here — the context isolates them in a layer
 	// with BlendNormal (same pattern as fillClipWithPaint).
 	QueueColoredMesh(target GPURenderTarget, positions []Point, colors []RGBA, triangleList bool, blendMode BlendMode)
@@ -259,7 +259,7 @@ type gpuContextOps interface {
 	QueueGPUTextureDraw(target GPURenderTarget, view gpucontext.TextureView,
 		dstX, dstY, dstW, dstH, opacity float32, vpW, vpH uint32)
 	// QueueGPUTextureDrawBlend is QueueGPUTextureDraw with a fixed-function
-	// blend operator (P4.1 batch1 Porter-Duff layer composite).
+	// blend operator (Porter-Duff layer composite).
 	QueueGPUTextureDrawBlend(target GPURenderTarget, view gpucontext.TextureView,
 		dstX, dstY, dstW, dstH, opacity float32, vpW, vpH uint32, blendMode BlendMode)
 	// QueueGPUTextureDrawQuad is QueueGPUTextureDraw with explicit CTM quad
@@ -275,7 +275,7 @@ type gpuContextOps interface {
 	QueueBaseLayer(target GPURenderTarget, view gpucontext.TextureView,
 		dstX, dstY, dstW, dstH, opacity float32, vpW, vpH uint32)
 	Flush(target GPURenderTarget) error
-	// PrepareTarget switches the GPU command stream to target (F1 present-stash).
+	// PrepareTarget switches the GPU command stream to target (present-stash).
 	// Must run before SetClipRect so scissor segments are not recorded on the
 	// wrong stream and later stashed unpaired into the parent.
 	PrepareTarget(target GPURenderTarget) error
@@ -294,13 +294,13 @@ type gpuContextOps interface {
 	SetAntiAlias(enabled bool)
 	SetPreferSampleCount1(enabled bool)
 	PendingCount() int
-	// HasPendingStash reports whether the F1 present-stash holds parent draws.
+	// HasPendingStash reports whether the present-stash holds parent draws.
 	// Stashed composite quads may reference held layer textures — while active,
-	// those textures must stay alive (C5 use-after-free fix).
+	// those textures must stay alive (use-after-free fix).
 	HasPendingStash() bool
-	// TakeBrushBootstrapReason returns G.04 ColorAt→GPU blit diagnostic, if any.
+	// TakeBrushBootstrapReason returns ColorAt→GPU blit diagnostic, if any.
 	TakeBrushBootstrapReason() string
-	// TakeMaterialRefusals 取走并清零构建期的材质拒收计数（H23：后端拒收的模块
+	// TakeMaterialRefusals 取走并清零构建期的材质拒收计数（后端拒收的模块
 	// ⇒ 那一笔整笔不画，帧不掀；skips 每笔都记，freshFails 只在首次发现时记）。
 	TakeMaterialRefusals() (skips, freshFails int)
 	// StagedWriteOverlaps reports the backend's same-drain overlapping upload

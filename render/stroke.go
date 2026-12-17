@@ -31,7 +31,7 @@ type Stroke struct {
 	// nil means a solid line (no dashing).
 	Dash *Dash
 
-	// PathEffect transforms the path before stroke expansion (P3.5 batch 4,
+	// PathEffect transforms the path before stroke expansion
 	// SkPathEffect analogue). When non-nil it takes precedence over Dash —
 	// the convenience Dash field is then ignored, matching Skia where one
 	// effect slot owns all 1D/2D path transformation.
@@ -119,7 +119,7 @@ func (s Stroke) IsDashed() bool {
 func (s Stroke) HasPathEffect() bool { return s.PathEffect != nil }
 
 // WithPathEffect returns a copy of the Stroke with the given path effect
-// (P3.5 batch 4). Pass nil to remove the effect and fall back to Dash/solid.
+// Pass nil to remove the effect and fall back to Dash/solid.
 func (s Stroke) WithPathEffect(e PathEffect) Stroke {
 	s.PathEffect = e
 	return s

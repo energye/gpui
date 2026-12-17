@@ -22,13 +22,13 @@ import (
 	"github.com/energye/gpui/render/internal/gpu/res"
 )
 
-// Surface trio cache (P2.4d): every owner that needs a same-size set of
+// Surface trio cache: every owner that needs a same-size set of
 // MSAA color + depth/stencil + resolve targets (session, shared stencil
 // renderer, textured stencil caches, offscreen) now acquires one trio from a
 // single device-level res.Cache instead of keeping its own fixed textureSet.
 // Key = size + samples + surface mode (resolve present or not); an owner holds
 // a strong Ref for as long as it renders into the trio, so two owners can
-// never be handed the same native at once (D1: strong refs, not shared
+// never be handed the same native at once (strong refs, not shared
 // ownership per frame).
 const (
 	// surfaceUsageResolve marks a trio that also carries the single-sample
@@ -293,7 +293,7 @@ func (c *surfaceCache) stats() res.CacheStats {
 
 // createSurfaceTrio allocates one MSAA/depth/resolve set for key.
 //
-// Errors (OOM-gated per K6 fail-closed, 2026-11-11): only genuine OOM
+// Errors (OOM-gated per fail-closed, 2026-11-11): only genuine OOM
 // (render.IsGPUOutOfMemory) takes the OOM-recovery paths — validation /
 // use-after-release failures surface explicitly and are retried next frame,
 // never silently degraded:
@@ -364,10 +364,10 @@ func createSurfaceTrio(device hal.Device, key res.CacheKey, labelPrefix string) 
 		Usage:         types.TextureUsageRenderAttachment,
 	})
 	if err != nil {
-		// K6 fail-closed (2026-11-11): only genuine OOM may take the OOM
+		// fail-closed (2026-11-11): only genuine OOM may take the OOM
 		// recovery paths. `resource already released` is a validation error —
 		// masking it as depth-OOM silently latched every later frame into a
-		// 1x1 depth (stencil degrade → Auto/SDF rendered empty, the K6
+		// 1x1 depth (stencil degrade → Auto/SDF rendered empty, the
 		// 88-test cascade). Surface it explicitly instead.
 		if !render.IsGPUOutOfMemory(err) {
 			return fail(fmt.Errorf("create depth/stencil: %w", err))

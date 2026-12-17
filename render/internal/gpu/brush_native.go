@@ -20,7 +20,7 @@ import (
 )
 
 // gradientEdgeSamples densifies convex outlines so multi-stop gradients
-// approximate stop colors under Gouraud shading (P0-2).
+// approximate stop colors under Gouraud shading.
 const gradientEdgeSamples = 16
 
 // fillBrushNative tries GPU-native gradient/pattern fills without large-area
@@ -48,7 +48,7 @@ func (rc *GPURenderContext) fillBrushNative(target render.GPURenderTarget, path 
 		}
 	}
 
-	// G.03: ImagePattern tiled/clamped texture fill on axis-aligned rect paths.
+	// ImagePattern tiled/clamped texture fill on axis-aligned rect paths.
 	if pat, ok := paint.Pattern.(*render.ImagePattern); ok {
 		if err := rc.fillImagePatternNative(target, path, paint, pat); err == nil {
 			return nil
@@ -118,7 +118,7 @@ func (rc *GPURenderContext) fillBrushNative(target render.GPURenderTarget, path 
 		return render.ErrFallbackToCPU
 	}
 
-	// G.02: Linear / Radial / Sweep gradients.
+	// Linear / Radial / Sweep gradients.
 	brush := paint.GetBrush()
 	switch b := brush.(type) {
 	case *render.LinearGradientBrush:
@@ -126,7 +126,7 @@ func (rc *GPURenderContext) fillBrushNative(target render.GPURenderTarget, path 
 		if err := rc.fillLinearGradientSpanNative(target, path, paint, b); err == nil {
 			return nil
 		}
-		// C1 terminus cut 2: diagonal (or any orientation) linear + AA rect
+		// terminus cut 2: diagonal (or any orientation) linear + AA rect
 		// goes through the GPU ramp×mask pipeline first — the 2D ColorAt
 		// field rebuilds a full sample grid per call; the ramp samples a 1D
 		// texture. Field stays as the fallback when the ramp rejects.
@@ -163,7 +163,7 @@ func (rc *GPURenderContext) fillBrushNative(target render.GPURenderTarget, path 
 		}
 		return render.ErrFallbackToCPU
 	case *render.RadialGradientBrush, *render.SweepGradientBrush:
-		// C1 terminus: GPU 1D ramp×mask FIRST for every shape including AA
+		// terminus: GPU 1D ramp×mask FIRST for every shape including AA
 		// rects — the old order preferred the CPU 2D ColorAt field for rects
 		// and rebuilt it every frame (measured 1.56MB/140 allocs per fill at
 		// 512x320; the ramp path samples a 1D texture instead). The ColorAt
@@ -204,7 +204,7 @@ func (rc *GPURenderContext) fillBrushNative(target render.GPURenderTarget, path 
 		}
 		return render.ErrFallbackToCPU
 	case render.CustomBrush:
-		// G.04 / N3: AA-rect ColorAt field GPU blit first (no coverage pass),
+		// N3: AA-rect ColorAt field GPU blit first (no coverage pass)
 		// then field×coverage + GPU R8 for non-rect. Arbitrary Func cannot be
 		// compiled to WGSL; true fragment ColorAt remains signed-deferred.
 		// Reason stays brush:custom (GPU* bootstrap, not silent CPU).
@@ -228,7 +228,7 @@ func (rc *GPURenderContext) fillBrushNative(target render.GPURenderTarget, path 
 	default:
 		// Other ColorAt brushes (unknown) — field×R8 then coverage/full bootstrap.
 		if brush != nil {
-			// Wrapper brushes (device-space inverse sampling, F1 group opacity)
+			// Wrapper brushes (device-space inverse sampling, group opacity)
 			// sample through state the concrete types do not expose; a constant
 			// seed would let two of them share one cached field.
 			seed := render.BrushFieldSeed(brush)
@@ -386,7 +386,7 @@ func premulRGBA(c render.RGBA) [4]float32 {
 
 // fillLinearGradientSpanNative fills an axis-aligned rect with a pure
 // horizontal or vertical LinearGradient using a 1D ColorAt ramp uploaded as a
-// GPU texture (G.02). Supports ExtendPad/Repeat/Reflect because ColorAt already
+// GPU texture. Supports ExtendPad/Repeat/Reflect because ColorAt already
 // applies extend; Gouraud cannot express wrap discontinuities.
 func (rc *GPURenderContext) fillLinearGradientSpanNative(
 	target render.GPURenderTarget,
@@ -607,7 +607,7 @@ func gradientColorAtSeed(brush render.Brush) (func(x, y float64) render.RGBA, ui
 
 // fillLinearGradientFieldNative fills an AA rect with a linear gradient of any
 // orientation (including diagonal) via a 2D ColorAt sample grid uploaded as a
-// GPU texture (G.02 residual). Supports all Extend modes.
+// GPU texture (residual). Supports all Extend modes.
 func (rc *GPURenderContext) fillLinearGradientFieldNative(
 	target render.GPURenderTarget,
 	path *render.Path,
@@ -799,7 +799,7 @@ func brushFieldSeedSweep(g *render.SweepGradientBrush) uint64 {
 
 // fillImagePatternNative draws ImagePattern as GPU textured quads over the
 // path's axis-aligned bounds. Only axis-aligned rectangular paths are accepted
-// so coverage matches the path without a soft mask (G.03).
+// so coverage matches the path without a soft mask.
 func (rc *GPURenderContext) fillImagePatternNative(
 	target render.GPURenderTarget,
 	path *render.Path,

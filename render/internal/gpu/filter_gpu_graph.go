@@ -25,7 +25,7 @@ import (
 	"github.com/energye/gpui/render/internal/gpu/res"
 )
 
-// F.03: true multi-RT GPU image filter graph with texture ping-pong.
+// true multi-RT GPU image filter graph with texture ping-pong.
 // Resources (A/B/hold RTs, uniform, staging, publish slots) are pooled on
 // filterGPUCache so continuous glow/effect frames do not alloc/free VRAM or
 // staging buffers every ApplyBlur.
@@ -71,7 +71,7 @@ struct Params {
     offset: vec2<f32>,   // shadow offset in texels
     color: vec4<f32>,    // shadow color (straight RGBA 0-1)
     matrix: array<vec4<f32>, 5>, // 20 floats for 4x5 color matrix (CPU 0-255 space biases /255)
-    // P3.4 extension slots (128..192):
+    // Extension slots (128..192):
     rect0: vec4<f32>, // lighting: light pos (x, y, z, kd)
     rect1: vec4<f32>, // lighting: light color (r, g, b, ks)
     rect2: vec4<f32>, // lighting: (shininess, surfaceScale, -, -) / tile srcRect x0,y0
@@ -111,14 +111,14 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
         return textureSampleLevel(src_tex, samp, in.uv, 0.0);
     }
     if p.mode == 9u {
-        // Offset (P3.4): whole-pixel translation via uv shift; uncovered
+        // Offset: whole-pixel translation via uv shift; uncovered
         // area stays transparent. dst(x) samples src(x - offset) — content
         // moves right/down, matching the CPU offsetApply.
         let uv_o = in.uv - vec2<f32>(p.offset) / max(p.size, vec2<f32>(1.0, 1.0));
         return sample_clamped(src_tex, uv_o);
     }
     if p.mode == 10u {
-        // AlphaThreshold (P3.4): zero alpha below the threshold. The
+        // AlphaThreshold: zero alpha below the threshold. The
         // threshold rides p.color.a (0-1).
         var c0 = textureSampleLevel(src_tex, samp, in.uv, 0.0);
         if (c0.a < p.color.a) {
@@ -127,7 +127,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
         return c0;
     }
     if p.mode == 11u {
-        // Point diffuse lighting (P3.4, Skia LightingImageFilter): the source
+        // Point diffuse lighting (Skia LightingImageFilter): the source
         // ALPHA channel is the height map (Skia semantics); the surface
         // normal comes from central differences scaled by surfaceScale.
         let px = 1.0 / max(p.size, vec2<f32>(1.0, 1.0));
@@ -143,7 +143,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
         var lz = lz0;
         if (lz0 >= 0.0 && lz0 < 0.001) {
             // Zero-division guard only; negative z stays (light below the
-            // plane → kd≤0), matching the CPU reference (P1-9).
+            // plane → kd≤0), matching the CPU reference.
             lz = 0.001;
         }
         let l = normalize(vec3<f32>(lx, ly, lz));
@@ -157,7 +157,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
         return vec4<f32>(lit * a, a);
     }
     if p.mode == 12u {
-        // Tile (P3.4; phase anchored at the rect origin — resvg feTile
+        // Tile (phase anchored at the rect origin — resvg feTile
         // Pattern::translate(x0,y0)+Repeat semantics): dst(x) samples
         // src(x0 + mod(x - x0, w)), so the cell's top-left lands on (x0,y0)
         // and repeats outward in both directions.
@@ -176,7 +176,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
         return textureSampleLevel(src_tex, samp, tuv, 0.0);
     }
     if p.mode == 7u || p.mode == 8u {
-        // Morphology (P3.4; resvg/SVG-feMorphology semantics): erode=min /
+        // Morphology (resvg/SVG-feMorphology semantics): erode=min /
         // dilate=max over a half-open [-rx,rx) × [-ry,ry) window; OOB
         // neighbors are SKIPPED (not clamped, not transparent). Anisotropic
         // ry rides rect3.z (0 → isotropic fallback).
@@ -224,7 +224,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
         return orig + shadow * (1.0 - orig.a);
     }
     if p.mode == 13u {
-        // Bright pass (P3.7 batch 5): the same soft knee the CPU kernel uses,
+        // Bright pass: the same soft knee the CPU kernel uses,
         // on the stored (premultiplied) channels — the domain both legs share.
         // Rec.709 luma, the exact weights the CPU bright pass uses; threshold 1
         // masks everything out. Alpha goes to zero: the glow carries light,
@@ -298,7 +298,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     // weight = exp(-x^2/(2s^2)). The loop bound is the uniform radius —
     // dynamic like Impeller's blur kernel, no static clamp (a fixed ±24
     // window truncated large-sigma kernels and forked from the CPU
-    // reference, P1-7).
+    // reference).
     let texel = p.direction / max(p.size, vec2<f32>(1.0, 1.0));
     let rad = i32(p.radius);
     let sigma = max(p.offset.x, 0.01);
@@ -334,7 +334,7 @@ type filterGPUCache struct {
 	dummyTex  hal.Texture
 	dummyView hal.TextureView
 
-	// P2.4d: the graph's RGBA8 render targets (ping-pong A/B, hold, and
+	// the graph's RGBA8 render targets (ping-pong A/B, hold, and
 	// published results) are one device-level res.Cache keyed by size, so
 	// windows sharing a device share same-size RTs, the domain has a byte
 	// budget, and an entry still referenced by an in-flight submit is never
@@ -970,7 +970,7 @@ func (c *filterGPUCache) acquirePublish(device hal.Device, w, h int) (filterPubl
 // releasePublish returns a published result to the pool (destroying it when it
 // predates the cache). track marks the submission that still samples the
 // result, so it cannot be re-lent or drained before the GPU is done with it;
-// nil track matches the pre-P2.4d contract (the strong ref protected it while
+// nil track matches the previous contract (the strong ref protected it while
 // published, and the pool takes it back as soon as that ref is gone).
 func (c *filterGPUCache) releasePublish(slot filterPublishSlot, track func(res.Ref)) {
 	if slot.tex == nil || slot.view == nil {
@@ -1043,7 +1043,7 @@ func runGPUFilterGraphEx(
 	if device == nil || queue == nil || cache == nil || w <= 0 || h <= 0 {
 		return nil, gpucontext.TextureView{}, nil, fmt.Errorf("filter gpu: invalid args")
 	}
-	// P4.3 stage-1 timing (env-gated, off by default).
+	// stage-1 timing (env-gated, off by default).
 	tRun := fgNow()
 	var tm fgTiming
 	defer func() { fgEmit(w, h, wantPixels, &tm, fgSince(tRun)) }()

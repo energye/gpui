@@ -24,7 +24,7 @@ import (
 
 // requestPresentDeviceWithRetry was moved to device_open.go as
 // requestDeviceWithRetry — the single OOM-retry implementation shared with
-// OpenStandaloneDevice (P2.4a 设备创建收敛).
+// OpenStandaloneDevice (设备创建收敛).
 
 // waitDeviceReady polls a 1x1 probe texture until the driver heap accepts
 // allocations or the deadline passes. Deadline from GPUI_GPU_READY_TIMEOUT_MS
@@ -191,7 +191,7 @@ type PresentTarget struct {
 	lastOutcome             PresentOutcome
 	lastDamageArea          int64  // physical px² of last FrameDamage union (0 if idle/empty)
 	lastDamageRectSum       int64  // physical px² sum of the coalesced damage rects
-	lastCompositeFullReason string // P0: "" = damage-scissored; force/coverage/fresh_target/msaa/no_damage
+	lastCompositeFullReason string // "" = damage-scissored; force/coverage/fresh_target/msaa/no_damage
 
 	// osPresentPartial / osPresentFull accumulate the swapchain's OS-present
 	// counters (hal.Swapchain.PresentStats) across swapchain reconfigures:
@@ -267,7 +267,7 @@ func releaseShared() {
 	}
 	shareMu.Unlock()
 
-	// J5 campaign: invalidate every registered Context's GPU state BEFORE the
+	// campaign: invalidate every registered Context's GPU state BEFORE the
 	// device release — their cached sessions hold this device and would
 	// SIGSEGV on the next use (a stale wrapper over the released concrete).
 	// The next use rebuilds fresh via ensureGPUCtx/ensureGPU. The abandon
@@ -500,7 +500,7 @@ func buildPresentTarget(ns PresentNativeSurface, logicalW, logicalH int, scale f
 
 	// Publish the first window's chain as the process share (later windows
 	// borrow it; last Close releases it).
-	// R0-2: never overwrite an existing share. Concurrent opens that lose
+	// never overwrite an existing share. Concurrent opens that lose
 	// the race drop their own chain and borrow the winner instead of
 	// leaking the first device and resetting its refcount to 1.
 	shareMu.Lock()
@@ -545,14 +545,14 @@ func buildPresentTarget(ns PresentNativeSurface, logicalW, logicalH int, scale f
 		vsyncOn:      !fixedNoVsync,
 		fixedNoVsync: fixedNoVsync,
 	}
-	// P6 P1 (gated): GL's offscreen FBO keeps its pixels across acquires;
+	// (gated): GL's offscreen FBO keeps its pixels across acquires
 	// wgpu rotates swapchain images and reports false. Default ON (kill switch
 	// GPUI_SURFACE_PERSISTENT=0); see surfacePersistentRegistrationEnabled for
 	// the hover-path fix history.
 	if surfacePersistentRegistrationEnabled() {
 		dc.setSurfacePersistent(hal.SurfacePersistentBackBuffer(surf))
 	}
-	// R0-6: track every live target so a shared recovery can reconfigure
+	// track every live target so a shared recovery can reconfigure
 	// all swapchains exactly once.
 	shareMu.Lock()
 	shareGen++

@@ -441,7 +441,7 @@ func (c *Context) DrawArc(x, y, r, angle1, angle2 float64) {
 // arc shape; previously only the center was transformed, so a rotated
 // arc (loading spinner, sync icon) painted unrotated and never animated.
 // Pure-rotation CTMs only: the radius stays unscaled, matching the
-// historical behavior for uniform transforms (T.03 user-space expansion
+// historical behavior for uniform transforms (user-space expansion
 // owns non-uniform scale/skew for strokes, ellipseArcSegment owns radii).
 func (c *Context) arcSegment(cx, cy, r, a1, a2 float64) {
 	alpha := math.Sin(a2-a1) * (math.Sqrt(4+3*math.Tan((a2-a1)/2)*math.Tan((a2-a1)/2)) - 1) / 3

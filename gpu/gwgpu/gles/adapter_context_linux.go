@@ -42,7 +42,7 @@ type AdapterContext struct {
 	// refs counts ownership claims on the context (creator starts at 1). A
 	// Device opened from this context holds one, so the creator's teardown
 	// (Wayland: the first window's Surface.Destroy) cannot destroy a context
-	// other windows' shared device still uses (J5, P2.4e). release() destroys
+	// other windows' shared device still uses. release destroys
 	// when the last claim drops; borrowed contexts (owns=false) never destroy
 	// here — their owner (Instance) releases them.
 	refs int
@@ -190,7 +190,7 @@ func (c *AdapterContext) Unlock() {
 // UnlockKeepBinding releases the mutex and unpins the goroutine but keeps
 // the GL context current on this OS thread (skips the UnmakeCurrent FFI).
 // Safe only when the next GL user re-makes before use on the same thread:
-// the raster loop runs Submit→Present on one pinned OS thread (G5), and
+// the raster loop runs Submit→Present on one pinned OS thread, and
 // Present's TryLockForSurface always makes before drawing, so the kept
 // binding is either reused (same thread, EGL cover semantics) or covered.
 // pprof: UnmakeCurrent costs 170ms/1.87s on spin_min (one per Submit and one

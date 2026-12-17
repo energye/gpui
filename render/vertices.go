@@ -28,7 +28,7 @@ import (
 //     再乘夹子/遮罩覆盖做源覆盖混合；混合恒按 Normal（与显卡凸包管线一致）。
 //   - GOGPU_RENDER_MODE=cpu 强制走 CPU 真渐变，供 C 两边齐离屏对比取 CPU 真值。
 
-// R2 哨兵错与降级标记：调用方用 errors.Is 判定，不许静默画错。
+// 哨兵错与降级标记：调用方用 errors.Is 判定，不许静默画错。
 var (
 	// ErrVertsNonFinite 非有限顶点（NaN/Inf）。
 	ErrVertsNonFinite = errors.New("render: non-finite vertex")
@@ -55,7 +55,7 @@ type VertDrawResult struct {
 	Triangles int
 }
 
-// VertexMode selects how DrawVertices interprets the position list (V.01).
+// VertexMode selects how DrawVertices interprets the position list.
 type VertexMode int
 
 const (
@@ -65,7 +65,7 @@ const (
 	VertexModeTriangleFan
 )
 
-// AtlasSprite describes one sub-rect of an atlas image drawn to a destination rect (V.02).
+// AtlasSprite describes one sub-rect of an atlas image drawn to a destination rect.
 // Source coordinates are in image pixels; destination is in user space (CTM applied).
 //
 // 老 DrawAtlas 签名不动，只读老字段；新字段零值即老路。
@@ -89,10 +89,10 @@ type AtlasSprite struct {
 	Tint RGBA
 	// Filter selects per-sprite sampling; zero means Bilinear.
 	Filter InterpolationMode
-	// Mipmap selects per-sprite minification sampling (P3.6 batch 2); the zero
+	// Mipmap selects per-sprite minification sampling; the zero
 	// value MipmapNone keeps the historic single-level path bit-identical.
 	Mipmap MipmapMode
-	// Perspective draws the sprite through the projective leg (P3.7 batch 1c):
+	// Perspective draws the sprite through the projective leg
 	// Corners/Weights replace Dst/Rot/Flip/Pivot entirely (no half-affine-half-
 	// perspective mix). Zero value keeps the historic affine road bit-identical.
 	// 与 QuadDrawOptions 同词汇同序（TL/TR/BR/BL）：Corners 是用户空间角点
@@ -102,26 +102,26 @@ type AtlasSprite struct {
 	Perspective bool
 	Corners     [4]Point
 	Weights     [4]float64
-	// Material 挂 quad 片元材质（P3.7 批 3b；Godot item 级
+	// Material 挂 quad 片元材质（；Godot item 级
 	// canvas_item_set_material 形态，与 Tint 同位）。nil = 无材质 = 存量逐位
 	// 不变。图集子矩形 UV 即材质的 TEXTURE/UV（采样图集区域）；tint 经 36B
-	// 顶点通道下发。无 CPU 求值器（P3.2 契约）：CPU 路跳过并计入
+	// 顶点通道下发。无 CPU 求值器：CPU 路跳过并计入
 	// RenderPathStats.MaterialSkips。材质 + Perspective/画布投影层 = 该精灵
-	// 跳过并计数（画家序 behind-eye 同款，不炸整批；开启归批 6）。
+	// 跳过并计数（画家序 behind-eye 同款，不炸整批；开启归）。
 	Material *ShaderEffect
 }
 
-// R4 哨兵错与降级标记：调用方用 errors.Is 判定，不许静默画错。
+// 哨兵错与降级标记：调用方用 errors.Is 判定，不许静默画错。
 var (
 	// ErrAtlasNonFinite 非有限图集精灵（NaN/Inf，含 Tint）。
 	ErrAtlasNonFinite = errors.New("render: non-finite atlas sprite")
 	// ErrAtlasUnsupportedFilter 不支持的单图过滤。
 	ErrAtlasUnsupportedFilter = errors.New("render: unsupported atlas filter (R4 only Nearest/Bilinear/Bicubic)")
-	// ErrAtlasQuadDegenerate 透视精灵四角退化（零面积，P3.7 批 1c）。
+	// ErrAtlasQuadDegenerate 透视精灵四角退化（零面积）。
 	ErrAtlasQuadDegenerate = errors.New("render: degenerate perspective atlas sprite (zero area)")
-	// ErrAtlasQuadBowTie 透视精灵四角自交（P3.7 批 1c）。
+	// ErrAtlasQuadBowTie 透视精灵四角自交。
 	ErrAtlasQuadBowTie = errors.New("render: self-intersecting perspective atlas sprite")
-	// ErrAtlasQuadBadWeights 透视精灵权重非法（非有限或 <=0，P3.7 批 1c）。
+	// ErrAtlasQuadBadWeights 透视精灵权重非法（非有限或 <=0）。
 	ErrAtlasQuadBadWeights = errors.New("render: perspective atlas sprite weights must be finite and > 0")
 )
 

@@ -6,7 +6,7 @@
 //
 //----------------------------------------
 
-// P3.3 rich text: per-run styles (color / decoration / weight), built with a
+// rich text: per-run styles (color / decoration / weight), built with a
 // Flutter-style ParagraphBuilder and rendered by Context.DrawParagraph one
 // run at a time (SkParagraph's per-run submission model).
 //
@@ -23,7 +23,7 @@ import (
 	"github.com/energye/gpui/render/text"
 )
 
-// TextStyle is the per-run style subset of P3.3: color, decoration and
+// TextStyle is the per-run style subset of: color, decoration and
 // weight. A zero field means "inherit from the enclosing scope".
 type TextStyle struct {
 	// Color is the run fill color. Alpha 0 means unspecified (inherit).
@@ -47,7 +47,7 @@ type styledSpan struct {
 // ParagraphBuilder-style PushStyle/AddText/Build).
 type ParagraphBuilder struct {
 	face   text.Face
-	family *text.FontFamily // optional weight-resolution source (P3.3)
+	family *text.FontFamily // optional weight-resolution source
 	base   TextStyle
 	spans  []styledSpan
 	style  []TextStyle
@@ -105,14 +105,14 @@ func (b *ParagraphBuilder) AddText(text string) {
 // Build lays out the accumulated spans into a Paragraph.
 // normalizeLineBreaks mirrors text.splitParagraphs' line-ending normalization
 // (CRLF→LF, CR→LF): span boundaries are rune offsets into layout cluster
-// space, which is computed on normalized text (K4).
+// space, which is computed on normalized text.
 func normalizeLineBreaks(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	return strings.ReplaceAll(s, "\r", "\n")
 }
 
 func (b *ParagraphBuilder) Build(opts text.LayoutOptions) *Paragraph {
-	// K4: layout's splitParagraphs normalizes CRLF→LF (each hard break = 1
+	// layout's splitParagraphs normalizes CRLF→LF (each hard break = 1
 	// rune) before laying out, so layout clusters live in normalized-text
 	// space. Span boundaries must be computed on the same normalized text —
 	// counting the original text (CRLF = 2 runes) shifted every run→span
@@ -220,7 +220,7 @@ type styledFace struct {
 // RunsAt splits the segment at styled-span boundaries using its paragraph-
 // local rune base (spans[].runeRuns are global cumulative counts, so an
 // unbased segment-local interpretation cut the wrong slices whenever the
-// paragraph segmented into more than one piece — P0-3), then defers each
+// paragraph segmented into more than one piece), then defers each
 // slice to the wrapped face. Weight-0 slices keep the base face resolved
 // per slice (the MultiFace fallback chain, when present, stays intact);
 // weighted slices resolve through the family.
@@ -277,7 +277,7 @@ func (f *styledFace) RunsAt(para string, runeBase int) []text.FaceRun {
 // leaks style into subsequent draws.
 //
 // Blend space and blend mode still come from the ambient paint at call time
-// (per-run blending follows the P3.1 semantics of the ambient paint).
+// (per-run blending follows the semantics of the ambient paint).
 func (c *Context) DrawParagraphStyled(p *Paragraph, x, y float64) {
 	if c.projTextBlocked() {
 		return
@@ -287,7 +287,7 @@ func (c *Context) DrawParagraphStyled(p *Paragraph, x, y float64) {
 	}
 	// Snapshot the ambient paint (color + brush/pattern + decoration) for
 	// restore — per-run SetRGBA clears Brush and Pattern, both must come
-	// back (P1-6).
+	// back.
 	prevColor := c.paint.solidColor
 	prevBrush := c.paint.Brush
 	prevPattern := c.paint.Pattern

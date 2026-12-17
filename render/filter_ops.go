@@ -32,15 +32,15 @@ var (
 	tileApply           func(src, dst *Pixmap, srcRect [4]float32)
 	displacementApply   func(src, dst *Pixmap, xSel, ySel, scale int, disp *ImageBuf)
 	bloomApply          func(src, dst *Pixmap, p BloomParams)
-	// P3.8 4b-2: SVG lighting pair (feDiffuse/feSpecularLighting, resvg
+	// SVG lighting pair (feDiffuse/feSpecularLighting, resvg
 	// semantics) + feComposite arithmetic (premul-domain k-coefficients).
 	svgLightingApply       func(src, dst *Pixmap, p SVGLightingParams)
 	compositeArithmeticApply func(src, dst *Pixmap, k1, k2, k3, k4 float32, in2 *ImageBuf, linearRGB bool)
-	// P3.8 4b-3: feTurbulence (Perlin fractal noise generator) +
+	// feTurbulence (Perlin fractal noise generator) +
 	// feConvolveMatrix (general kernel convolution).
 	turbulenceApply     func(src, dst *Pixmap, p SVGTurbulenceParams)
 	convolveMatrixApply func(src, dst *Pixmap, p SVGConvolveMatrixParams)
-	// gpuFilterGraphApply runs F.03 multi-RT GPU ping-pong (optional).
+	// gpuFilterGraphApply runs multi-RT GPU ping-pong (optional).
 	// src is tight RGBA8 w*h*4; returns same layout result.
 	gpuFilterGraphApply func(src []byte, w, h int, nodes []ImageFilterNode) ([]byte, error)
 	// gpuFilterGraphApplyTexture publishes a GPU texture without CPU Map/readback.
@@ -53,7 +53,7 @@ var (
 )
 
 // FilterOpImpls is the CPU-side implementation set for render's image filters.
-// Named fields since P3.7 batch 5: the registrar used to take thirteen
+// Named fields since: the registrar used to take thirteen
 // positional closures whose signatures differed only by one scalar, so
 // swapping any two of them still compiled.
 type FilterOpImpls struct {
@@ -91,7 +91,7 @@ func snapshotFilterOps() FilterOpImpls {
 
 // GPUFilterGraphHooks exposes the registered GPU filter-graph entry points
 // (the same hooks ApplyImageFilterGraph uses) for internal filtered-paint
-// paths (P3.4 paint-level filters). Nil members mean the graph is not
+// paths (paint-level filters). Nil members mean the graph is not
 // registered.
 type GPUFilterGraphHooks struct {
 	Apply func(src []byte, w, h int, nodes []ImageFilterNode) ([]byte, error)

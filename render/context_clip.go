@@ -31,7 +31,7 @@ func (c *Context) Clip() {
 	clipVerbs, clipCoords := convertPathToClipVerbs(devicePath)
 
 	// Push the path as a clip region
-	_ = c.clipStack.PushPath(clipVerbs, clipCoords, c.antiAlias, clipFillRule(c.paint.FillRule)) // C.05: honor SetAntiAlias
+	_ = c.clipStack.PushPath(clipVerbs, clipCoords, c.antiAlias, clipFillRule(c.paint.FillRule)) // honor SetAntiAlias
 
 	// Store the device-space path for GPU depth clipping (GPU-CLIP-003a).
 	// The GPU DepthClipPipeline fan-tessellates this path at draw time.
@@ -56,7 +56,7 @@ func (c *Context) ClipPreserve() {
 	clipVerbs, clipCoords := convertPathToClipVerbs(devicePath)
 
 	// Push the path as a clip region
-	_ = c.clipStack.PushPath(clipVerbs, clipCoords, c.antiAlias, clipFillRule(c.paint.FillRule)) // C.05: honor SetAntiAlias
+	_ = c.clipStack.PushPath(clipVerbs, clipCoords, c.antiAlias, clipFillRule(c.paint.FillRule)) // honor SetAntiAlias
 
 	// Store the device-space path for GPU depth clipping (GPU-CLIP-003a).
 	c.gpuClipPath = devicePath.Clone()
@@ -110,12 +110,12 @@ func (c *Context) ClipRoundRect(x, y, w, h, radius float64) {
 	}
 
 	// Transform the rectangle corners to device coordinates.
-	// P3.7 批 1d：投影层非恒等 ⇒ 走投影路径裁剪（拍板 C 组表态：矩形/RRect 的
+	// 投影层非恒等 ⇒ 走投影路径裁剪（矩形/RRect 的
 	// 投影映像是直边 quad/展平路径——按精确路径化降级 + 具名计数）。
 	if c.projActive() {
 		up := NewPath()
 		up.RRect(NewRRectXY(Rect{Min: Pt(x, y), Max: Pt(x+w, y+h)}, radius, radius))
-		// 投影映射器吃的是 verb 期烘焙后的坐标（拍板 B），这里先把用户空间
+		// 投影映射器吃的是 verb 期烘焙后的坐标，这里先把用户空间
 		// RRect 过一遍用户矩阵，与路径族同序。
 		if dp, ok := c.clipProjectedUserPath(up); ok {
 			c.pushDevicePathClip(dp, c.paint.FillRule)
@@ -128,7 +128,7 @@ func (c *Context) ClipRoundRect(x, y, w, h, radius float64) {
 	// C here turned every translated rrect (viewport content-local clip) into
 	// a quad path and dropped the radius entirely.
 	if tm.B != 0 || tm.D != 0 {
-		// B1: rotated/sheared CTM — clip to the transformed rounded rect as
+		// rotated/sheared CTM — clip to the transformed rounded rect as
 		// an exact path (the AABB of two corners would leave corner regions
 		// visible).
 		c.deviceQuadClipPath(
@@ -192,7 +192,7 @@ func (c *Context) ClipRRect(rr RRect) {
 		return
 	}
 
-	// L3-A3: simple (uniform-radii) RRects under rotation (similarity) keep
+	// simple (uniform-radii) RRects under rotation (similarity) keep
 	// analytic coverage — an oriented rrect clip entry with the same smoothstep
 	// ramp as the SDF fast path, so rotating an rrect no longer jumps to the
 	// supersampled path raster (measured 17–69/255 divergence at small radii).
@@ -210,8 +210,8 @@ func (c *Context) ClipRRect(rr RRect) {
 	userPath.RRect(rr)
 	var devicePath *Path
 	if c.projActive() {
-		// P3.7 批 1d：投影层非恒等 ⇒ 展平+逐点投影映射（曲线先展平：投影不保
-		// 圆锥截线，映射采样折线是精确投影像）+ 具名计数。链序按拍板 B：用户
+		// 投影层非恒等 ⇒ 展平+逐点投影映射（曲线先展平：投影不保
+		// 圆锥截线，映射采样折线是精确投影像）+ 具名计数。链序按：用户
 		// RRect 先过用户矩阵，再过投影，最后叠设备缩放。
 		dp, ok := c.clipProjectedUserPath(userPath)
 		if !ok {
@@ -228,12 +228,12 @@ func (c *Context) ClipRRect(rr RRect) {
 // Covers simple RRects whose device transform is (a) rotation + uniform scale
 // (similarity, circular corners only) or (b) axis-aligned scale (per-axis
 // radii — the exact deformed shape, whose supersampled-raster twin it replaces
-// bit-for-bit; L3-A3/F). Uniform axis-aligned never reaches here: the SDF fast
+// bit-for-bit). Uniform axis-aligned never reaches here: the SDF fast
 // path took it and keeps its historic pixels. Nine-patch/complex/per-corner
 // elliptic cases stay on the exact path raster.
 func (c *Context) tryOrientedRRectClip(rr RRect) bool {
 	if c.projActive() {
-		return false // P3.7 批 1d：投影层非恒 ⇒ 快路拒绝，落精确路径裁剪（计数在上层）
+		return false // 投影层非恒 ⇒ 快路拒绝，落精确路径裁剪（计数在上层）
 	}
 	if rr.Type() != RRectSimple {
 		return false
@@ -325,7 +325,7 @@ func (c *Context) canUseRRectClipFastPath(rr RRect) bool {
 	}
 
 	if c.projActive() {
-		return false // P3.7 批 1d：投影层非恒 ⇒ 均匀缩放快路拒绝（落精确路径）
+		return false // 投影层非恒 ⇒ 均匀缩放快路拒绝（落精确路径）
 	}
 	tm := c.totalMatrix()
 	// Skew terms only (B/D); translation (C/F) leaves the SDF fast path valid.
@@ -495,7 +495,7 @@ func (c *Context) setGPUClipRect() func() {
 	if !c.isClipActive() {
 		return func() {}
 	}
-	// F1: scissor segments belong to the active GPU target stream. doFill /
+	// scissor segments belong to the active GPU target stream. doFill
 	// DrawString historically called setGPUClipRect() before Queue*→prepareTarget.
 	// When the first draw inside a PushLayer ran under an active ClipRect, SetClip
 	// was recorded on the parent stream and then present-stashed without Clear —

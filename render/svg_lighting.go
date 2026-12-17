@@ -9,7 +9,7 @@
 package render
 
 // SVGLightingParams is the SVG feDiffuseLighting/feSpecularLighting attribute
-// set (P3.8 4b-2): three light sources × two modes, resvg lighting.rs
+// set: three light sources × two modes, resvg lighting.rs
 // semantics. The height map is the content's alpha channel; the output is a
 // freshly computed lit image (diffuse: opaque; specular: alpha=max(R,G,B)).
 type SVGLightingParams struct {
@@ -30,7 +30,7 @@ type SVGLightingParams struct {
 	LinearRGB                       bool // color-interpolation-filters="linearRGB" (the spec default)
 }
 
-// ApplySVGLighting runs the SVG lighting pair over the content (P3.8 4b-2).
+// ApplySVGLighting runs the SVG lighting pair over the content.
 // CPU-only for now — the pixel-exact reference is resvg lighting.rs and the
 // conformance harness needs deterministic offline results; a GPU variant is
 // a registered follow-up batch (same stance as turbulence/convolve).
@@ -48,7 +48,7 @@ func (c *Context) ApplySVGLighting(p SVGLightingParams) {
 }
 
 // ApplyCompositeArithmetic runs SVG feComposite operator="arithmetic" over
-// the content (P3.8 4b-2): result = k1·in1·in2 + k2·in1 + k3·in2 + k4 per
+// the content: result = k1·in1·in2 + k2·in1 + k3·in2 + k4 per
 // channel in the premul domain, RGB clamped to the new alpha (resvg
 // composite.rs). in2 is the second input; alpha≈0 pixels go fully
 // transparent. CPU-only (same stance as ApplySVGLighting).

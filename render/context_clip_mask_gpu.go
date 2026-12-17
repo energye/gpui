@@ -76,7 +76,7 @@ func (c *Context) installGPUClipMask() (func(), bool) {
 // unchanged. Signature caching matters even when the clip stack generation
 // changes: picture replay pushes/pops the same viewport clip around each
 // picture, and rebuilding the full-surface plane for every picture was the
-// dominant R7 cost.
+// dominant cost.
 func (c *Context) ensureClipMaskGPU() *Mask {
 	if c.clipStack == nil || c.pixmap == nil {
 		return nil

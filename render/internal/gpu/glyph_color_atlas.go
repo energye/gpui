@@ -95,7 +95,7 @@ func NewColorGlyphAtlas(pageSize, maxPages int) *ColorGlyphAtlas {
 // PurgeEvictable implements the OOM purge contract: evicts every color-glyph
 // page (entries go with their page, pending dirty uploads for dropped pages
 // go stale exactly like evictColdestPageLocked) and returns entries freed.
-// The next lookup re-rasterizes the color glyph. O9 清账：彩色字形图集进
+// The next lookup re-rasterizes the color glyph. 清账：彩色字形图集进
 // OOM 熔断链。
 func (a *ColorGlyphAtlas) PurgeEvictable() int64 {
 	a.mu.Lock()
@@ -140,7 +140,7 @@ func (a *ColorGlyphAtlas) Put(key ColorGlyphKey, img *image.RGBA, bearingX, bear
 		}
 	}
 	if len(a.pages) >= a.maxPages {
-		// C2: evict the coldest page and retry once (Skia GrStrikeCache
+		// evict the coldest page and retry once (Skia GrStrikeCache
 		// purges when full) instead of failing forever. The mask atlas's
 		// evictTail does the same for alpha glyphs.
 		if a.evictColdestPageLocked() {

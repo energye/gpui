@@ -33,7 +33,7 @@ type Context struct {
 	renderer Renderer
 
 	// HiDPI support.
-	// R1-3: atomic — the raster thread rewrites the scale at the present
+	// atomic — the raster thread rewrites the scale at the present
 	// boundary (SetDeviceScale) while UI-side readers (snapshot path,
 	// diagnostics) load it concurrently. Plain float64 was a data race.
 	deviceScale atomic.Uint64 // math.Float64bits: physical px per logical px (default 1.0)
@@ -51,14 +51,14 @@ type Context struct {
 	deviceMatrix   Matrix // device scale transform (Identity when scale=1.0, NEVER modified by user)
 	stack          []Matrix
 	clipStackDepth []int // Tracks clip stack depth for each Push/Pop
-	// Projection layer (P3.7 batch 1d, coexistence form): a 4×4 map applied to
+	// Projection layer (coexistence form): a 4×4 map applied to
 	// user coordinates BEFORE the 2×3 CTM. A pure affine lift folds into
-	// totalMatrix() (拍板：提升=与 CTM 合一 ⇒ 全链同语义); a projective matrix
+	// totalMatrix (提升=与 CTM 合一 ⇒ 全链同语义); a projective matrix
 	// can't be expressed as 2×3, so the image/quad/atlas chains map it per point
 	// while paths/text/clip/misc take explicit stances with named counters.
 	// Zero value = identity ⇒ every consumer runs its historic path
 	// bit-identically. Push/Pop snapshot it together with the matrix
-	// (Skia SkM44-style save/restore participation, user拍板 D-1).
+	// (Skia SkM44-style save/restore participation).
 	// shadowCacheOwnerID ties cached shadow tiles to this Context so Close can
 	// release them (process-wide cache; lazily assigned on first publish).
 	shadowCacheOwnerID  uint64
@@ -78,7 +78,7 @@ type Context struct {
 	layerStack *layerStack // Layer stack for compositing
 	basePixmap *Pixmap     // Base pixmap when layers are active
 	// layerGPUReleases holds deferred GPU layer texture releases until after
-	// Flush completes the DrawGPUTexture composite that samples them (P0-1).
+	// Flush completes the DrawGPUTexture composite that samples them.
 	layerGPUReleases []func()
 
 	// Mask support
@@ -99,7 +99,7 @@ type Context struct {
 	// Rebuilt when the clip stack content signature or user mask pointer
 	// changes. A mutation counter is not enough: picture replay pushes and
 	// pops the same viewport clip around every picture, and rebuilding the
-	// full-surface mask each time was R7's dominant cost.
+	// full-surface mask each time was dominant cost.
 	clipMaskGPU     *Mask
 	clipMaskGPUGen  int // bumped on every clip stack mutation (debug/legacy)
 	clipMaskGPUSig  uint64
@@ -138,7 +138,7 @@ type Context struct {
 	cpuOnly bool
 
 	// pictureStack holds the in-flight nested-picture payloads of this
-	// context (P3.8 batch 6 DrawPicture guard): cycle detection by payload
+	// context (DrawPicture guard): cycle detection by payload
 	// identity and a depth ceiling, both fail-closed on replay.
 	pictureStack []Picture
 
@@ -151,12 +151,12 @@ type Context struct {
 	// Anti-aliasing
 	antiAlias      bool   // anti-aliasing enabled (default: true)
 	antiAliasStack []bool // Push/Pop stack for antiAlias state
-	dither         bool   // P.09 ordered dither after resolve
+	dither         bool   // ordered dither after resolve
 
 	// Text rendering
 	textMode         TextMode               // text strategy selection (default: Auto)
 	lcdLayout        LCDLayout              // LCD/ClearType layout (default None)
-	textDecoration   TextDecoration         // underline/line-through/overline (X.08)
+	textDecoration   TextDecoration         // underline/line-through/overline
 	outlineExtractor *text.OutlineExtractor // lazy: for transform-aware text (Strategy B)
 	glyphCache       *text.GlyphCache       // lazy: cached glyph outlines for drawStringAsOutlines
 	colorRasterCache *text.ColorRasterCache // lazy: reused color RGBA cache for the CPU color fallback
@@ -181,13 +181,13 @@ type Context struct {
 	// wgpu swapchain no). surfaceContentValid is true when the last present
 	// left a complete frame in that back buffer; forced/resized/recovered
 	// frames clear it so the next frame composites full before damage
-	// scissoring (P6 P1: only the registration changes, not the present
+	// scissoring (only the registration changes, not the present
 	// contract).
 	surfacePersistent   bool
 	surfaceContentValid bool
 
 	// compositeFullFrame records that THIS frame's scene composite ran
-	// uncapped (P6 P2 gate inactive — every layer drew). The tracked damage
+	// uncapped (gate inactive — every layer drew). The tracked damage
 	// can still have holes (blit damage emission depends on per-entry state),
 	// so the present must copy the full window; a partial scissored copy
 	// would leave mid-scroll content in the window buffer (scroll ghost).
@@ -195,9 +195,9 @@ type Context struct {
 	// BeginFrame — raster-thread confined like surfaceContentValid.
 	compositeFullFrame bool
 
-	// P6 P3 composite surface (non-persistent surfaces, e.g. wgpu): the
+	// composite surface (non-persistent surfaces, e.g. wgpu): the
 	// render layer composites into a screen-sized offscreen it owns, with the
-	// same P1 carry semantics, then blits it onto the acquired swapchain
+	// same carry semantics, then blits it onto the acquired swapchain
 	// view. compositeSurfaceValid tracks that the composite surface holds a
 	// complete frame; create/resize/recovery clear it so the next composite
 	// re-seeds full. raster-thread confined like surfaceContentValid.
@@ -218,11 +218,11 @@ type Context struct {
 	meshExpPosScratch []Point
 	meshExpColScratch []RGBA
 	meshSolidScratch  []RGBA
-	// meshAlphaScratch holds vertex colors scaled by the paint alpha (P4.1
-	// batch1, Skia "paint alpha applied after the primitive color blend").
+	// meshAlphaScratch holds vertex colors scaled by the paint alpha
+	// Skia "paint alpha applied after the primitive color blend").
 	meshAlphaScratch []RGBA
 
-	// GPU filter publish (F.03 zero-readback effect RT).
+	// GPU filter publish (zero-readback effect RT).
 	// After ApplyBlur/ApplyImageFilterGraph on the GPU texture path, result
 	// lives here for DrawGPUTexture compositing; pixmap is lazily materialised.
 	filterGPUView        gpucontext.TextureView
@@ -246,14 +246,14 @@ type Context struct {
 	lastFlushedViewH         int
 
 	// effectSurface: continuous effect offscreen (SetEffectSurface).
-	// F14: FlushGPU publishes into a pooled TextureBinding RT and attaches
+	// FlushGPU publishes into a pooled TextureBinding RT and attaches
 	// filterGPUView for zero-readback DrawGPUTexture present; pixmap stays stale
 	// until Export/Image materialize.
 	effectSurface bool
 
 	// midFrameNilFlush is set when FlushGPU (nil view) absorbed pending draws
 	// into the pixmap. ApplyImageFilterGraph must seed from pixmap afterward
-	// (D105/D140), not treat remaining pending as the full surface.
+	// not treat remaining pending as the full surface.
 	midFrameNilFlush bool
 
 	// pixmapBaseContent is true when the CPU pixmap holds surface pixels that
@@ -286,7 +286,7 @@ type RenderPathStats struct {
 	// FrameFlushes counts FlushGPU / FlushGPUWithView* invocations since the
 	// last ResetRenderPathStats or BeginFrame.
 	FrameFlushes int
-	// BrushBootstrapOps counts ColorAt-stage → GPU blit fills (G.04 / residual).
+	// BrushBootstrapOps counts ColorAt-stage → GPU blit fills (residual).
 	// Not a hard cpu_fb — GPU still owns the composite; reason is explicit.
 	BrushBootstrapOps        int
 	LastBrushBootstrapReason string
@@ -297,21 +297,21 @@ type RenderPathStats struct {
 	// region, so earlier command buffers read later bytes (merged-present
 	// regression shape; see docs/RENDER_CPU_1PCT_REPLAY_PLAN.md §4).
 	StagedWriteOverlaps int64
-	// MaterialSkips counts draws refused by the quad-material leg (P3.7
-	// batch 3b): CPU mode (no WGSL evaluator exists), sprite-level
+	// MaterialSkips counts draws refused by the quad-material leg
+	// : CPU mode (no WGSL evaluator exists), sprite-level
 	// perspective/projection combinations, behind-eye refusals routed here.
 	// Deliberately NOT CPUFallbackOps — a refused material draw must never
-	// repaint unmaterial'd pixels as a "fallback" (P3.2 GPU-only contract).
+	// repaint unmaterial'd pixels as a "fallback" (GPU-only contract).
 	MaterialSkips int
 	// ShaderBackendFails counts backend shader/pipeline compilation failures
-	// (P3.7 batch 3d, errors.Is ErrShaderBackendCompile) — gles first-draw
-	// 等; the draw still falls to the CPU skip per the P3.2 contract, this
+	// (errors.Is ErrShaderBackendCompile) — gles first-draw
+	// 等; the draw still falls to the CPU skip per the contract, this
 	// counter just makes the failure observable.
 	ShaderBackendFails int
 	// LinearFixedFunctionFallbacks counts, process-wide, paints that requested
 	// BlendSpaceLinear on a fixed-function mode whose target can only blend in
 	// the encoded domain. Opt-in sRGB targets blend in linear light on the
-	// hardware and do not count (P3.1b). Read it as a delta around a frame to
+	// hardware and do not count. Read it as a delta around a frame to
 	// attribute the count to that frame.
 	LinearFixedFunctionFallbacks int64
 }

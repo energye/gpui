@@ -22,7 +22,7 @@ import (
 )
 
 // fillAdvancedBlendTiled composites advanced blend modes via dual-tex GPU,
-// processing large regions in tiles (P0-3 / G.06 / G.07).
+// processing large regions in tiles.
 func (rc *GPURenderContext) fillAdvancedBlendTiled(target render.GPURenderTarget, path *render.Path, paint *render.Paint) error {
 	if path == nil || path.NumVerbs() == 0 || paint == nil {
 		return nil

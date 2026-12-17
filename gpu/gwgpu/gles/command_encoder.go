@@ -693,7 +693,7 @@ type RenderPassEncoder struct {
 	endTimestampQuerySet hal.QuerySet
 	endTimestampIndex    *uint32
 
-	// B2 录制侧去重（webgpu renderpass.go 对等规则）：完全重复才跳过，
+	// 录制侧去重（webgpu renderpass.go 对等规则）：完全重复才跳过
 	// 像素不可能变。模板/混合只在值变时下发，共享状态语义不动。
 	// 三组：当前管线；槽位绑定（组/顶点/索引）；纯值状态（视口/裁剪/混合/模板）。
 	curPipeline *RenderPipeline

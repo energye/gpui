@@ -63,7 +63,7 @@ func newPresentSwapchain(surf hal.Surface, dev hal.Device, w, h uint32, want Bac
 // non-blocking present order: native Wayland only. Mesa's Wayland WSI FIFO
 // present waits for the compositor release in poll(-1); the raster hub is
 // shared, so that wait must not happen on the frame path. X11/Windows/macOS
-// keep FIFO, and the go/gles Wayland present path is C7 (not this item).
+// keep FIFO, and the go/gles Wayland present path is(not this item).
 func presentPreferNonBlocking(p PresentPlatform, want Backend) bool {
 	return p == PresentPlatformWayland && want == BackendNative
 }
@@ -93,7 +93,7 @@ func peekShared() (inst hal.Instance, adapter hal.Adapter, device hal.Device, bo
 // swapchain on the shared device. Non-OOM errors return directly; OOM-class
 // errors return for the downgrade chain to try a lower level.
 func buildSharedSurface(ns PresentNativeSurface, logicalW, logicalH int, scale float64) (*PresentTarget, error) {
-	// R0-3: pin a share ref across the slow ops below. Snapshotting the
+	// pin a share ref across the slow ops below. Snapshotting the
 	// pointers without a ref lets the owner Close free them mid-build, so
 	// the borrow continues on a dead device and then resurrects the count.
 	shareMu.Lock()
@@ -177,11 +177,11 @@ func buildSharedSurface(ns PresentNativeSurface, logicalW, logicalH int, scale f
 		vsyncOn:           !preferNonBlocking,
 		fixedNoVsync:      preferNonBlocking,
 	}
-	// P6 P1 (gated): same capability registration as the owning-device path.
+	// (gated): same capability registration as the owning-device path.
 	if surfacePersistentRegistrationEnabled() {
 		dc.setSurfacePersistent(hal.SurfacePersistentBackBuffer(surf))
 	}
-	// R0-6: track every live target so a shared recovery can reconfigure
+	// track every live target so a shared recovery can reconfigure
 	// all swapchains exactly once (the pin above is this borrower's ref).
 	shareMu.Lock()
 	registerSharedTarget(t)
@@ -268,13 +268,13 @@ func (t *PresentTarget) SetResizeStormWindow(d time.Duration) {
 	t.resizeStormWindow = d
 }
 
-// Resize records a new logical size / scale. Record-only (T3): the UI thread
+// Resize records a new logical size / scale. Record-only: the UI thread
 // only stores the size and arms swapchainPending; the drawing Context sync
 // (dc.Resize/SetDeviceScale) and the wgpu swapchain reconfigure both run on
 // the raster thread at the present boundary (applyPendingSwapchainLocked),
 // serialized with BeginFrame/EndFrame via mu. Same-size calls are no-ops.
 // This keeps render.Context raster-exclusive: the UI thread never blocks on
-// the surface and never touches dc off raster (T3 render-owns-raster).
+// the surface and never touches dc off raster (render-owns-raster).
 func (t *PresentTarget) Resize(logicalW, logicalH int, scale float64) error {
 	if t == nil {
 		return errors.New("render: nil PresentTarget")
@@ -381,7 +381,7 @@ func (t *PresentTarget) applyPendingSwapchainLocked() error {
 	}
 	if t.swapchainPending {
 		t.swapchainPending = false
-		// T3 raster-exclusive Context sync: the UI thread only recorded the
+		// raster-exclusive Context sync: the UI thread only recorded the
 		// size above; the dc pixmap realloc + scale switch run here on the
 		// raster thread, serialized with the draw below via mu — the packet
 		// built at the new size is drawn at the new size, no UI/raster race.
@@ -444,7 +444,7 @@ func (t *PresentTarget) applyPendingSwapchainLocked() error {
 	return nil
 }
 
-// PresentClear clears to RGBA (0–1) and presents one full frame (P0 path).
+// PresentClear clears to RGBA (0–1) and presents one full frame (path).
 // inResizeStormLocked reports whether a resize storm is active: the most
 // recent physical resize is fresher than resizeStormWindow. Caller holds mu.
 func (t *PresentTarget) inResizeStormLocked() bool {

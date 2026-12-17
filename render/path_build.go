@@ -97,7 +97,7 @@ func (p *Path) Reset() {
 // The incremental bounds are merged too: SetPath (Clear+Append) relied on
 // Clear resetting boundsValid and Append never rebuilding them, so Bounds()
 // returned an empty rect afterwards — the GPU stencil chain computes its
-// cover quad from Bounds() and painted nothing (O13 发现第四件，CPU 链不读
+// cover quad from Bounds and painted nothing (CPU 链不读
 // 增量 bounds 所以一直绿)。
 func (p *Path) Append(other *Path) {
 	if other == nil || len(other.verbs) == 0 {
@@ -280,7 +280,7 @@ func (p *Path) RRect(rr RRect) {
 	// Skia's SkPath::addRRect only curves the rounded corners: a square corner
 	// stays a plain join. Emitting a zero-length cubic there instead would leave
 	// degenerate edges in the rasteriser's edge table, which lost the coverage of
-	// a neighbouring real arc (P3.5 真窗 ui_wr_p35_rrect4 pinned it: with only the
+	// a neighbouring real arc (真窗 ui_wr_p35_rrect4 pinned it: with only the
 	// lower-left radius set, that corner filled square while Area() said rounded).
 	rounded := func(rad Point) bool { return rad.X > 0 && rad.Y > 0 }
 

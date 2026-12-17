@@ -8,7 +8,7 @@
 
 package render
 
-// P3.7 批 1d · Canvas 级 4×4 投影层（并存式，P3.5 批 3 D4 挂账）。
+// Canvas 级 4×4 投影层（并存式）。
 //
 // 形态（对齐 Skia 的限定域口径：SkM44 允许 CTM 带透视，但 SkCanvas 对透视 CTM
 // 的能力是限定域——图像/矩形走 persp2d，路径与文字有额外约束；Godot 2D canvas
@@ -17,12 +17,12 @@ package render
 //   - 仅图像 quad / 批绘透视腿走真投影；路径/文字/裁剪按显式表态（降级/映射/跳过，
 //     各带具名计数，禁止静默压扁）；
 //   - 零值 = 恒等 ⇒ 全部消费点走历史路径逐位不变（`projectionActive` 快速位护栏）；
-//   - Push/Pop 与 2×3 矩阵同拍保存/恢复（Skia SkM44 风格，拍板 D-1）。
+//   - Push/Pop 与 2×3 矩阵同拍保存/恢复（Skia SkM44 风格）。
 
 // ProjectionMode names which projection-layer verb a state carrier means. It
 // lives in render (not in a consumer package) because both the recording layer
 // and the retained scene encoding carry the same three operations — one enum,
-// no per-package copies (P3.7 batch 3e).
+// no per-package copies.
 type ProjectionMode uint8
 
 const (
@@ -44,7 +44,7 @@ func (c *Context) SetProjection(m Matrix4) {
 		return
 	}
 	if m == (Matrix4{}) {
-		// 零值 Matrix4 不可用（P3.5 批 3 契约）：按文档口径当作恒等=关闭，绝不把
+		// 零值 Matrix4 不可用：按文档口径当作恒等=关闭，绝不把
 		// 全零矩阵装进链里（装了会让每个绘制点映射到空，画面直接画白）。
 		m = Matrix4Identity()
 	}
@@ -63,7 +63,7 @@ func (c *Context) PushProjection(m Matrix4) {
 	}
 	// 存归一化快照（恒等态存 Matrix4Identity() 而不是零值）：零值 Matrix4 的
 	// IsIdentity() 为 false，直接存 c.projection 会让 Pop 回来的「零值 + active=true」
-	// 把上下文污染成装了全零投影矩阵（D6 状态钉实测：一次 Push/Pop 之后画面全白）。
+	// 把上下文污染成装了全零投影矩阵（状态钉实测：一次 Push/Pop 之后画面全白）。
 	c.projectionStack = append(c.projectionStack, c.Projection())
 	c.SetProjection(m)
 }
@@ -87,7 +87,7 @@ func (c *Context) PopProjection() {
 }
 
 // Projection returns the current projection layer. 恒等时返回 Matrix4Identity()
-// （零值上下文不给零值矩阵——Matrix4 零值不可用是 P3.5 批 3 的契约）。
+// （零值上下文不给零值矩阵——Matrix4 零值不可用）。
 func (c *Context) Projection() Matrix4 {
 	if c == nil || !c.projectionActive {
 		return Matrix4Identity()
@@ -97,7 +97,7 @@ func (c *Context) Projection() Matrix4 {
 
 // projActive 报告投影层是否非恒等（全部消费点的快速护栏位）。
 // projFlattenTolerance 是投影链展平曲线用的容差（用户单位）。此前 5 个消费点各写
-// 一遍 0.25 字面量（批 1d 去重），与 path_metrics.go「tolerance ≤0 → 0.25」的默认
+// 一遍 0.25 字面量（去重），与 path_metrics.go「tolerance ≤0 → 0.25」的默认
 // 展平容差同源。
 const projFlattenTolerance = 0.25
 
@@ -131,7 +131,7 @@ func (c *Context) projDeviceFromBaked(p Point) (Point, float64, bool) {
 }
 
 // projDeviceFromUser maps a user-space point — device = deviceMatrix ∘
-// projection ∘ matrix ∘ user (拍板 B：投影作用在用户矩阵**之外**，模型几何先走
+// projection ∘ matrix ∘ user (投影作用在用户矩阵**之外**，模型几何先走
 // 用户矩阵、再过相机投影，最后叠设备缩放；与路径/裁剪链同序，两条链不再分叉)。
 func (c *Context) projDeviceFromUser(p Point) (Point, float64, bool) {
 	return c.projDeviceFromBaked(c.matrix.TransformPoint(p))
@@ -145,7 +145,7 @@ func (c *Context) projTransformPoint(p Point) (dev Point, w float64, ok bool) {
 
 // projMapQuad maps four user corners through the projection layer + CTM.
 // All-or-nothing: any corner behind the eye or non-finite refuses the whole
-// quad (same semantics as Matrix4.ProjectQuad / P3.5「眼后整块拒绝」).
+// quad (same semantics as Matrix4.ProjectQuad /「眼后整块拒绝」).
 // projActive callers only; identity callers keep their historic path.
 func (c *Context) projMapQuad(corners [4]Point) (dev [4]Point, w [4]float64, ok bool) {
 	for i := 0; i < 4; i++ {
@@ -160,7 +160,7 @@ func (c *Context) projMapQuad(corners [4]Point) (dev [4]Point, w [4]float64, ok 
 }
 
 // projTotalAffine returns the effective user→device map for chains that can only
-// express affine geometry, following 拍板 B 的链序：
+// express affine geometry, following
 //
 //	identity projection ⇒ totalMatrix()（逐位同旧，存量护栏）
 //	lifted affine projection ⇒ deviceMatrix ∘ projection ∘ matrix（提升态一并吃下）
@@ -183,7 +183,7 @@ func (c *Context) projTotalAffine() (Matrix, bool) {
 
 // projTransformPath maps a path from **user-matrix (baked) space** into device
 // space — path verbs bake c.matrix at emit time, so the incoming coordinates
-// already carry the user matrix (拍板 B：投影在其外)。Projective maps preserve
+// already carry the user matrix (投影在其外)。Projective maps preserve
 // straight lines, so every curve is flattened to segments first (tolerance in
 // user units) and only the samples are mapped — the result is the exact
 // projected polyline. Callers holding a *user-space* path (clip builders) must
@@ -318,7 +318,7 @@ func (c *Context) withProjectedPathScope(devPath *Path, fn func() error) error {
 	return err
 }
 
-// projTextBlocked reports whether the current draw must skip text. 拍板 B 之下
+// projTextBlocked reports whether the current draw must skip text. 之下
 // 文字链还没接投影映射器（字形落位走 verb 期烘焙的用户矩阵，20 处烘焙缝不在本批
 // 收），所以**只要投影层非恒等就整笔不画 + 具名计数**（fail-closed：宁可少画，
 // 不画「半条链吃投影、半条链不吃」的错位画面）。后续专项：文字族接 baked 映射器
@@ -332,7 +332,7 @@ func (c *Context) projTextBlocked() bool {
 }
 
 // projTotalMatrix4 returns the full user→device chain as a 4×4 —
-// deviceMatrix ∘ projection ∘ matrix（拍板 B 的链序）— for callers that need a
+// deviceMatrix ∘ projection ∘ matrix— for callers that need a
 // true projective inverse (ClipBounds). 恒等投影时原样返回 totalMatrix() 的 4×4
 // 提升（逐位同旧，不做两次多余乘法）。ok=false 只在矩阵奇异时。
 func (c *Context) projTotalMatrix4() (Matrix4, bool) {
@@ -342,17 +342,17 @@ func (c *Context) projTotalMatrix4() (Matrix4, bool) {
 	return Matrix4FromMatrix(c.deviceMatrix).Mul(c.projection).Mul(Matrix4FromMatrix(c.matrix)), true
 }
 
-// ProjectionStats 是投影层非仿射表态的具名计数快照（P3.7 批 1d）。
+// ProjectionStats 是投影层非仿射表态的具名计数快照。
 // 口径：计数只在「投影层装了非恒等矩阵且该消费点无法用 2×3 精确表达」时增长，
 // 恒等投影下恒为 0 —— 降级/跳过一律可观测，禁止静默压扁。
 type ProjectionStats struct {
-	ClipDegrades     int // C 组：矩形/RRect 裁剪改走投影 quad/展平路径裁剪
-	PathExpansions   int // D 组：路径展平+逐点投影映射后走设备空间管线
-	TextSkips        int // E 组：投影层非恒等下文字整笔不画（fail-closed，含描字）
+	ClipDegrades     int // 矩形/RRect 裁剪改走投影 quad/展平路径裁剪
+	PathExpansions   int // 路径展平+逐点投影映射后走设备空间管线
+	TextSkips        int // 投影层非恒等下文字整笔不画（fail-closed，含描字）
 	GPUTextureAABBs  int // GPU 纹理/视频三口：队列口无 quad 形参 ⇒ 投影四角 AABB
-	BrushBakes       int // F 组：设备空间刷烘焙无法表达 ⇒ 跳过烘焙（相位近似）
-	ShadowApprox     int // F 组：阴影抬升/模糊比例按 2×3 层算（剪影本身仍走投影映射）
-	PatternApprox    int // F 组：非 Normal 混合的图像走图样路（几何按投影、采样核按 2×3）
+	BrushBakes       int // 设备空间刷烘焙无法表达 ⇒ 跳过烘焙（相位近似）
+	ShadowApprox     int // 阴影抬升/模糊比例按 2×3 层算（剪影本身仍走投影映射）
+	PatternApprox    int // 非 Normal 混合的图像走图样路（几何按投影、采样核按 2×3）
 	InterpDowngrades int // 采样核：透视槽无 bicubic 变体 ⇒ 降 bilinear（quad/图集 GPU/图集 CPU 三口）
 }
 

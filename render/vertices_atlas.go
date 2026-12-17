@@ -72,11 +72,11 @@ func (c *Context) DrawAtlas(img *ImageBuf, sprites []AtlasSprite) {
 			v0 := float32(sp.SrcY) / float32(imgH)
 			u1 := float32(sp.SrcX+sp.SrcW) / float32(imgW)
 			v1 := float32(sp.SrcY+sp.SrcH) / float32(imgH)
-			// P3.7 批 1d：投影层非恒等时仿射精灵升格为透视 quad（老口只读
+			// 投影层非恒等时仿射精灵升格为透视 quad（老口只读
 			// 老字段的约定不涉及上下文投影层——投影层是画布状态，随链生效）。
 			// 喂 projMapQuad 的必须是**用户空间**角点：它内部走 raw∘投影，
 			// 传已经过 CTM 的设备角会把 CTM 再乘一遍。
-			// P3.7 批 3b：材质精灵路由（老口 D-4 契约扩展一行：Material 在两口都
+			// 材质精灵路由（老口契约扩展一行：Material 在两口都
 			// 生效——nil 恒等保证老调用方逐位不变；忽略已设 Material=静默裸画，
 			// 违反非静默纪律）。材质×透视专项（2026-11-07）：材质+投影层/自带透视
 			// 放行——权重透传到 36B 材质缓冲（组合模块引擎顶点段 hom_w→真
@@ -118,8 +118,8 @@ func (c *Context) DrawAtlas(img *ImageBuf, sprites []AtlasSprite) {
 				continue
 			}
 			if c.projActive() {
-				// 老口不读精灵自带透视字段（批 1c D-4），但吃画布投影层——投影层是
-				// 画布状态，三口共用这一条投影腿（批 1d 去重，此前各写一遍）。
+				// 老口不读精灵自带透视字段，但吃画布投影层——投影层是
+				// 画布状态，三口共用这一条投影腿（去重，此前各写一遍）。
 				pdev, pw, ok := c.atlasProjectSpriteCorners(sp, [4]float64{1, 1, 1, 1})
 				if !ok {
 					continue // behind-eye sprite: refused whole
@@ -165,7 +165,7 @@ func (c *Context) DrawAtlas(img *ImageBuf, sprites []AtlasSprite) {
 func (c *Context) drawAtlasCPU(img *ImageBuf, sprites []AtlasSprite) {
 	for _, sp := range sprites {
 		if sp.Material != nil {
-			// P3.7 批 3b：材质无 CPU 求值器——跳过 + 计数，绝不裸画。
+			// 材质无 CPU 求值器——跳过 + 计数，绝不裸画。
 			c.pathStats.MaterialSkips++
 			continue
 		}
@@ -248,7 +248,7 @@ func atlasDrawable(sp AtlasSprite) bool {
 	return sp.SrcW > 0 && sp.SrcH > 0 && sp.DstW != 0 && sp.DstH != 0
 }
 
-// atlasPerspValidate 校验透视图集精灵的全部组合约束（P3.7 批 1c）。
+// atlasPerspValidate 校验透视图集精灵的全部组合约束。
 // 权重非法 → ErrAtlasQuadBadWeights（先于四角，与 DrawImageQuad 校验序一致）；
 // 非有限四角 → ErrAtlasNonFinite；自交 → ErrAtlasQuadBowTie；退化 → ErrAtlasQuadDegenerate；
 // 透视+bicubic 组合 → ErrQuadPerspectiveBicubic（与 quad 口同一语义同一哨兵）。
@@ -339,7 +339,7 @@ func atlasSpriteCorners(sp AtlasSprite, ctm Matrix) (tl, tr, br, bl Point) {
 	return tl, tr, br, bl
 }
 
-// DrawAtlasEx 校验后按 R4 新分支绘制并返回降级标记（新函数，老路不动）。
+// DrawAtlasEx 校验后按新分支绘制并返回降级标记（新函数，老路不动）。
 // 空批或全跳过返回 Skipped；非有限数与未知过滤返回哨兵错且什么都不画。
 // tint 染色走显卡逐顶点 premul 颜色（与 CPU 真采样同真值，只差采样舍入）。
 func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawOptions) (AtlasDrawResult, error) {
@@ -406,7 +406,7 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 			// 仿射精灵沿用 atlasSpriteCorners 拆法逐位不变。
 			var dev [4]Point
 			wFinal := [4]float64{1, 1, 1, 1}
-			// P3.7 批 1d：投影层非恒等 ⇒ 四角走 `raw ∘ projection` 全链映射——
+			// 投影层非恒等 ⇒ 四角走 `raw ∘ projection` 全链映射——
 			// 仿射精灵升格为透视 quad，透视精灵权重齐次合成（w = w_proj × w_own）；
 			// 任一角 behind-eye ⇒ 该精灵跳过（画家序：眼后不可画，与 quad 口整块
 			// 拒绝同源）。喂 projMapQuad 的必须是**用户空间**角点：它内部一趟
@@ -457,7 +457,7 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 			// CPU does srcRGB = tex*tr*srcA with srcA = baseA*ta*op,
 			// so the vertex tint must carry tr*ta (not straight tr).
 			tintR, tintG, tintB = tintR*tintA, tintG*tintA, tintB*tintA
-			// P3.7 批 3b：材质精灵（图集子矩形 UV 即 Godot TEXTURE/UV）。材质×
+			// 材质精灵（图集子矩形 UV 即 Godot TEXTURE/UV）。材质×
 			// 透视专项（2026-11-07）：材质+透视槽放行——dev/wFinal 已由上方公共段
 			// 按自带透视/投影层算好，权重透传到 36B 材质缓冲；材质+bicubic 纹素
 			// 契约已开（B 批），bicubic 位随命令走。
@@ -475,8 +475,8 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 				continue
 			}
 			if perspSlot {
-				// 透视腿走 36B 透视槽（批 1a 合批谓词自动覆盖图集透视精灵；
-				// 批 1b 扩的 tint 形参在这里同式下发）。bicubic 已在校验拒绝。
+				// 透视腿走 36B 透视槽（合批谓词自动覆盖图集透视精灵；
+				// 扩的 tint 形参在这里同式下发）。bicubic 已在校验拒绝。
 				c.gpuCtxOps().QueueImageDrawQuadW(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
 					float32(dev[0].X), float32(dev[0].Y),
 					float32(dev[1].X), float32(dev[1].Y),
@@ -548,7 +548,7 @@ func (c *Context) drawAtlasExCPU(img *ImageBuf, sprites []AtlasSprite, drawIdx [
 	for _, si := range drawIdx {
 		sp := sprites[si]
 		if sp.Material != nil {
-			// P3.7 批 3b：材质无 CPU 求值器——跳过 + 计数，绝不裸画。
+			// 材质无 CPU 求值器——跳过 + 计数，绝不裸画。
 			c.pathStats.MaterialSkips++
 			continue
 		}
@@ -563,7 +563,7 @@ func (c *Context) drawAtlasExCPU(img *ImageBuf, sprites []AtlasSprite, drawIdx [
 		var dev [4]Point
 		wFinal := [4]float64{1, 1, 1, 1}
 		perspSampler := sp.Perspective
-		// P3.7 批 1d：投影层非恒等 ⇒ 四角走 `raw ∘ projection` 全链（与 GPU 腿
+		// 投影层非恒等 ⇒ 四角走 `raw ∘ projection` 全链（与 GPU 腿
 		// 同式；喂**用户空间**角点，设备角会被 raw CTM 乘两遍；behind-eye 精灵
 		// 跳过），权重齐次合成；透视采样核无 bicubic 变体 ⇒ 降 bilinear 并计数。
 		if c.projActive() {
@@ -730,7 +730,7 @@ type Mesh struct {
 }
 
 // DrawMesh draws an indexed (or triangle-list) colored mesh on the GPU path when available.
-// This is the V.03 subset: positions + optional vertex colors + optional indices.
+// This is the subset: positions + optional vertex colors + optional indices.
 // Full custom fragment shaders / cubics are deferred.
 //
 // when Indices is set, the GPU path keeps unique verts + DrawIndexed

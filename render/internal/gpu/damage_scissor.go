@@ -110,7 +110,7 @@ func damageRectsRelevantToGroup(groupClip *[4]uint32, surfaceW, surfaceH uint32,
 // damageRectsRelevantToGroup (a single AABB), multi-rect damage keeps its
 // gaps: scissoring a group to the AABB repaints non-damaged content sitting
 // between distant rects with the opaque background, erasing static pixels
-// (P6 hover transition erased a settled card between two damage rects).
+// (hover transition erased a settled card between two damage rects).
 func damageRectsForGroup(groupClip *[4]uint32, surfaceW, surfaceH uint32, rects []image.Rectangle) []image.Rectangle {
 	if len(rects) == 0 {
 		return nil

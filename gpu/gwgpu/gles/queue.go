@@ -170,7 +170,7 @@ func (q *Queue) WriteTexture(dst *hal.ImageCopyTexture, data []byte, layout *hal
 	if tex.target == gl.TEXTURE_2D {
 		// Padded sources arrive with BytesPerRow > tight width; tell GL the
 		// row length in pixels (UNPACK_ROW_LENGTH) so TexSubImage2D reads the
-		// right row starts — mirrors queue_linux.go (D1: both ends must honor
+		// right row starts — mirrors queue_linux.go (both ends must honor
 		// the same GL ES 3.0 pixel-storage semantics).
 		if layout != nil && layout.BytesPerRow > 0 {
 			pixelBytes := uint32(4)

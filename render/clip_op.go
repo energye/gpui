@@ -16,7 +16,7 @@ import (
 	"github.com/energye/gpui/render/internal/clip"
 )
 
-// ClipOp selects how a clip region combines with the current clip (C.06 / SkClipOp).
+// ClipOp selects how a clip region combines with the current clip (SkClipOp).
 type ClipOp int
 
 const (
@@ -29,7 +29,7 @@ const (
 )
 
 // ClipRectOp clips to a rectangle using the given clip operation.
-// B1: with a rotated/sheared CTM the transformed rect is a QUADRILATERAL —
+// with a rotated/sheared CTM the transformed rect is a QUADRILATERAL —
 // clipping to the AABB of two transformed corners would leave the four
 // corner regions visible (Skia clips via the exact transformed quad). The
 // axis-aligned fast path is unchanged.
@@ -37,7 +37,7 @@ func (c *Context) ClipRectOp(x, y, w, h float64, op ClipOp) {
 	if c.clipStack == nil {
 		c.initClipStack()
 	}
-	// P3.7 批 1d：投影层非恒等 ⇒ 投影四角按直边 quad 路径裁剪（投影保直线：
+	// 投影层非恒等 ⇒ 投影四角按直边 quad 路径裁剪（投影保直线
 	// 矩形的投影像=精确 quad，无需展平）+ 具名计数。
 	if c.projActive() {
 		if pdev, _, ok := c.projMapQuad([4]Point{{X: x, Y: y}, {X: x + w, Y: y},
@@ -71,7 +71,7 @@ func (c *Context) ClipRectOp(x, y, w, h float64, op ClipOp) {
 	rect := clip.NewRect(devX, devY, devW, devH)
 	canvas := clip.NewRect(0, 0, float64(c.pixmap.Width()), float64(c.pixmap.Height()))
 
-	// P4.1 批 2：设备矩形带分数（CTM 缩放/用户坐标落到像素格之间）时升级为
+	// 设备矩形带分数（CTM 缩放/用户坐标落到像素格之间）时升级为
 	// Radius=0 的 rrect entry——纯 scissor 只能整数栅格（Floor/Ceil 外扩会把
 	// 溢出内容硬边显示），SDF 通路给出 0.75px analytic AA（Skia 对非整数矩形
 	// 裁剪走 analytic FP 的同款策略）。整数矩形保持纯 scissor 快路零变化。
@@ -137,7 +137,7 @@ func (c *Context) ClipPathOp(op ClipOp) {
 }
 
 // deviceQuadClipPath pushes an exact clip of the transformed quadrilateral
-// (corners given in device space) — the B1 non-axis-aligned branch shared by
+// (corners given in device space) — the non-axis-aligned branch shared by
 // ClipRectOp and ClipRoundRect. Mirrors ClipPathOp's device-space handling:
 // the GPU clip stores the device-space path as-is.
 func (c *Context) deviceQuadClipPath(p0, p1, p2, p3 Point, op ClipOp) {

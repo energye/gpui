@@ -84,7 +84,7 @@ func createClipBindGroupLayout(device hal.Device, label string) (hal.BindGroupLa
 // maskParamsSize is the byte size of MaskParams uniform (enabled + pad).
 const maskParamsSize = 16
 
-// MaskParams controls full-surface R8 mask sampling in cover shaders (L.06).
+// MaskParams controls full-surface R8 mask sampling in cover shaders.
 type MaskParams struct {
 	// Enabled is 0.0 (ignore mask tex) or 1.0 (sample R channel).
 	Enabled float32

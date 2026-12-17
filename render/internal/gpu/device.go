@@ -21,7 +21,7 @@ import (
 // Device creation and adapter selection live in the render package's single
 // funnel (render/adapter_policy.go policy + render/device_open.go
 // OpenStandaloneDevice + render/backend.go createNativeInstance). This file
-// keeps only the minimal device holder below — the P2.4a mirror helpers
+// keeps only the minimal device holder below — the mirror helpers
 // (renderDeviceDescriptor/requestDeviceWithRetry) and the never-called
 // GPUInfo/createDevice/getDeviceQueue/releaseAdapter cluster were removed;
 // consumers go through render.OpenStandaloneDevice / render.DeviceDescriptor.
@@ -29,7 +29,7 @@ import (
 // Backend is a minimal device holder for legacy command/texture helpers.
 // Device creation and scene rendering are owned by VelloAccelerator; this type
 // only carries a device/queue pair (the CoreCommandEncoder/GPUTexture legacy
-// cluster was removed in P2.4e G2).
+// cluster was removed in).
 type Backend struct {
 	mu sync.RWMutex
 

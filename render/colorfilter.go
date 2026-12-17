@@ -8,7 +8,7 @@
 
 package render
 
-// ColorFilter maps one straight-alpha color to another (P3.4, the
+// ColorFilter maps one straight-alpha color to another (the
 // SkColorFilters family slot): Filter receives straight 0-1 components and
 // returns the mapped straight color. Composition is function composition
 // (Compose). Context.ApplyColorFilter runs one over the content, handling
@@ -28,7 +28,7 @@ func (f ColorFilterFunc) Filter(r, g, b, a float32) (float32, float32, float32, 
 	return f(r, g, b, a)
 }
 
-// ApplyColorFilter runs a ColorFilter over the content (P3.4). CPU-side
+// ApplyColorFilter runs a ColorFilter over the content. CPU-side
 // only: color filters are cheap, and the GPU graph's straight-domain color
 // passes (matrix class) cover the accelerator-worthy cases already.
 func (c *Context) ApplyColorFilter(cf ColorFilter) {

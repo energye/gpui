@@ -188,7 +188,7 @@ func (c *Context) LoadFontFace(path string, points float64) error {
 	return nil
 }
 
-// LoadFontFaceWithVariations loads a variable font and applies axis values (X.09).
+// LoadFontFaceWithVariations loads a variable font and applies axis values.
 // Example: dc.LoadFontFaceWithVariations("Cantarell.ttf", 16, text.NewFontVariation("wght", 700))
 func (c *Context) LoadFontFaceWithVariations(path string, points float64, vars ...text.FontVariation) error {
 	source, err := text.NewFontSourceFromFile(path)
@@ -203,7 +203,7 @@ func (c *Context) LoadFontFaceWithVariations(path string, points float64, vars .
 	return nil
 }
 
-// FontVariationAxes returns variation axes for the current face's font source (X.09).
+// FontVariationAxes returns variation axes for the current face's font source.
 func (c *Context) FontVariationAxes() []text.VariationAxis {
 	if c == nil || c.face == nil {
 		return nil

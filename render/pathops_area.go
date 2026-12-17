@@ -64,11 +64,11 @@ func lineArea(p0, p1 Point) float64 {
 //
 //	[x0(2y1+y2−3y0) + 2x1(y2−y0) + x2(3y2−2y1−y0)] / 6
 //
-// (batch 1 pinned that closed form against numeric integration) becomes the
+// (pinned that closed form against numeric integration) becomes the
 // symmetric form only after subtracting ½[x·y] between the endpoints. The two
 // agree over a loop built purely of curve segments — the term telescopes away —
 // but not over mixed paths, which is how a conic sector came out inflated by
-// exactly that amount (P3.5 conic window, logic probe).
+// exactly that amount (conic window, logic probe).
 func quadArea(p0, p1, p2 Point) float64 {
 	integral := (p0.X*(2*p1.Y+p2.Y-3*p0.Y) +
 		2*p1.X*(p2.Y-p0.Y) +

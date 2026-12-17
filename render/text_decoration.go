@@ -10,7 +10,7 @@
 
 package render
 
-// TextDecoration is a bitset of text decorations (X.08).
+// TextDecoration is a bitset of text decorations.
 type TextDecoration uint8
 
 const (

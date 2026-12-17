@@ -258,7 +258,7 @@ func (a *VelloAccelerator) StrokePath(target render.GPURenderTarget, path *rende
 	}
 
 	// Convert gg verbs to stroke verbs and expand to filled outline.
-	// The expander only consumes conic-free paths (L3-A1 same-shape guard:
+	// The expander only consumes conic-free paths (same-shape guard
 	// callers that skipped the device-space reduction would panic here).
 	if path.HasConics() {
 		path = path.ExpandConicsToQuads(0.1)
@@ -1343,12 +1343,12 @@ func (a *VelloAccelerator) InitStandalone() error {
 // This is the fallback path when no external device is provided via
 // SetDeviceProvider (e.g., when gg is used without gogpu).
 //
-// P2.4a: opens through the single standalone creation funnel
+// opens through the single standalone creation funnel
 // (render.OpenStandaloneDevice) — policy-selected adapter (previously a raw
 // RequestAdapter(nil) that bypassed GPUI_POWER and the OOM downgrade ladder)
 // and the shared OOM retry. On hybrid machines the compute path now follows
 // the same adapter policy as windows; on this single-GPU dev machine the
-// selection is unchanged (registered in evidence/P2.4a/assessment.md D1).
+// selection is unchanged (registered in).
 // The adapter handle is kept and released with the instance in Close —
 // previously the local adapter handle was never released.
 func (a *VelloAccelerator) initGPU() error {

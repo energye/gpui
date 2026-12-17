@@ -34,7 +34,7 @@ const presentDamageFullCoverage = 0.85
 // per-display property. E.g. NVIDIA on Xwayland exports both symbols but its
 // display extension string lacks EGL_KHR_partial_update, so SetDamageRegionKHR
 // fails per call — a symbol-only gate silently degraded every damage present
-// to a full swap (evidence/P2.6/g3-partial-present-assessment.md).
+// to a full swap.
 type presentDamageCapabilities struct {
 	// swapWithDamage: EGL_KHR_swap_buffers_with_damage usable on this display.
 	swapWithDamage bool

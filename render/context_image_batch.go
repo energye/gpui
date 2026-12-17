@@ -11,7 +11,7 @@
 package render
 
 // ImageBatchStats is the image layer's batching census, accumulated across
-// frames until a reader resets it (P3.7 batch 6). It exists because the
+// frames until a reader resets it. It exists because the
 // per-frame batch totals cannot answer the question a real window has to ask:
 // "did N consecutive same-perspective quads collapse into one draw, or did
 // something between them break the run?" — that is PerspDraws==1 with
@@ -26,10 +26,10 @@ type ImageBatchStats struct {
 	// MaxRun is the longest single draw measured in queued commands, across
 	// every arm; 1 means nothing ever merged.
 	MaxRun int
-	// Projective arm (P3.7 batch 1a merged perspective neighbours).
+	// Projective arm (merged perspective neighbours).
 	PerspDraws  int
 	MaxPerspRun int
-	// Quad-material arm (P3.7 batch 3a: one composed pipeline per effect).
+	// Quad-material arm (one composed pipeline per effect).
 	MaterialDraws  int
 	MaxMaterialRun int
 }

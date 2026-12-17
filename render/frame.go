@@ -21,7 +21,7 @@ import (
 // PresentMode describes how PresentFrameAuto / PlanFramePresent should hit the surface.
 //
 // Steady UI frames should prefer Idle or Damage* modes. PresentModeFull is reserved
-// for bootstrap, display-mode switches, and deliberate full redraw (H01-class).
+// for bootstrap, display-mode switches, and deliberate full redraw (class).
 type PresentMode int
 
 const (
@@ -92,7 +92,7 @@ func (c *Context) BeginFrame() {
 	c.Identity()
 	c.ResetFrameDamage()
 	c.compositeFullFrame = false
-	// per-frame flush metric (F.03).
+	// per-frame flush metric.
 	c.pathStats.FrameFlushes = 0
 	// Frame boundary: free previous GPU command buffers + reset LoadOp state.
 	// Apps (e.g. particle_kitchen_sink) call BeginFrame each tick; without this
@@ -106,7 +106,7 @@ func (c *Context) BeginFrame() {
 		// pooled layer textures are not mistaken for already-rendered views.
 		c.layerGpuCtx.BeginFrame()
 	}
-	// C5 fix fallback: releases deferred by the honest lifetime gate in
+	// fix fallback: releases deferred by the honest lifetime gate in
 	// drainLayerGPUReleases (stashed/pending composite quads) free here if no
 	// safe point arrived during the previous frame.
 	c.drainLayerGPUReleases()
@@ -296,7 +296,7 @@ func (c *Context) PresentFrameAuto(view gpucontext.TextureView, width, height ui
 	if c == nil {
 		return PresentOutcome{}, errors.New("render: nil context")
 	}
-	// B4/P2.4e: PlanFramePresent is the single damage decision; this thin
+	// PlanFramePresent is the single damage decision; this thin
 	// shell only dispatches the precomputed plan (PresentFramePlan).
 	return c.PresentFramePlan(view, width, height, c.PlanPresent(int(width), int(height)), present)
 }

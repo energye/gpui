@@ -21,7 +21,7 @@ import (
 // pixel formats and lazy premultiplication.
 type ImageBuf = intImage.ImageBuf
 
-// MipmapMode selects how a minified image samples its mip chain (P3.6 batch 2).
+// MipmapMode selects how a minified image samples its mip chain.
 // The truth lives in the image package so the CPU fallback and the GPU sampler
 // share one enum; engine/tex aliases this same type.
 type MipmapMode = intImage.MipmapMode
@@ -103,41 +103,41 @@ const (
 	// Dark areas are multiplied, bright areas are screened.
 	BlendOverlay = intImage.BlendOverlay
 
-	// BlendHue is a non-separable HSL-style blend (B.04).
+	// BlendHue is a non-separable HSL-style blend.
 	BlendHue = intImage.BlendHue
-	// BlendSaturation is a non-separable HSL-style blend (B.04).
+	// BlendSaturation is a non-separable HSL-style blend.
 	BlendSaturation = intImage.BlendSaturation
-	// BlendColor is a non-separable HSL-style blend (B.04).
+	// BlendColor is a non-separable HSL-style blend.
 	BlendColor = intImage.BlendColor
-	// BlendLuminosity is a non-separable HSL-style blend (B.04).
+	// BlendLuminosity is a non-separable HSL-style blend.
 	BlendLuminosity = intImage.BlendLuminosity
 
-	// BlendClear is Porter-Duff Clear (B.02): result is transparent black.
+	// BlendClear is Porter-Duff Clear: result is transparent black.
 	BlendClear = intImage.BlendClear
-	// BlendCopy is Porter-Duff Src/Copy (B.02): result is source.
+	// BlendCopy is Porter-Duff Src/Copy: result is source.
 	BlendCopy = intImage.BlendCopy
-	// BlendPlus is Porter-Duff Plus (B.02 / B.07): clamped source+destination.
+	// BlendPlus is Porter-Duff Plus: clamped source+destination.
 	BlendPlus = intImage.BlendPlus
 	// BlendModulate multiplies source*destination.
 	BlendModulate = intImage.BlendModulate
-	// BlendDestinationOut is Porter-Duff DstOut (B.02).
+	// BlendDestinationOut is Porter-Duff DstOut.
 	BlendDestinationOut = intImage.BlendDestinationOut
-	// BlendSourceAtop is Porter-Duff SrcAtop (B.02).
+	// BlendSourceAtop is Porter-Duff SrcAtop.
 	BlendSourceAtop = intImage.BlendSourceAtop
-	// BlendXor is Porter-Duff Xor (B.02).
+	// BlendXor is Porter-Duff Xor.
 	BlendXor = intImage.BlendXor
-	// BlendDestinationOver is Porter-Duff DstOver (B.02).
+	// BlendDestinationOver is Porter-Duff DstOver.
 	BlendDestinationOver = intImage.BlendDestinationOver
-	// BlendSourceIn is Porter-Duff SrcIn (B.02).
+	// BlendSourceIn is Porter-Duff SrcIn.
 	BlendSourceIn = intImage.BlendSourceIn
-	// BlendSourceOut is Porter-Duff SrcOut (B.02).
+	// BlendSourceOut is Porter-Duff SrcOut.
 	BlendSourceOut = intImage.BlendSourceOut
-	// BlendDestinationIn is Porter-Duff DstIn (B.02).
+	// BlendDestinationIn is Porter-Duff DstIn.
 	BlendDestinationIn = intImage.BlendDestinationIn
-	// BlendDestinationAtop is Porter-Duff DstAtop (B.02).
+	// BlendDestinationAtop is Porter-Duff DstAtop.
 	BlendDestinationAtop = intImage.BlendDestinationAtop
 
-	// Separable advanced modes (B.03 extended).
+	// Separable advanced modes (extended).
 	BlendDarken     = intImage.BlendDarken
 	BlendLighten    = intImage.BlendLighten
 	BlendColorDodge = intImage.BlendColorDodge
@@ -172,7 +172,7 @@ type DrawImageOptions struct {
 	Opacity float64
 
 	// Mipmap selects the mip behaviour when the image is drawn smaller than its
-	// native size (I.04, P3.6 batch 2). Zero value MipmapNone keeps the historic
+	// native size. Zero value MipmapNone keeps the historic
 	// single-level path bit-identical on both the CPU fallback and the GPU.
 	// Replaces the old `UseMipmaps bool`, which the GPU path ignored entirely
 	// while the public API advertised it.
@@ -182,16 +182,16 @@ type DrawImageOptions struct {
 	// Default is BlendNormal.
 	BlendMode BlendMode
 
-	// BlendSpace selects the color domain of the blend (P3.1). Default
+	// BlendSpace selects the color domain of the blend. Default
 	// BlendSpaceSRGB keeps the historical output. See Paint.BlendSpace for
 	// per-path coverage.
 	BlendSpace BlendSpace
 
-	// Material 挂 quad 片元材质（P3.7 批 3b；Godot item 级
+	// Material 挂 quad 片元材质（；Godot item 级
 	// canvas_item_set_material 形态：材质是 per-draw 选项）。nil = 无材质 =
 	// 存量逐位不变。图像自身纹理走材质的声明纹理槽（Godot TEXTURE/UV 语义）；
-	// 无 CPU 求值器（P3.2 契约）：CPU 路跳过并计入 RenderPathStats.MaterialSkips，
+	// 无 CPU 求值器：CPU 路跳过并计入 RenderPathStats.MaterialSkips
 	// 绝不当 fallback 裸画。材质 + 画布投影层 / blend≠Normal / bicubic 组合
-	// 本批按 CPU skip 表态（具名拒绝归 quad 口；扩展登记归批 6）。
+	// 本批按 CPU skip 表态（具名拒绝归 quad 口；扩展登记归）。
 	Material *ShaderEffect
 }

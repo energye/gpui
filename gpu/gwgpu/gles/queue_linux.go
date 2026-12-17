@@ -318,7 +318,7 @@ func (q *Queue) Present(surface hal.Surface, tex hal.SurfaceTexture, damageRects
 		// SetDamageRegion failed before drawing: consume the EGL error and
 		// fall through to the full path with an untouched back buffer. The
 		// degradation is counted and logged once — silent per-frame fallback
-		// is how a capability hole hid behind green pixel asserts (G3).
+		// is how a capability hole hid behind green pixel asserts.
 		presentErr := egl.GetError()
 		surf.presentDamageFallbacks++
 		if !surf.presentDamageFallbackLogged {

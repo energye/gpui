@@ -12,11 +12,11 @@ package render
 
 import "time"
 
-// BudgetDomain names one GPU-side budget family. P2.4b 预算统一: every
+// BudgetDomain names one GPU-side budget family. 预算统一: every
 // GPU-side cache/pool limit is declared here once (按域分账, declaration
 // level); the individual sites read their defaults through DefaultBudget
 // instead of private constants. Runtime per-domain usage aggregation lands
-// with the P2.4c/d res/registry unification — the hal process ledger
+// with the res/registry unification — the hal process ledger
 // (VramAdd/VramForget/VramCheck) stays the single live byte account.
 type BudgetDomain int
 
@@ -40,7 +40,7 @@ const (
 	// depth/stencil + resolve trio) shared by every window session on a
 	// device. MaxBytes = resident surface bytes; the live site reads the
 	// limit through DefaultBudget when the trio moves onto res.Cache
-	// (P2.4d). (Named SurfacePool since P2.4d: the old TexturePool was a
+	// (Named SurfacePool since: the old TexturePool was a
 	// per-process Go struct, this domain is the per-device surface trio.)
 	BudgetSurfacePool
 	// BudgetStencilScratch is the size-bucketed sc==1 depth/stencil cache
@@ -118,13 +118,13 @@ type Budget struct {
 // pictureCacheBudgetDivisor splits the process budget across its big
 // consumers: swapchain surfaces, the picture texture cache, the image
 // cache, and staging/vertex buffers (moved here from shared_budget.go,
-// P2.4b 预算统一 — single declaration point).
+// 预算统一 — single declaration point).
 const pictureCacheBudgetDivisor = 4
 
 // DefaultBudget returns the declared defaults for one budget family. The
-// numbers are pinned by budget_default_test.go to the pre-P2.4b values —
-// switching a site to this table must not move a single limit (P2 zero
-// behavior); changing a limit is a deliberate P3+ decision, not a refactor
+// numbers are pinned by budget_default_test.go to the previous values —
+// switching a site to this table must not move a single limit (zero
+// behavior); changing a limit is a deliberate decision, not a refactor
 // side effect.
 func DefaultBudget(d BudgetDomain) Budget {
 	switch d {
@@ -139,7 +139,7 @@ func DefaultBudget(d BudgetDomain) Budget {
 		return Budget{MinEntries: 64}
 	case BudgetSurfacePool:
 		// 128 MiB ≈ 5 concurrent 1080p MSAA4x surface trios (the audited
-		// pre-P2.4b TexturePool default, kept bit-for-bit).
+		// previous TexturePool default, kept bit-for-bit).
 		return Budget{MaxBytes: 128 << 20}
 	case BudgetStencilScratch:
 		return Budget{MaxEntries: 8}
@@ -150,7 +150,7 @@ func DefaultBudget(d BudgetDomain) Budget {
 	case BudgetLayerOffscreen:
 		return Budget{MaxEntries: 4, MaxBytes: 32 << 20}
 	case BudgetFilterGraph:
-		// Pre-P2.4d the graph held 3 fixed ping-pong/hold RTs plus a publish
+		// Previously the graph held 3 fixed ping-pong/hold RTs plus a publish
 		// free-list capped at 4 (7 same-size RGBA8 entries, no byte cap). 8 per
 		// size bucket keeps that working set; 128 MiB = 8 × the largest legal
 		// RT (filterGPUMaxPixels 4 Mpx RGBA8 = 16 MiB), so the entry cap is what

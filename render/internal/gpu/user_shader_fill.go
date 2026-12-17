@@ -22,7 +22,7 @@ import (
 )
 
 // fillShaderAsImage evaluates a user ShaderEffect over the painted bounds and
-// composites the result through the standard coverage chain (P3.2): pass 1
+// composites the result through the standard coverage chain: pass 1
 // renders the effect into an offscreen premul RGBA RT; its pixels then ride
 // the same R8-mask modulation path fillMaskedAsImage uses, so clip/mask/blend
 // semantics match every other fill.
@@ -31,7 +31,7 @@ func (rc *GPURenderContext) fillShaderAsImage(target render.GPURenderTarget, pat
 	if effect == nil {
 		return nil
 	}
-	// Lazy device init, same shape as the sibling GPU paths (L2-P0-2: a
+	// Lazy device init, same shape as the sibling GPU paths (a
 	// shader paint as the process's first GPU op used to find device==nil,
 	// fall to CPU, and paint the ambient solid).
 	if !rc.shared.gpuReady {
@@ -79,19 +79,19 @@ func (rc *GPURenderContext) fillShaderAsImage(target render.GPURenderTarget, pat
 	// src-over composite (context_layer_blend.go). Feeding straight bytes here
 	// used to invert the handoff — the un-premultiply was undone by the
 	// downstream premul interpretation, leaving u8 rounding plus a uint8
-	// overflow wrap in the layer composite (probe P3, 2026-11-05:
+	// overflow wrap in the layer composite (probe, 2026-11-05
 	// uint8(c_s+255-a_s) reproduced 576/576 px; d9's 126 was 382 mod 256).
 	knownRejected := rc.userShaderKnownRejected(effect)
 	srcRegion, err := rc.runUserShaderPass(device, queue, effect, bw, bh)
 	if err != nil {
 		if knownRejected {
-			// H23 重复帧：这台设备早就拒过这枚模块 ⇒ 设备一次没碰，按普通 CPU 回退
+			// 重复帧：这台设备早就拒过这枚模块 ⇒ 设备一次没碰，按普通 CPU 回退
 			// 走（不重复升具名错=不重复计 ShaderBackendFails，也不再刷一遍整段
 			// stderr）。CPUFallbackOps 照每帧记——这一帧的像素确实来自 CPU 腿。
 			return render.ErrFallbackToCPU
 		}
 		fmt.Fprintln(os.Stderr, "[user_shader] pass1 err:", err)
-		// P3.7 批 3d：后端编译/执行失败升具名错误，同时保持 ErrFallbackToCPU
+		// 后端编译/执行失败升具名错误，同时保持 ErrFallbackToCPU
 		// 链（调用方的 CPU 兜底判定不变）——双 %w 同链。
 		return fmt.Errorf("%w (%w)", render.ErrShaderBackendCompile, render.ErrFallbackToCPU)
 	}
@@ -189,11 +189,11 @@ func (rc *GPURenderContext) runUserShaderPass(device hal.Device, queue hal.Queue
 		}
 	}
 
-	// Bind entries mirror the layout exactly (L2-P1-3): the uniform slot is
+	// Bind entries mirror the layout exactly: the uniform slot is
 	// bound at the layout's full size, and a declared image slot falls back
 	// to the cached 1x1 black placeholder when no image is bound.
 	entries := []hal.BindGroupEntry{{Binding: 0, Buffer: pipe.uniform, Offset: 0, Size: uint64(pipe.uniformSize)}}
-	// P3.7 批 3c：逐声明对喂图（slot 0 = SetImage/fill 槽，slot 1+ = SetImageAt
+	// 逐声明对喂图（slot 0 = SetImage/fill 槽，slot 1+ = SetImageAt
 	// 槽）；未绑图的对落 1×1 黑占位（Dawn default-bindings 同款）。上传照既有
 	// per-pass dualTexCreateTex 惯例（池化=在册尾巴）。
 	for k := 0; k < pipe.texturePairs; k++ {
@@ -266,7 +266,7 @@ func (rc *GPURenderContext) runUserShaderPass(device hal.Device, queue hal.Queue
 	return readTextureViewRegionRGBA(device, queue, packView(view), image.Rect(0, 0, bw, bh), bw, bh)
 }
 
-// fillPaintFilteredAsImage renders a paint that carries P3.4 paint-level
+// fillPaintFilteredAsImage renders a paint that carries paint-level
 // filters: content raster (brush/shader over the path) → MaskFilter blur
 // (soften edges) → ImageFilter graph → mask/clip composite → blit. It is the
 // filtered-paint twin of fillMaskedAsImage and rides the same R8 modulation

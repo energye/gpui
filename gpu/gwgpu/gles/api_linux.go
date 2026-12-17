@@ -352,7 +352,7 @@ func makeAdapterFromContext(ctx *AdapterContext) hal.ExposedAdapter {
 
 // Release releases the instance resources.
 func (i *Instance) Release() {
-	// release() (J5, P2.4e) instead of unconditional Destroy: a context a
+	// release instead of unconditional Destroy: a context a
 	// still-alive Device holds a claim on survives until that claim drops.
 	if i.ctx != nil {
 		i.ctx.release()

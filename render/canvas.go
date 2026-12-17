@@ -65,7 +65,7 @@ type Canvas interface {
 	SetTransform(m Matrix)
 	GetTransform() Matrix
 
-	// Projection layer (P3.7 batch 1d, coexistence form): a 4×4 map applied to
+	// Projection layer (coexistence form): a 4×4 map applied to
 	// user coordinates before the 2×3 CTM, effective on the image/quad and
 	// atlas-batch chains. Identity default keeps every consumer bit-identical.
 	SetProjection(m Matrix4)
@@ -116,7 +116,7 @@ type Canvas interface {
 	// ambient blend back after a replay that changes it.
 	SetBlendMode(mode BlendMode)
 	BlendMode() BlendMode
-	// SetBlendSpace selects the color domain of the blend (P3.1): the default
+	// SetBlendSpace selects the color domain of the blend: the default
 	// BlendSpaceSRGB keeps the historical output, BlendSpaceLinear blends in
 	// linear light. BlendSpace reports it for display-list replay.
 	SetBlendSpace(space BlendSpace)
@@ -135,7 +135,7 @@ type Canvas interface {
 	// occluder color, elevation drives lift+blur). The path is interpreted
 	// in the current transform, like Fill. Skia parity: SkCanvas's
 	// privateDrawShadow. Context implements it; the recording layer records
-	// CmdDrawShadow so display-list replay carries shadows (P4.1 批 4 补正 3).
+	// CmdDrawShadow so display-list replay carries shadows.
 	DrawShadow(path *Path, col RGBA, elevation float64, transparentOccluder bool)
 
 	// DrawTextureRef composites a device texture through a recordable logical
@@ -214,7 +214,7 @@ type Canvas interface {
 	ApplyDropShadow(offsetX, offsetY, blurRadius float64, color RGBA)
 	ApplyGrayscale()
 
-	// Nested picture (P3.8 batch 6, SkCanvas::drawPicture shape): replay a
+	// Nested picture (SkCanvas::drawPicture shape): replay a
 	// completed display list as one entry of this canvas. The payload is
 	// read-only between record and replay (reference-carried, same
 	// discipline as ScenePayload/PathEffect).

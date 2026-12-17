@@ -11,7 +11,7 @@ package gpu
 
 import "github.com/energye/gpui/gpu/types"
 
-// M5 HDR 全链 P1（evidence/M5/assessment-design.md §5）：管线颜色目标格式参数化。
+// HDR 全链：管线颜色目标格式参数化。
 //
 // 渲染管线在创建时就把 ColorTargetState.Format 烘进管线，必须与 render pass 的
 // 颜色附件一致。历史上这里全部硬编码 BGRA8Unorm——8bit 会话目标成立，但 float

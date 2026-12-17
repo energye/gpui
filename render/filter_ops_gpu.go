@@ -22,7 +22,7 @@ type gpuSeededFilterFlusher interface {
 }
 
 // tryApplyFilterGraphGPU runs nodes on the registered GPU multi-RT filter graph.
-// Returns true when the GPU path fully applied the result (P0-4 / L.04).
+// Returns true when the GPU path fully applied the result.
 //
 // Prefer the texture-publish path (no Map/readback) so continuous effect RTs can
 // composite via DrawGPUTexture. Pixmap is marked stale and materialised lazily on
@@ -64,7 +64,7 @@ func (c *Context) tryApplyFilterGraphGPU(nodes ...ImageFilterNode) bool {
 	}
 	hasLayer := c.layerStack != nil && len(c.layerStack.layers) > 0
 
-	// P4.3 stage-1 timing (env-gated, off by default).
+	// stage-1 timing (env-gated, off by default).
 	tOps := p43Now()
 	tLayer := p43Since(tOps)
 	defer func() {
@@ -115,7 +115,7 @@ func (c *Context) tryApplyFilterGraphGPU(nodes ...ImageFilterNode) bool {
 	//
 	// Before seeding, materialize any prior published filter and sync view-flush
 	// content into the pixmap so intermediate FlushGPU/Present content is not
-	// dropped when only new ops remain pending (D105/D140 kitchen-sink pattern).
+	// dropped when only new ops remain pending (kitchen-sink pattern).
 	_ = c.syncViewFlushIntoPixmap()
 	_ = c.materializeFilterGPU()
 
@@ -130,7 +130,7 @@ func (c *Context) tryApplyFilterGraphGPU(nodes ...ImageFilterNode) bool {
 	// internal Flush into pixmap Data) leaves prior content only in the pixmap
 	// while new ops remain pending. Fold pending into pixmap and take path-2 so
 	// we never filter a Clear / badge-only / post-Multiply fragment surface
-	// (D105/D140). Pure pending frames (typical glow) keep zero-copy path-1
+	// Pure pending frames (typical glow) keep zero-copy path-1
 	// without a full-surface WriteTexture seed.
 	gpuMid := false
 	if raw := c.GPURenderContext(); raw != nil {
@@ -377,13 +377,13 @@ func (c *Context) foldPendingIntoPixmap() bool {
 }
 
 // readbackFilterSrcIntoScratch copies a filter seed RT into filterSrcScratch.
-// Used only as R7.2 recovery when FromView fails after FlushGPUWithView.
+// Used only as recovery when FromView fails after FlushGPUWithView.
 // FiltersRegistered reports whether image filter ops were registered.
 func FiltersRegistered() bool {
 	return blurApply != nil && dropShadowApply != nil && grayscaleApply != nil
 }
 
-// RegisterGPUFilterGraph wires an optional GPU multi-RT image filter graph (F.03).
+// RegisterGPUFilterGraph wires an optional GPU multi-RT image filter graph.
 // When set, ApplyImageFilterGraph prefers the GPU path for supported node sets.
 func RegisterGPUFilterGraph(fn func(src []byte, w, h int, nodes []ImageFilterNode) ([]byte, error)) {
 	gpuFilterGraphApply = fn
@@ -406,7 +406,7 @@ func RegisterGPUFilterGraphFromView(fn func(srcView gpucontext.TextureView, w, h
 // the hook closures capture that shared, and leaving them registered kept a
 // closed shared alive globally — the next filter op resurrected it, installed
 // a fresh device on it, and the published view then crossed devices at
-// readback (H20). After unregistering, GPUFilterGraphRegistered reports false
+// readback. After unregistering, GPUFilterGraphRegistered reports false
 // and filter ops fall back to CPU until a live shared re-registers.
 func UnregisterGPUFilterGraphs() {
 	gpuFilterGraphApply = nil
@@ -445,7 +445,7 @@ func DisableGPUFilterGraphForTest() (restore func()) {
 	}
 }
 
-// ImageFilterKind identifies a node in an image-filter graph (F.03).
+// ImageFilterKind identifies a node in an image-filter graph.
 type ImageFilterKind int
 
 const (
@@ -461,32 +461,32 @@ const (
 	ImageFilterGrayscale
 	// ImageFilterInvert inverts RGB channels.
 	ImageFilterInvert
-	// ImageFilterErode is morphological minimum (P3.4).
+	// ImageFilterErode is morphological minimum.
 	ImageFilterErode
-	// ImageFilterDilate is morphological maximum (P3.4).
+	// ImageFilterDilate is morphological maximum.
 	ImageFilterDilate
-	// ImageFilterOffset translates content by whole pixels (P3.4).
+	// ImageFilterOffset translates content by whole pixels.
 	ImageFilterOffset
-	// ImageFilterAlphaThreshold zeroes alpha below a threshold (P3.4).
+	// ImageFilterAlphaThreshold zeroes alpha below a threshold.
 	ImageFilterAlphaThreshold
 	// ImageFilterLighting is point-source diffuse lighting over the source
-	// alpha height map (P3.4, Skia LightingImageFilter).
+	// alpha height map (Skia LightingImageFilter).
 	ImageFilterLighting
-	// ImageFilterTile repeats the source tile rect across the output (P3.4,
+	// ImageFilterTile repeats the source tile rect across the output
 	// Skia ImageFilters::Tile).
 	ImageFilterTile
 	// ImageFilterBloom glows the bright areas: bright pass, separable
-	// Gaussian, additive composite (P3.7 batch 5, four passes on the GPU leg;
+	// Gaussian, additive composite (four passes on the GPU leg
 	// RGBA8 storage means the additive result clamps — LDR approximation).
 	ImageFilterBloom
 	// ImageFilterDisplacement resamples the source by a displacement map's
-	// selected channels (P3.4, Skia SkImageFilters::DisplacementMap). It
+	// selected channels (Skia SkImageFilters::DisplacementMap). It
 	// needs the aux texture slot for the map, so it rides the GPU graph
 	// only when a displacement image is supplied.
 	ImageFilterDisplacement
 )
 
-// ImageFilterNode is one node in a multi-pass image filter graph (F.03).
+// ImageFilterNode is one node in a multi-pass image filter graph.
 // Unused fields for a given Kind are ignored.
 type ImageFilterNode struct {
 	Kind ImageFilterKind
@@ -504,7 +504,7 @@ type ImageFilterNode struct {
 	// ColorMatrix
 	Matrix [20]float32
 
-	// Erode/Dilate/Offset/AlphaThreshold (P3.4): MorphRadius/MorphRadiusY for
+	// Erode/Dilate/Offset/AlphaThreshold: MorphRadius/MorphRadiusY for
 	// morphology (Y falls back to MorphRadius when 0 — SVG feMorphology takes
 	// separate radii), IntOffsetX/Y for offset, AlphaThreshold for the cutoff.
 	// The integer offset avoids float rounding at whole-pixel granularity.
@@ -514,18 +514,18 @@ type ImageFilterNode struct {
 	IntOffsetY     int
 	AlphaThreshold uint8
 
-	// Lighting (P3.4): point light position (z = height above the plane),
+	// Lighting: point light position (z = height above the plane)
 	// light color, diffuse constant, surface scale for the alpha height map.
 	LightPos     [3]float32
 	LightColor   RGBA
 	LightKD      float32
 	SurfaceScale float32
-	// Tile (P3.4): source rect (x0, y0, x1, y1) repeated across the output.
+	// Tile: source rect (x0, y0, x1, y1) repeated across the output.
 	TileSrcRect [4]float32
 
-	// Displacement (P3.4): channel selectors (0=R, 1=G, 2=B, 3=A), the
+	// Displacement: channel selectors (0=R, 1=G, 2=B, 3=A), the
 	// offset scale in pixels, and the map image.
-	// Bloom (P3.7 batch 5): the one parameter struct all three legs read.
+	// Bloom: the one parameter struct all three legs read.
 	Bloom BloomParams
 
 	DispXChannel      int
@@ -560,7 +560,7 @@ func (c *Context) ApplyImageFilterGraph(nodes ...ImageFilterNode) {
 	}
 	nodes = coalesceImageFilterNodes(nodes)
 
-	// F.03 / P0-4: GPU multi-RT ping-pong when all nodes are GPU-supported.
+	// GPU multi-RT ping-pong when all nodes are GPU-supported.
 	if c.tryApplyFilterGraphGPU(nodes...) {
 		return
 	}
@@ -654,7 +654,7 @@ func imageFilterGraphGPUSupported(nodes []ImageFilterNode) bool {
 			ImageFilterLighting, ImageFilterTile, ImageFilterBloom:
 			any = true
 		case ImageFilterDisplacement:
-			// Registered gap (P3.4 follow-up): the GPU graph has no displacement
+			// Registered gap (follow-up): the GPU graph has no displacement
 			// mode — no shader branch and no aux-map upload — so claiming support
 			// here silently dropped the node. Fail closed to the CPU leg until the
 			// aux pass lands (the CPU kernel is the reference).
@@ -822,7 +822,7 @@ func (c *Context) materializeFilterGPUTo(primary, secondary []byte) bool {
 		c.pixmapFilterStale = false
 		return false
 	}
-	// 通道顺序由这张效果面自己的格式决定（M6 的真正病灶）：这里曾把「filter 发布纹理是
+	// 通道顺序由这张效果面自己的格式决定（真正病灶）：这里曾把「filter 发布纹理是
 	// RGBA8Unorm」当普适事实，无条件走不翻通道的那个读口；而 SetEffectSurface 那条路发布
 	// 的实测是 BGRA8Unorm（types 0x1B），于是导出面整片红蓝互换 —— 绿与 alpha 不动、
 	// 白底不变，所以肉眼看不出来。格式未知一律 fail-closed，不再靠「先试一个、失败退另一个」猜。

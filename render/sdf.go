@@ -22,11 +22,11 @@ const sdfAntialiasWidth = 0.75 // match GPU sdf_render.wgsl aa_hw
 // SDFFilledCircleCoverage computes anti-aliased coverage for a filled circle
 // at the 1×1 pixel block whose top-left corner is (px, py).
 //
-// 批 4f 根修：旧实现是像素中心单点 SDF 采样 + 0.75px smoothstep——切线区
+// 根修：旧实现是像素中心单点 SDF 采样 + 0.75px smoothstep——切线区
 // （弧顶/弧底）的真实解析过渡是 2-3px 长渐变，被固定窄带宽陡化成阶梯
 // （对真值边缘 avg≈8/255、max≈19/255）。现实现按行解析积分圆与像素方块
 // 的精确相交面积（circular-segment 闭式解），对真值 avg≤0.5/max≤2，
-// 与 AnalyticFiller 的解析覆盖同级（调查批 4f，红测
+// 与 AnalyticFiller 的解析覆盖同级（红测
 // TestSDFFilledCircleCoverageVsTruth 锁 avg≤2/max≤8）。
 //
 // Parameters:
@@ -69,7 +69,7 @@ func exactCirclePixelArea(px, py, cx, cy, r float64) float64 {
 // 以 u=rx0−cx、宽度 W=rx1−rx0 重写：右交 = clamp(w−u,0,W)，左交 =
 // clamp(−u−w,0,W)。两者的分段边界都在 w(t)=k 的等高线上（k=u+W、u、
 // −u−W、−u），即 t=±√(r²−k²)；每个子区间用原函数 W(t) 解析积分，无采样
-// 近似（调查批 4f：替换单点 SDF+smoothstep 的陡化阶梯）。
+// 近似（替换单点 SDF+smoothstep 的陡化阶梯）。
 func exactCircleRectArea(rx0, ry0, rx1, ry1, cx, cy, r float64) float64 {
 	if r <= 0 || rx1 <= rx0 || ry1 <= ry0 {
 		return 0
@@ -354,7 +354,7 @@ func SDFCircleCoverage(px, py, cx, cy, radius, halfStrokeWidth float64) float64 
 // SDFFilledRRectCoverage computes anti-aliased coverage for a filled rounded
 // rectangle at the 1×1 pixel block whose center is (px, py).
 //
-// 批 4f 根修：与圆同因（单点 SDF+smoothstep 陡化），改解析行积分——直边区
+// 根修：与圆同因（单点 SDF+smoothstep 陡化），改解析行积分——直边区
 // 常数截面、角区圆弧原函数精确积分。
 //
 // Parameters:
@@ -371,7 +371,7 @@ func SDFFilledRRectCoverage(px, py, cx, cy, halfW, halfH, cornerRadius float64) 
 // SDFFilledEllipseCoverage computes anti-aliased coverage for a filled
 // ellipse at the 1×1 pixel block whose center is (px, py).
 //
-// 批 4f 根修：旧伪距离 (len−1)·min_r + smoothstep 在长轴/短轴的过渡带
+// 根修：旧伪距离 (len−1)·min_r + smoothstep 在长轴/短轴的过渡带
 // 宽度不一致且切线区陡化；改仿射到单位圆空间做精确行积分，面积按 rx·ry
 // 还原。
 func SDFFilledEllipseCoverage(px, py, cx, cy, rx, ry float64) float64 {

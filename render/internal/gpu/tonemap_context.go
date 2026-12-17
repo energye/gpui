@@ -9,7 +9,7 @@ import (
 	"github.com/energye/gpui/gpu/types"
 )
 
-// M5 P4：把 P2 的 float 离屏面与 P3 的 tonemap pass 接成一条可调用的出口。
+// 把 float 离屏面与 tonemap pass 接成一条可调用的出口。
 //
 // TonemapView 只接受 RGBA16Float 源（HDR 线性面），输出 8bit 离屏视图
 // （池化，调用方 release）。曲线与 hdr.FloatTarget.Encode 同式；语义见 tonemap.go。

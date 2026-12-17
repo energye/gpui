@@ -16,7 +16,7 @@ import (
 )
 
 // fontSourcePurge wires the process-wide font source cache into the OOM
-// purge chain (O9): under texture-OOM pressure the purge recovery path can
+// purge chain: under texture-OOM pressure the purge recovery path can
 // drop cached font sources (and their file mappings) and rebuild them on the
 // next load. render/text cannot import render (render imports text), so the
 // adapter lives here where both directions are legal — same pattern as the

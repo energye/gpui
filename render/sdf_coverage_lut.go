@@ -13,7 +13,7 @@ import (
 	"sync"
 )
 
-// SDF 覆盖线（evidence/SDF/coverage-line.md，2026-11-11 路线 A）：
+// SDF 覆盖线（2026-11-11 路线 A）
 // GPU 侧 sdf_render.wgsl 的 AA 覆盖从 0.75px smoothstep 换成「解析真值预计算
 // 查表」。三组实验结论支撑本设计（同文档 2026-11-11 段）：
 //

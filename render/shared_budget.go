@@ -80,7 +80,7 @@ func VramPressureHigh() bool {
 }
 
 // pictureCacheBudgetDivisor and the entry floor live in budget.go — the
-// single declaration point (P2.4b 预算统一).
+// single declaration point (预算统一).
 
 // PictureCacheFairMax computes the per-window entry ceiling for the
 // picture texture cache. avgEntryBytes estimates one entry
@@ -101,8 +101,8 @@ func PictureCacheFairMax(avgEntryBytes, fallbackBytes uint64) int {
 
 // pictureCacheFairMaxN is the pure fair-share core: budgetMB/(windows×
 // divisor) bytes per window converted to entries. 0 budget disables.
-// P2.4b: derivation goes through FairSplit; floor and divisor read the
-// declaration table (identical integer arithmetic to the pre-P2.4b form).
+// derivation goes through FairSplit; floor and divisor read the
+// declaration table (identical integer arithmetic to the previous form).
 func pictureCacheFairMaxN(windows int, budgetMB int64, avgEntryBytes, fallbackBytes uint64) int {
 	if windows <= 1 || budgetMB <= 0 {
 		return 0

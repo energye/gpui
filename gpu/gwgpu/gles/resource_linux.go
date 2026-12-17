@@ -454,7 +454,7 @@ func (s *Surface) Destroy() {
 	// Release swapchain FBO before tearing down the GL context. The Unlock
 	// is scoped to this block ON PURPOSE: the ownsContext Destroy below
 	// re-locks the same AdapterContext mutex, and a function-wide defer
-	// would self-deadlock the closer (C7 close form, P2.4e root cause —
+	// would self-deadlock the closer (close form, root cause —
 	// Go mutexes are not reentrant).
 	if s.ctx != nil {
 		if glCtx, err := s.ctx.TryLock(); err == nil {
@@ -480,7 +480,7 @@ func (s *Surface) Destroy() {
 
 	// Only release the AdapterContext claim if Surface owns it (Wayland
 	// path); when shared from Instance (X11/headless), Instance.Release
-	// handles cleanup. release() (J5, P2.4e) destroys only when no Device
+	// handles cleanup. release destroys only when no Device
 	// still holds a claim — the first window's close must not kill the
 	// shared device's context.
 	if s.ownsContext && s.ctx != nil {

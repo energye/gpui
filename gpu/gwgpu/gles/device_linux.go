@@ -35,7 +35,7 @@ import (
 // the Lock/Unlock round trip (pprof: 110ms/2.32s on spin_min).
 type Device struct {
 	ctx *AdapterContext
-	// lost marks the device Released/unusable (J5 campaign): ensureGPU checks
+	// lost marks the device Released/unusable (campaign): ensureGPU checks
 	// IsLost to re-create instead of handing sessions a released device.
 	lost            atomic.Bool
 	displayHandle   uintptr
@@ -209,7 +209,7 @@ func (d *Device) CreateTexture(desc *TextureDescriptor) (hal.Texture, error) {
 		return nil, err
 	}
 
-	// J5 campaign: a Released device has a nil ctx — fail gracefully instead
+	// campaign: a Released device has a nil ctx — fail gracefully instead
 	// of SIGSEGV (sessions created before the release hold the stale wrapper;
 	// the AutoRecover/ensureGPU path re-creates for subsequent use).
 	if d.ctx == nil {
@@ -935,7 +935,7 @@ func (d *Device) WaitIdle() error {
 // Poll returns true (GLES is synchronous after Finish).
 func (d *Device) Poll(_ hal.PollType) bool { return true }
 
-// IsLost reports the device Released/unusable (J5 campaign: Release marks
+// IsLost reports the device Released/unusable (campaign: Release marks
 // lost so GPUShared.ensureGPU re-creates instead of reusing the released
 // device).
 func (d *Device) IsLost() bool {
@@ -958,7 +958,7 @@ func (d *Device) Release() {
 		return
 	}
 	if d.vao.Load() != 0 && d.ctx != nil && d.ctx.GL() != nil {
-		// Scoped unlock ON PURPOSE (J5 lesson): the release below must run
+		// Scoped unlock ON PURPOSE (lesson): the release below must run
 		// after this block, and a function-wide defer would still hold the
 		// claim ordering fine but reads better scoped.
 		if glCtx, err := d.ctx.TryLock(); err == nil {

@@ -8,8 +8,8 @@ import (
 	"time"
 )
 
-// P4.3 stage-1 cost attribution: env-gated per-segment timing inside
-// runGPUFilterGraphEx. Off by default; removed after P4.3 acceptance.
+// stage-1 cost attribution: env-gated per-segment timing inside
+// runGPUFilterGraphEx. Off by default; removed after acceptance.
 var filterGraphTimingOn = os.Getenv("GPUI_P43_TIMING") == "1"
 
 type fgTiming struct {

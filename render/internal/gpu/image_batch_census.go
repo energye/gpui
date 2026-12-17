@@ -15,7 +15,7 @@ package gpu
 import "github.com/energye/gpui/render"
 
 // imageBatchCensus accumulates the image layer's batching facts across frames
-// until reset (P3.7 batch 6). Per-frame BatchDrawStats reports only totals, so
+// until reset. Per-frame BatchDrawStats reports only totals, so
 // it cannot show whether a run merged: a window needs "N consecutive quads of
 // the same arm collapsed into 1 draw", which is a max-run fact.
 type imageBatchCensus struct {

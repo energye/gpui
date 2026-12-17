@@ -67,7 +67,7 @@ type SDFRenderPipeline struct {
 	sampleCount uint32 // MSAA sample count (4 or 1), from GPUShared
 
 	// colorFormat is the render-pass color attachment format these pipelines are
-	// built for. Zero means the historical BGRA8 session target (M5 P1); a float
+	// built for. Zero means the historical BGRA8 session target; a float
 	// target sets it before the pipelines are created.
 	colorFormat types.TextureFormat
 
@@ -110,7 +110,7 @@ type SDFRenderPipeline struct {
 	maskBindLayout  hal.BindGroupLayout
 	maskLayoutOwned bool
 
-	// SDF 覆盖 LUT（覆盖线 2026-11-11，evidence/SDF/coverage-line.md）：
+	// SDF 覆盖 LUT（覆盖线 2026-11-11）
 	// device-level constant table（1024×1 RGBA8，解析真值 midrange 预计算），
 	// group 3 绑定。who-creates-who-destroys：createPipeline 建、
 	// destroyPipeline 放（VRAM 账本由 hal CreateTexture/Destroy 双端自动记）。

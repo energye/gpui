@@ -54,7 +54,7 @@ type AdapterContext struct {
 	keepFallbackLogged bool
 
 	// refs counts ownership claims (creator starts at 1); release()
-	// destroys when the last drops (J5, P2.4e — windows twin).
+	// destroys when the last drops (windows twin).
 	refs int
 }
 

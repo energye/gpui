@@ -79,7 +79,7 @@ func (c *Context) fillClipWithPaint(p *Paint) {
 	// draw; isolate it in a layer and composite that layer with the requested
 	// mode (the renderer's dual-tex advanced path handles it on GPU).
 	if IsAdvancedBlendMode(p.BlendMode) {
-		// The layer inherits the paint's composite space (深审 D4): dropping
+		// The layer inherits the paint's composite space: dropping
 		// it here is how DrawPaint lost Linear on this route.
 		c.pushLayerSurface(p.BlendMode, p.BlendSpace, 1.0, true, false)
 		q := p.Clone()
@@ -160,8 +160,8 @@ func (c *Context) ClipBounds() image.Rectangle {
 		{X: float64(dev.Min.X), Y: float64(dev.Max.Y)},
 	}
 	if c.projActive() {
-		// P3.7 批 1d：投影层非恒等 ⇒ 组合链（totalMatrix ∘ projection）按 4×4
-		// 精确求逆映射回用户空间（评估 F 组口径：Matrix4.Invert 备选转正）。
+		// 投影层非恒等 ⇒ 组合链（totalMatrix ∘ projection）按 4×4
+		// 精确求逆映射回用户空间（评估口径：Matrix4.Invert 备选转正）。
 		if full, okM := c.projTotalMatrix4(); okM {
 			if invFull, okI := full.Invert(); okI {
 				for i := range corners {
@@ -238,7 +238,7 @@ func (c *Context) DrawShadow(path *Path, col RGBA, elevation float64, transparen
 	// elevation*dpr device pixels and blur with the same device-space scale.
 	// Convert the lift back to local units so the current CTM (including DPR)
 	// produces that device offset.
-	// P4.1 批 3（D2a）：Impeller 的抬升/模糊都是**屏幕空间**量
+	// Impeller 的抬升/模糊都是**屏幕空间**量
 	//（dl_dispatcher.cc:906-924：Translate(0,-occluder_z*light.y) 在 CTM 之后、
 	// sigma=kLightRadius*occluder_z/CTM.y-scale）。仿射链下用户平移换算
 	//（offsetY=elevation*dpr/scaleY）与之精确等价；**非仿射投影**下用户平移
@@ -261,7 +261,7 @@ func (c *Context) DrawShadow(path *Path, col RGBA, elevation float64, transparen
 	offsetY := elevation * dpr / scaleY
 	blur := (800.0 / 600.0) * elevation * dpr
 
-	// P4.3 ②③: static shadow tiles are cached across frames. The recorder also
+	// ②③: static shadow tiles are cached across frames. The recorder also
 	// looks this up at record time and records a DrawTextureRefCommand on a hit,
 	// so the present replay never depends on a side-effect GPU draw. Projection
 	// layers are not cached (the tile is device-space and the key is 2x3).

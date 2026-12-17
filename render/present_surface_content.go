@@ -18,7 +18,7 @@ import (
 	gpucontext "github.com/energye/gpui/gpu/context"
 )
 
-// surfacePersistentRegistrationEnabled gates P6 P1. Default ON for backends
+// surfacePersistentRegistrationEnabled gates. Default ON for backends
 // whose surface keeps its back buffer (GL FBO); wgpu reports the capability
 // false and stays on the full-composite path. GPUI_SURFACE_PERSISTENT=0 is the
 // kill switch for a regression window.
@@ -54,7 +54,7 @@ func (c *Context) setSurfaceContentValid(valid bool) {
 	c.surfaceContentValid = valid
 }
 
-// compositeSurfaceEnabled reports whether the P6 P3 composite-surface flow is
+// compositeSurfaceEnabled reports whether the composite-surface flow is
 // active for this context: a NON-persistent surface (wgpu-native) with the
 // per-context GPU ops able to own a composite surface and the kill switch
 // unset (GPUI_COMPOSITE_SURFACE=0 restores the full-composite path).
@@ -82,9 +82,9 @@ func (c *Context) compositeSurfaceEnabled() bool {
 // mark: layer/effect flushes (recordLocal → FlushGPUWithView) reach it with
 // pooled offscreen views whose stale pixels would be loaded under the new
 // recording (hover re-record filled icon holes with the previous tenant's
-// pixels — the P1 default-off regression).
+// pixels — the default-off regression).
 //
-// P6 P3: on the composite-surface flow the marked view is the render-owned
+// on the composite-surface flow the marked view is the render-owned
 // composite surface, and the mark fires EVERY frame regardless of validity —
 // the carry mark is what keeps the session's stencil per-pass Clear (a
 // stable view without it would load cross-frame stencil winding and fill
@@ -122,7 +122,7 @@ func (c *Context) surfaceContentValidFlag() bool {
 }
 
 // setCompositeSurfaceValid records whether the render-owned composite surface
-// (P6 P3) currently holds a complete frame. Cleared when the surface is
+// currently holds a complete frame. Cleared when the surface is
 // (re)created/resized and on device recovery; set after each successful
 // composite flush into it.
 func (c *Context) setCompositeSurfaceValid(valid bool) {
@@ -181,9 +181,9 @@ func (c *Context) blitCompositeSurfaceTo(dst gpucontext.TextureView, w, h uint32
 }
 
 // CompositeClipSafe reports whether a scene composite may clip this frame to
-// its damage and skip non-intersecting subtrees (P6 P2): only when pixels
+// its damage and skip non-intersecting subtrees: only when pixels
 // outside the damage provably hold the previous complete frame. Two carriers:
-// the P1 persistent back buffer (GL, validity-gated) and the P3 render-owned
+// the persistent back buffer (GL, validity-gated) and the render-owned
 // composite surface (wgpu, validity-gated). First frame, forced/resize/
 // recovery frames, kill switches off, and CPU contexts return false — the
 // caller must composite full, because pixels outside the damage have no
@@ -198,7 +198,7 @@ func (c *Context) CompositeClipSafe() bool {
 	return c.compositeSurfaceEnabled() && c.compositeSurfaceValid
 }
 
-// CompositeSurfaceImage returns the render-owned composite surface (P6 P3 —
+// CompositeSurfaceImage returns the render-owned composite surface
 // the pixels the window actually presents) as an IN-MEMORY image. This is the
 // numeric evidence channel for the PRESENT surface (V1: no image files;
 // 残影/呈现洞诊断一律内存读回数字输出, 2026-11-21). Returns ok=false when the
@@ -217,7 +217,7 @@ func (c *Context) CompositeSurfaceImage() (image.Image, bool) {
 }
 
 // readCompositeSurfacePixels forwards to the per-context GPU layer: read the
-// P6 P3 composite surface back as top-down RGBA (wgpu live-surface capture;
+// composite surface back as top-down RGBA (wgpu live-surface capture
 // GL uses the FBO path and never reaches here).
 func (c *Context) readCompositeSurfacePixels() ([]byte, int, int, bool) {
 	if rc := c.gpuCtxOps(); rc != nil {

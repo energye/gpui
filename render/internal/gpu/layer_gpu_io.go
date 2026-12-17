@@ -49,7 +49,7 @@ func (rc *GPURenderContext) ReadbackViewRGBA(view gpucontext.TextureView, w, h i
 // Used by PushBackdropLayer / post-filter to keep GPU RT coherent with pixmap.
 
 // ReadbackViewStraightRGBA copies an RGBA8Unorm texture view into tight RGBA8
-// without BGRA channel swizzle. Used for F.03 filter publish textures.
+// without BGRA channel swizzle. Used for filter publish textures.
 func (rc *GPURenderContext) ReadbackViewStraightRGBA(view gpucontext.TextureView, w, h int) ([]byte, error) {
 	if rc == nil || view.IsNil() || w <= 0 || h <= 0 {
 		return nil, fmt.Errorf("ReadbackViewStraightRGBA: bad args")
@@ -300,7 +300,7 @@ func (rc *GPURenderContext) ModulateMaskedLayerGPU(
 	// The layer RT's self-flush may still be sitting in the session's deferred
 	// lead queue (opt21DeferLayerSubmit). The modulate pass samples that RT
 	// immediately, so deferred layer CBs must be submitted first — same contract
-	// as RenderFrameGrouped's drain (C5): otherwise the pass reads an
+	// as RenderFrameGrouped's drain: otherwise the pass reads an
 	// unsubmitted RT and the masked composite resolves to nothing.
 	if rc.session != nil {
 		if err := rc.session.FlushLeadingSubmitsOnly(); err != nil {

@@ -17,8 +17,8 @@ import intImage "github.com/energye/gpui/render/internal/image"
 //
 // # Representations in this repo
 //
-// Historically several packages defined their own BlendMode enums. Since B3
-// (P2.4e) there is ONE shared numeric domain and ONE boundary:
+// Historically several packages defined their own BlendMode enums. Since
+// there is ONE shared numeric domain and ONE boundary
 //
 //   - render.BlendMode (this type) — paint API; alias of internal/image.BlendMode
 //   - internal/blend.BlendMode — CPU dispatch; alias of the same
@@ -34,15 +34,15 @@ import intImage "github.com/energye/gpui/render/internal/image"
 type BlendMode = intImage.BlendMode
 
 // BlendSpace selects the color domain in which source and destination are
-// blended. It is the paint-level opt-in for linear-light compositing (P3.1):
+// blended. It is the paint-level opt-in for linear-light compositing
 // the default stays the historical sRGB-encoded domain so existing frames are
 // bit-identical; only paints marked BlendSpaceLinear decode to linear before
 // the blend and re-encode afterwards.
 //
-// GPU coverage (P3.1, route B): advanced modes (Multiply/Screen/…/HSL family)
+// GPU coverage (route B): advanced modes (Multiply/Screen/…/HSL family)
 // blend in linear light on the dual-texture shader path; fixed-function modes
 // (Porter-Duff family) have no linear hardware blend until the sRGB-target
-// format switch (P3.1b) and explicitly fall back to sRGB-domain blending for
+// format switch and explicitly fall back to sRGB-domain blending for
 // now. CPU paths honor Linear for every mode.
 type BlendSpace uint8
 

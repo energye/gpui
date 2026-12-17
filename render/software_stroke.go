@@ -36,7 +36,7 @@ func (r *SoftwareRenderer) Stroke(pixmap *Pixmap, p *Path, paint *Paint) error {
 	// Scale dash pattern by transform scale
 	pathToDraw := p
 	if eff := paint.EffectivePathEffect(); eff != nil {
-		// P3.5 batch 4: a path effect takes precedence over the convenience
+		// a path effect takes precedence over the convenience
 		// Dash field (Skia's single effect slot). Device-space path here —
 		// effect lengths are user-space units, scale with the CTM like dash.
 		scaled := ScalePathEffect(eff, transformScale)
@@ -47,9 +47,9 @@ func (r *SoftwareRenderer) Stroke(pixmap *Pixmap, p *Path, paint *Paint) error {
 		pathToDraw = out
 	} else if paint.IsDashed() {
 		dash := paint.EffectiveDash()
-		// B2: dash lengths live in device space — scale by the full CTM
+		// dash lengths live in device space — scale by the full CTM
 		// factor in BOTH directions (zoom-in and zoom-out), matching
-		// stroke_user_expand.go's T.03 treatment. Scaling only when >1 left
+		// stroke_user_expand.go's treatment. Scaling only when >1 left
 		// minified CTMs with over-long periods.
 		if transformScale != 1.0 {
 			dash = dash.Scale(transformScale)
@@ -211,7 +211,7 @@ func dashPath(p *Path, dash *Dash) *Path {
 		case MoveTo:
 			currentX, currentY = coords[0], coords[1]
 			startX, startY = currentX, currentY
-			// B2 (WHATWG canvas / Skia SkDashPath): the dash pattern
+			// (WHATWG canvas / Skia SkDashPath): the dash pattern
 			// CONTINUES across subpaths — each subpath resumes where the
 			// previous one left off. Do NOT reset the pattern state here; a
 			// reset misplaces every dash after the first contour.

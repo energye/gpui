@@ -19,7 +19,7 @@ import (
 	"github.com/energye/gpui/gpu/types"
 )
 
-// M5 HDR 全链 P2（evidence/M5/assessment-design.md §3 G3）：
+// HDR 全链
 // float 离屏 RT 的格式门与能力探测。
 //
 // render 层的离屏目标历史上只有 BGRA8；float 面（RGBA16Float）要能建、能池化、
@@ -140,7 +140,7 @@ func (s *GPUShared) offscreenFormatRenderable(f types.TextureFormat) bool {
 	s.mu.Unlock()
 	if device == nil {
 		// Not initialized yet: do not cache a false negative for this
-		// device generation (H20: a probe before ensureGPU poisoned the
+		// device generation (a probe before ensureGPU poisoned the
 		// cache and CreateOffscreenTexture stayed unavailable).
 		return false
 	}

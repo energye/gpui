@@ -22,7 +22,7 @@ import (
 	gpucontext "github.com/energye/gpui/gpu/context"
 )
 
-// P4.3 ②③ shadow tile cache: a static DrawShadow is recorded once and the
+// ②③ shadow tile cache: a static DrawShadow is recorded once and the
 // blurred silhouette is reused across frames. The cache lives in the render
 // package (process-wide) because the Recorder (UI thread) must know a hit
 // *before* it records CmdDrawShadow; the tile is published by the Context on a

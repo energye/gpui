@@ -80,7 +80,7 @@ func (d *Device) CreateSampler(desc *SamplerDescriptor) (*Sampler, error) {
 	// LodMaxClamp 0 means "no upper clamp" — the same rule gpu/gwgpu/gles
 	// applies. Passing 0 through to wgpu-native clamps sampling to level 0, so
 	// a mipmapped texture silently samples only its full-resolution level and
-	// the two backends disagree on identical descriptors (P3.6 batch 2).
+	// the two backends disagree on identical descriptors.
 	lodMax := desc.LodMaxClamp
 	if lodMax == 0 {
 		lodMax = defaultLodMaxClamp

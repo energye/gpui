@@ -23,8 +23,8 @@ import (
 type Layer struct {
 	pixmap    *Pixmap
 	blendMode BlendMode
-	// blendSpace is the composite color space captured at push (深审 D4 /
-	// L1-P1-1): an advanced-blend layer must honor it on both composite
+	// blendSpace is the composite color space captured at push
+	// : an advanced-blend layer must honor it on both composite
 	// legs, or a Linear request silently reverts to the sRGB domain.
 	blendSpace BlendSpace
 	opacity    float64
@@ -52,13 +52,13 @@ type Layer struct {
 	backdropBounds  image.Rectangle
 	backdropBounded bool
 
-	// opacityGroup (F1): Normal/Copy layers without mask skip isolation RT and
+	// opacityGroup: Normal/Copy layers without mask skip isolation RT and
 	// multiply paint alpha into subsequent draws instead. Semantically equal for
 	// single SourceOver fills; multi-draw isolation still uses a real layer RT
 	// when blend is advanced or a mask is set.
 	opacityGroup bool
 
-	// GPU layer RT (P0-1 / L.01–L.02): draw into an offscreen texture when
+	// GPU layer RT: draw into an offscreen texture when
 	// available, then composite with DrawGPUTexture* on Pop — no GPU→CPU
 	// readback of the layer surface.
 	gpuView    gpucontext.TextureView

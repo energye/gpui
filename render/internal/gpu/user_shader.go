@@ -19,7 +19,7 @@ import (
 	"github.com/energye/gpui/render"
 )
 
-// P3.2 user shader pass 1: evaluate a user WGSL fragment over the painted
+// user shader pass 1: evaluate a user WGSL fragment over the painted
 // bounds into a premul RGBA offscreen RT (un-premultiplied into the straight
 // data the image-draw composite chain expects, then carried through the
 // coverage / R8-mask chain). The engine owns the vertex stage (fullscreen
@@ -65,7 +65,7 @@ type userShaderCache struct {
 	// entry's pipeline record below.
 	vsModule hal.ShaderModule
 	entries  map[*render.ShaderEffect]*userShaderPipeline
-	// rejected = H23 负面缓存（填充腿）：这台设备拒过的模块记一次，之后每帧直接
+	// rejected =负面缓存（填充腿）：这台设备拒过的模块记一次，之后每帧直接
 	// 当「不可用」回退 CPU，不再重打设备、不再每帧刷一整段 stderr。
 	rejected map[*render.ShaderEffect]error
 	// black 1x1 texture+sampler stands in for an unbound declared image slot
@@ -85,7 +85,7 @@ type userShaderPipeline struct {
 	layout      hal.PipelineLayout
 	pipeline    hal.RenderPipeline
 	hasTex      bool
-	// texturePairs is the declared pair count (batch 3c); the bind group must
+	// texturePairs is the declared pair count; the bind group must
 	// feed every declared pair (slot 0 = SetImage/fill slot).
 	texturePairs int
 }
@@ -167,7 +167,7 @@ func (c *userShaderCache) ensureBlackBindings(device hal.Device, queue hal.Queue
 	return nil
 }
 
-// evictEffect drops the pipeline cache of one closed effect (L2-P0-1:
+// evictEffect drops the pipeline cache of one closed effect
 // render.ShaderEffect.Close must not leave the fs module, uniform buffer,
 // bind group layout, pipeline layout, or pipeline on the device ledger).
 func (c *userShaderCache) evictEffect(effect *render.ShaderEffect) {
@@ -214,16 +214,16 @@ func (rc *GPURenderContext) ensureUserShaderPipeline(device hal.Device, queue ha
 	if p, ok := c.entries[effect]; ok {
 		return p, nil
 	}
-	// H23 负面缓存：这台设备拒过这枚模块 ⇒ 零设备调用，直接把具名错还给调用方
+	// 负面缓存：这台设备拒过这枚模块 ⇒ 零设备调用，直接把具名错还给调用方
 	// （调用方据此走普通 CPU 回退，不再每帧重打设备、不再每帧刷 stderr）。
 	if err, bad := c.rejected[effect]; bad {
 		return nil, err
 	}
 
 	uniforms := effect.Uniforms()
-	// L2-P1-3: the bind layout is derived from the shader module's declared
+	// the bind layout is derived from the shader module's declared
 	// bindings, never from first-draw runtime state. The uniform slot is laid
-	// out at max(256B default budget, declared uniform size) (batch 3c, D4
+	// out at max(256B default budget, declared uniform size)
 	// 预算放开)，and the declared texture+sampler pairs ride bindings
 	// (1,2), (3,4), … — so later SetImageAt/SetImageAt(nil) or uniform-size
 	// changes can never outdate the cached layout.
@@ -257,7 +257,7 @@ func (rc *GPURenderContext) ensureUserShaderPipeline(device hal.Device, queue ha
 		return nil, fmt.Errorf("user shader: layout: %w", err)
 	}
 	// 与材质腿同款：wgpu 的 shader 校验是排队的，模块创建必须包在验证错误域里，
-	// pop 回来才算它自己的账（H23）。
+	// pop 回来才算它自己的账。
 	device.PushErrorScope(hal.ErrorFilterValidation)
 	fs, err := device.CreateShaderModule(&hal.ShaderModuleDescriptor{WGSL: effect.ComposedFillWGSL()})
 	if scoped := device.PopErrorScope(); scoped != nil && err == nil {

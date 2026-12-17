@@ -21,7 +21,7 @@ import (
 	"github.com/energye/gpui/gpu/types"
 )
 
-// L.06: modulate premul source by an R8 mask texture in a fragment shader.
+// modulate premul source by an R8 mask texture in a fragment shader.
 // Geometry may be staged; mask application is true R8 GPU sampling (not CPU bake).
 const maskR8ModulateWGSL = `
 struct VSOut {
@@ -69,7 +69,7 @@ type maskR8Cache struct {
 	pipeline hal.RenderPipeline
 	sampler  hal.Sampler
 
-	// Plane/readback allocation ledger (P4.3 measurement): the mask plane is
+	// Plane/readback allocation ledger (measurement): the mask plane is
 	// rebuilt per masked draw today — these counters are the evidence used to
 	// decide whether pooling is worth it.
 	statCalls    uint64
@@ -78,7 +78,7 @@ type maskR8Cache struct {
 	statReadback uint64
 	statHits     uint64
 
-	// planes pools mask planes by exact length (P4.3): one masked draw at
+	// planes pools mask planes by exact length: one masked draw at
 	// 1024² rebuilt a ~1 MiB plane every call. Bounded so a pathological size
 	// fan-out cannot grow without limit.
 	planes map[int][]byte

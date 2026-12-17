@@ -40,7 +40,7 @@ func uniformSimilarityOK(m render.Matrix) (s float64, ok bool) {
 }
 
 // invertAffine inverts m, reporting false for singular matrices.
-// (render.Matrix.Invert masks singularity as identity; F2 must distinguish.)
+// (render.Matrix.Invert masks singularity as identity; must distinguish.)
 func invertAffine(m render.Matrix) (render.Matrix, bool) {
 	det := m.A*m.E - m.B*m.D
 	if math.Abs(det) < 1e-12 {
@@ -57,7 +57,7 @@ func invertAffine(m render.Matrix) (render.Matrix, bool) {
 	}, true
 }
 
-// quantCoord is the F2 hash quantum (user units) and quantScaleQ the
+// quantCoord is the hash quantum (user units) and quantScaleQ the
 // relative quantum for scales/widths. Round-trip error of an unbaked
 // similarity is ~1e-13 at stage magnitudes; the flatten tolerance is ~1e-1.
 // Quantum 1e-6 sits 1e5× below visibility (merged shapes rasterize
@@ -187,7 +187,7 @@ func deviceCoverQuadFromBounds(path *render.Path) [12]float32 {
 }
 
 // deviceCoverQuadTransformed builds the device-space cover quad from a
-// user-space path and its total matrix (F2 stroke tail: only the raw outline
+// user-space path and its total matrix (stroke tail: only the raw outline
 // exists, so the baked bounds are unavailable).
 func deviceCoverQuadTransformed(rawPath *render.Path, m render.Matrix) [12]float32 {
 	r := rawPath.Bounds()

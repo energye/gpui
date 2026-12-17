@@ -18,7 +18,7 @@ import (
 )
 
 // paintSupportsGPUFixedBlend reports whether paint.BlendMode can be expressed
-// with standard WebGPU blend factors on premul solid geometry (B.02).
+// with standard WebGPU blend factors on premul solid geometry.
 func paintSupportsGPUFixedBlend(paint *render.Paint) bool {
 	if paint == nil {
 		return true

@@ -17,7 +17,7 @@ import (
 )
 
 // PathEffect transforms one path into another before the stroke is expanded
-// (P3.5 batch 4, SkPathEffect analogue). It is mounted on Stroke.PathEffect
+// (SkPathEffect analogue). It is mounted on Stroke.PathEffect
 // and consumed at the same sites the dash pattern uses today.
 //
 // Contract: implementations must be pure functions of their parameters —

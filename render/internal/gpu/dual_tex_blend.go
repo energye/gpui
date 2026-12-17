@@ -46,7 +46,7 @@ struct Params {
     uv_min: vec2<f32>,
     uv_max: vec2<f32>,
     opacity: f32,
-    // non-zero => blend in linear light (P3.1): decode cb/cs from sRGB before
+    // non-zero => blend in linear light: decode cb/cs from sRGB before
     // B(Cb,Cs) and the W3C composite, re-encode co afterwards. Alpha never
     // undergoes gamma.
     linear: u32,
@@ -219,7 +219,7 @@ fn blend_fn(mode: u32, cb: vec3<f32>, cs: vec3<f32>) -> vec3<f32> {
 }
 
 // W3C Compositing: backdrop b, source s; advanced color B(Cb,Cs).
-// With params.linear set (P3.1) the whole RGB pipeline — B(Cb,Cs) and the
+// With params.linear set the whole RGB pipeline — B(Cb,Cs) and the
 // composite co — runs in linear light; alpha stays linear throughout.
 @fragment
 fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
@@ -281,8 +281,8 @@ type dualTexBlendCache struct {
 	// Diagnostics for unit tests (last multi IntoEncoder run).
 	lastMultiUniformSlots int
 	lastMultiUniformWB    int
-	// F1: pool bounds-sized BGRA temps (out / dest snaps) in the device-level
-	// res.Cache (P2.4d): same-size reuse across windows, byte budget + per-size
+	// pool bounds-sized BGRA temps (out / dest snaps) in the device-level
+	// res.Cache: same-size reuse across windows, byte budget + per-size
 	// cap, and an entry still referenced by an in-flight submit is never lent
 	// out again. resOwner/gate come from GPUShared; without them (bare cache in
 	// tests) the create/destroy path stays direct.
@@ -980,7 +980,7 @@ var dualTexParamsPool = sync.Pool{
 
 // dualTexWriteParams writes blend mode + UV sample rect into the dual-tex uniform.
 // uv_min/uv_max are in 0-1 texture space; full texture uses (0,0)-(1,1).
-// linear selects linear-light compositing (P3.1).
+// linear selects linear-light compositing.
 func dualTexWriteParams(queue hal.Queue, uniform hal.Buffer, modeU uint32, u0, v0, u1, v1, opacity float32, dstTight bool, linear bool) error {
 	if queue == nil || uniform == nil {
 		return fmt.Errorf("dual-tex params: nil queue/uniform")
@@ -1302,8 +1302,8 @@ func (c *dualTexBlendCache) dropOuts(outs []dualTexViewBlendOut) {
 // dualTexOutPoolBudgetBytes caps reusable dual-tex snap textures. Resize/churn
 // can accumulate many size buckets; without a total budget, pooled BGRA temps
 // compete with glyph atlases on low-VRAM hosts ("Not enough memory left").
-// P2.4b: pool byte budget and per-size-bucket cap come from the
-// declaration table (render.DefaultBudget(BudgetBlendDualTex)); P2.4d hands
+// pool byte budget and per-size-bucket cap come from the
+// declaration table (render.DefaultBudget(BudgetBlendDualTex)); hands
 // both to res.Cache, which counts checked-out entries against the budget too.
 var (
 	dualTexOutPoolBudgetBytes = render.DefaultBudget(render.BudgetBlendDualTex).MaxBytes
@@ -1347,7 +1347,7 @@ type dualTexViewBlendOp struct {
 	bounds  image.Rectangle
 	mode    render.BlendMode
 	opacity float32
-	// linear composites this layer blend in linear light (深审 D4 / L1-P1-1:
+	// linear composites this layer blend in linear light
 	// the layer route used to hardcode false, silently reverting a Linear
 	// DrawPaint/advanced layer to the sRGB domain).
 	linear bool

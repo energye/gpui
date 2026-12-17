@@ -85,7 +85,7 @@ func preparePresent(c *Context, view gpucontext.TextureView, width, height uint3
 // For retained UI steady frames prefer PresentFrameAuto; use PresentFrame
 // / PresentFrameFull for bootstrap and deliberate full redraw only.
 //
-// This is the S.03 window present entry point for application code:
+// This is the window present entry point for application code
 //
 //	frame, err := swapchain.BeginFrame()
 //	// draw into dc...

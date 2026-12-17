@@ -55,7 +55,7 @@ type ImagePatternSource struct {
 }
 
 // Source exposes the image-pattern sampling parameters for GPU-native fill
-// (G.03) and for transport. Zero Image means the pattern is empty/invalid.
+// and for transport. Zero Image means the pattern is empty/invalid.
 func (p *ImagePattern) Source() ImagePatternSource {
 	if p == nil || p.image == nil {
 		return ImagePatternSource{Inverse: Identity(), Opacity: 1}

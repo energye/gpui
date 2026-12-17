@@ -12,10 +12,10 @@ package render
 
 import ()
 
-// P0 video foundation: backend query + independent texture pool + fallback count.
-// P2 direct upload: in-place rewrite via hal.Queue.WriteTexture + upload
+// video foundation: backend query + independent texture pool + fallback count.
+// direct upload: in-place rewrite via hal.Queue.WriteTexture + upload
 // counting + zero-upload quad via Context.DrawVideoSlot (context_image.go).
-// P3-A planes: NV12 Y (R8) + UV (RG8) slots, one upload group per frame,
+// planes: NV12 Y (R8) + UV (RG8) slots, one upload group per frame
 // GPU convert via Context.DrawVideoPlanes (layer 4: YUV convert pipeline,
 // one WGSL source for both backends; missing variants keep the CPU
 // fallback instead of dropping the frame).

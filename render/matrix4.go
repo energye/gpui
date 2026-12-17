@@ -15,7 +15,7 @@ import "math"
 // Matrix4 is a 4x4 matrix in row-major order. It is the render-layer analogue
 // of SkM44: the 2x3 affine Matrix stays untouched for everyday transforms, and
 // Matrix4 exists to carry a real homogeneous w so perspective-correct image
-// quads (P3.5 batch 3) have a single math source shared by the CPU and GPU.
+// quads have a single math source shared by the CPU and GPU.
 //
 // m[i*4+j] is row i, column j. Transforms act on column vectors (x, y, z, w)
 // read right-to-left: result = m * v.
@@ -54,7 +54,7 @@ func Matrix4FromMatrix(m Matrix) Matrix4 {
 // perspective divisor vary linearly across the plane —
 // screen = m·(x,y) / (wx·x + wy·y + w1)（W 行在行主序布局里是 m[12..15]，见
 // ProjectorMatrix4 的 W ← d + focal 同位）。This is the projection-layer form of
-// 「按深度缩放」 for flat-world 2.5D content (P3.7 batch 1d): a ground plane
+// 「按深度缩放」 for flat-world 2.5D content: a ground plane
 // seen from above is exactly this map, and w > 0 everywhere on the drawable
 // half-plane. 非有限分量不装坏矩阵（fail-closed 同 ProjectorMatrix4）。
 func Matrix4Homography(m Matrix, wx, wy, w1 float64) Matrix4 {
@@ -80,7 +80,7 @@ func (m Matrix4) At(row, col int) float64 {
 
 // Elements returns the 16 raw elements in row-major order. Pairs with
 // Matrix4FromElements for anything that has to carry a Matrix4 through a
-// byte/float32 representation (scene encoding, P3.7 batch 3e).
+// byte/float32 representation (scene encoding).
 func (m Matrix4) Elements() [16]float64 {
 	return m.m
 }
@@ -177,7 +177,7 @@ func (m Matrix4) Invert() (Matrix4, bool) {
 // w row (W = d + focal). Non-positive focal, NaN/Inf inputs, or any non-finite
 // result are rejected with ok=false and the identity, mirroring NewProjector.
 //
-// This is the P3.5 batch 3 "perspective utility" the 2.5D module library feeds
+// This is the"perspective utility" the 2.5D module library feeds
 // to the perspective image-quad draw entry.
 func ProjectorMatrix4(focal float64, center, camera Point) (Matrix4, bool) {
 	if !matrix4Finite(focal) || focal <= 0 {

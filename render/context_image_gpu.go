@@ -73,7 +73,7 @@ func (c *Context) tryGPUDrawImage(img *ImageBuf, opts DrawImageOptions, srcX, sr
 
 	// Transform all four user-space corners through the full CTM so rotation,
 	// scale, shear, and translation are preserved in device pixels.
-	// P3.7 批 1d：投影层非恒等时四角经投影映射（任一角 behind-eye ⇒ 整 quad
+	// 投影层非恒等时四角经投影映射（任一角 behind-eye ⇒ 整 quad
 	// 拒绝＝退 CPU 兜底由调用方表态），blend/透视腿合成见下。
 	ctm := c.totalMatrix()
 	tl := ctm.TransformPoint(Pt(opts.X, opts.Y))
@@ -134,7 +134,7 @@ func (c *Context) tryGPUDrawImage(img *ImageBuf, opts DrawImageOptions, srcX, sr
 		return true
 	}
 	if opts.BlendMode != BlendNormal {
-		// Fixed-function Porter-Duff compositing (B.02) rides per-mode quad
+		// Fixed-function Porter-Duff compositing rides per-mode quad
 		// pipeline variants. Advanced (destination-sampling) modes and the
 		// bicubic shader variant have no blend counterpart: keep them on the
 		// CPU path so the operator is never silently dropped.
@@ -152,8 +152,8 @@ func (c *Context) tryGPUDrawImage(img *ImageBuf, opts DrawImageOptions, srcX, sr
 		c.recordGPUOp()
 		return true
 	}
-	// P3.7 批 3b：材质腿路由。材质×透视专项（2026-11-07）：材质+投影层放行
-	// （projW 权重透传 36B 材质缓冲）——顺修批 3b 的静默丢材质洞（projActive
+	// 材质腿路由。材质×透视专项（2026-11-07）：材质+投影层放行
+	// （projW 权重透传 36B 材质缓冲）——顺修静默丢材质洞（projActive
 	// 块此前先于材质分支 return true，文档声明的「材质+投影 ⇒ 返 false」实际
 	// 不可达，组合被静默画成无材质）。材质+blend≠Normal / 材质+bicubic 仍
 	// 返 false 交调用方 CPU skip（绝不裸画；bicubic 纹素契约随 B 批开启）。
@@ -205,8 +205,8 @@ func (c *Context) prepareGPUTextureDraw(view gpucontext.TextureView, x, y float6
 	}
 	// Full CTM quad (same as tryGPUDrawImage): rotation/scale/shear ride
 	// the four corners, Dst rect stays the AABB for damage/scissor.
-	// P3.7 批 1d：投影层非恒等时四角经投影映射；队列口是设备矩形（无 quad
-	// 形参）⇒ 按拍板 D-3 降级为投影四角 AABB + 计数（画面仍在，近似）。
+	// 投影层非恒等时四角经投影映射；队列口是设备矩形（无 quad
+	// 形参）⇒ 按降级为投影四角 AABB + 计数（画面仍在，近似）。
 	ctm := c.totalMatrix()
 	tl := ctm.TransformPoint(Pt(x, y))
 	tr := ctm.TransformPoint(Pt(x+float64(width), y))
@@ -262,8 +262,8 @@ func (c *Context) DrawGPUTexture(view gpucontext.TextureView, x, y float64, widt
 // Same as DrawGPUTexture but with alpha blending for fade transitions
 // and OpacityLayer compositing (Flutter pattern).
 //
-// R6 group-opacity fix: a texture blit inside an open opacity-group layer
-// (F1 PushLayer(Normal, α) fast path) must inherit the group alpha exactly
+// group-opacity fix: a texture blit inside an open opacity-group layer
+// (PushLayer(Normal, α) fast path) must inherit the group alpha exactly
 // like vector fills do via applyLayerOpacityMul. Without this, an animating
 // RenderOpacity whose child rides a retained texture cache blits at full
 // strength every frame — the card stops breathing (vector snapshot paths
@@ -312,7 +312,7 @@ func (c *Context) drawGPUTextureWithOpacity(view gpucontext.TextureView, x, y fl
 }
 
 // DrawVideoPlanes composites one uploaded NV12 plane slot with GPU-side
-// YUV→RGB conversion (P3-A layer 4: uniform + Y + UV + sampler through
+// YUV→RGB conversion (layer 4: uniform + Y + UV + sampler through
 // the YUV convert pipeline, both backends from one WGSL source). Same
 // fail-closed contract as DrawVideoSlot: false draws nothing and the
 // caller keeps the CPU fallback (bridge converts into its owned buffer).
@@ -366,7 +366,7 @@ func (c *Context) DrawVideoPlanes(slot *VideoPlaneSlot, opts VideoDrawOptions) b
 	ctm := c.totalMatrix()
 	tl := ctm.TransformPoint(Pt(opts.X, opts.Y))
 	br := ctm.TransformPoint(Pt(opts.X+dw, opts.Y+dh))
-	// P3.7 批 1d：投影层非恒等 ⇒ 投影四角 AABB 降级 + 计数（拍板 D-3）。
+	// 投影层非恒等 ⇒ 投影四角 AABB 降级 + 计数。
 	if c.projActive() {
 		pdev, _, ok := c.projMapQuad([4]Point{{X: opts.X, Y: opts.Y}, {X: opts.X + dw, Y: opts.Y},
 			{X: opts.X + dw, Y: opts.Y + dh}, {X: opts.X, Y: opts.Y + dh}})
@@ -397,7 +397,7 @@ func (c *Context) DrawVideoPlanes(slot *VideoPlaneSlot, opts VideoDrawOptions) b
 }
 
 // DrawVideoSlot composites one uploaded video slot as a textured quad.
-// Fast path for P2 direct upload: the slot texture was rewritten in place
+// Fast path for direct upload: the slot texture was rewritten in place
 // by VideoTexturePool.Upload, so this call queues zero-upload GPU-to-GPU
 // compositing and returns true. It reuses the DrawGPUTexture queue path
 // (CTM + scissor clip + group-opacity inherit) and adds no work to the
@@ -450,7 +450,7 @@ func (c *Context) DrawVideoSlot(slot *VideoSlot, opts VideoDrawOptions) bool {
 	ctm := c.totalMatrix()
 	tl := ctm.TransformPoint(Pt(opts.X, opts.Y))
 	br := ctm.TransformPoint(Pt(opts.X+dw, opts.Y+dh))
-	// P3.7 批 1d：投影层非恒等 ⇒ 投影四角 AABB 降级 + 计数（拍板 D-3）。
+	// 投影层非恒等 ⇒ 投影四角 AABB 降级 + 计数。
 	if c.projActive() {
 		pdev, _, ok := c.projMapQuad([4]Point{{X: opts.X, Y: opts.Y}, {X: opts.X + dw, Y: opts.Y},
 			{X: opts.X + dw, Y: opts.Y + dh}, {X: opts.X, Y: opts.Y + dh}})
@@ -481,7 +481,7 @@ func (c *Context) DrawVideoSlot(slot *VideoSlot, opts VideoDrawOptions) bool {
 }
 
 // DrawGPUTextureWithOpacityUV composites a sub-rectangle of a GPU texture with
-// opacity. u0..v1 are normalized source UVs (F1 damage-tight layer composite).
+// opacity. u0..v1 are normalized source UVs (damage-tight layer composite).
 // Inherits open opacity-group alpha, same as DrawGPUTextureWithOpacity.
 func (c *Context) DrawGPUTextureWithOpacityUV(view gpucontext.TextureView, x, y float64, width, height int, opacity float32, u0, v0, u1, v1 float32) {
 	g, ok := c.prepareGPUTextureDraw(view, x, y, width, height)
@@ -508,7 +508,7 @@ func (c *Context) DrawGPUTextureWithOpacityUV(view gpucontext.TextureView, x, y 
 }
 
 // drawGPUTextureWithOpacityBlend is DrawGPUTextureWithOpacity with a
-// fixed-function compositing operator (P4.1 batch1): Porter-Duff layer
+// fixed-function compositing operator: Porter-Duff layer
 // composites blit the layer RT with the paint's blend mode. No clip: the
 // PopLayer composite owns the layer bounds (same contract as the backdrop
 // full-surface blit).
@@ -543,7 +543,7 @@ func (c *Context) drawGPUTextureWithOpacityBlend(view gpucontext.TextureView, x,
 //
 // See ADR-015 (Compositor Base Layer), Flutter OffsetLayer pattern.
 // drawGPUTextureWithOpacityBlend is DrawGPUTextureWithOpacity with a
-// fixed-function compositing operator (P4.1 batch1): Porter-Duff layer
+// fixed-function compositing operator: Porter-Duff layer
 // composites blit the layer RT with the paint's blend mode. No clip: the
 // PopLayer composite owns the layer bounds (same contract as the backdrop
 // full-surface blit).

@@ -23,7 +23,7 @@ import (
 // proprietary offload pair is deliberately unset: 闭源 NVIDIA 无效 — it
 // only redirects GLX while our path is EGL, and on Xwayland it fails
 // window creation with 0x3005 (NVIDIA EGL cannot present an Xwayland
-// pixmap). Discrete selection on the proprietary stack rides P2-0 vendor
+// pixmap). Discrete selection on the proprietary stack rides vendor
 // Explicit user values win.
 // Applies before the first EGL display init in this process.
 func primeEnvForPower() (pairs [][2]string, apply bool) {

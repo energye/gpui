@@ -30,7 +30,7 @@ const (
 	ImageEncodingGIF     = intImage.EncodingGIF
 	ImageEncodingWebP    = intImage.EncodingWebP
 	// ImageEncodingAVIF and ImageEncodingHEIF are recognised but not decoded
-	// in this build: no AV1/HEVC entropy decoder is wired in (P3.6 decision D1).
+	// in this build: no AV1/HEVC entropy decoder is wired in (decision).
 	ImageEncodingAVIF = intImage.EncodingAVIF
 	ImageEncodingHEIF = intImage.EncodingHEIF
 )

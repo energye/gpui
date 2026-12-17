@@ -14,7 +14,7 @@ package render
 // afterwards (color/brush/pattern/shader/blend mode & space). The repo's
 // Push/Pop deliberately does NOT save paint (catalog §8 「Context.Pop 不还原
 // 笔刷」), so one-shot compositing states inside convenience entries must be
-// frozen explicitly — 深审 D6 (L1-P1-3/L2-P3-9): DrawImageEx/DrawShaderMask
+// frozen explicitly —: DrawImageEx/DrawShaderMask
 // used to leak BlendMode/BlendSpace/Shader to the caller.
 func (c *Context) withPaintFrozen(fn func()) {
 	if c == nil || c.paint == nil {
@@ -43,7 +43,7 @@ func DrawShaderMask(c Canvas, x, y, w, h float64, mask Brush, draw func()) {
 	}
 	// Live Context: freeze the whole ambient paint across the mask sublayer
 	// and detach any ambient Shader — otherwise the callback's fills and the
-	// dstIn mask fill itself get hijacked by the shader (深审 D6 / L2-P3-9).
+	// dstIn mask fill itself get hijacked by the shader.
 	if ctx, ok := c.(*Context); ok {
 		ctx.withPaintFrozen(func() {
 			if ctx.paint != nil {

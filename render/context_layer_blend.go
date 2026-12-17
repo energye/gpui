@@ -20,7 +20,7 @@ import (
 
 // SetBlendMode sets the blend mode for subsequent fill and stroke operations.
 //
-// GPU fixed-function modes (B.02): BlendNormal (SourceOver), BlendCopy, BlendClear,
+// GPU fixed-function modes: BlendNormal (SourceOver), BlendCopy, BlendClear
 // BlendPlus, DstOut/SrcAtop/Xor, DstOver/SrcIn/SrcOut/DstIn/DstAtop.
 // Advanced modes (Multiply/Screen/…) use resolve+CPU composite+GPU blit or CPU.
 //
@@ -42,10 +42,10 @@ func (c *Context) BlendMode() BlendMode {
 }
 
 // SetBlendSpace selects the color domain used by subsequent fills and strokes
-// (P3.1). The default BlendSpaceSRGB keeps the historical output;
+// The default BlendSpaceSRGB keeps the historical output
 // BlendSpaceLinear blends in linear light. See BlendSpace for per-path
 // coverage (advanced modes on GPU dual-tex, every mode on CPU, fixed-function
-// GPU modes fall back to sRGB until the P3.1b format switch).
+// GPU modes fall back to sRGB until the format switch).
 func (c *Context) SetBlendSpace(space BlendSpace) {
 	c.paint.BlendSpace = space
 }
@@ -95,11 +95,11 @@ func (c *Context) compositeLayer(layer *Layer, parent *Pixmap) {
 		return
 	}
 
-	// Porter-Duff family (B.02 fixed-function modes): composite straight in
+	// Porter-Duff family (fixed-function modes): composite straight in
 	// premultiplied bytes via the shared blend package — the same operator
 	// table the direct-fill fixed-function path uses. intImage.blend() has no
-	// Porter-Duff branches and used to fall through to SourceOver here (P4.1
-	// batch1 engine hole #2): a Plus/Xor/Clear layer silently degraded to
+	// Porter-Duff branches and used to fall through to SourceOver here
+	// engine hole #2): a Plus/Xor/Clear layer silently degraded to
 	// SourceOver on the CPU composite path.
 	if !IsAdvancedBlendMode(layer.blendMode) && layer.blendMode != BlendModulate {
 		compositePremulPorterDuff(layer.pixmap, parent, r, layer.blendMode, layer.opacity)
@@ -122,7 +122,7 @@ func (c *Context) compositeLayer(layer *Layer, parent *Pixmap) {
 		Interp:    intImage.InterpNearest, // No scaling, so nearest is fine
 		Opacity:   layer.opacity,
 		BlendMode: layer.blendMode,
-		// 深审 D4 / L1-P1-1: an advanced blend with a Linear layer composites
+		// an advanced blend with a Linear layer composites
 		// in linear light, matching the direct-fill contract (fixed-function
 		// modes keep the documented sRGB degradation).
 		BlendLinear: layer.blendSpace.linear() && IsAdvancedBlendMode(layer.blendMode),
@@ -411,7 +411,7 @@ func (c *Context) enclosingNonOpacityPixmap() *Pixmap {
 // queueLayerAdvancedGPU defers advanced blend to Flush when a present View exists.
 // Offscreen unit-test / Image() path has View-nil targets; deferred dual-tex
 // queueLayerAdvancedGPU defers advanced blend to dual-tex resolve on the next
-// GPU flush (F1). View-nil Image/FlushGPU advanced resolve is handled in
+// GPU flush. View-nil Image/FlushGPU advanced resolve is handled in
 // GPURenderContext.resolvePendingAdvancedLayersEnc (CPU blend into pixmap Data
 // when the original target has no View).
 func (c *Context) queueLayerAdvancedGPU(layer *Layer, parent *Pixmap) bool {
@@ -451,7 +451,7 @@ func (c *Context) queueLayerAdvancedGPU(layer *Layer, parent *Pixmap) bool {
 			break
 		}
 	}
-	// 深审 D4 / L1-P1-1: the layer carries its composite space to the GPU
+	// the layer carries its composite space to the GPU
 	// flush leg too — advanced + Linear must blend in linear light here as
 	// on the direct-fill and CPU legs.
 	q.QueueAdvancedLayerComposite(layer.gpuView, layer.gpuW, layer.gpuH,
@@ -462,7 +462,7 @@ func (c *Context) queueLayerAdvancedGPU(layer *Layer, parent *Pixmap) bool {
 
 // layerForceCPUDraw reports whether the current top layer must receive CPU
 // pixmap draws (no GPU RT). Opacity-group layers intentionally keep the parent
-// GPU target — they must NOT force CPU (F1). Callers still mark
+// GPU target — they must NOT force CPU. Callers still mark
 // noteLayerCPUDraw on real CPU writes to isolation layers.
 func (c *Context) layerForceCPUDraw() bool {
 	if c == nil || c.layerStack == nil || len(c.layerStack.layers) == 0 {
@@ -472,7 +472,7 @@ func (c *Context) layerForceCPUDraw() bool {
 	if top == nil {
 		return true
 	}
-	// F1: Normal/Copy opacity-group draws into the parent surface with alpha mul.
+	// Normal/Copy opacity-group draws into the parent surface with alpha mul.
 	if top.opacityGroup {
 		return false
 	}
@@ -482,7 +482,7 @@ func (c *Context) layerForceCPUDraw() bool {
 	return true
 }
 
-// opacityMulBrush multiplies ColorAt alpha by a constant (F1 opacity-group).
+// opacityMulBrush multiplies ColorAt alpha by a constant (opacity-group).
 type opacityMulBrush struct {
 	base Brush
 	mul  float64
@@ -538,7 +538,7 @@ func (c *Context) applyLayerOpacityMul() func() {
 }
 
 // layerOpacityMul returns the product of opacityGroup layer opacities currently
-// on the stack (F1). Real isolation layers do not contribute here — their
+// on the stack. Real isolation layers do not contribute here — their
 // opacity is applied at Pop composite time.
 func (c *Context) layerOpacityMul() float64 {
 	if c == nil || c.layerStack == nil {
@@ -572,7 +572,7 @@ func (c *Context) noteLayerCPUDraw() {
 }
 
 // drawGPUPorterDuffLayer blits a Porter-Duff layer RT onto the parent GPU
-// target with the layer's fixed-function blend operator (P4.1 batch1, engine
+// target with the layer's fixed-function blend operator (engine
 // hole #3 GPU path). Returns false when no GPU session is available — callers
 // fall back to the CPU materialize + premul-operator composite.
 func (c *Context) drawGPUPorterDuffLayer(layer *Layer, parent *Pixmap) bool {
@@ -605,7 +605,7 @@ func (c *Context) drawGPUPorterDuffLayer(layer *Layer, parent *Pixmap) bool {
 
 // materializeLayerGPUToPixmap readbacks a layer GPU RT into its pixmap.
 // drawGPUPorterDuffLayer blits a Porter-Duff layer RT onto the parent GPU
-// target with the layer's fixed-function blend operator (P4.1 batch1, engine
+// target with the layer's fixed-function blend operator (engine
 // hole #3 GPU path). Returns false when no GPU session is available — callers
 // fall back to the CPU materialize + premul-operator composite.
 func (c *Context) materializeLayerGPUToPixmap(layer *Layer) bool {
@@ -650,7 +650,7 @@ func (c *Context) materializeLayerForCPU() {
 	_ = c.materializeLayerGPUToPixmap(layer)
 }
 
-// seedTopLayerGPUFromPixmap uploads the top layer pixmap into its GPU RT (L.05).
+// seedTopLayerGPUFromPixmap uploads the top layer pixmap into its GPU RT.
 // Keeps GPU RT coherent after CPU snapshot / filter writes.
 func (c *Context) seedTopLayerGPUFromPixmap() bool {
 	if c == nil || c.layerStack == nil || len(c.layerStack.layers) == 0 {
@@ -768,10 +768,10 @@ func (c *Context) queueMaskedLayerGPU(layer *Layer) bool {
 // drainLayerGPUReleases releases GPU layer textures whose composite draws have
 // already been flushed. Safe to call repeatedly.
 //
-// C5 fix (use-after-free): a queued-but-unencoded composite quad — pending OR
+// fix (use-after-free): a queued-but-unencoded composite quad — pending OR
 // present-stashed — still references its layer texture. A later layer Pop's
 // mid-frame flush used to drain releases unconditionally, freeing a texture
-// whose composite quad was still stashed (earlier card vanished; R6 single
+// whose composite quad was still stashed (earlier card vanished; single
 // card never triggered it). Only release when the GPU side truly holds no
 // outstanding work; otherwise the releases ride to the next frame boundary
 // (BeginFrame fallback) — Skia GrSurfaceProxy keeps refs until submit, same
@@ -791,5 +791,5 @@ func (c *Context) drainLayerGPUReleases() {
 	c.layerGPUReleases = c.layerGPUReleases[:0]
 }
 
-// acquireEffectPublishView allocates a pooled TextureBinding RT for F14 effect
+// acquireEffectPublishView allocates a pooled TextureBinding RT for effect
 // FlushGPU publish. Caller must pass release to attachFilterGPUResult (or call it).

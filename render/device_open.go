@@ -24,7 +24,7 @@ import (
 // retries; this mirrors the degrade-not-crash behavior on transient
 // resource pressure instead of failing the app outright.
 //
-// The single device-request retry implementation (P2.4a): the present chain
+// The single device-request retry implementation: the present chain
 // and the standalone entry share it. Error texts are OOM-classified through
 // IsGPUOutOfMemory on the wrapped chain, so callers' downgrade ladders keep
 // working across the %w wrapping.
@@ -70,12 +70,12 @@ type StandaloneDevice struct {
 // window policy (RequestAdapterWithPolicy + ResolveAdapterPolicy), and the
 // device request reuses the present chain's OOM retry.
 //
-// Zero-behavior notes (P2.4a → P2.4b):
+// Zero-behavior notes
 //   - Backends stay pinned to Vulkan exactly as the previous per-callsite
 //     webgpu.CreateInstance(BackendsVulkan) did; GPUI_BACKEND deliberately
 //     does not hijack standalone opens (pure-Go GL has no surfaceless
 //     standalone — GL users must go through a window's shared device).
-//   - P2.4b (D2 拍板): the descriptor is now the waterline-aware
+//   - the descriptor is now the waterline-aware
 //     DeviceDescriptorForAdapter — standalone probes/compute follow the
 //     same LowVRAM policy as windows on integrated adapters or when the
 //     ledger waterline trips. On discrete adapters with headroom the

@@ -6,10 +6,10 @@ import (
 	"time"
 )
 
-// P4.3 stage-1 cost attribution (2026-11-10). GPUI_P43_TIMING=1 emits one
+// stage-1 cost attribution (2026-11-10). GPUI_P43_TIMING=1 emits one
 // "P43TIMING ..." line per measured segment to stderr. Off by default.
-// Temporary diagnostic: removed after P4.3 acceptance; the captured data and
-// the attribution live in evidence/P4.3/stage1-timing/.
+// Temporary diagnostic: removed after acceptance; the captured data and
+// the attribution live in
 var p43TimingOn = os.Getenv("GPUI_P43_TIMING") == "1"
 
 func p43Now() time.Time                  { return time.Now() }

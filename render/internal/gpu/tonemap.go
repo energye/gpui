@@ -20,17 +20,17 @@ import (
 	"github.com/energye/gpui/gpu/types"
 )
 
-// M5 HDR 全链 P3（evidence/M5/assessment-design.md §3 G4）：
+// HDR 全链
 // float 面（RGBA16Float，线性 premul/直色）→ 8bit 的 tonemap 出口。
 //
-// 曲线与 render/hdr.FloatTarget.Encode 同一组数字（S66 冻结）：
+// 曲线与 render/hdr.FloatTarget.Encode 同一组数字（冻结）
 //
 //	曝光(0,16] → reinhard x/(1+x) → sRGB encode → 8bit 量化 floor(x*255+0.5)。
 //
-// 生产呈现（P4）与 CPU 金图/对拍共用这一条，禁止第二套曲线。
+// 生产呈现与 CPU 金图/对拍共用这一条，禁止第二套曲线。
 //
 // 语义：float 面按「线性直色」解释（与 hdr.FloatTarget 一致），输出也是直色；
-// 不透明内容 alpha=1 时直色=premul，P4 若接半透明层再单独定型。
+// 不透明内容 alpha=1 时直色=premul，若接半透明层再单独定型。
 const tonemapMaxExposure = 16.0
 
 const tonemapWGSL = `
@@ -84,7 +84,7 @@ fn quant8(x: f32) -> f32 {
 }`
 
 // tonemapPipeline owns the fullscreen tonemap pass. Created lazily by the
-// session in P4; P3 drives it directly from tests.
+// session in; drives it directly from tests.
 type tonemapPipeline struct {
 	device hal.Device
 	queue  hal.Queue

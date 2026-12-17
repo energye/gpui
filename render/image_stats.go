@@ -12,10 +12,10 @@ package render
 
 import "sync"
 
-// ImageCacheStats 是图像纹理缓存的对外统计快照（P3.6 批 3 D20 转发口）。
+// ImageCacheStats 是图像纹理缓存的对外统计快照（转发口）。
 //
 // 字段逐一映射内部 ImageCache 的统计（render/internal/gpu/image_cache.go 的
-// Stats 形状）；语义与批 1c 的「图号=内容版本」消费链对应：
+// Stats 形状）；语义与「图号=内容版本」消费链对应：
 //   - Entries：缓存条目数。同一 ImageBuf 原地换帧（换代际）时键变但旧条目被
 //     监听器精确逐出，连播期间应恒为条目基线（一 buf 一条）。
 //   - Creates：原生纹理创建次数。纹理随换代即归还复用，连播期间应平坦——
@@ -24,9 +24,9 @@ import "sync"
 //   - Hits/Misses/Evictions：命中、未命中、按源号精确逐出。
 //   - UsedBytes：当前占用字节。
 //   - RetiredGens/Watched：已退役的内容代际数 / 仍在监听的源数——两者合看即
-//     「动图归还自己的纹理而不是泄漏号」（批 1c 监听器逐出）。
+//     「动图归还自己的纹理而不是泄漏号」（监听器逐出）。
 //   - MipEntries/MipLevelUploads：多级条目数 / 深层上传次数——mip 档真建了链
-//     并逐层填过的可见证据（批 2）。
+//     并逐层填过的可见证据。
 type ImageCacheStats struct {
 	Entries         int
 	UsedBytes       int64

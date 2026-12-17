@@ -91,7 +91,7 @@ func (c *Context) SetEffectSurface(enabled bool) {
 	}
 }
 
-// acquireEffectPublishView allocates a pooled TextureBinding RT for F14 effect
+// acquireEffectPublishView allocates a pooled TextureBinding RT for effect
 // FlushGPU publish. Caller must pass release to attachFilterGPUResult (or call it).
 // SetLCDLayout sets the LCD subpixel layout for ClearType text rendering.
 // Use LCDLayoutRGB for most monitors, LCDLayoutBGR for rare BGR panels,

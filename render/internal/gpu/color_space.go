@@ -14,11 +14,11 @@ import (
 	"strings"
 )
 
-// P3.1b-1: single source for sRGB <-> linear-light conversion.
+// single source for sRGB <-> linear-light conversion.
 //
 // The GPU shader snippet and the CPU Go functions must implement the same
-// IEC 61966-2-1 curve; advanced blend (P3.1) and the future opt-in linear
-// target (P3.1b) share this source instead of keeping per-shader copies.
+// IEC 61966-2-1 curve; advanced blend and the future opt-in linear
+// target share this source instead of keeping per-shader copies.
 const colorSpaceWGSL = `
 fn srgb_to_linear(c: f32) -> f32 {
     if (c <= 0.04045) {

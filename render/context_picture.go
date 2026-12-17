@@ -12,7 +12,7 @@ package render
 
 import "errors"
 
-// Picture replay guards (P3.8 batch 6). A cyclic picture (one that draws
+// Picture replay guards. A cyclic picture (one that draws
 // itself, directly or through a chain) would recurse forever; Skia leaves
 // this to the caller, this engine fails closed instead — the offending
 // entry is skipped and counted rather than overflowing the stack.

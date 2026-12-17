@@ -399,7 +399,7 @@ func (p *Path) Trim(t0, t1 float64) *Path {
 }
 
 // WithCorners returns a new path where sharp polyline corners are rounded with
-// the given radius (E.02 CornerPathEffect subset). Curves are first flattened.
+// the given radius (CornerPathEffect subset). Curves are first flattened.
 // radius <= 0 returns a clone of the flattened polyline path.
 func (p *Path) WithCorners(radius float64) *Path {
 	out := NewPath()
@@ -501,7 +501,7 @@ func (p *Path) WithCorners(radius float64) *Path {
 }
 
 // Discrete returns a path of short line segments sampled along p at approximately
-// segLen spacing, with optional perpendicular deviation (E.02 DiscretePathEffect / 1D–2D).
+// segLen spacing, with optional perpendicular deviation (DiscretePathEffect / 1D–2D).
 // One period is segLen: its first half is drawn, the second half is a gap, so
 // deviation == 0 yields a dashed polyline of ~segLen/2 drawn then gap.
 // When deviation != 0, sample points are offset perpendicularly by ±deviation

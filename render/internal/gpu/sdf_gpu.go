@@ -118,7 +118,7 @@ func (a *SDFAccelerator) SetLCDLayout(layout text.LCDLayout) {
 	shared.SetLCDLayout(layout)
 }
 
-// SetMaskTexture uploads a full-surface R8 alpha mask for GPU sampling (L.06).
+// SetMaskTexture uploads a full-surface R8 alpha mask for GPU sampling.
 // Pass nil data to clear. Implements render.MaskAware.
 func (a *SDFAccelerator) SetMaskTexture(data []byte, width, height int) {
 	a.mu.Lock()
@@ -438,9 +438,9 @@ func isGPUSolidPaint(paint *render.Paint) bool {
 	if paint == nil {
 		return false
 	}
-	// P3.7 批 3d：shader 是颜色源本身（SetShader 文档「fills and strokes」），
+	// shader 是颜色源本身（SetShader 文档「fills and strokes」）
 	// 带 Shader 的画刷永远不是 solid——旧状让它冒充 solid，描边/形状快路把
-	// 渐变画成环境实心色（L2 深审登记的描边洞；Skia 单 shader 槽对 stroke
+	// 渐变画成环境实心色（已登记的描边洞；Skia 单 shader 槽对 stroke
 	// 同样生效）。
 	if paint.Shader != nil {
 		return false
@@ -560,7 +560,7 @@ func (a *SDFAccelerator) ImageCacheStatsFromLive() (ImageCacheStats, bool) {
 		ctxs = append(ctxs, rc)
 	}
 	shared.mu.Unlock()
-	// D20 diagnostic read: Stats() is thread-safe (atomic counters + statsMu).
+	// diagnostic read: Stats is thread-safe (atomic counters + statsMu).
 	for _, rc := range ctxs {
 		if rc == nil || rc.session == nil || rc.session.imageCache == nil {
 			continue

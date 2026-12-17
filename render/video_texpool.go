@@ -21,7 +21,7 @@ import (
 
 // NewVideoTexturePool creates an independent video pool on device.
 // Device is borrowed, not owned; Close destroys textures, not the device.
-// P2.4b: the routing-slot cap and the single-upload staging cap come from
+// the routing-slot cap and the single-upload staging cap come from
 // the declaration table (render.DefaultBudget(BudgetVideoStage); the
 // staging value matches the hal default of 64 MiB).
 var (
@@ -165,7 +165,7 @@ func (s *VideoSlot) destroy(device hal.Device) {
 }
 
 // videoUploadTotal counts direct texture rewrites process-wide.
-// P2 evidence uses it against shown new frames: no extra retransmit.
+// evidence uses it against shown new frames: no extra retransmit.
 var videoUploadTotal atomic.Uint64
 
 // VideoUploadTotal reports process-wide direct upload count.

@@ -10,13 +10,13 @@
 
 package gpu
 
-// P3.7 批 3a：真·quad 片元材质腿（D8 拍板）。一次绘制、无读回、可合批：
+// 真·quad 片元材质腿。一次绘制、无读回、可合批
 // 命令携带 *render.ShaderEffect（内部 ImageDrawCommand.Material，公开入口归
 // 3b），绘制走组合模块（render 侧 NewShaderEffect 期已组合并重验）——
 // 引擎顶点（36B：pos/uv/tint/hom_w，位置按 hom_w 缩放出真 clip-space w）+
-// 用户函数 + 引擎输出段（opacity × RRect SDF 覆盖；tint 按 T2 由组合期定）。
+// 用户函数 + 引擎输出段（opacity × RRect SDF 覆盖；tint 按由组合期定）。
 //
-// 绑定布局（组合模块声明派生，L2-P1-3 原则；跨腿共用同一 bgl 对象 ⇒ 绑定组
+// 绑定布局（组合模块声明派生，原则；跨腿共用同一 bgl 对象 ⇒ 绑定组
 // 在 stencil/depth-clip 两腿间有效，同标准腿共享 uniformLayout 的形态）：
 //   @group(0) = 用户原样：binding(0) uniform（恒布 256B 预算槽，未声明时绑
 //               全零占位）、binding(1)/(2) 纹理对 = 精灵自己的纹理 + 命令采样
@@ -27,9 +27,9 @@ package gpu
 //   @group(2) = 标准裁剪绑定组（与 textured_quad 管线同一个 clipBindLayout
 //               对象 ⇒ noClipBindGroup/裁剪组绑定组可直接复用）。
 //
-// 批 3a 口径：材质命令仿射（hom_w=1）+ Normal 混合；Material+Perspective 与
+// 口径：材质命令仿射（hom_w=1）+ Normal 混合；Material+Perspective 与
 // 非 Normal 组合在 buildImageResources 具名拒绝（扩展归 3b）。CPU 求值器
-// 不存在（P3.2 契约）——材质命令不进任何 CPU 腿，公开入口（3b）在队列前
+// 不存在——材质命令不进任何 CPU 腿，公开入口（3b）在队列前
 // 拒绝，写进契约不假装支持。
 
 import (
@@ -48,7 +48,7 @@ import (
 const materialEngineUniformSize = imageUniformSize
 
 // materialEffectEntry is one effect's GPU material state: a module-derived
-// bind group layout (batch 3c: declared texture pairs at bindings (1,2),
+// bind group layout (declared texture pairs at bindings (1,2)
 // (3,4), … — layouts can no longer be one of two global shapes), the composed
 // module, the user uniform slot (sized to the declared block), the SetImageAt
 // slot textures (pairs 1+; pair 0 is the drawn sprite itself), and one
@@ -103,7 +103,7 @@ func (e *materialEffectEntry) destroy() {
 
 // materialCache holds per-effect material state plus the global bind group
 // layouts. Layouts derive from the composed module shape (immutable at
-// NewShaderEffect time), never from per-draw state (L2-P1-3). Closed effects
+// NewShaderEffect time), never from per-draw state. Closed effects
 // evict through the RegisterShaderEffectEvictor hook, same as the fill
 // pass-1 cache.
 // materialKey is the per-variant cache key (材质×bicubic 纹素契约 2026-11-07)：
@@ -119,13 +119,13 @@ type materialCache struct {
 	initialized bool
 	device      hal.Device
 	entries     map[materialKey]*materialEffectEntry
-	// rejected 是 H23 的负面缓存：后端（naga）拒收的模块在这里记一次，之后每一帧
+	// rejected 是负面缓存：后端（naga）拒收的模块在这里记一次，之后每一帧
 	// 各口直接按「已知不可用」拒画，不再重复尝试编译（重复尝试既不改变结果，还把
 	// p95 帧间隔从 23.4ms 拖到 51.1ms，并每帧刷一整段 stderr）。键含 bicubic 位
 	// （材质×bicubic 纹素契约 2026-11-07）：plain 模块被拒不代表核变体被拒。
 	rejected map[materialKey]error
 	// bgl1 is the engine per-draw block (shared). bgl0 lives per effect
-	// (batch 3c: declared pairs are module-derived, so the layout is no
+	// (declared pairs are module-derived, so the layout is no
 	// longer one of two global shapes).
 	bgl1 hal.BindGroupLayout
 	// black bindings back unbound declared slots (Dawn default-bindings 同款).
@@ -191,7 +191,7 @@ func (c *materialCache) evictEffect(effect *render.ShaderEffect) {
 			delete(c.entries, key)
 			e.destroy()
 		}
-		// 关闭即撤判：同一个地址将来可能被另一枚 effect 复用（H23 负面缓存随生命周期走）。
+		// 关闭即撤判：同一个地址将来可能被另一枚 effect 复用（负面缓存随生命周期走）。
 		delete(c.rejected, key)
 	}
 }
@@ -232,7 +232,7 @@ func (c *materialCache) ensureLinearLocked(device hal.Device) error {
 }
 
 // ensureLayoutsLocked creates the shared engine block layout once (bgl0 is
-// per-effect, module-derived — batch 3c).
+// per-effect, module-derived).
 func (c *materialCache) ensureLayoutsLocked(device hal.Device) error {
 	if c.bgl1 != nil {
 		return nil
@@ -251,7 +251,7 @@ func (c *materialCache) ensureLayoutsLocked(device hal.Device) error {
 }
 
 // materialUserBGL0 derives the per-effect user layout from the declared bind
-// interface (batch 3c, L2-P1-3): uniform@0 sized max(256, UniformBytes) +
+// interface: uniform@0 sized max(256, UniformBytes) +
 // texture@2k+1 / sampler@2k+2 per declared pair.
 func materialUserBGL0(device hal.Device, bind render.ShaderInterface) (hal.BindGroupLayout, error) {
 	uniMin := uint64(render.ShaderUniformBudget)
@@ -329,7 +329,7 @@ func (s *GPURenderSession) ensureMaterialPipeline(effect *render.ShaderEffect, b
 	if err := c.ensureLayoutsLocked(device); err != nil {
 		return nil, err
 	}
-	// H23 负面缓存：这台设备已经拒过这枚模块 ⇒ 零设备调用，直接把具名错还给调用方。
+	// 负面缓存：这台设备已经拒过这枚模块 ⇒ 零设备调用，直接把具名错还给调用方。
 	if err, bad := c.rejected[key]; bad {
 		return nil, err
 	}
@@ -348,7 +348,7 @@ func (s *GPURenderSession) ensureMaterialPipeline(effect *render.ShaderEffect, b
 		s.matRejectAttempts++
 		device.PushErrorScope(hal.ErrorFilterValidation)
 		module, err := device.CreateShaderModule(&hal.ShaderModuleDescriptor{WGSL: effect.ComposedQuadWGSLFor(bicubic)})
-		// H23：wgpu-native 的 shader 校验是**排队**的——CreateShaderModule 自己返回
+		// wgpu-native 的 shader 校验是**排队**的——CreateShaderModule 自己返回
 		// nil，错误落在后面任意一个设备调用身上（实测先后命中过 CreateBuffer，
 		// 且换顺序也只是换个受害者）。所以模块创建必须包在验证错误域里，pop 回来
 		// 才算它自己的账；域同时把错误就地吃掉，不再污染下一次调用（实测 pop 之后
@@ -454,7 +454,7 @@ func premulBlendStatePtr() *types.BlendState {
 }
 
 // ensureMaterialSlotTextures uploads the effect's SetImageAt images (slots 1+)
-// into the entry's per-slot GPU textures (batch 3c). gen-keyed: a re-bound
+// into the entry's per-slot GPU textures. gen-keyed: a re-bound
 // image re-uploads once; nil slots fall to the black placeholder at bind
 // time. Called per material slot build (idempotent across slots of one
 // effect). Per-frame upload pooling = registered follow-up (same family as

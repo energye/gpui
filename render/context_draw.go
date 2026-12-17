@@ -32,7 +32,7 @@ func (c *Context) Image() image.Image {
 // The RasterizerMode set via SetRasterizerMode controls algorithm selection.
 // Returns an error if the rendering operation fails.
 func (c *Context) Fill() error {
-	// P3.4 paint-level filters extend the affected area beyond the geometry
+	// paint-level filters extend the affected area beyond the geometry
 	// (blur halo / filter output) — track the padded bounds so damage-based
 	// present does not clip the feather.
 	if c.paint != nil && (len(c.paint.ImageFilter) > 0 || c.paint.MaskFilterRadius > 0) {
@@ -81,7 +81,7 @@ func (c *Context) SetPixel(x, y int, col RGBA) {
 	c.noteLayerCPUDraw()
 }
 
-// WritePixels writes a tight premul RGBA8 rectangle into the surface (S.07).
+// WritePixels writes a tight premul RGBA8 rectangle into the surface.
 // Coordinates are in surface pixel space (device pixels), not transformed by CTM.
 //
 // Pipeline:
@@ -181,13 +181,13 @@ func (c *Context) tryGPUWritePixels(dstX, dstY, width, height int, pixels []byte
 // DrawPoint draws a single point at the given coordinates.
 // doFill performs the fill operation respecting the current RasterizerMode.
 func (c *Context) doFill() error {
-	// P3.7 批 1d：投影层非仿射 ⇒ 路径展平后逐点投影映射成设备空间路径，
+	// 投影层非仿射 ⇒ 路径展平后逐点投影映射成设备空间路径
 	// 以 identity 矩阵走既有管线（Skia 同款先变换后造型；投影保直线，
 	// 展平采样折线=精确投影像）+ 具名计数；SDF/convex 快路随 identity 自然
 	// 判定。behind-eye ⇒ 拒绝整笔（与 quad 口同源）。
 	if c.projActive() {
 		// 投影层非恒等 ⇒ 路径（verb 期已烘焙用户矩阵）展平后逐点过投影、再叠设备
-		// 缩放，落设备空间以 identity 矩阵走既有管线（拍板 B 的链序；提升态与真
+		// 缩放，落设备空间以 identity 矩阵走既有管线（；提升态与真
 		// 透视同一套路，不再有「图像吃投影、路径不吃」的分叉）。
 		dev, ok := c.projTransformPath(c.path, projFlattenTolerance)
 		if !ok {
@@ -217,10 +217,10 @@ func (c *Context) doFillUnprojected() error {
 	defer func() { c.paint.MaskCoverage = nil }()
 
 	// Brush geometry must live in the same device space as the baked path.
-	// Runs before the F1 wrapper so that wrapper wraps the device-space brush.
+	// Runs before the wrapper so that wrapper wraps the device-space brush.
 	defer c.applyDeviceSpaceBrush()()
 
-	// F1 opacity-group: multiply paint alpha by open Normal layer opacities.
+	// opacity-group: multiply paint alpha by open Normal layer opacities.
 	defer c.applyLayerOpacityMul()()
 
 	// Transform path to device-space for rendering.
@@ -243,7 +243,7 @@ func (c *Context) doFillUnprojected() error {
 		}
 	}
 	defer clipMaskCleanup()
-	// P0-1: layers with a GPU RT draw on GPU into the offscreen view. Layers
+	// layers with a GPU RT draw on GPU into the offscreen view. Layers
 	// without a GPU RT (advanced blend, mask, no GPU) stay on the CPU pixmap
 	// path — Pop uses damage-bounded CPU composite (no full-surface readback).
 	forceCPULayer := c.layerForceCPUDraw()
@@ -271,7 +271,7 @@ func (c *Context) doFillUnprojected() error {
 		// (window presents depend on the GPU session, which may fail on
 		// CPU-only setups — black window). c.cpuOnly（WithCPUOnly，注释见
 		// context.go）：离屏 CPU 场景（svg 烘焙/color glyph 等）同规则钉死
-		// 软件光栅化——调查批 4f：此前只查全局环境变量，cpuOnly Context 的
+		// 软件光栅化——：此前只查全局环境变量，cpuOnly Context 的
 		// Fill/Stroke 仍被全局 accelerator 接单，烘焙质量随 GPU 会话漂移。
 		ok, cpuMode = false, mode
 	} else {
@@ -312,7 +312,7 @@ func (c *Context) doFillUnprojected() error {
 
 	// CPU wrote into the layer pixmap — Pop must not GPU-blit an empty RT.
 	c.noteLayerCPUDraw()
-	// P3.2 contract (L2-P0-2): the CPU rasterizer does not understand Shader
+	// contract: the CPU rasterizer does not understand Shader
 	// paints — a draw that reaches the CPU landing is SKIPPED, never painted
 	// as the ambient solid. GPU-execution failures were already counted by
 	// tryGPUFillWithMode; CPU-only operation stays a silent skip per the
@@ -320,7 +320,7 @@ func (c *Context) doFillUnprojected() error {
 	if c.paint != nil && c.paint.Shader != nil {
 		return nil
 	}
-	// P3.4: paint-level filters ride the CPU filtered-fill twin (content
+	// paint-level filters ride the CPU filtered-fill twin (content
 	// raster → MaskFilter blur → ImageFilter ops → mask×clip → paste), the
 	// counterpart of internal/gpu's fillPaintFilteredAsImage. Without it the
 	// CPU tier would silently paint a hard edge.
@@ -337,17 +337,17 @@ func (c *Context) doFillUnprojected() error {
 // every Stroke() and locked multi-stroke UI scenes to
 // ~20fps.
 //
-// Fallback (T.03): expand stroke in pure user space, transform the outline by
+// Fallback: expand stroke in pure user space, transform the outline by
 // the CTM, then fill (NonZero). NonZero matches Skia stroke outlines and keeps
 // sharp open joins solid (EvenOdd punched holes at inner-pivot V-joins).
 // Closed stroke rings stay hollow via reverse inner contour winding.
 // HiDPI via deviceSpacePath in doFill; Image()/SavePNG() FlushGPU.
 func (c *Context) doStroke() error {
-	// P3.7 批 1d：同 doFill——非仿射投影下路径映射进设备空间再造型
+	// 同 doFill——非仿射投影下路径映射进设备空间再造型
 	//（Skia 先变换后造型的口径：描边几何在设备空间计算，宽高随投影）。
 	if c.projActive() {
 		// 投影层非恒等 ⇒ 路径（verb 期已烘焙用户矩阵）展平后逐点过投影、再叠设备
-		// 缩放，落设备空间以 identity 矩阵走既有管线（拍板 B 的链序；提升态与真
+		// 缩放，落设备空间以 identity 矩阵走既有管线（；提升态与真
 		// 透视同一套路，不再有「图像吃投影、路径不吃」的分叉）。
 		dev, ok := c.projTransformPath(c.path, projFlattenTolerance)
 		if !ok {
@@ -383,7 +383,7 @@ func (c *Context) doStrokeUnprojected() error {
 	defer func() { c.paint.ClipCoverage = nil }()
 	c.applyMaskToPaint()
 	defer func() { c.paint.MaskCoverage = nil }()
-	// F1 opacity-group: match doFill alpha multiply for GPU stroke path.
+	// opacity-group: match doFill alpha multiply for GPU stroke path.
 	defer c.applyLayerOpacityMul()()
 
 	if rc := c.gpuCtxOps(); rc != nil {
@@ -402,7 +402,7 @@ func (c *Context) doStrokeUnprojected() error {
 	defer clipMaskCleanup()
 	forceCPULayer := c.layerForceCPUDraw()
 	_, isSoftwareRenderer := c.renderer.(*SoftwareRenderer)
-	// T.03: non-uniform / skewed CTM needs user-space stroke expand then transform
+	// non-uniform / skewed CTM needs user-space stroke expand then transform
 	// . Direct GPU StrokePath expands with a uniform device width.
 	userSpaceStroke := c.matrixRequiresUserSpaceStroke()
 	if forceCPULayer {

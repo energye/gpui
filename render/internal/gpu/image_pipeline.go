@@ -45,7 +45,7 @@ var texturedQuadPerspShaderSource string
 // Total = 32 bytes per vertex.
 const imageVertexStride = 32
 
-// imagePerspVertexStride adds one homogeneous weight per vertex (P3.5 batch 3
+// imagePerspVertexStride adds one homogeneous weight per vertex
 // perspective quads): position vec2 + tex_coord vec2 + tint vec4 + hom_w f32
 // = 36 bytes. Kept as its own layout/buffer so the historic 32-byte affine
 // path stays bit-identical.
@@ -101,7 +101,7 @@ type ImageDrawCommand struct {
 	BRX, BRY float32
 	BLX, BLY float32
 
-	// Tint multiplies straight source texels (R4 AtlasSprite.Tint, zero
+	// Tint multiplies straight source texels (AtlasSprite.Tint, zero
 	// struct = identity white). Stored premultiplied (R*A, G*A, B*A, A) so
 	// the shader's texel*tint keeps premultiplied-alpha blending correct.
 	// Zero struct (TintR/G/B/A all 0) means identity, matching
@@ -117,14 +117,14 @@ type ImageDrawCommand struct {
 	// For full-image draws: u0=0, v0=0, u1=1, v1=1.
 	U0, V0, U1, V1 float32
 
-	// Filter selects texture sampling (I.03). false = Linear (default), true = Nearest.
+	// Filter selects texture sampling. false = Linear (default), true = Nearest.
 	Nearest bool
 
-	// Bicubic selects GPU 4x4 bicubic convolution (I.03, textured_quad_bicubic.wgsl).
+	// Bicubic selects GPU 4x4 bicubic convolution (textured_quad_bicubic.wgsl).
 	// Mutually exclusive with Nearest: Bicubic wins when both are set.
 	Bicubic bool
 
-	// Mip is this picture's between-level select (P3.6 batch 2). The zero value
+	// Mip is this picture's between-level select. The zero value
 	// MipmapNone keeps the historic single-level texture and nearest-level
 	// sampling, so callers that never touch it render bit-identically.
 	Mip render.MipmapMode
@@ -134,14 +134,14 @@ type ImageDrawCommand struct {
 	// field render bit-identically. Set via SetPerImageFilter (new branch).
 	FilterAniso uint16
 
-	// BlendMode is the fixed-function compositing operator for this quad (B.02).
+	// BlendMode is the fixed-function compositing operator for this quad.
 	// Zero value BlendNormal keeps the historic premultiplied SourceOver quad
 	// bit-identical. Porter-Duff modes (DestinationIn, SourceIn, ...) ride
 	// per-mode pipeline variants created on demand (EnsureBlendPipeline), e.g.
 	// the ApplyMask destination-in mask draw.
 	BlendMode render.BlendMode
 
-	// Perspective selects the projective quad path (P3.5 batch 3): the vertex
+	// Perspective selects the projective quad path: the vertex
 	// buffer uses the 36-byte layout carrying per-corner weights, the weight
 	// rides clip-space w, and hardware interpolates UV perspective-correctly
 	// (CPU twin: render.triSampler persp branch). False keeps the historic
@@ -151,14 +151,14 @@ type ImageDrawCommand struct {
 	// render layer before queueing).
 	Weights [4]float32
 
-	// Material rides the quad fragment-material leg (P3.7 batch 3a): the
+	// Material rides the quad fragment-material leg: the
 	// composed module renders this quad with the effect's fragment and the
 	// engine output section (opacity × clip coverage; tint per the declared-
 	// prefix contract). Nil = standard textured quad (historic path,
 	// bit-identical). Material draws are affine-only and Normal-blend in
-	// batch 3a — buildImageResources rejects the other combinations by name.
+	// buildImageResources rejects the other combinations by name.
 	// The sprite's own texture rides the effect's declared binding(1)/(2)
-	// (Godot TEXTURE/UV semantics); CPU evaluators do not exist (P3.2
+	// (Godot TEXTURE/UV semantics); CPU evaluators do not exist
 	// contract), so material commands never enter a CPU leg.
 	Material *render.ShaderEffect
 }
@@ -180,7 +180,7 @@ type TexturedQuadPipeline struct {
 	sampleCount uint32 // MSAA sample count (4 or 1), from GPUShared
 
 	// colorFormat is the render-pass color attachment format these pipelines are
-	// built for. Zero means the historical BGRA8 session target (M5 P1); a float
+	// built for. Zero means the historical BGRA8 session target; a float
 	// target sets it before the pipelines are created.
 	colorFormat types.TextureFormat
 
@@ -203,12 +203,12 @@ type TexturedQuadPipeline struct {
 	// but with DepthCompare=GreaterEqual to test against the depth clip buffer.
 	pipelineWithDepthClip hal.RenderPipeline
 
-	// Bicubic sampling variants (I.03): stencil + depth-clip, same depth/stencil
+	// Bicubic sampling variants: stencil + depth-clip, same depth/stencil
 	// state as their linear counterparts, different fragment shader.
 	pipelineWithBicubic          hal.RenderPipeline
 	pipelineWithBicubicDepthClip hal.RenderPipeline
 
-	// Perspective quad variants (P3.5 batch 3): textured_quad_persp.wgsl with
+	// Perspective quad variants: textured_quad_persp.wgsl with
 	// the 36-byte vertex layout carrying per-corner homogeneous weights, so
 	// clip-space w rides the vertex and hardware interpolates UV
 	// perspective-correctly. stencil + depth-clip pair, lazily built by
@@ -218,7 +218,7 @@ type TexturedQuadPipeline struct {
 	perspStencil   hal.RenderPipeline
 	perspDepthClip hal.RenderPipeline
 
-	// Fixed-function blend variants (B.02 quad compositing): one pipeline per
+	// Fixed-function blend variants (quad compositing): one pipeline per
 	// Porter-Duff blend mode, split into stencil-state and depth-clip versions
 	// mirroring pipelineWithStencil / pipelineWithDepthClip. Created lazily by
 	// EnsureBlendPipeline, released by destroyPipeline. blendPipeLayout pins the
@@ -228,8 +228,8 @@ type TexturedQuadPipeline struct {
 	blendPipelines          map[render.BlendMode]hal.RenderPipeline
 	blendDepthClipPipelines map[render.BlendMode]hal.RenderPipeline
 	// blitBlendPipelines are Porter-Duff variants compatible with the blit
-	// pass: SampleCount=1, no depth/stencil attachment, blit layout (P4.1
-	// batch1 gpu-tex layer composite).
+	// pass: SampleCount=1, no depth/stencil attachment, blit layout
+	// gpu-tex layer composite).
 	blitBlendPipelines map[render.BlendMode]hal.RenderPipeline
 	blendPipeLayout    hal.PipelineLayout
 
@@ -242,10 +242,10 @@ type TexturedQuadPipeline struct {
 
 	// Default sampler for image textures (bilinear filtering, clamp-to-edge).
 	sampler hal.Sampler
-	// Nearest-neighbor sampler (I.03).
+	// Nearest-neighbor sampler.
 	nearestSampler hal.Sampler
 
-	// Video YUV convert variants (P3-A layer 4): same vertex layout,
+	// Video YUV convert variants (layer 4): same vertex layout
 	// uniform block, and clip group as image quads; fragment samples
 	// NV12 planes (Y=R8, UV=RG8) with the BT.601 matrix. Lazily built
 	// by ensureYUVPipelines / ensureYUVBlitPipeline in
@@ -260,7 +260,7 @@ type TexturedQuadPipeline struct {
 	yuvBlitLayout        hal.PipelineLayout
 	yuvBlitLayoutHasClip bool
 
-	// filterSamplers caches R3 per-picture samplers by effective key.
+	// filterSamplers caches per-picture samplers by effective key.
 	// Default keys reuse sampler/nearestSampler above (never cached here);
 	// only mipmap-linear or aniso>1 keys allocate. Lazily created by
 	// SamplerForFilter, released by destroyPipeline.
@@ -380,7 +380,7 @@ func (p *TexturedQuadPipeline) ensureDepthClipPipeline() error {
 }
 
 // ensureBicubicPipelines creates the bicubic sampling pipeline variants
-// (I.03): stencil + depth-clip, sharing the linear pipelines' bind group
+// stencil + depth-clip, sharing the linear pipelines' bind group
 // layout (uniform + texture + sampler + clip). Only the fragment shader
 // differs (16-tap cubic convolution). Lazily compiled once.
 func (p *TexturedQuadPipeline) ensureBicubicPipelines() error {
@@ -465,7 +465,7 @@ func (p *TexturedQuadPipeline) ensureBicubicPipelines() error {
 }
 
 // ensurePerspectivePipelines creates the projective quad pipeline variants
-// (P3.5 batch 3): stencil + depth-clip, sharing the image pipelines' bind
+// stencil + depth-clip, sharing the image pipelines' bind
 // group layout (uniform + texture + sampler + clip) but with the 36-byte
 // vertex layout carrying per-corner homogeneous weights. Lazily compiled once.
 func (p *TexturedQuadPipeline) ensurePerspectivePipelines() error {
@@ -551,7 +551,7 @@ func (p *TexturedQuadPipeline) ensurePerspectivePipelines() error {
 }
 
 // EnsureBlendPipeline creates (once) the quad pipeline variants for a
-// fixed-function Porter-Duff blend mode (B.02): the stencil-state version and
+// fixed-function Porter-Duff blend mode: the stencil-state version and
 // its depth-clip counterpart. The session calls this before recording draw
 // calls that carry a non-Normal BlendMode (e.g. DestinationIn mask draws).
 // Returns an error for modes that need a shader path (advanced separable /
@@ -728,7 +728,7 @@ func (p *TexturedQuadPipeline) ensureBlitPipeline() error {
 	}
 
 	// clip group when the session wired one. Clipped subtrees are cacheable
-	// again since C8, so compositor blits can carry a rounded clip — the old
+	// again since, so compositor blits can carry a rounded clip — the old
 	// single-group layout silently dropped it (sharp corners on screen).
 	layouts := []hal.BindGroupLayout{p.uniformLayout}
 	if wantClip {
@@ -849,7 +849,7 @@ func (p *TexturedQuadPipeline) RecordBlitDraws(rp hal.RenderPassEncoder, res *im
 		if dc.yuv {
 			pipe = p.yuvPipelineForDraw(false, true)
 		} else if dc.blendMode != render.BlendNormal {
-			// P4.1 batch1: Porter-Duff layer composite rides the image
+			// Porter-Duff layer composite rides the image
 			// pipeline's fixed-function blend table (same operators as the
 			// direct-fill path), on the blit-pass-compatible variant.
 			blendPipe, pipeErr := p.ensureBlitBlendPipeline(dc.blendMode)
@@ -897,7 +897,7 @@ func (p *TexturedQuadPipeline) ensureBase() error {
 	}
 	p.shader = shader
 
-	// Samplers: bilinear default + nearest (I.03), clamp-to-edge.
+	// Samplers: bilinear default + nearest, clamp-to-edge.
 	sampler, err := p.device.CreateSampler(&hal.SamplerDescriptor{
 		Label:        "image_sampler_linear",
 		AddressModeU: types.AddressModeClampToEdge,
@@ -992,7 +992,7 @@ func (p *TexturedQuadPipeline) RecordDraws(rp hal.RenderPassEncoder, res *imageF
 	var lastPipe hal.RenderPipeline
 	for _, dc := range res.drawCalls {
 		if dc.material && dc.materialEntry != nil {
-			// Quad-material leg (P3.7 batch 3a): composed-module pipeline per
+			// Quad-material leg: composed-module pipeline per
 			// effect × leg, user @group(0), engine @group(1), and the same
 			// clip bind group the standard draws use at @group(2). Vertices
 			// ride the 36-byte material buffer (hom_w = 1, affine).
@@ -1036,7 +1036,7 @@ func (p *TexturedQuadPipeline) RecordDraws(rp hal.RenderPassEncoder, res *imageF
 		// a persp draw before them leaves curBuf on the 36B projective buffer,
 		// and firstVertex is an affine-buffer index there — the draw reads the
 		// wrong (overrun) range and the whole render pass encode fails, losing
-		// every draw in the pass (P3.7 batch 1c mixed-order pin).
+		// every draw in the pass (mixed-order pin).
 		wantBuf := res.vertBuf
 		if dc.vertBuf != nil {
 			wantBuf = dc.vertBuf
@@ -1142,7 +1142,7 @@ type imageFrameResources struct {
 	vertBuf   hal.Buffer
 	drawCalls []imageDrawCall
 	// materialVertBuf carries material commands' quads in the 36-byte stride
-	// (P3.7 batch 3a); nil when the frame has no material draws.
+	// nil when the frame has no material draws.
 	materialVertBuf hal.Buffer
 }
 
@@ -1151,10 +1151,10 @@ type imageDrawCall struct {
 	bindGroup   hal.BindGroup
 	firstVertex uint32
 	vertexCount uint32 // 0 means 6 (single quad, backward compatible)
-	bicubic     bool   // uses bicubic pipeline variant (I.03), no merge with linear
+	bicubic     bool   // uses bicubic pipeline variant, no merge with linear
 	yuv         bool   // video plane quad: YUV pipeline variant, no merge with linear
 	blendMode   render.BlendMode
-	// material marks a quad-material draw (P3.7 batch 3a): materialEntry
+	// material marks a quad-material draw: materialEntry
 	// carries the effect's composed pipelines (leg picked at record time),
 	// and engineBG carries the per-draw engine block for @group(1) while
 	// bindGroup stays the user's @group(0). The clip bind group rides the
@@ -1162,7 +1162,7 @@ type imageDrawCall struct {
 	material      bool
 	materialEntry *materialEffectEntry
 	engineBG      hal.BindGroup
-	// perspective selects the projective quad pipeline variant (P3.5 batch 3).
+	// perspective selects the projective quad pipeline variant.
 	perspective bool
 	// vertBuf overrides imageFrameResources.vertBuf when non-nil (perspective
 	// quads live in their own 36-byte-stride buffer).
@@ -1237,7 +1237,7 @@ func (c *ImageDrawCommand) FilterKey() ImageSamplerKey {
 	return EffectiveImageSamplerKey(c.Nearest, c.Bicubic, c.Mip, c.FilterAniso)
 }
 
-// SetPerImageFilter records this picture's R3 sampling switch (new
+// SetPerImageFilter records this picture's sampling switch (new
 // branch): mipmapLinear selects the between-level blend, maxAniso caps
 // anisotropy (clamped to [1, 16], 0 means 1). The old Nearest/Bicubic
 // fields stay untouched. Nil-safe no-op.
@@ -1309,14 +1309,14 @@ func canMergeImageDraw(a, b *ImageDrawCommand) bool {
 	}
 	// Perspective quads ride their own pipeline and 36-byte vertex buffer, so
 	// they never coalesce with affine quads — but projective neighbours DO
-	// coalesce with each other (P3.7 batch 1a): corners and weights are
+	// coalesce with each other: corners and weights are
 	// per-vertex data exactly like tint, so 1000 depth-projected sprites stay
 	// one Draw instead of 1000 bind groups and 1000 uniform slots.
 	if a.Perspective != b.Perspective {
 		return false
 	}
 	// Material commands never share a batch with a different (or nil)
-	// material (P3.7 batch 3a): the effect pointer selects the composed
+	// material: the effect pointer selects the composed
 	// pipeline, the user bind group, and the uniform slot. Same-effect
 	// neighbours coalesce like same-texture ones.
 	if a.Material != b.Material {
@@ -1332,7 +1332,7 @@ func canMergeImageDraw(a, b *ImageDrawCommand) bool {
 	if a.BlendMode != b.BlendMode {
 		return false
 	}
-	// R3 per-picture switch: different effective samplers must not share
+	// per-picture switch: different effective samplers must not share
 	// one bind group. Zero-value commands share the default key, so old
 	// callers merge exactly as before.
 	if a.FilterKey() != b.FilterKey() {
@@ -1396,7 +1396,7 @@ func imageVertexLayout() []types.VertexBufferLayout {
 	}
 }
 
-// perspVertexLayout returns the 36-byte projective layout (P3.5 batch 3):
+// perspVertexLayout returns the 36-byte projective layout
 // one extra per-corner homogeneous weight f32 at location 3.
 func perspVertexLayout() []types.VertexBufferLayout {
 	return []types.VertexBufferLayout{
@@ -1429,9 +1429,9 @@ func buildPerspVerticesInto(dst []byte, cmd *ImageDrawCommand) {
 	wTL, wTR, wBR, wBL := cmd.Weights[0], cmd.Weights[1], cmd.Weights[2], cmd.Weights[3]
 	// Per-corner tint, same convention as buildImageVerticesInto (premultiplied
 	// straight; zero struct = identity white). The 36-byte layout and
-	// textured_quad_persp.wgsl @location(2) always had this channel — P3.5
-	// batch 3 pinned it white because the projective queue entry had no tint
-	// argument; P3.7 batch 1b opens it so 2.5D can tint depth-projected sprites.
+	// textured_quad_persp.wgsl @location(2) always had this channel —
+	// pinned it white because the projective queue entry had no tint
+	// argument; opens it so 2.5D can tint depth-projected sprites.
 	tr, tg, tb, ta := cmd.TintR, cmd.TintG, cmd.TintB, cmd.TintA
 	if tr == 0 && tg == 0 && tb == 0 && ta == 0 {
 		tr, tg, tb, ta = 1, 1, 1, 1
@@ -1574,10 +1574,10 @@ func putImageUniformSrc(dst []byte, viewportW, viewportH uint32, opacity float32
 	}
 }
 
-// SamplerFor returns the sampler for the command filter mode (I.03).
+// SamplerFor returns the sampler for the command filter mode.
 // Bicubic convolution taps samples manually with the nearest sampler
 // (hardware filtering must not re-interpolate between taps).
-// Historic behaviour is frozen: R3 keys that reproduce the two historic
+// Historic behaviour is frozen: keys that reproduce the two historic
 // samplers return the same pointers; use SamplerForFilter for the full
 // per-picture switch.
 func (p *TexturedQuadPipeline) SamplerFor(nearest bool) hal.Sampler {
@@ -1587,7 +1587,7 @@ func (p *TexturedQuadPipeline) SamplerFor(nearest bool) hal.Sampler {
 	return p.sampler
 }
 
-// SamplerForFilter returns the sampler for one picture's full R3 switch
+// SamplerForFilter returns the sampler for one picture's full switch
 // Default keys return the two historic samplers (same pointers as
 // SamplerFor); mipmap-linear or aniso>1 keys lazily create cached
 // samplers. Never crashes: nil pipeline, missing device, or a failed

@@ -31,7 +31,7 @@ type SoftwareRenderer struct {
 
 	// HiDPI device scale factor (1.0 = no scaling).
 	// Used to adjust curve flattening tolerance for sharper rendering on Retina.
-	// R1-3: atomic (math.Float32bits) — rewritten on the raster thread
+	// atomic (math.Float32bits) — rewritten on the raster thread
 	// (SetDeviceScale) while draw paths on either thread read it.
 	deviceScale atomic.Uint32
 

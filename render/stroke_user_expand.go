@@ -21,7 +21,7 @@ import (
 // outline back through c.matrix so it lives in the same coordinate space as
 // normal path storage (pre-deviceMatrix). doFill then applies HiDPI deviceMatrix.
 //
-// This fixes T.03: non-uniform scale produces anisotropic stroke thickness
+// This fixes: non-uniform scale produces anisotropic stroke thickness
 func (c *Context) expandStrokeToPathSpace() *Path {
 	if c.path == nil || c.path.NumVerbs() == 0 {
 		return nil
@@ -51,7 +51,7 @@ func (c *Context) expandStrokeToPathSpace() *Path {
 
 	pathToStroke := userPath
 	if eff := c.paint.EffectivePathEffect(); eff != nil {
-		// P3.5 batch 4: user-space path — effect parameters are user-space
+		// user-space path — effect parameters are user-space
 		// units too (SkDashPathEffect convention); the CTM applies to the
 		// expanded outline afterwards. No scaling here.
 		out, ok := eff.FilterPath(userPath)

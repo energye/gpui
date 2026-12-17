@@ -12,7 +12,7 @@ package render
 
 import ()
 
-// SetDither enables ordered dithering of soft fills after GPU resolve (P.09).
+// SetDither enables ordered dithering of soft fills after GPU resolve.
 // When enabled, subsequent Image()/FlushGPU results for this context receive a
 // Bayer 4x4 ordered dither on the pixmap (reduces gradient banding).
 func (c *Context) SetDither(enabled bool) {
@@ -84,7 +84,7 @@ func applyBayerDither4(pm *Pixmap) {
 	}
 }
 
-// DrawImageQuad draws an image into a free-form destination quad (T.04 non-affine subset).
+// DrawImageQuad draws an image into a free-form destination quad (non-affine subset).
 // corners are user-space points in order: top-left, top-right, bottom-right, bottom-left.
 // GPU path uses QueueImageDraw with arbitrary corner mapping (perspective-like trapezoids).
 // CPU path uses the same TL-TR-BL + TR-BR-BL split for pixel parity.

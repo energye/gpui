@@ -91,7 +91,7 @@ func queueWorkDoneCallback() uintptr {
 }
 
 // OnSubmittedWorkDone registers a completion callback for all GPU work
-// submitted before this call (Skia command-buffer refs; P6 / P2.4d).
+// submitted before this call (Skia command-buffer refs).
 //
 // wgpu-native v29 still fires the callback but returns a zero WGPUFuture from
 // wgpuQueueOnSubmittedWorkDone (checked against the C ABI: a C shim sees id 0
@@ -153,7 +153,7 @@ func FutureDone(future Future) (QueueWorkDoneStatus, bool) {
 }
 
 // FutureForget drops an unobserved work-done record without waiting. Device-
-// loss path (P2.4e J2): the callback will never fire and nothing observes
+// loss path: the callback will never fire and nothing observes
 // this future again, so without the explicit drop the record would stay in
 // the map forever. Idempotent; unknown or zero ids are no-ops.
 func FutureForget(future Future) {
@@ -168,7 +168,7 @@ func FutureForget(future Future) {
 
 // WaitForFuture blocks until the given work-done record completes. It pumps
 // instance callbacks itself (wgpu-native needs ProcessEvents for callback-mode
-// futures). Do NOT use on the per-frame hot path (P6; use BeginFrame sync
+// futures). Do NOT use on the per-frame hot path (use BeginFrame sync
 // points instead).
 func WaitForFuture(instance *Instance, future Future) error {
 	id := uintptr(future.ID)

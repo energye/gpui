@@ -106,7 +106,7 @@ type glyphLayoutTemplateEntry struct {
 }
 
 // newGlyphMaskAtlasFromBudget builds the default R8 atlas with the budget
-// table values (P2.4b): page geometry (size/padding) stays the text-package
+// table values: page geometry (size/padding) stays the text-package
 // default; the entry cap and page count come from BudgetGlyphMask. render/text
 // does not import render, so the caller injects the numbers here.
 func newGlyphMaskAtlasFromBudget() *text.GlyphMaskAtlas {
@@ -119,7 +119,7 @@ func newGlyphMaskAtlasFromBudget() *text.GlyphMaskAtlas {
 	}
 	atlas, _ := text.NewGlyphMaskAtlas(cfg)
 	if atlas != nil {
-		// O9: the atlas is rebuildable (next lookup re-rasterizes), so it
+		// the atlas is rebuildable (next lookup re-rasterizes), so it
 		// joins the texture-OOM purge chain alongside the image cache.
 		render.RegisterPurgeEvictable("glyph-mask-atlas", atlas)
 	}
@@ -390,7 +390,7 @@ func (e *GlyphMaskEngine) resolveGlyphMaskParams(face text.Face, s string, color
 	fontSize := glyphMaskFontSize(face.Size(), deviceScale, rasterScale)
 	fontSource := face.Source()
 	if fontSource == nil {
-		// MultiFace and other composites: caller should split runs (X.06).
+		// MultiFace and other composites: caller should split runs.
 		return glyphMaskParams{}, fmt.Errorf("glyph mask: face has no FontSource")
 	}
 	variations := face.Variations()
@@ -1116,7 +1116,7 @@ func applyGlyphUploadBudget(pageBytes func(idx int) int, uploads []text.GlyphMas
 	// budget, so budgeting them defers the same entry every frame and
 	// starves the page's text forever (largest-first drops it first). Exempt
 	// them — the budget governs partial-region uploads only (Skia uploads
-	// whole rebuilt pages on demand). (J5 campaign, P2.4e.)
+	// whole rebuilt pages on demand).
 	for _, up := range uploads {
 		if up.FullPage {
 			return uploads
@@ -1619,7 +1619,7 @@ func (e *GlyphMaskEngine) dropLayoutTemplateCache() {
 	// Keep soft limit / tick counters; only UV-bearing entries are invalid.
 }
 
-// LayoutTemplateCacheStats returns R7.5 layout template hit/miss counters.
+// LayoutTemplateCacheStats returns layout template hit/miss counters.
 func (e *GlyphMaskEngine) LayoutTemplateCacheStats() (hits, misses uint64, entries int) {
 	e.mu.Lock()
 	defer e.mu.Unlock()

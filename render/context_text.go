@@ -48,7 +48,7 @@ func (c *Context) TextMode() TextMode {
 // setupGPUMask uploads the active alpha mask to the GPU accelerator.
 // The mask remains bound until ClearMask/SetMask(nil) or a replacement
 // SetMaskTexture — it must survive until FlushGPU so cover-inline R8 sampling
-// (L.06) can bind the texture during RecordDraws.
+// can bind the texture during RecordDraws.
 //
 // Returns a no-op cleanup for call-site defer compatibility.
 func (c *Context) setupGPUMask() (func(), error) {
@@ -61,7 +61,7 @@ func (c *Context) setupGPUMask() (func(), error) {
 	}
 	ma, ok := a.(MaskAware)
 	if !ok {
-		// paint.MaskCoverage still drives fillMaskedAsImage bootstrap (L.06).
+		// paint.MaskCoverage still drives fillMaskedAsImage bootstrap.
 		return func() {}, nil
 	}
 	if c.mask == nil {

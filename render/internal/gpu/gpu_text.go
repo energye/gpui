@@ -52,7 +52,7 @@ type GPUTextEngine struct {
 	// Grow-only quad scratch (avoids per-DrawString alloc on dynamic HUD).
 	quadScratch []TextQuad
 
-	// R7.5-style layout templates: stable strings skip reshape; high-churn labels
+	// -style layout templates: stable strings skip reshape; high-churn labels
 	// never populate the cache (see text.IsHighChurnLabel).
 	layoutCache     map[glyphLayoutTemplateKey]*msdfLayoutTemplateEntry
 	layoutCacheTick uint64

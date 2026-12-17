@@ -30,8 +30,8 @@ func (c *Context) SetMask(mask *Mask) {
 		c.clearGPUMaskTexture()
 		return
 	}
-	// P3.4: the ambient mask blur preprocesses the installed A8 plane in
-	// place (D4 — the mask chain's blur slot), so every consumer (MaskCoverage
+	// the ambient mask blur preprocesses the installed A8 plane in
+	// place (the mask chain's blur slot), so every consumer (MaskCoverage
 	// sampling, GPU R8 upload) sees the softened plane.
 	if r := MaskFilterRadius(); r > 0 {
 		if blurred := blurMaskPlane(mask.Data(), mask.Width(), mask.Height(), r); &blurred[0] != nil {
@@ -247,16 +247,16 @@ func (c *Context) AsMask() *Mask {
 	return mask
 }
 
-// maskFilterState is the ambient mask blur radius (P3.4): masks installed
+// maskFilterState is the ambient mask blur radius: masks installed
 // via SetMask while it is non-zero get their A8 plane blurred before use
-// (the mask-chain preprocessing slot D4). ApplyMask/PushMaskLayer adoption
+// (the mask-chain preprocessing slot). ApplyMask/PushMaskLayer adoption
 // is a registered follow-up.
 var maskFilterState struct {
 	mu     sync.Mutex
 	radius float64
 }
 
-// SetMaskFilter sets the ambient mask blur radius (P3.4). Masks installed
+// SetMaskFilter sets the ambient mask blur radius. Masks installed
 // afterwards are blurred with this radius; 0 disables.
 func SetMaskFilter(radius float64) {
 	maskFilterState.mu.Lock()

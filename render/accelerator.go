@@ -188,7 +188,7 @@ type FrameAware interface {
 
 // MSAAAware is an optional interface for accelerators that expose the resolved
 // multisample count used by offscreen render targets (typically 4 or 1).
-// Used by S3b Q.01 gates to prove MSAA+resolve is active on the real device.
+// Used by S3bgates to prove MSAA+resolve is active on the real device.
 type MSAAAware interface {
 	// MSAASampleCount returns the active sample count after GPU init (4 or 1).
 	// Returns 0 if GPU is not initialized yet.
@@ -568,7 +568,7 @@ type ClipAware interface {
 	// Coordinates are in device pixels (uint32). The scissor rect clips
 	// all rendering to the rectangle (x, y, w, h).
 	//
-	// GPU-direct-pass semantics (O13 发现第六件): the scissor state lives on
+	// GPU-direct-pass semantics: the scissor state lives on
 	// the GPU render pass — direct calls with a CPU-readback target (View
 	// nil, caller-owned Data) return no error but the buffer stays empty,
 	// because the pass never rasterizes into it. Pixel-level verification
@@ -598,7 +598,7 @@ type RRectClipAware interface {
 	// commands. Coordinates are in device pixels (float32). The clip region
 	// is defined by the rectangle (x, y, w, h) with uniform corner radius.
 	//
-	// GPU-direct-pass semantics (O13 发现第六件): same as SetClipRect —
+	// GPU-direct-pass semantics: same as SetClipRect —
 	// direct calls with a CPU-readback target (View nil) return no error
 	// but the buffer stays empty; the SDF clip lives on the render pass.
 	SetClipRRect(x, y, w, h, radius float32)

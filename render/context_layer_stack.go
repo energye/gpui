@@ -89,11 +89,11 @@ func (c *Context) PushLayerIsolated(opacity float64) {
 
 // pushLayerSurface is the shared PushLayer implementation.
 // clear=true for normal layers; false when the caller will fully overwrite (backdrop).
-// forceIsolated skips the F1 opacity-group fast path (true saveLayer).
+// forceIsolated skips the opacity-group fast path (true saveLayer).
 // pushLayerSurface is the shared PushLayer implementation.
 // clear=true for normal layers; false when the caller will fully overwrite (backdrop).
-// forceIsolated skips the F1 opacity-group fast path (true saveLayer).
-// space is the composite color space for this layer (深审 D4).
+// forceIsolated skips the opacity-group fast path (true saveLayer).
+// space is the composite color space for this layer.
 func (c *Context) pushLayerSurface(blendMode BlendMode, space BlendSpace, opacity float64, clear, forceIsolated bool) {
 	// Clamp opacity to valid range
 	if opacity < 0 {
@@ -120,7 +120,7 @@ func (c *Context) pushLayerSurface(blendMode BlendMode, space BlendSpace, opacit
 		opacity:    opacity,
 	}
 
-	// F1 Normal/Copy opacity-group: skip isolation RT and multiply paint alpha
+	// Normal/Copy opacity-group: skip isolation RT and multiply paint alpha
 	// (layerOpacityMul). Matches CSS-style group opacity for non-overlapping
 	// SourceOver UI cards (PKS MULTI_LAYER). Overlapping multi-draw groups that
 	// need Skia SaveLayer isolation use PushLayerIsolated (forceIsolated).
@@ -218,7 +218,7 @@ func (c *Context) PopLayer() {
 	layer := layers[len(layers)-1]
 	c.layerStack.layers = layers[:len(layers)-1]
 
-	// F1 opacity-group: nothing to composite — draws already hit the parent
+	// opacity-group: nothing to composite — draws already hit the parent
 	// with multiplied alpha.
 	if layer.opacityGroup {
 		if len(c.layerStack.layers) == 0 {
@@ -245,7 +245,7 @@ func (c *Context) PopLayer() {
 				}
 			}
 			if needFlush {
-				// F1: damage-aware flush when dirty rect is a real subset of the layer.
+				// damage-aware flush when dirty rect is a real subset of the layer.
 				// Near-full damage (e.g. particle mesh covering the stage) falls back to
 				// full flush — damage path has setup cost without reducing encode work.
 				if !layer.fullComposite && !layer.damage.Empty() && layer.gpuW > 0 && layer.gpuH > 0 {
@@ -286,7 +286,7 @@ func (c *Context) PopLayer() {
 	if layer.enteredLayerGPU {
 		c.gpuCtx = c.baseGpuCtx
 	}
-	// F1: CPU Normal layers already wrote into layer.pixmap via forceCPULayer.
+	// CPU Normal layers already wrote into layer.pixmap via forceCPULayer.
 	// Do NOT FlushGPU here — parent/stage pending ops would be resolved into the
 	// layer pixmap and force full-surface submits every Pop (MULTI_LAYER ~10fps).
 
@@ -393,7 +393,7 @@ func (c *Context) PopLayer() {
 	canGPUComposite := canGPUTexture &&
 		(layer.blendMode == BlendNormal || layer.blendMode == BlendCopy)
 	canGPUAdvanced := canGPUTexture && IsAdvancedBlendMode(layer.blendMode)
-	// P4.1 batch1 (engine hole #3): Porter-Duff non-normal layers (Plus/Xor/
+	// (engine hole #3): Porter-Duff non-normal layers (Plus/Xor
 	// Clear/…) had neither GPU composite nor a CPU readback — content drawn on
 	// the layer RT was silently dropped. Materialize the RT into the pixmap and
 	// composite with the shared premul Porter-Duff operators; a GPU texture
@@ -404,7 +404,7 @@ func (c *Context) PopLayer() {
 		!IsAdvancedBlendMode(layer.blendMode) && layer.blendMode != BlendModulate
 
 	if canGPUAdvanced {
-		// P0-3: defer dual-tex to Present Flush (keep layer RT until resolve).
+		// defer dual-tex to Present Flush (keep layer RT until resolve).
 		if c.queueLayerAdvancedGPU(layer, parentPixmap) {
 			layer.gpuRelease = nil
 			layer.gpuView = gpucontext.TextureView{}
@@ -431,7 +431,7 @@ func (c *Context) PopLayer() {
 		if op > 1 {
 			op = 1
 		}
-		// F1: damage-tight GPU composite — only blit the dirty UV rect instead
+		// damage-tight GPU composite — only blit the dirty UV rect instead
 		// of the full layer RT (800x600 full-surface was the MULTI_LAYER tax).
 		compositeRect := image.Rect(0, 0, layer.gpuW, layer.gpuH)
 		if !layer.fullComposite && !layer.damage.Empty() && layer.gpuW > 0 && layer.gpuH > 0 {
@@ -479,7 +479,7 @@ func (c *Context) PopLayer() {
 		// Callers that sample pixmap.GetPixel without Flush must FlushGPU first
 		// (Image() already flushes). Nested GPU parents already batch.
 	} else if canGPUPorterDuff {
-		// P4.1 engine hole #3 (Skia saveLayer/restore contract): draw the layer
+		// engine hole #3 (Skia saveLayer/restore contract): draw the layer
 		// image back into the parent with the paint's blend mode as a queued GPU
 		// command. The previous CPU readback wrote the parent pixmap mid-frame —
 		// the windowed present only replays the queued tail, so the layer content
@@ -621,7 +621,7 @@ func (c *Context) PushMaskLayer(mask *Mask) {
 		mask:      mask,
 	}
 
-	// R1 residual fix: mask layers also get a GPU RT so in-layer Fill/Stroke
+	// residual fix: mask layers also get a GPU RT so in-layer Fill/Stroke
 	// stay on GPU. Pop uses CompositeMaskedLayer or CPU mask.
 	pw, ph := layerPixmap.Width(), layerPixmap.Height()
 	if pw > 0 && ph > 0 {
@@ -647,7 +647,7 @@ func (c *Context) applyMaskToPixmap(pm *Pixmap, mask *Mask) {
 
 // SetBlendMode sets the blend mode for subsequent fill and stroke operations.
 //
-// GPU fixed-function modes (B.02): BlendNormal (SourceOver), BlendCopy, BlendClear,
+// GPU fixed-function modes: BlendNormal (SourceOver), BlendCopy, BlendClear
 // BlendPlus, DstOut/SrcAtop/Xor, DstOver/SrcIn/SrcOut/DstIn/DstAtop.
 // Advanced modes (Multiply/Screen/…) use resolve+CPU composite+GPU blit or CPU.
 //

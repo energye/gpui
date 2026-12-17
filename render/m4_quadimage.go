@@ -45,10 +45,10 @@ func (c *Context) DrawImageQuad(img *ImageBuf, corners [4]Point, opts QuadDrawOp
 			return ErrQuadPerspectiveBicubic
 		}
 	}
-	// P3.7 材质×透视专项（2026-11-07，mat-persp-assessment.md 拍板）：材质+透视
+	// 材质×透视专项（2026-11-07，mat-persp-assessment.md）：材质+透视
 	// 放行——组合顶点机的引擎顶点段本就携带 hom_w（真 clip-space w），权重透传
 	// 到 36B 材质缓冲即可；画布投影层组合同放行（perspLeg 权重来自投影映射）。
-	// 材质+bicubic 纹素契约（2026-11-07 拍板：引擎喂纹素）已放行——声明 texel
+	// 材质+bicubic 纹素契约（2026-11-07 引擎喂纹素）已放行——声明 texel
 	// 第 4 参的效果骑内嵌 16-tap 核变体，采样质量归引擎（对齐 Godot「TEXTURE
 	// 按 item 档位采样」）；未声明 texel 的效果自行采样（引擎按命令档绑定
 	// 采样器，bicubic 档即 nearest 档，语义如实写进 effect 文档）。
@@ -67,7 +67,7 @@ func (c *Context) DrawImageQuad(img *ImageBuf, corners [4]Point, opts QuadDrawOp
 		copy(wFinal[:], opts.Weights[:])
 	}
 	if c.projActive() {
-		// P3.7 批 1d：投影层把用户四角映射进设备空间并产出齐次权重
+		// 投影层把用户四角映射进设备空间并产出齐次权重
 		//（设备 = raw(2×3) ∘ projection ∘ user，仿射段不改 w；提升态的仿射
 		// 已由 projMapQuad 内部一次应用，不在这里重复）。
 		// 与 quad 自带权重齐次合成（w = w_proj × w_own）；任一角 behind-eye
@@ -119,7 +119,7 @@ func (c *Context) DrawImageQuad(img *ImageBuf, corners [4]Point, opts QuadDrawOp
 			tr, tg, tb, ta := atlasTintFactors(opts.Tint)
 			// 与图集腿同一式：顶点染色按 premul（tr*ta）下发，合成链才与 CPU 一致。
 			ptR, ptG, ptB := tr*ta, tg*ta, tb*ta
-			// P3.7 批 3b：材质腿（组合模块管线；tint 走 36B 顶点通道）。材质×透视
+			// 材质腿（组合模块管线；tint 走 36B 顶点通道）。材质×透视
 			// 专项（2026-11-07）：自持权重/画布投影层的权重随命令透传到 36B 材质
 			// 缓冲（组合模块引擎顶点段 hom_w→真 clip-space w，透视正确插值）。
 			if opts.Material != nil {
@@ -177,7 +177,7 @@ func (c *Context) DrawImageQuad(img *ImageBuf, corners [4]Point, opts QuadDrawOp
 		}
 	}
 	if opts.Material != nil {
-		// P3.7 批 3b：材质无 CPU 求值器——跳过 + 计数，绝不裸画无材质画面
+		// 材质无 CPU 求值器——跳过 + 计数，绝不裸画无材质画面
 		// （skip ≠ fallback，不记 CPUFallbackOps）。
 		c.pathStats.MaterialSkips++
 		return nil
@@ -221,8 +221,8 @@ func isFinitePt(p Point) bool {
 }
 
 // drawImageQuadCPUSplit rasterizes device-space quad with GPU twin split.
-// persp=true swaps both twin samplers for 1/w rational interpolation (P3.5
-// batch 3 projective quads; weights must be finite and > 0).
+// persp=true swaps both twin samplers for 1/w rational interpolation
+// projective quads; weights must be finite and > 0).
 func (c *Context) drawImageQuadCPUSplit(img *ImageBuf, dev [4]Point, interp InterpolationMode, opacity float64, persp bool, weights [4]float64, tint RGBA) {
 	if c == nil || c.pixmap == nil || img == nil {
 		return
@@ -355,11 +355,11 @@ type triSampler struct {
 	uvs    [3][2]float64
 	degen  bool
 	persp  bool
-	invW   [3]float64 // per-corner 1/w when persp (projective quad, P3.5 batch 3)
+	invW   [3]float64 // per-corner 1/w when persp (projective quad)
 }
 
 // PushBackdropLayer creates a layer pre-filled with a snapshot of the current
-// parent canvas (L.05 backdrop subset). Subsequent drawing/filters operate over
+// parent canvas (backdrop subset). Subsequent drawing/filters operate over
 // that backdrop; PopLayer composites with the given blend/opacity.
 func (c *Context) PushBackdropLayer(blendMode BlendMode, opacity float64) {
 	if c == nil {
@@ -400,7 +400,7 @@ func (c *Context) PushBackdropLayer(blendMode BlendMode, opacity float64) {
 			copy(dst[:n], src[:n])
 			c.pixmap.NotifyPixelsChanged()
 		}
-		// R1 L.05: seed layer GPU RT from snapshot so subsequent GPU draws composite
+		// seed layer GPU RT from snapshot so subsequent GPU draws composite
 		// over real backdrop content (not an empty RT).
 		seedOK := c.seedTopLayerGPUFromPixmap()
 		if !seedOK {

@@ -19,7 +19,7 @@ import (
 
 // IsAdvancedBlendMode reports whether mode requires destination sampling
 // (separable/non-separable advanced blends) rather than fixed-function factors.
-// Used by layer Pop dual-tex (P0-3 / G.06).
+// Used by layer Pop dual-tex.
 func IsAdvancedBlendMode(mode BlendMode) bool {
 	switch mode {
 	case BlendMultiply, BlendScreen, BlendOverlay,
@@ -127,7 +127,7 @@ func (c *Context) DrawImageEx(img *ImageBuf, opts DrawImageOptions) {
 		dstHeight = float64(srcH)
 	}
 
-	// I.04 R1: Prefer GPU textured quads. Bicubic uses a GPU 4x4 convolution variant
+	// Prefer GPU textured quads. Bicubic uses a GPU 4x4 convolution variant
 	// (textured_quad_bicubic.wgsl, Catmull-Rom kernel matching the CPU path);
 	// GPU failure falls back to the CPU bicubic samplers below.
 	if c.tryGPUDrawImage(img, opts, srcX, srcY, srcW, srcH, dstWidth, dstHeight) {
@@ -156,14 +156,14 @@ func (c *Context) DrawImageEx(img *ImageBuf, opts DrawImageOptions) {
 		))
 		return
 	}
-	// P3.7 批 3b：材质无 CPU 求值器（P3.2 契约）——GPU 路没接走的材质绘制在此
+	// 材质无 CPU 求值器——GPU 路没接走的材质绘制在此
 	// 统一拒绝（覆盖投影层/blend/bicubic/CPU 模式全部分支）：跳过 + MaterialSkips
 	// 计数，绝不落到任何 CPU 腿裸画无材质画面（skip ≠ fallback，不记 CPUFallbackOps）。
 	if opts.Material != nil {
 		c.pathStats.MaterialSkips++
 		return
 	}
-	// P3.7 批 1d：投影层生效 ⇒ CPU 兜底也走透视 CPU 腿（drawImageQuadCPUSplit
+	// 投影层生效 ⇒ CPU 兜底也走透视 CPU 腿（drawImageQuadCPUSplit
 	// 已有任意四角+权重的 1/w 有理插值），模式=ImagePattern 路在投影下无法表达
 	//（pattern 逆变换是 2×3）。blend 非 Normal 走老 pattern 路 + 计数（投影下
 	// 相位近似，登记）；bicubic 与 GPU 透视槽同口径降级 bilinear。
@@ -173,7 +173,7 @@ func (c *Context) DrawImageEx(img *ImageBuf, opts DrawImageOptions) {
 		if !ok {
 			// 眼后 ⇒ 整块不画（与 quad 口 ErrQuadBehindEye、图集/网腿「眼后跳过」
 			// 同一条规则）。实测教训：落到下面 pattern 路会把未投影画面画出来
-			// （探针 P2：眼后矩形画出 1762 像素）。
+			// （探针：眼后矩形画出 1762 像素）。
 			return
 		}
 		{
@@ -254,12 +254,12 @@ func (c *Context) DrawImageEx(img *ImageBuf, opts DrawImageOptions) {
 	}
 
 	// Save current state (paint, path, transform). Push/Pop covers path and
-	// transform; paint must be frozen explicitly (深审 D6 / L1-P1-3): the
+	// transform; paint must be frozen explicitly: the
 	// one-shot BlendMode/BlendSpace/image-pattern used to leak to the caller.
 	c.Push()
 	c.withPaintFrozen(func() {
 		// Honor the requested compositing operator: SetFillPattern + Fill applies
-		// c.blendMode through the software/GPU brush paths (B.02 fixed-function
+		// c.blendMode through the software/GPU brush paths (fixed-function
 		// Porter-Duff modes included). Previously the option was dropped here, so
 		// e.g. DestinationIn image draws composited as SourceOver.
 		c.SetBlendMode(opts.BlendMode)

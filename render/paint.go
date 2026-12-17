@@ -117,17 +117,17 @@ type Paint struct {
 
 	// BlendMode controls how source pixels composite with the destination
 	// for fill/stroke. Default BlendNormal (SourceOver). Non-normal modes
-	// fixed-function modes use GPU blend state; advanced modes use dual-tex (P0-3).
+	// fixed-function modes use GPU blend state; advanced modes use dual-tex.
 	BlendMode BlendMode
 
-	// BlendSpace selects the color domain of the blend (P3.1). Default
+	// BlendSpace selects the color domain of the blend. Default
 	// BlendSpaceSRGB keeps the historical output; BlendSpaceLinear blends in
 	// linear light — advanced modes on the GPU dual-tex path, every mode on
-	// the CPU paths; fixed-function GPU modes fall back to sRGB until P3.1b.
+	// the CPU paths; fixed-function GPU modes fall back to sRGB until.
 	BlendSpace BlendSpace
 
 	// Shader is a user WGSL effect evaluated per pixel over the painted
-	// region (P3.2, SkRuntimeEffect/FragmentProgram slot). The effect returns
+	// region (SkRuntimeEffect/FragmentProgram slot). The effect returns
 	// premultiplied-alpha color (see ShaderEffect contract). When set it
 	// replaces the brush as the color source; blending/clip/mask still
 	// apply. GPU-only: with no accelerator the draw is skipped (never a
@@ -135,12 +135,12 @@ type Paint struct {
 	Shader *ShaderEffect
 
 	// ImageFilter runs a filter graph over this paint's rendered content
-	// before it is composited (P3.4, Skia paint.imageFilter slot). The
+	// before it is composited (Skia paint.imageFilter slot). The
 	// draw takes the filtered-paint path: content raster → ImageFilter →
 	// mask/clip → composite.
 	ImageFilter []ImageFilterNode
 
-	// MaskFilter blurs the paint's coverage before compositing (P3.4,
+	// MaskFilter blurs the paint's coverage before compositing
 	// Skia paint.maskFilter blur slot): the rendered content runs through
 	// a blurXY pass with this radius, softening edges. 0 = off.
 	MaskFilterRadius float64
@@ -332,7 +332,7 @@ func (p *Paint) IsDashed() bool {
 	return p.Stroke != nil && p.Stroke.IsDashed()
 }
 
-// EffectivePathEffect returns the stroke's path effect (P3.5 batch 4), or
+// EffectivePathEffect returns the stroke's path effect, or
 // nil when unset. A non-nil effect takes precedence over Dash.
 func (p *Paint) EffectivePathEffect() PathEffect {
 	if p.Stroke != nil {

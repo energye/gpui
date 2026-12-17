@@ -10,7 +10,7 @@
 
 // 一句话：按提交序画一批带深度的精灵，画家算法盖对，排序不归渲染层。
 //
-// 口径（P3.7 批 2 步 2c 收口分层越界）：
+// 口径（步 2c 收口分层越界）
 //   - Depth 是随数据走的一张牌：越大越远，与 camera.Projector.DepthToScale 同口径；
 //     render 只认**提交序**（远先近后 = 调用方排好再交），自己不再排、也不再提供排序口。
 //     排序判据在 engine：camera.YSortLess（z 桶 → 脚位键 → 容器序号）与 sprite.DepthSort。
@@ -64,7 +64,7 @@ func depthFinite(d float64) bool {
 }
 
 // NewDepthSprite 建一个深度精灵，Depth 非有限或内嵌精灵非有限返回哨兵错。
-// 透视精灵（Sprite.Perspective）同时校验四角/权重/采样组合（P3.7 批 1c）。
+// 透视精灵（Sprite.Perspective）同时校验四角/权重/采样组合。
 func NewDepthSprite(name string, sp AtlasSprite, depth float64) (DepthSprite, error) {
 	if !depthFinite(depth) || !isFiniteAtlasSprite(sp) {
 		return DepthSprite{}, ErrDepthNonFinite

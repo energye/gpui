@@ -28,7 +28,7 @@ func newTriSampler(p0, p1, p2 Point, uv [3][2]float64) triSampler {
 // newTriSamplerPerspective builds the GPU-twin sampler for one triangle of a
 // projective quad: uv interpolates as (Σ bᵢ·uvᵢ/wᵢ)/(Σ bᵢ/wᵢ) with the planar
 // screen barycentrics bᵢ — exactly the perspective-correct interpolation the
-// vertex path gets for free from clip-space w (P3.5 batch 3 CPU twin).
+// vertex path gets for free from clip-space w (CPU twin).
 func newTriSamplerPerspective(p0, p1, p2 Point, uv [3][2]float64, w0, w1, w2 float64) triSampler {
 	t := newTriSampler(p0, p1, p2, uv)
 	t.persp = true
@@ -63,5 +63,5 @@ func (t *triSampler) uv(px, py float64) (float64, float64, bool) {
 }
 
 // PushBackdropLayer creates a layer pre-filled with a snapshot of the current
-// parent canvas (L.05 backdrop subset). Subsequent drawing/filters operate over
+// parent canvas (backdrop subset). Subsequent drawing/filters operate over
 // that backdrop; PopLayer composites with the given blend/opacity.

@@ -8,7 +8,7 @@
 
 package render
 
-// SVGTurbulenceParams is the SVG feTurbulence attribute set (P3.8 4b-3,
+// SVGTurbulenceParams is the SVG feTurbulence attribute set
 // resvg turbulence.rs semantics). The noise samples at buffer pixel +
 // Offset (the filter region origin: this engine's filter buffers are
 // user-space 1:1, the (x+offset)/canvas-scale of resvg with the scale
@@ -30,8 +30,8 @@ const (
 	SVGEdgeModeWrap      = 2
 )
 
-// SVGConvolveMatrixParams is the SVG feConvolveMatrix attribute set (P3.8
-// 4b-3, resvg convolve_matrix.rs semantics). Kernel is row-major with
+// SVGConvolveMatrixParams is the SVG feConvolveMatrix attribute set
+// (resvg convolve_matrix.rs semantics). Kernel is row-major with
 // exactly Columns*Rows entries (validated by the svg layer — invalid
 // parameter sets produce a transparent dummy primitive, usvg stance).
 type SVGConvolveMatrixParams struct {
@@ -47,7 +47,7 @@ type SVGConvolveMatrixParams struct {
 }
 
 // ApplySVGTurbulence generates SVG feTurbulence fractal noise over the
-// content (P3.8 4b-3). The source content is ignored — the primitive is a
+// content. The source content is ignored — the primitive is a
 // generator. CPU-only for now: the pixel-exact reference is resvg
 // turbulence.rs and the conformance harness needs deterministic offline
 // results; a GPU variant is a registered follow-up batch (same stance as
@@ -65,8 +65,8 @@ func (c *Context) ApplySVGTurbulence(p SVGTurbulenceParams) {
 	c.markLayerFullComposite()
 }
 
-// ApplySVGConvolveMatrix runs SVG feConvolveMatrix over the content (P3.8
-// 4b-3): the kernel matrix convolves the premul buffer (straight-alpha when
+// ApplySVGConvolveMatrix runs SVG feConvolveMatrix over the content
+// the kernel matrix convolves the premul buffer (straight-alpha when
 // PreserveAlpha), RGB clamped to the new alpha. CPU-only (same stance as
 // ApplySVGTurbulence).
 func (c *Context) ApplySVGConvolveMatrix(p SVGConvolveMatrixParams) {

@@ -83,7 +83,7 @@ func (c *Context) needsOutlineTransform() bool {
 // through to the resolved-face path instead of recursing unboundedly.
 const nestedFaceMaxDepth = 4
 
-// drawStringMultiFace renders fallback font runs (X.06). Each contiguous run
+// drawStringMultiFace renders fallback font runs. Each contiguous run
 // uses a single FontSource so the GPU glyph-mask path can operate correctly.
 // Runs may resolve to a nested MultiFace (composite chains); those recurse
 // with a depth cap instead of reaching dispatch with a sourceless face.

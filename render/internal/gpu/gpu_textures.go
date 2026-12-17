@@ -24,7 +24,7 @@ import (
 )
 
 // textureSet holds the MSAA color, depth/stencil, and resolve textures an
-// owner renders into. Since P2.4d the trio itself lives in the device-level
+// owner renders into. Since the trio itself lives in the device-level
 // surfaceCache (surface_cache.go): the set keeps the owner-facing fields that
 // the render paths read directly, and holds one strong Ref for as long as it
 // owns the trio.

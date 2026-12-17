@@ -20,7 +20,7 @@ import (
 type MeshGradientColorModel uint8
 
 const (
-	// MeshGradientBilinear bilerps each cell's four corner colors (the P3.9
+	// MeshGradientBilinear bilerps each cell's four corner colors (the
 	// MeshPatch rule).
 	MeshGradientBilinear MeshGradientColorModel = iota
 	// MeshGradientCatmullRom interpolates the whole vertex-color grid with

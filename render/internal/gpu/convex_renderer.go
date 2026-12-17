@@ -65,7 +65,7 @@ type ConvexDrawCommand struct {
 	// VertexColors are optional per-vertex premultiplied RGBA colors.
 	// When len(VertexColors) == len(Points), Gouraud shading is used;
 	// the fan centroid uses the average of VertexColors unless
-	// HasCentroidColor is set (P0-2 radial/sweep gradients).
+	// HasCentroidColor is set (radial/sweep gradients).
 	VertexColors [][4]float32
 
 	// HasCentroidColor / CentroidColor override the fan hub color when
@@ -74,7 +74,7 @@ type ConvexDrawCommand struct {
 	HasCentroidColor bool
 	CentroidColor    [4]float32
 
-	// BlendMode selects the WebGPU blend state for this draw (B.02).
+	// BlendMode selects the WebGPU blend state for this draw.
 	// Zero value is BlendNormal (SourceOver).
 	BlendMode render.BlendMode
 
@@ -122,7 +122,7 @@ type ConvexRenderer struct {
 	sampleCount uint32 // MSAA sample count (4 or 1), from GPUShared
 
 	// colorFormat is the render-pass color attachment format these pipelines are
-	// built for. Zero means the historical BGRA8 session target (M5 P1); a float
+	// built for. Zero means the historical BGRA8 session target; a float
 	// target sets it before the pipelines are created.
 	colorFormat types.TextureFormat
 
@@ -152,7 +152,7 @@ type ConvexRenderer struct {
 	meshPipelineWithDepthClip hal.RenderPipeline
 
 	// blendPipelinesWithStencil caches SourceOver-alternative cover pipelines
-	// keyed by render.BlendMode (B.02 fixed-function Porter-Duff).
+	// keyed by render.BlendMode (fixed-function Porter-Duff).
 	blendPipelinesWithStencil map[render.BlendMode]hal.RenderPipeline
 
 	// Set by the session before
@@ -721,7 +721,7 @@ func (cr *ConvexRenderer) destroyPipeline() {
 	}
 	// A borrowed (pinned) mask layout survives destroy: recreate flows
 	// (ensurePipelineWithStencil internal destroy→create) still need it —
-	// forgetting it made every recreate fail "no mask layout" (J5 campaign).
+	// forgetting it made every recreate fail "no mask layout" (campaign).
 	cr.maskLayoutOwned = false
 	if cr.uniformLayout != nil {
 		cr.uniformLayout.Destroy()

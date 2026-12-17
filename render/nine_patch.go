@@ -12,7 +12,7 @@ package render
 
 import "image"
 
-// DrawImageNine draws a nine-patch (lattice) image into a destination rect (I.07).
+// DrawImageNine draws a nine-patch (lattice) image into a destination rect.
 // center is the stretchable center rectangle in source image pixel coordinates.
 // Corners are drawn unscaled; edges stretch along one axis; center stretches both.
 func (c *Context) DrawImageNine(img *ImageBuf, center image.Rectangle, dstX, dstY, dstW, dstH float64) {

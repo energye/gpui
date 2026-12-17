@@ -23,7 +23,7 @@ import (
 	intImage "github.com/energye/gpui/render/internal/image"
 )
 
-// Budget limits come from the single declaration table (P2.4b 预算统一,
+// Budget limits come from the single declaration table (预算统一
 // render.DefaultBudget(BudgetImageCache)): MaxEntries=128 textures,
 // MaxBytes=64 MiB, fair-share floors 16 entries / 8 MiB. The vars keep the
 // historic names so call sites are unchanged.
@@ -40,7 +40,7 @@ var (
 // part of the key because a texture's mip chain is fixed at creation
 // (TextureDescriptor.MipLevelCount) — the same picture drawn once with
 // MipmapNone and once with MipmapLinear needs two entries, and neither may
-// silently serve the other (P3.6 batch 2, D13).
+// silently serve the other.
 type imageCacheKey struct {
 	gen    uint64
 	levels uint32
@@ -94,13 +94,13 @@ type ImageCache struct {
 	// explicitBudgets marks SetBudgets overrides: explicit per-cache tuning
 	// wins over the multi-window fair share below.
 	explicitBudgets bool
-	// statsMu protects the usedBytes diagnostic snapshot (D20 forwarding reads
+	// statsMu protects the usedBytes diagnostic snapshot (forwarding reads
 	// from other threads); the write side stays on the raster thread, so the
 	// cache's single-thread operation contract is unchanged. Map-derived
 	// diagnostics (entryCount/mipCount/watched) are atomic mirrors maintained
 	// at the single insert/delete sites, keeping Stats lock-free against the
 	// maps — Stats touching entries/bySrc while the raster thread mutates was
-	// a data race (P3.6 delivery review, P0-2).
+	// a data race (delivery review).
 	statsMu    sync.Mutex
 	usedBytes  int64
 	gen        atomic.Uint64 // global LRU generation counter
@@ -247,7 +247,7 @@ func (c *ImageCache) SetBudgets(entries int, bytes int64) {
 }
 
 // effBudget returns the binding entry cap: explicit SetBudgets wins,
-// otherwise the default divided across live shared-device windows (R0-5
+// otherwise the default divided across live shared-device windows
 // fair share — N per-window 128-entry caches would otherwise hold N× the
 // process budget). Single-window behavior is unchanged.
 func (c *ImageCache) effBudget() int {
@@ -354,7 +354,7 @@ func (c *ImageCache) GetOrUpload(cmd *ImageDrawCommand) (hal.TextureView, error)
 
 // texelsFor is the texture's whole mip area; one formula shared with the hal
 // ledger (hal.MipChainTexels) so the render-side budget and the VRAM account
-// charge the same bytes (D12).
+// charge the same bytes.
 func (c *ImageCache) texelsFor(w, h int, levels uint32) int64 {
 	return int64(hal.MipChainTexels(uint32(w), uint32(h), levels)) //nolint:gosec // areas fit int64
 }
@@ -623,7 +623,7 @@ func (c *ImageCache) uploadImage(cmd *ImageDrawCommand, levels uint32, chain *in
 	}
 
 	// Deeper levels come from the same cached chain the CPU fallback samples, so
-	// both ends filter identically (D3: one chain, bit-comparable across
+	// both ends filter identically (one chain, bit-comparable across
 	// backends). resolveLevels already proved every level exists.
 	total := int64(need)
 	for i := uint32(1); i < levels; i++ {
@@ -680,7 +680,7 @@ func (c *ImageCache) uploadImage(cmd *ImageDrawCommand, levels uint32, chain *in
 	}
 
 	// Entry bytes are the whole mip area, matching what the hal ledger charges for
-	// this texture (D12) — before this the cache counted level 0 only while the
+	// this texture— before this the cache counted level 0 only while the
 	// ledger already charged the chain, so the 128-entry/64-MiB gate judged
 	// capacity on numbers nobody had spent.
 	nbytes := total
@@ -784,7 +784,7 @@ func (c *ImageCache) Stats() ImageCacheStats {
 	if c == nil {
 		return ImageCacheStats{}
 	}
-	// 诊断快照读可来自任意线程（D20 转发口）：计数器与派生镜像（entryCount/
+	// 诊断快照读可来自任意线程（转发口）：计数器与派生镜像（entryCount
 	// mipCount/watched）全部原子读，usedBytes 由 statsMu 保护；entries/bySrc
 	// 两个 map 本身只有光栅线程能碰。写侧仍局限在光栅线程，单线程契约不变。
 	c.statsMu.Lock()

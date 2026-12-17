@@ -24,7 +24,7 @@ import (
 // Preferred path: GPU convex tier with per-vertex colors (QueueColoredMesh).
 // CPU fallback is true Gouraud.
 //
-// P4.1 批 1：Paint alpha/blend 接线——实色 paint 的 alpha 乘进顶点色（Skia 口径
+// Paint alpha/blend 接线——实色 paint 的 alpha 乘进顶点色（Skia 口径
 // paint alpha 在 primitive blend 后乘，premul 线性插值下顶点级乘法等价）；Paint.BlendMode
 // 的 Porter-Duff 族经命令 BlendMode 走固定函数管线，advanced 族隔离进层（同
 // fillClipWithPaint 模式，不为 mesh 新建混合管线）。
@@ -42,7 +42,7 @@ func (c *Context) DrawVertices(positions []Point, colors []RGBA, mode VertexMode
 	}
 	dev := c.vertDevScratch
 	if c.projActive() {
-		// P3.7 批 1d：投影层非恒等 ⇒ 顶点逐点投影映射（直线仍直，几何精确）；
+		// 投影层非恒等 ⇒ 顶点逐点投影映射（直线仍直，几何精确）；
 		// 逐顶点色插值保持仿射（GPU mesh 管线无 w 通道，登记近似）。
 		// behind-eye 顶点 ⇒ 整批拒绝（半顶点投影画不出合法三角形）。
 		for i, p := range positions {
@@ -65,14 +65,14 @@ func (c *Context) DrawVertices(positions []Point, colors []RGBA, mode VertexMode
 // BlendNormal passes through; every other mode is isolated in a layer
 // composited with the requested mode — same pattern as fillClipWithPaint.
 //
-// P4.1 批 1（实测发现，登记不修）：固定函数 blend 管线（pipelineForBlend）对
+// （实测发现，登记不修）：固定函数 blend 管线（pipelineForBlend）对
 // packed mesh 命令不生效——fill 命令同链同管线生效（TestP12GPUFixedPixel_BlendPlus
 // PASS），mesh 命令管线链逐环实证正确（build→pipelineForBlend→SetPipeline→Draw）
 // 但画面=纯 src；组合洞未定位到行号，按动手修门槛不猜着修。mesh 的非 Normal
 // blend 一律走层封装：层内以 BlendNormal 累积，PopLayer 按请求 mode 合成
 // （GPU dual-tex / CPU 软件层，premul 语义与固定函数直传等价；对实际调用面
 // 性能无影响——现状 blend 对 mesh 本就无效，无人依赖）。固定函数直传留待
-// 定位组合洞后恢复（性能项，归 P4.3 线跟踪）。
+// 定位组合洞后恢复（性能项，归线跟踪）。
 func (c *Context) withMeshBlend(body func(effectiveBlend BlendMode)) {
 	blend, space := BlendNormal, BlendSpaceSRGB
 	if c.paint != nil {
@@ -524,7 +524,7 @@ func countVertTris(n int, mode VertexMode) int {
 // drawDeviceTriangle fills a triangle specified in device pixels by mapping
 // back through the inverse CTM into user space for the existing path fill path.
 func (c *Context) drawDeviceTriangle(p0, p1, p2 Point) {
-	// P3.7 批 1d：投影层非恒等时设备三角形来自投影映射后的顶点 —— 先进里把
+	// 投影层非恒等时设备三角形来自投影映射后的顶点 —— 先进里把
 	// 三角形映回用户空间会逆错；直接按设备空间三角形填充（路径已设备化，
 	// identity 矩阵走既有管线）。
 	if c.projActive() {
@@ -562,7 +562,7 @@ func (c *Context) drawDeviceTriangle(p0, p1, p2 Point) {
 }
 
 // DrawMesh draws an indexed (or triangle-list) colored mesh on the GPU path when available.
-// This is the V.03 subset: positions + optional vertex colors + optional indices.
+// This is the subset: positions + optional vertex colors + optional indices.
 // Full custom fragment shaders / texture coordinates are deferred.
 //
 // A non-empty Indices list always selects the indexed path. The GPU path keeps
@@ -589,7 +589,7 @@ func (c *Context) DrawMesh(mesh Mesh) {
 			var dev []Point
 			// identity CTM — queue user-space points without a full copy/transform.
 			if c.projActive() {
-				// P3.7 批 1d：投影层非恒等 ⇒ 顶点逐点投影映射（同 DrawVertices，
+				// 投影层非恒等 ⇒ 顶点逐点投影映射（同 DrawVertices
 				// behind-eye 整批拒绝）；逐顶点色仿射插值近似登记。
 				if cap(c.vertDevScratch) < n {
 					c.vertDevScratch = make([]Point, n)
@@ -631,7 +631,7 @@ func (c *Context) DrawMesh(mesh Mesh) {
 				}
 				meshColors = c.meshSolidScratch
 			} else if solid, solidOK := solidColorFromPaint(c.paint); solidOK && solid.A != 1 {
-				// P4.1 批 1：实色 paint 的 alpha 乘进每顶点色（同 DrawVertices）。
+				// 实色 paint 的 alpha 乘进每顶点色（同 DrawVertices）。
 				meshColors = c.scaleMeshColorsAlpha(colors, solid.A)
 			}
 			c.withMeshBlend(func(effectiveBlend BlendMode) {

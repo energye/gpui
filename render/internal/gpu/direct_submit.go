@@ -120,13 +120,12 @@ func (d *directSubmit) pump() {
 
 // tokenDiscarder is the optional device-loss escape for completion tokens:
 // backends whose token wraps an unobserved callback record implement it so
-// invalidate can drop the record instead of leaking it (J2, P2.4e).
+// invalidate can drop the record instead of leaking it.
 type tokenDiscarder interface{ Discard() }
 
 // drain resolves everything after the caller proved the GPU is idle (WaitIdle /
 // device teardown): no fence needs to be waited on. Each token is observed
 // once so the backend releases its completion record instead of leaking it
-// (J2, P2.4e).
 func (d *directSubmit) drain() {
 	if d == nil {
 		return
@@ -146,7 +145,7 @@ func (d *directSubmit) drain() {
 
 // invalidate drops every hold without decrementing in-flight (device loss: the
 // fence never arrives and the abandon flow owns native teardown). Tokens
-// backing unobserved callback records are discarded (J2, P2.4e).
+// backing unobserved callback records are discarded.
 func (d *directSubmit) invalidate() {
 	if d == nil {
 		return

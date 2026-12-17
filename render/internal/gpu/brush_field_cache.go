@@ -3,7 +3,7 @@ package gpu
 import "sync"
 
 // brushFieldCacheKey identifies one cached ColorAt field: brush seed +
-// field geometry (bounds + resolution). See fillColorAtFieldMaskedGPU (C1):
+// field geometry (bounds + resolution). See fillColorAtFieldMaskedGPU
 // a stable brush re-sampled every frame paid the full nw*nh ColorAt sweep
 // plus a fresh buffer per call (measured 1.56MB / 140 allocs per fill at
 // 512x320 before memoization).

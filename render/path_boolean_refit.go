@@ -15,7 +15,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Boolean curve provenance + refit (P3.5 批 5，D6 混合法).
+// Boolean curve provenance + refit (mixed-method curve refit).
 //
 // Clipper still decides the topology: the input curves are flattened onto its
 // integer grid exactly as before, so intersection placement is unchanged. What

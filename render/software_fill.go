@@ -730,7 +730,7 @@ func (r *SoftwareRenderer) blendAlphaRunsFromCoreRuns(pixmap *Pixmap, y int, run
 		}
 
 		// Partial coverage - premultiplied source-over compositing. A linear
-		// request on Normal degrades to this sRGB domain (P3.1 scoping: the
+		// request on Normal degrades to this sRGB domain (scoping: the
 		// linear effective set is the advanced modes on every backend).
 		srcAlpha := color.A * float64(alpha) / 255.0
 		invSrcAlpha := 1.0 - srcAlpha

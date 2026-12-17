@@ -16,7 +16,7 @@ import (
 	"github.com/energye/gpui/gpu/types"
 )
 
-// M5 P4（evidence/M5/p4-connection-plan.md，用户拍板方案 B「格式跟随目标视图」）：
+// 格式跟随目标视图：
 // 公开的 float 离屏面与 tonemap 出口。标准形态对齐 Skia：
 // CreateOffscreenTextureFormat 相当于 MakeRenderTarget(info)（目标自带色彩类型），
 // TonemapView 是显式的输出转换（SDR 目标），不是全局 HDR 开关——避免「开关」与
@@ -25,9 +25,9 @@ import (
 // CreateOffscreenTextureFormat allocates an offscreen color target in format.
 // Supported: TextureFormatBGRA8Unorm / TextureFormatRGBA8Unorm /
 // TextureFormatRGBA16Float, plus the opt-in linear-target formats
-// TextureFormatBGRA8UnormSrgb / TextureFormatRGBA8UnormSrgb (P3.1b). The
-// session selects pipelines by the target format (P3.1b-2); DrawGPUTexture
-// converts between source and destination color spaces (P3.1b-3), so an sRGB
+// TextureFormatBGRA8UnormSrgb / TextureFormatRGBA8UnormSrgb. The
+// session selects pipelines by the target format; DrawGPUTexture
+// converts between source and destination color spaces, so an sRGB
 // target can be composited into a Unorm window surface without a double-decode.
 // An unsupported format (depth, compressed, unknown) fails closed with an error
 // before any GPU allocation.
@@ -51,7 +51,7 @@ func (c *Context) CreateOffscreenTextureFormat(width, height int, format types.T
 
 // OffscreenFormatFallbacks reports how many offscreen format requests on this
 // context fell back to the 8-bit target because the requested format was not
-// renderable (M5 P2 diagnostics; 0 means no silent degradation).
+// renderable (diagnostics; 0 means no silent degradation).
 func (c *Context) OffscreenFormatFallbacks() uint64 {
 	rc := c.gpuCtxOps()
 	if rc == nil {

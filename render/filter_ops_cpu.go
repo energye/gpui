@@ -57,7 +57,7 @@ func (c *Context) applyFilterInPlace(fn filterApplyFunc) {
 	_ = c.FlushGPU()
 	// Present 之后视图内容领先 pixmap（markViewFlush 置位）：先把视图物化进
 	// pixmap 再跑滤镜，否则滤镜作用在陈旧像素上，且下次 Image() 的视图同步
-	// 会把滤镜结果盖回（O13 发现第五件，svgfilter 窗实测连续 present+invert
+	// 会把滤镜结果盖回（svgfilter 窗实测连续 present+invert
 	// 读回恒等原图）。GPU 滤镜图路径在同款位置已有同步（filter_ops_gpu.go）。
 	_ = c.syncViewFlushIntoPixmap()
 	// Silent CPU forbidden: if GPU path was available but we are here, count it.
@@ -74,20 +74,20 @@ func (c *Context) applyFilterInPlace(fn filterApplyFunc) {
 	// The full surface now lives in the pixmap.
 	c.pixmapBaseContent = true
 	// 滤镜后 pixmap 是唯一真相：清掉未消费视图标记，阻止下次 Image()/后续
-	// 滤镜用滤镜前的视图内容盖回（同上，发现第五件的另一半）。
+	// 滤镜用滤镜前的视图内容盖回（同上）。
 	c.clearViewFlushTracking()
 	// Skia crops a saveLayer filter's output to the layer bounds: keep a
 	// bounded backdrop layer's outside-bounds pixels equal to the parent's
 	// before the RT follows the pixmap (see cropFilterOutputToLayerBounds).
 	c.cropFilterOutputToLayerBounds()
-	// Layer RT must follow pixmap mutation (L.05 / filter on layer).
+	// Layer RT must follow pixmap mutation (filter on layer).
 	if !c.seedTopLayerGPUFromPixmap() {
 		c.noteLayerCPUDraw()
 	}
 }
 
-// ApplyBlur applies a Gaussian blur to the current surface contents (F.01 / L.04).
-// Prefers the GPU multi-RT filter graph when registered (P0-4); otherwise CPU.
+// ApplyBlur applies a Gaussian blur to the current surface contents.
+// Prefers the GPU multi-RT filter graph when registered; otherwise CPU.
 // Requires render/filters registration (blank-import).
 func (c *Context) ApplyBlur(radius float64) {
 	if radius <= 0 || blurApply == nil {
@@ -106,8 +106,8 @@ func (c *Context) ApplyBlur(radius float64) {
 	c.markLayerEffect(pad)
 }
 
-// ApplyBlurXY applies an anisotropic Gaussian blur (L.04).
-// Prefers GPU filter graph when registered (P0-4).
+// ApplyBlurXY applies an anisotropic Gaussian blur.
+// Prefers GPU filter graph when registered.
 func (c *Context) ApplyBlurXY(radiusX, radiusY float64) {
 	if (radiusX <= 0 && radiusY <= 0) || blurXYApply == nil {
 		return
@@ -127,8 +127,8 @@ func (c *Context) ApplyBlurXY(radiusX, radiusY float64) {
 	c.markLayerEffect(pad)
 }
 
-// ApplyDropShadow composites a drop shadow under current surface contents (F.02 / L.04).
-// Prefers GPU filter graph when registered (P0-4).
+// ApplyDropShadow composites a drop shadow under current surface contents.
+// Prefers GPU filter graph when registered.
 func (c *Context) ApplyDropShadow(offsetX, offsetY, blurRadius float64, color RGBA) {
 	if dropShadowApply == nil {
 		return
@@ -153,8 +153,8 @@ func (c *Context) ApplyDropShadow(offsetX, offsetY, blurRadius float64, color RG
 	c.markLayerEffect(pad)
 }
 
-// ApplyColorMatrix applies a 4x5 color transformation matrix (F.04 / L.04).
-// Prefers GPU filter graph when registered (P0-4).
+// ApplyColorMatrix applies a 4x5 color transformation matrix.
+// Prefers GPU filter graph when registered.
 func (c *Context) ApplyColorMatrix(matrix [20]float32) {
 	if colorMatrixApply == nil {
 		return
@@ -167,8 +167,8 @@ func (c *Context) ApplyColorMatrix(matrix [20]float32) {
 	})
 }
 
-// ApplyGrayscale converts the surface to grayscale via color matrix (F.04 / L.04).
-// Prefers GPU filter graph when registered (P0-4).
+// ApplyGrayscale converts the surface to grayscale via color matrix.
+// Prefers GPU filter graph when registered.
 func (c *Context) ApplyGrayscale() {
 	if grayscaleApply == nil {
 		return
@@ -181,8 +181,8 @@ func (c *Context) ApplyGrayscale() {
 	})
 }
 
-// ApplyInvert inverts RGB channels via color matrix (F.04 / L.04).
-// Prefers GPU filter graph when registered (P0-4).
+// ApplyInvert inverts RGB channels via color matrix.
+// Prefers GPU filter graph when registered.
 func (c *Context) ApplyInvert() {
 	if invertApply == nil {
 		return
@@ -197,7 +197,7 @@ func (c *Context) ApplyInvert() {
 
 // syncPublishedFilterBeforeDraw materializes a GPU-published filter result into
 // the CPU pixmap before subsequent draws so post-filter geometry participates in
-// Image/SavePNG and later GPU flushes (D133 class).
+// Image/SavePNG and later GPU flushes (class).
 func (c *Context) syncPublishedFilterBeforeDraw() {
 	if c == nil || !c.pixmapFilterStale {
 		return
@@ -229,9 +229,9 @@ func (c *Context) markViewFlush(view gpucontext.TextureView, w, h int) {
 }
 
 // syncViewFlushIntoPixmap readbacks the last FlushGPUWithView* target into the
-// CPU pixmap so Image/SavePNG match present/offscreen content (D152 class).
+// CPU pixmap so Image/SavePNG match present/offscreen content (class).
 //
-// 通道顺序由那张面自己的格式决定（见 viewChannelOrder，M6 修复点）：RGBA8 直取、
+// 通道顺序由那张面自己的格式决定（见 viewChannelOrder，修复点）：RGBA8 直取
 // BGRA8 才翻。旧写法把「离屏呈现目标都是 BGRA8」当普适事实——先试翻转读口、只在
 // 报错或长度不足时退回直取，而 SetEffectSurface 那条路发布的正是 RGBA8Unorm，
 // 于是被多翻一次，导出面红蓝整体互换（绿与 alpha 不动、白底不变，肉眼看不出来）。
@@ -244,7 +244,7 @@ const (
 	viewOrderBGRA
 )
 
-// 唯一的「谁负责 swizzle」判定处（M6）：RGBA8/SRGB8 直取，BGRA8 翻转，
+// 唯一的「谁负责 swizzle」判定处：RGBA8/SRGB8 直取，BGRA8 翻转
 // 其余一律 Unknown —— 由调用方 fail-closed，不再靠「先试一个、失败退另一个」碰运气。
 func channelOrderOfView(view gpucontext.TextureView) viewChannelOrder {
 	if view.IsNil() {
@@ -301,8 +301,8 @@ func (c *Context) syncViewFlushIntoPixmap() bool {
 			rgba, err = br.ReadbackViewRGBA(c.lastFlushedView, w, h)
 		}
 	default:
-		// 未知格式：不猜通道顺序（猜就是 M6 的形状），同步失败让调用方保留 GPU 面，
-		// 宁可读到上一帧也不读出错色。产出方应声明格式，见 evidence/P3.7/m6-export-byteorder.md。
+		// 未知格式：不猜通道顺序（猜），同步失败让调用方保留 GPU 面
+		// 宁可读到上一帧也不读出错色。产出方应声明格式
 		return false
 	}
 	if err != nil || len(rgba) < need {
@@ -317,14 +317,14 @@ func (c *Context) syncViewFlushIntoPixmap() bool {
 }
 
 // tryApplyFilterGraphGPU runs nodes on the registered GPU multi-RT filter graph.
-// Returns true when the GPU path fully applied the result (P0-4 / L.04).
+// Returns true when the GPU path fully applied the result.
 //
 // Prefer the texture-publish path (no Map/readback) so continuous effect RTs can
 // composite via DrawGPUTexture. Pixmap is marked stale and materialised lazily on
 // Image/Export/SavePNG. When a layer stack is active, pixels are materialised
 // immediately so PopLayer seed/composite stay coherent.
 // readbackFilterSrcIntoScratch copies a filter seed RT into filterSrcScratch.
-// Used only as R7.2 recovery when FromView fails after FlushGPUWithView.
+// Used only as recovery when FromView fails after FlushGPUWithView.
 func (c *Context) readbackFilterSrcIntoScratch(srcView gpucontext.TextureView, w, h, need int) bool {
 	if c == nil || srcView.IsNil() || need <= 0 {
 		return false
@@ -348,13 +348,13 @@ func (c *Context) readbackFilterSrcIntoScratch(srcView gpucontext.TextureView, w
 
 // FiltersRegistered reports whether image filter ops were registered.
 
-// ApplyErode morphologically shrinks bright regions by the radius (P3.4).
+// ApplyErode morphologically shrinks bright regions by the radius.
 // GPU-first via the filter graph, CPU fallback otherwise.
 func (c *Context) ApplyErode(radius int) {
 	c.ApplyErodeXY(radius, radius)
 }
 
-// ApplyErodeXY is the anisotropic erode (SVG feMorphology rx/ry; P3.8 4b-1).
+// ApplyErodeXY is the anisotropic erode (SVG feMorphology rx/ry).
 // Radii <= 0 are no-ops — the caller decides the transparent-output stance
 // for zero radii (resvg clears, which is an SVG-semantic call, not a
 // morphology one).
@@ -396,7 +396,7 @@ func (c *Context) ApplyDilateXY(radiusX, radiusY int) {
 	c.markLayerFullComposite()
 }
 
-// ApplyOffset shifts content by whole pixels (P3.4).
+// ApplyOffset shifts content by whole pixels.
 func (c *Context) ApplyOffset(dx, dy int) {
 	if dx == 0 && dy == 0 {
 		return
@@ -413,7 +413,7 @@ func (c *Context) ApplyOffset(dx, dy int) {
 	c.markLayerFullComposite()
 }
 
-// ApplyAlphaThreshold zeroes pixels whose alpha is below the threshold (P3.4).
+// ApplyAlphaThreshold zeroes pixels whose alpha is below the threshold.
 func (c *Context) ApplyAlphaThreshold(threshold uint8) {
 	nodes := []ImageFilterNode{{Kind: ImageFilterAlphaThreshold, AlphaThreshold: threshold}}
 	if c.tryApplyFilterGraphGPU(nodes...) {
@@ -428,7 +428,7 @@ func (c *Context) ApplyAlphaThreshold(threshold uint8) {
 }
 
 // ApplyLighting lights the image with a point diffuse source over the alpha
-// height map (P3.4, Skia LightingImageFilter). GPU-first, CPU fallback.
+// height map (Skia LightingImageFilter). GPU-first, CPU fallback.
 func (c *Context) ApplyLighting(lightPos [3]float32, color RGBA, kd, surfaceScale float32) {
 	if kd <= 0 {
 		return
@@ -448,7 +448,7 @@ func (c *Context) ApplyLighting(lightPos [3]float32, color RGBA, kd, surfaceScal
 	c.markLayerFullComposite()
 }
 
-// ApplyTile repeats the source tile rect across the output (P3.4, Skia
+// ApplyTile repeats the source tile rect across the output (Skia
 // ImageFilters::Tile). CPU-first (batch-2 scope).
 func (c *Context) ApplyTile(srcRect [4]float32) {
 	if srcRect[2] <= srcRect[0] || srcRect[3] <= srcRect[1] {
@@ -467,7 +467,7 @@ func (c *Context) ApplyTile(srcRect [4]float32) {
 }
 
 // ApplyMerge composites N independent filter layers source-over onto the
-// current content (P3.4, SkImageFilters::Merge semantics): every layer runs
+// current content (SkImageFilters::Merge semantics): every layer runs
 // as its own filter graph from a copy of the base, then the layer outputs
 // stack over the base in order. N layers are supported — the composition
 // lives at the orchestration level, not in the linear ping-pong graph.
@@ -539,7 +539,7 @@ func (c *Context) ApplyDisplacementMap(xSel, ySel, scale int, displacement *Imag
 	c.markLayerFullComposite()
 }
 
-// ApplyBloom glows the bright areas of the current surface (P3.7 batch 5):
+// ApplyBloom glows the bright areas of the current surface
 // soft-knee bright pass, separable Gaussian, additive back. The GPU filter
 // graph runs it as four passes; without the graph the CPU node applies the
 // same render/internal/filter kernel, so both legs agree by construction.
@@ -568,7 +568,7 @@ func (c *Context) ApplyBloom(p BloomParams) {
 	c.markLayerFullComposite()
 }
 
-// SetPaintMaskFilter sets the ambient paint's mask blur radius (P3.4 paint
+// SetPaintMaskFilter sets the ambient paint's mask blur radius (paint
 // level slot): subsequent fills soften their edges by this radius.
 func (c *Context) SetPaintMaskFilter(radius float64) {
 	if c == nil || c.paint == nil {

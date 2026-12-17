@@ -38,7 +38,7 @@ func stagedBlendUnsupported(paint *render.Paint, path *render.Path) bool {
 	return !ok
 }
 
-// dualTexTileMax is the max pixels per dual-tex tile (G.07).
+// dualTexTileMax is the max pixels per dual-tex tile.
 const dualTexTileMax = 512 * 512
 
 // fillBrushCoverageColorAt is a GPU* path for non-solid brushes when native
@@ -250,7 +250,7 @@ func (rc *GPURenderContext) fillColorAtFieldMaskedGPU(
 		return nil
 	}
 
-	// C1 memoization: the field depends only on (brush seed, geometry
+	// memoization: the field depends only on (brush seed, geometry
 	// bounds, field resolution). A stable brush re-sampled every frame paid
 	// the full nw*nh ColorAt sweep plus a fresh buffer per call (measured
 	// 1.56MB/140 allocs per fill at 512x320). Cache the field by
@@ -1969,7 +1969,7 @@ func (rc *GPURenderContext) fillAdvancedBlendAsImage(target render.GPURenderTarg
 	return rc.fillAdvancedBlendTiled(target, path, paint)
 }
 
-// fillMaskedAsImage applies an alpha mask via true R8 GPU sampling (L.06):
+// fillMaskedAsImage applies an alpha mask via true R8 GPU sampling
 //
 //  1. Software-rasterize the shape without mask (geometry + AA coverage only).
 //  2. Build an R8 mask plane from MaskAware GPU plane (preferred) or MaskCoverage.
@@ -2021,7 +2021,7 @@ func (rc *GPURenderContext) fillMaskedAsImage(target render.GPURenderTarget, pat
 		return render.ErrFallbackToCPU
 	}
 
-	// Source-only raster over the path bounds, not the full target. R7 paints
+	// Source-only raster over the path bounds, not the full target. paints
 	// many small masked shapes inside 1200x800 pictures; allocating and
 	// clearing a full-surface pixmap for every shape dominated the frame
 	// (2.7s of Pixmap.Clear in a 60s profile). Translation is integral, so
@@ -2050,7 +2050,7 @@ func (rc *GPURenderContext) fillMaskedAsImage(target render.GPURenderTarget, pat
 	copy(srcRegion, srcFull)
 	maskRegion := make([]byte, bw*bh)
 
-	// Prefer GPU-uploaded full-surface R8 plane (MaskAware / L.06) when size matches.
+	// Prefer GPU-uploaded full-surface R8 plane (MaskAware) when size matches.
 	// This avoids re-evaluating MaskCoverage and proves native mask texture path.
 	var (
 		maskPlane []byte
@@ -2088,7 +2088,7 @@ func (rc *GPURenderContext) fillMaskedAsImage(target render.GPURenderTarget, pat
 	// Small masks: multiplying the premul source by the 8-bit coverage on the
 	// CPU is bit-identical to the nearest-sampled R8 shader (round-to-nearest
 	// on an 8-bit unorm target), and avoids a per-shape texture upload +
-	// render pass + submit + map/readback round trip. R7 paints ~30 small
+	// render pass + submit + map/readback round trip. paints ~30 small
 	// masked shapes/s inside cached row pictures; the round trips were the
 	// remaining GPU submission jitter on the scroll gate. Larger masks keep
 	// the native R8 sampling path.

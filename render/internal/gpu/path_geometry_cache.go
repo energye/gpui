@@ -149,7 +149,7 @@ func (c *PathGeometryCache) GetOrTessellate(path *render.Path, fillRule render.F
 }
 
 // GetOrTessellateKeyed is GetOrTessellate with a caller-supplied content hash
-// and user scale. F2: preHash may be the unbaked (user-space) hash of a
+// and user scale.: preHash may be the unbaked (user-space) hash of a
 // device-space path, in which case raw materializes the user-space path and
 // is only invoked on miss (deferred closure — hits never allocate).
 // userScale scales the flatten tolerance (device px → user units); 1 = device.
@@ -288,7 +288,7 @@ func (c *PathGeometryCache) ResetStats() {
 }
 
 func (c *PathGeometryCache) evictOldestLocked() {
-	// F1: O(1) LRU evict — the back of the list is the oldest.
+	// O(1) LRU evict — the back of the list is the oldest.
 	// The node may alias a newer key only if the same node were reinserted,
 	// which never happens (one node per entry, removed with its entry).
 	if n := c.lru.popBack(); n != nil {
@@ -503,7 +503,7 @@ func (c *DashGeometryCache) GetOrApply(path *render.Path, dash *render.Dash, tra
 }
 
 // GetOrApplyEffect returns the path transformed by a PathEffect for
-// (path, effect, transformScale), computing on miss (P3.5 batch 4). It shares
+// (path, effect, transformScale), computing on miss. It shares
 // the dash cache machinery: the key is path content + effect hash + scale,
 // so different effects never collide and a repeated effect+path hits.
 // A value-shaped custom effect (effect hash 0 = unkeyable) is applied directly
@@ -812,7 +812,7 @@ func makeStrokeCacheKey(path *render.Path, paint *render.Paint, aaOff bool, dash
 }
 
 // makeStrokeCacheKeyHashed builds a stroke key from a precomputed path hash
-// (F2: unbaked user-space hash — hits across pure-transform animation).
+// (unbaked user-space hash — hits across pure-transform animation).
 func makeStrokeCacheKeyHashed(preHash uint64, width float64, cap, join int, miter float64, dashHash uint64, aaOff bool) strokeCacheKey {
 	return strokeCacheKey{
 		pathHash:  preHash,

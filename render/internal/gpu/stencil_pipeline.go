@@ -32,7 +32,7 @@ var coverShaderSource string
 var coverAAShaderSource string
 
 // stencilFillUniformSize is the byte size of the stencil fill uniform buffer.
-// F2 layout: viewport (vec2<f32>) + pad + affine row0 (vec4: m00,m01,m02,pad)
+// layout: viewport (vec2<f32>) + pad + affine row0 (vec4: m00,m01,m02,pad)
 // + affine row1 (vec4) + color (vec4 premul) = 64 bytes.
 // Must match shaders/stencil_fill.wgsl Uniforms (also shared by cover_aa).
 const stencilFillUniformSize = 64
@@ -699,7 +699,7 @@ func (sr *StencilRenderer) destroyPipelines() {
 		sr.pipelineWithDepthClipNZ.Destroy()
 		sr.pipelineWithDepthClipNZ = nil
 	}
-	// Cached cover pipelines for non-SourceOver blend modes (B.02).
+	// Cached cover pipelines for non-SourceOver blend modes.
 	// Missing Release pinned Device across AutoRecover (cover_pipeline_blend_Plus).
 	for mode, pipe := range sr.coverBlendPipelines {
 		if pipe != nil {

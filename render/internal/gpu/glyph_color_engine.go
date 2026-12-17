@@ -48,7 +48,7 @@ func NewColorGlyphEngine() *ColorGlyphEngine {
 		atlas:  NewColorGlyphAtlas(1024, render.DefaultBudget(render.BudgetGlyphColor).MaxEntries),
 		raster: text.NewColorRasterCache(256),
 	}
-	// O9: color atlas pages are rebuildable (next lookup re-rasterizes), so
+	// color atlas pages are rebuildable (next lookup re-rasterizes), so
 	// the atlas joins the texture-OOM purge chain.
 	render.RegisterPurgeEvictable("glyph-color-atlas", e.atlas)
 	return e
@@ -104,7 +104,7 @@ func (e *ColorGlyphEngine) LayoutColorGlyphs(face text.Face, glyphs []text.Shape
 		if cf.GlyphType(uint16(glyph.GID)) == text.GlyphTypeOutline {
 			continue
 		}
-		// C2: the atlas entry must key only on what changes the rasterized
+		// the atlas entry must key only on what changes the rasterized
 		// BITMAP. CBDT/sbix bitmaps are self-colored — fg never touches the
 		// pixels, so keying on it fragmented the atlas by text color and
 		// accelerated the full-atlas stall. COLR keeps fg (currentColor

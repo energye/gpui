@@ -116,7 +116,7 @@ func chordTable(c CubicBez) []float64 {
 }
 
 // raiseQuad lifts a quadratic onto its cubic equivalent (the exact
-// representation: P1 = P0 + 2/3·(C-P0), P2 = P3 + 2/3·(C-P3)).
+// representation:=+ 2/3·(C),=+ 2/3·(C)).
 func raiseQuad(p0, c, p2 Point) CubicBez {
 	return CubicBez{
 		P0: p0,

@@ -175,11 +175,11 @@ type groupOffset struct {
 type StencilPathCommand struct {
 	// Vertices holds fan-tessellated triangle vertices as x,y float32 pairs.
 	// Every 6 consecutive floats form one triangle (3 vertices x 2 coords).
-	// F2: user-space coordinates; Matrix maps them to device pixels.
+	// user-space coordinates; Matrix maps them to device pixels.
 	Vertices []float32
 
 	// Matrix maps Vertices (and BandAA/InnerBandAA) from user space to
-	// device pixels. Identity = pre-F2 baked device-space behavior.
+	// device pixels. Identity = previous baked device-space behavior.
 	Matrix render.Matrix
 
 	// CoverQuad holds 6 vertices (12 floats) forming the path's bounding
@@ -199,7 +199,7 @@ type StencilPathCommand struct {
 	// FillRule determines inside/outside testing (NonZero or EvenOdd).
 	FillRule render.FillRule
 
-	// BlendMode selects cover-pass WebGPU blend state (B.02). Zero = SourceOver.
+	// BlendMode selects cover-pass WebGPU blend state. Zero = SourceOver.
 	BlendMode render.BlendMode
 
 	// Textured cover (session-inline gradient/pattern).
@@ -271,7 +271,7 @@ type GPURenderSession struct {
 	sampleCount uint32 // MSAA sample count (4 or 1), from GPUShared
 
 	// colorFormat is the render-pass color attachment format these pipelines are
-	// built for. Zero means the historical BGRA8 session target (M5 P1); a float
+	// built for. Zero means the historical BGRA8 session target; a float
 	// target sets it before the pipelines are created.
 	colorFormat types.TextureFormat
 
@@ -308,7 +308,7 @@ type GPURenderSession struct {
 	pendingViewRetires []res.Ref
 
 	// Submission tracks in-flight resources until the GPU finishes the
-	// submission (P6). SubmitDone fires at the existing sync points
+	// submission. SubmitDone fires at the existing sync points
 	// (BeginFrame vsync/drainQueue; readback Map), never blocking the frame.
 	sub *res.Submission
 
@@ -419,17 +419,17 @@ type GPURenderSession struct {
 	imageUniformScratch   []byte
 	imageDrawCallScratch  []imageDrawCall
 	imageSliceDrawScratch []imageDrawCall
-	// Perspective quads (P3.5 batch 3) pack into their own 36-byte-stride
+	// Perspective quads pack into their own 36-byte-stride
 	// buffer so the historic affine buffer layout stays bit-identical.
 	imagePerspStaging []byte
 
-	// P3.7 batch 3a: material-leg frame storage. Material quads pack into
+	// material-leg frame storage. Material quads pack into
 	// their own 36-byte buffer (same vertex layout as perspective); the
 	// engine per-draw block (transform + opacity, ImageUniforms bytes) rides
 	// its own 256B-stride slab; per-slot bind groups mirror the image caches.
 	materialVertBuf    hal.Buffer
 	materialVertBufCap uint64
-	// H23：后端拒收的模块 ⇒ 那一笔整笔不画（帧照活），两个计数由 Context 在
+	// 后端拒收的模块 ⇒ 那一笔整笔不画（帧照活），两个计数由 Context 在
 	// RenderPathStats 处取走折算成 MaterialSkips / ShaderBackendFails。
 	matRefusalSkips int
 	matRefusalFails int
@@ -443,9 +443,9 @@ type GPURenderSession struct {
 	materialBindGroups     []hal.BindGroup // user @group(0) per material slot
 	materialBGViews        []hal.TextureView
 	materialBGSampler      []ImageSamplerKey
-	materialBGSlotGens     []uint64        // batch 3c: SetImageAt slot generations cache key
+	materialBGSlotGens     []uint64        // SetImageAt slot generations cache key
 	materialEngineBGs      []hal.BindGroup // @group(1) per material slot
-	// Session-owned material pipeline cache (P3.7 batch 3a): per-effect state
+	// Session-owned material pipeline cache: per-effect state
 	// from the composed modules; standalone sessions never touch a GPUShared.
 	userMaterial         materialCache
 	imagePerspVertBuf    hal.Buffer
@@ -456,7 +456,7 @@ type GPURenderSession struct {
 	imageVertLastHash  uint64
 	imageVertLastLen   int
 	imageVertLastValid bool
-	// R6-2 shrink hysteresis (same contract as the Tier 3b fields below):
+	// shrink hysteresis (same contract as the Tier 3b fields below)
 	// last*Need is the previous frame's peak, calm* counts sustained tiny use.
 	imgLastStagingNeed uint64
 	imgLastVertNeed    uint64
@@ -472,7 +472,7 @@ type GPURenderSession struct {
 	lastImageQuads     int
 
 	lastBatchStats BatchDrawStats
-	// imageBatchCensus 是跨帧累计的合批账（批 6 ①：窗要断言「N 张一段 → 1 次
+	// imageBatchCensus 是跨帧累计的合批账（①：窗要断言「N 张一段 → 1 次
 	// draw」，单帧总数答不了这句）。同线程读写，与其它 session 计数一口径。
 	imageBatchCensus imageBatchCensus
 
@@ -596,7 +596,7 @@ type GPURenderSession struct {
 	gpuTexBaseVertLastLen   int
 	gpuTexBaseVertLastValid bool
 
-	// R6-2 shrink hysteresis: the texture buffers above only ever grow
+	// shrink hysteresis: the texture buffers above only ever grow
 	// (a closed heavy window's peak pins megabytes for the process
 	// lifetime). last*Need records the previous frame's peak need — reset
 	// every BeginFrame after the shrink check, refilled by flushes below;
@@ -635,7 +635,7 @@ type GPURenderSession struct {
 	sdfUniformW, sdfUniformH       uint32
 	sdfUniformAA                   bool
 	sdfUniformValid                bool
-	// F1+F2 sticky marks (per pool index): fan vertex fingerprints skip
+	// +sticky marks (per pool index): fan vertex fingerprints skip
 	// WriteBuffer for identical packed bytes; the stencil uniform compares
 	// per-entry inside StencilRenderer (lastStencilUni).
 	stencilFanLastHash []uint64
@@ -660,7 +660,7 @@ type GPURenderSession struct {
 	// stencilVertOld keeps replaced vertex slabs alive until session Destroy:
 	// stencil entries cache slab views across frames, so retiring the old slab
 	// at SubmitDone can leave a later frame's entry drawing a destroyed buffer
-	// (K24 gwgpu rate audit second snapshot: stencil_vert_slab id=0 →
+	// (gwgpu rate audit second snapshot: stencil_vert_slab id=0 →
 	// SIGSEGV in glDrawArrays). Session lifetime bounds the growth history.
 	stencilVertOld     []hal.Buffer
 	stencilVertScratch []byte
@@ -698,7 +698,7 @@ type GPURenderSession struct {
 	// lastCompositeFullReason explains the last surface composite decision:
 	// "" = damage-scissored, "fresh_target" = target not known to hold a full
 	// previous composite, "msaa" = damage dropped for sampleCount>1,
-	// "no_damage" = no damage rects, "readback" = no surface view. It is a P0
+	// "no_damage" = no damage rects, "readback" = no surface view. It is a
 	// observation only; it never changes encoding.
 	lastCompositeFullReason string
 
@@ -739,13 +739,13 @@ type GPURenderSession struct {
 	// their pixels stay valid until explicitly destroyed). BeginFrame keeps
 	// these in renderedViews/colorContentViews so damage-scissor LoadOpLoad
 	// loads the real previous content instead of undefined fresh-view garbage
-	// (O13 发现第一件：offscreen 损伤呈现被 fresh-view 保护误判为全量).
+	// (offscreen 损伤呈现被 fresh-view 保护误判为全量).
 	//
 	// ONLY the present target belongs here. Layer/effect RTs also live in
 	// offscreen views, but their passes are re-recorded every frame and MUST
 	// start from LoadOpClear — pre-marking them makes the pass LOAD the previous
 	// frame's layer pixels and blend the new draw on top (backdrop band
-	// darkening, the same class as P1's "surface carry leaked into layer
+	// darkening, the same class as"surface carry leaked into layer
 	// views"). presentTargetView below pins the one view a frame may persist.
 	persistentContentViews []hal.TextureView
 
@@ -826,7 +826,7 @@ func newGPURenderSession(device hal.Device, queue hal.Queue, sampleCount uint32,
 	// . Constructed eagerly — no GPU work happens
 	// until ensurePipeline() compiles on first depth-clipped frame.
 	s.depthClipPipeline = NewDepthClipPipeline(device, queue, sampleCount)
-	// P6: submission-tracked deferred release (in-flight resources survive
+	// submission-tracked deferred release (in-flight resources survive
 	// until the GPU finishes the submit).
 	s.sub = res.NewSubmission(s.resReg)
 	// Surface trios come from the device-level cache; rebuilds hand the old
@@ -1221,13 +1221,13 @@ func (s *GPURenderSession) BeginFrame() {
 	s.surfaceCarryViews = s.surfaceCarryViews[:0]
 	// Offscreen views keep cross-frame content: re-register them as
 	// rendered+color-content so the fresh-view protection does not force a
-	// full composite over a live damage scissor (O13 发现第一/三件).
+	// full composite over a live damage scissor (发现第一/三件).
 	for _, v := range s.persistentContentViews {
 		s.renderedViews = append(s.renderedViews, v)
 		s.colorContentViews = append(s.colorContentViews, v)
 	}
 
-	// R6-2: converge grow-only staging/vertex/uniform buffers back down
+	// converge grow-only staging/vertex/uniform buffers back down
 	// after sustained low use (safe point: previous frame completed above).
 	// Peak-need trackers reset for the new frame; flushes below refill them.
 	s.maybeShrinkFrameBuffers()
@@ -1316,7 +1316,7 @@ func (s *GPURenderSession) maybeShrinkFrameBuffers() {
 	s.imgCalmStaging = calm
 	if due {
 		s.imageVertexStaging = nil
-		// Perspective staging/buffer rides the same calm window (P3.5 batch 3):
+		// Perspective staging/buffer rides the same calm window
 		// rare path, re-created on demand.
 		s.imagePerspStaging = nil
 		if s.imagePerspVertBuf != nil {
@@ -1454,11 +1454,11 @@ func (s *GPURenderSession) markViewRendered(view hal.TextureView) {
 		return
 	}
 	s.renderedViews = append(s.renderedViews, view)
-	// Only the offscreen PRESENT target persists across frames (O13 发现第一
+	// Only the offscreen PRESENT target persists across frames (发现第一
 	// 件). Layer/effect RTs are re-recorded every frame and must stay
 	// LoadOpClear; persisting them double-blends last frame's layer pixels
 	// (backdrop band darkening). Surface sessions must never persist:
-	// swapchain FIFO rotation makes "previous content" undefined (O13 发现
+	// swapchain FIFO rotation makes "previous content" undefined (发现
 	// 第三件 stays structural).
 	if s.surfaceView == nil && s.presentTargetView != nil && view == s.presentTargetView {
 		s.MarkPersistentContent(view)
@@ -1474,7 +1474,7 @@ func (s *GPURenderSession) IsOffscreenSession() bool {
 // SetPresentTargetView pins this flush's presentation target. Only that view
 // may enter persistentContentViews when markViewRendered runs — intermediate
 // layer/effect RT views use the same offscreen session and would otherwise be
-// marked too (O13 第一件's fix was too broad; see persistentContentViews).
+// marked too (第一件's fix was too broad; see persistentContentViews).
 func (s *GPURenderSession) SetPresentTargetView(view hal.TextureView) {
 	if s == nil {
 		return
@@ -1486,9 +1486,9 @@ func (s *GPURenderSession) SetPresentTargetView(view hal.TextureView) {
 // frame boundaries (offscreen textures are not swapchain-rotated). Persistent
 // views re-enter renderedViews/colorContentViews at every BeginFrame, so
 // damage-scissor LoadOpLoad loads real previous content instead of treating
-// them as fresh (O13 发现第一件). Swapchain surface views must NOT be
+// them as fresh. Swapchain surface views must NOT be
 // registered here — their FIFO-rotated buffers make "previous content"
-// undefined (O13 发现第三件 stays structural).
+// undefined (stays structural).
 func (s *GPURenderSession) MarkPersistentContent(view hal.TextureView) {
 	if s == nil || view == nil {
 		return
@@ -1509,7 +1509,7 @@ func (s *GPURenderSession) MarkPersistentContent(view hal.TextureView) {
 // tracking list (persistent/rendered/color-content). Called when a pooled
 // offscreen RT is released back to the pool: the next Acquire may hand the
 // same view to an unrelated consumer, which must not inherit the previous
-// owner's "content survives frames" marks (O13 深挖批：gpuframe C 腿复用
+// owner's "content survives frames" marks (gpuframe C 腿复用
 // viewC 池纹理，弃排区读回上一消费者的 bar 内容).
 func (s *GPURenderSession) ForgetPersistentContent(view hal.TextureView) {
 	if s == nil || view == nil {
@@ -1888,7 +1888,7 @@ func (s *GPURenderSession) RenderFrameGrouped(target render.GPURenderTarget, gro
 	// an unsubmitted layer RT. Multiple layer fills still coalesce into one
 	// Submit via leadSubmitCBs.
 	//
-	// C5 fix: drain even while deferSurfaceSubmit is set. A deferred layer CB
+	// fix: drain even while deferSurfaceSubmit is set. A deferred layer CB
 	// bakes references to the SHARED staging buffers (sdf verts/uniforms, gpu-tex
 	// slabs); queue.WriteBuffer from the NEXT layer's build overwrites them
 	// before the deferred CB executes — its geometry then draws with the wrong
@@ -1899,7 +1899,7 @@ func (s *GPURenderSession) RenderFrameGrouped(target render.GPURenderTarget, gro
 	//
 	// composite / ADR-017). Caller Finishes then submitWithLeading so layers +
 	// dual-tex + blit stay one Queue.Submit. Draining here forced a mid-frame
-	// Submit and left the composite CB alone (extra Finish/Submit tax on L3).
+	// Submit and left the composite CB alone (extra Finish/Submit tax on the layer path).
 	if sharedEncoder == nil && len(s.leadSubmitCBs) > 0 {
 		if err := s.FlushLeadingSubmitsOnly(); err != nil {
 			return err
@@ -2280,7 +2280,7 @@ func (s *GPURenderSession) RenderFrameGrouped(target render.GPURenderTarget, gro
 	hasDamage := len(target.DamageRects) > 0
 	s.lastCompositeFullReason = compositeFullReason(int(s.sampleCount), hasDamage, s.viewRendered(activeView))
 
-	// ADR-021 + R6 flicker fix: damage scissoring is only correct when the
+	// ADR-021 + flicker fix: damage scissoring is only correct when the
 	// render pass PRESERVES the pixels outside the scissor. Two safe cases:
 	//   - blit-only frames: LoadOpLoad whenever damage exists (see
 	//     encodeBlitOnlyPass — swapchain images keep their previous frame);
@@ -2291,13 +2291,13 @@ func (s *GPURenderSession) RenderFrameGrouped(target render.GPURenderTarget, gro
 	//     frame (frameRendered is reset per acquired swapchain view under
 	//     FIFO) while groups were still damage-scissored/skipped → every
 	//     steady retained frame cleared then repainted only the damaged
-	//     bands, blanking static content for a frame (R6 "稳态闪屏、拖拽
+	//     bands, blanking static content for a frame ("稳态闪屏、拖拽
 	//     resize 时正常": InFullRecovery forced full paints which hid it).
 	// Unsafe case: real MSAA (sampleCount>1). The pass renders into msaaView
 	// and resolves with StoreOp=DontCare, so previous swapchain content
 	// cannot be loaded after the resolve — drop the damage plan entirely.
 	//
-	// R6 round 2: LoadOpLoad alone is STILL wrong on a fresh swapchain view.
+	// round 2: LoadOpLoad alone is STILL wrong on a fresh swapchain view.
 	// The swapchain hands out a NEW TextureView every present (FIFO
 	// rotation), so `frameRendered` is false at frame start and the loaded
 	// buffer content is whatever an OLD frame left there — stale or
@@ -2596,7 +2596,7 @@ func (s *GPURenderSession) destroyPersistentBuffers() { //nolint:gocyclo,cyclop,
 	s.imageVertLastHash = 0
 	s.imageVertLastLen = 0
 	s.imageVertLastValid = false
-	// R6-2: drop shrink hysteresis with the buffers.
+	// drop shrink hysteresis with the buffers.
 	s.imgLastStagingNeed, s.imgLastVertNeed, s.imgLastSlabNeed = 0, 0, 0
 	s.imgCalmStaging, s.imgCalmVert, s.imgCalmSlab = 0, 0, 0
 	if s.imageVertBuf != nil {
@@ -2604,7 +2604,7 @@ func (s *GPURenderSession) destroyPersistentBuffers() { //nolint:gocyclo,cyclop,
 		s.imageVertBuf = nil
 		s.imageVertBufCap = 0
 	}
-	// P3.7 batch 3a: material-leg frame storage + per-effect pipeline cache.
+	// material-leg frame storage + per-effect pipeline cache.
 	render.UnregisterShaderEffectEvictor(fmt.Sprintf("material-session-%p", s))
 	for i := range s.materialBindGroups {
 		if s.materialBindGroups[i] != nil {
@@ -2670,7 +2670,7 @@ func (s *GPURenderSession) destroyPersistentBuffers() { //nolint:gocyclo,cyclop,
 	s.gpuTexBaseVertLastHash = 0
 	s.gpuTexBaseVertLastLen = 0
 	s.gpuTexBaseVertLastValid = false
-	// R6-2: drop shrink hysteresis with the buffers.
+	// drop shrink hysteresis with the buffers.
 	s.texLastStagingNeed, s.texLastVertNeed = 0, 0
 	s.texLastBaseNeed, s.texLastSlabNeed = 0, 0
 	s.texCalmStaging, s.texCalmVert, s.texCalmBase, s.texCalmSlab = 0, 0, 0, 0
@@ -2835,11 +2835,11 @@ type sdfFrameResources struct {
 }
 
 // ensurePipelines creates core shape pipelines (SDF + convex).
-// F17 VRAM: stencil / image / depth-clip / text are ensured on demand so a
+// VRAM: stencil / image / depth-clip / text are ensured on demand so a
 // clear/solid present does not compile the full pipeline set (first-frame
 // +~128MiB on 940MX was mostly unused stage compile + driver heaps).
 // applyColorFormat stamps the session's target format onto every pipeline
-// owner that is already instantiated. M5 P4: an RGBA16Float session target
+// owner that is already instantiated.: an RGBA16Float session target
 // rebuilds the pipelines with that format; the zero value keeps BGRA8.
 func (s *GPURenderSession) applyColorFormat() {
 	if s == nil {
@@ -2925,7 +2925,7 @@ func (s *GPURenderSession) ensurePipelines() error {
 	// Opt-in linear targets need the stencil/cover pipeline in the same
 	// target format as the SDF/convex pipelines; otherwise a stencil-then-
 	// cover fill still uses the shared default-format cover shader and writes
-	// raw values into the sRGB attachment (P3.1b-2b window).
+	// raw values into the sRGB attachment (window).
 	if isSRGBFormat(colorFormatOr(s.colorFormat)) {
 		if err := s.ensureStencilPipelines(); err != nil {
 			return err
@@ -2995,7 +2995,7 @@ func (s *GPURenderSession) ensureImagePipeline() error {
 	}
 	// The textured_quad shader declares clip params at group(1): the layout
 	// must include the clip BGL or CreateRenderPipeline fails validation
-	// (J5 campaign — standalone sessions reach here before
+	// (campaign — standalone sessions reach here before
 	// ensureClipBindLayout has lazily created it).
 	if err := s.ensureClipBindLayout(); err != nil {
 		return fmt.Errorf("ensure clip bind layout: %w", err)
@@ -3004,7 +3004,7 @@ func (s *GPURenderSession) ensureImagePipeline() error {
 	if err := s.imagePipeline.ensurePipelineWithStencil(); err != nil {
 		return fmt.Errorf("image pipeline: %w", err)
 	}
-	// I.03: bicubic convolution variants (stencil + depth-clip) compile once,
+	// bicubic convolution variants (stencil + depth-clip) compile once
 	// so bicubic draws never silently fall through with a nil pipeline.
 	if err := s.imagePipeline.ensureBicubicPipelines(); err != nil {
 		return fmt.Errorf("image bicubic pipeline: %w", err)
@@ -3013,7 +3013,7 @@ func (s *GPURenderSession) ensureImagePipeline() error {
 		s.imageCache = NewImageCache(s.device, s.queue)
 		s.imageCache.SetRetireHook(s.RetireTexture)
 	}
-	// ShaderEffect.Close evicts this session's material cache (P3.7 batch 3a).
+	// ShaderEffect.Close evicts this session's material cache.
 	// Same id overwrites, so re-registration stays idempotent.
 	render.RegisterShaderEffectEvictor(fmt.Sprintf("material-session-%p", s), s.userMaterial.evictEffect)
 	return nil
@@ -3050,7 +3050,7 @@ func (s *GPURenderSession) ensureImageBlitPipeline() error {
 		s.imagePipeline.colorFormat = s.colorFormat
 	}
 	// Wire the shared RRect clip layout: clipped subtrees are cacheable since
-	// C8, so compositor blits can carry a rounded clip (ensureBlitPipeline
+	// so compositor blits can carry a rounded clip (ensureBlitPipeline
 	// rebuilds its layout from this).
 	if err := s.ensureClipBindLayout(); err != nil {
 		return fmt.Errorf("ensure clip bind layout: %w", err)
@@ -3511,7 +3511,7 @@ func (s *GPURenderSession) buildSDFResources(shapes []SDFRenderShape, w, h uint3
 			s.sdfBindGroup = nil
 		}
 		if s.sdfVertBuf != nil {
-			s.RetireBuffer(s.sdfVertBuf) // P6 grow fix: previous frame's CBs may still reference it
+			s.RetireBuffer(s.sdfVertBuf) // grow fix: previous frame's CBs may still reference it
 		}
 		allocSize := vertSize * 2
 		buf, err := s.device.CreateBuffer(&hal.BufferDescriptor{
@@ -3668,7 +3668,7 @@ func (s *GPURenderSession) buildConvexResources(commands []ConvexDrawCommand, w,
 	vertBuf := s.convexVertBufs[slot]
 	// sticky WriteBuffer for classic (non-meshCompact) convex only.
 	// Animated packed mesh (meshCompact) almost always misses; fingerprint would
-	// be pure O(n) tax on L3 before the unavoidable WriteBuffer.
+	// be pure O(n) tax on the layer path before the unavoidable WriteBuffer.
 	if meshCompact {
 		if err := s.queueWriteBuffer(vertBuf, 0, vertexData); err != nil {
 			return nil, fmt.Errorf("write convex vertex buffer: %w", err)
@@ -3890,7 +3890,7 @@ func (s *GPURenderSession) packStencilVertexSlabs(paths []StencilPathCommand) (f
 			// Keep the replaced slab alive: entries cache slab views across
 			// frames and a later frame may still draw it. Destroy at session
 			// Destroy (after WaitIdle) instead of at this submission's
-			// SubmitDone (K24).
+			// SubmitDone.
 			s.stencilVertOld = append(s.stencilVertOld, s.stencilVertSlab)
 			s.stencilVertSlab = nil
 		}
@@ -4210,7 +4210,7 @@ func (s *GPURenderSession) buildTextResources(batches []TextBatch) (*textFrameRe
 	if s.textVertBuf == nil || s.textVertBufCap < vertSize {
 		s.invalidateTextBindGroups()
 		if s.textVertBuf != nil {
-			s.RetireBuffer(s.textVertBuf) // P6 grow fix
+			s.RetireBuffer(s.textVertBuf) // grow fix
 		}
 		allocSize := vertSize * 2
 		buf, err := s.device.CreateBuffer(&hal.BufferDescriptor{
@@ -4251,7 +4251,7 @@ func (s *GPURenderSession) buildTextResources(batches []TextBatch) (*textFrameRe
 	if s.textIdxBuf == nil || s.textIdxBufCap < idxSize {
 		s.invalidateTextBindGroups()
 		if s.textIdxBuf != nil {
-			s.RetireBuffer(s.textIdxBuf) // P6 grow fix
+			s.RetireBuffer(s.textIdxBuf) // grow fix
 		}
 		allocSize := idxSize * 2
 		if allocSize < 256 {
@@ -4410,7 +4410,7 @@ func (s *GPURenderSession) ensureTextUniformSlab(n int) error {
 	need := uint64(n) * textUniformSlotStride //nolint:gosec // bounded by batch count
 	if n > 0 && (s.textUniformSlab == nil || s.textUniformSlabCap < need) {
 		if s.textUniformSlab != nil {
-			s.RetireBuffer(s.textUniformSlab) // P6 grow fix
+			s.RetireBuffer(s.textUniformSlab) // grow fix
 			s.textUniformSlab = nil
 		}
 		alloc := need * 2
@@ -4549,7 +4549,7 @@ func (s *GPURenderSession) prepareGlyphMaskResources(batches []GlyphMaskBatch) (
 // group + multi-quad Draw, except where batchSeal[i] is true (cannot
 // merge command i with the previous one — typically a scissor-group boundary).
 func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uint32, batchSeal []bool) (*imageFrameResources, error) {
-	// Ensure the image pipeline + cache before use (J5 campaign): standalone
+	// Ensure the image pipeline + cache before use (campaign): standalone
 	// sessions (tests) may reach the GetOrUpload/bind-group path without
 	// ensureImagePipeline having run — production reaches it via the encode
 	// path's ensure ordering.
@@ -4560,7 +4560,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 		return nil, nil //nolint:nilnil // no images
 	}
 
-	// Material-command guards (P3.7 batch 3a; 材质×透视专项 2026-11-07 放行透视):
+	// Material-command guards (材质×透视专项 2026-11-07 放行透视)
 	// the composed leg rides the 36B emission with Normal blending only. The
 	// combinations below are named rejections (never silent
 	// re-interpretation); the public entries enforce the same contract at
@@ -4587,13 +4587,13 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 	} else {
 		s.imageVertexStaging = s.imageVertexStaging[:totalVertBytes]
 	}
-	// R6-2: record this frame's peak need for the shrink hysteresis.
+	// record this frame's peak need for the shrink hysteresis.
 	s.imgLastStagingNeed = uint64(totalVertBytes) //nolint:gosec // bounded
 	s.imgLastVertNeed = uint64(totalVertBytes)    //nolint:gosec // bounded
 	allVertData := s.imageVertexStaging
 
-	// Perspective quads (P3.5 batch 3): decide pipeline availability BEFORE
-	// packing/upload (L3-A2: the degraded affine bytes used to be written
+	// Perspective quads: decide pipeline availability BEFORE
+	// packing/upload (the degraded affine bytes used to be written
 	// after the fingerprint+upload, leaving stale vertices in the GPU buffer
 	// — first frame zeros, later frames last-frame residue). When the variant
 	// cannot be created the quads re-emit as affine planar quads (shape stays
@@ -4615,7 +4615,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 			continue
 		}
 		if cmds[i].Material != nil {
-			// Material quads (P3.7 batch 3a) pack into their own 36-byte
+			// Material quads pack into their own 36-byte
 			// buffer below; this index space stays reserved like perspective.
 			continue
 		}
@@ -4627,7 +4627,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 	needed := uint64(totalVertBytes) //nolint:gosec // bounded by command count
 	if s.imageVertBuf == nil || s.imageVertBufCap < needed {
 		if s.imageVertBuf != nil {
-			s.RetireBuffer(s.imageVertBuf) // P6 grow fix
+			s.RetireBuffer(s.imageVertBuf) // grow fix
 		}
 		buf, err := s.device.CreateBuffer(&hal.BufferDescriptor{
 			Label: "image_vert_buf",
@@ -4660,7 +4660,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 		return nil, err
 	}
 
-	// Material quads (P3.7 batch 3a) pack into their own 36-byte buffer on
+	// Material quads pack into their own 36-byte buffer on
 	// the composed-module pipeline. Pipeline families ensure per effect ×
 	// leg; the user uniform slot uploads once per effect per frame.
 	matCount := 0
@@ -4675,8 +4675,8 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 		}
 	}
 	var materialBuf hal.Buffer
-	// refused[i]=第 i 笔的材质模块被后端拒收（H23）⇒ 这一笔整笔不画，槽位仍占位
-	// 以保持 firstVertex 与预排索引对齐。只在真有材质笔时才铺：S6.9 计时门实测——
+	// refused[i]=第 i 笔的材质模块被后端拒收⇒ 这一笔整笔不画，槽位仍占位
+	// 以保持 firstVertex 与预排索引对齐。只在真有材质笔时才铺：计时门实测——
 	// 无条件 make([]bool, len(cmds)) 每帧多一次堆分配，连不含材质的路一起拖慢。
 	var refused []bool
 	materialEntries := make(map[materialKey]*materialEffectEntry, 4)
@@ -4715,7 +4715,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 				if !errors.Is(err, render.ErrShaderBackendCompile) {
 					return nil, err
 				}
-				// H23：后端拒收这枚模块 ⇒ 这一笔整笔不画（下面按 i=j 跳过整段材质
+				// 后端拒收这枚模块 ⇒ 这一笔整笔不画（下面按 i=j 跳过整段材质
 				// run，与 image cache 上传失败同款形态），其余画面照常，帧不再被掀。
 				refused[i] = true
 				s.noteMaterialRefusal()
@@ -4738,7 +4738,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 				matIdx++
 				continue
 			}
-			// 材质×透视专项（2026-11-07）：发射透传命令真权重——批 3a 此处把
+			// 材质×透视专项（2026-11-07）：发射透传命令真权重—— 此处把
 			// Weights 强拍成 1（affine-only 口径），权重透传缺的本体就在这一行。
 			// 仿射材质在发射单点归一恒等权重：Weights 是零值结构体字段，直构
 			// 命令（测试/内部）与队列口两条来路都在这里归 1（hom_w=1 即恒等，
@@ -4768,14 +4768,14 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 		opacity              float32
 		texView              hal.TextureView
 		nearest              bool
-		sampler              ImageSamplerKey // effective per-picture sampling (P3.6 batch 2)
+		sampler              ImageSamplerKey // effective per-picture sampling
 		bicubic              bool
 		blendMode            render.BlendMode
 		perspective          bool
 		vertBuf              hal.Buffer // nil = affine res.vertBuf; persp slots pin the 36B buffer
 		firstVertex, vertCnt uint32
 		cmdStart, cmdCount   uint32               // span in the image command list (group slicing)
-		material             *render.ShaderEffect // non-nil = quad-material leg (batch 3a)
+		material             *render.ShaderEffect // non-nil = quad-material leg
 	}
 	// Material engine slab ensured BEFORE the slot loop: engine bind groups
 	// created per material slot reference it. Sized to the command upper
@@ -4844,12 +4844,12 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 		// 会被标准透视腿接管、材质静默丢失（perspIdx 也不含材质命令）。
 		if cmd.Material != nil {
 			if refused[i] {
-				// H23：这枚材质被后端拒收 ⇒ 这一段（同一 effect 才会成段，见
+				// 这枚材质被后端拒收 ⇒ 这一段（同一 effect 才会成段，见
 				// canMergeImageDraw）一画不交。
 				i = j
 				continue
 			}
-			// Material run (P3.7 batch 3a): one composed pipeline per effect,
+			// Material run: one composed pipeline per effect
 			// sprite texture rides the user's declared binding(1)/(2), engine
 			// transform/opacity per slot, clip group at @group(2) from the
 			// caller. firstVertex counts material quads only (36B buffer).
@@ -4877,7 +4877,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 				i = j // perspective quad without a packed slot (post-fallback): nothing to draw
 				continue
 			}
-			// P3.7 batch 1a: merged projective neighbours share one Draw, so the
+			// merged projective neighbours share one Draw, so the
 			// span must be contiguous in the packed 36-byte buffer.
 			j = perspRunEnd(cmds, perspIdx, i, j)
 			slots = append(slots, imageSlot{
@@ -4913,12 +4913,12 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 
 	nSlot := len(slots)
 	needSlab := uint64(nSlot) * imageUniformSlotStride
-	// R6-2: record this frame's peak need for the shrink hysteresis.
+	// record this frame's peak need for the shrink hysteresis.
 	s.imgLastSlabNeed = needSlab
 	slabRecreated := false
 	if nSlot > 0 && (s.imageUniformSlab == nil || s.imageUniformSlabCap < needSlab) {
 		if s.imageUniformSlab != nil {
-			s.RetireBuffer(s.imageUniformSlab) // P6 grow fix (old BG cache dropped below)
+			s.RetireBuffer(s.imageUniformSlab) // grow fix (old BG cache dropped below)
 			s.imageUniformSlab = nil
 		}
 		// Grow with headroom so opacity-unique atlas runs do not realloc every frame.
@@ -4998,7 +4998,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 	for poolIdx := range slots {
 		slot := &slots[poolIdx]
 		if slot.material != nil {
-			// Material slot (P3.7 batch 3a): the user @group(0) binds the
+			// Material slot: the user @group(0) binds the
 			// effect's uniform slot + the sprite texture pair; the engine
 			// @group(1) binds this slot's engine block in the material slab.
 			// Both caches key on the material-slot index (contents re-packed
@@ -5007,7 +5007,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 			// 材质×bicubic 纹素契约（2026-11-07）：变体键带 bicubic 位——
 			// bicubic 档骑内嵌 16-tap 核模块，其余档共享 plain 模块。
 			entry := materialEntries[materialKey{effect: slot.material, bicubic: slot.sampler.Bicubic}]
-			// P3.7 批 3c：SetImageAt 槽位纹理（slots 1+，gen 键控）先就绪——
+			// SetImageAt 槽位纹理（slots 1+，gen 键控）先就绪——
 			// 绑定组键含槽位代次，重绑图后必重建。
 			if err := s.ensureMaterialSlotTextures(entry, slot.material); err != nil {
 				return nil, err
@@ -5183,7 +5183,7 @@ func (s *GPURenderSession) buildImageResources(cmds []ImageDrawCommand, w, h uin
 
 // perspRunEnd trims a coalescing run [i,j) of projective commands to the
 // longest prefix whose packed slots are contiguous in the 36-byte perspective
-// buffer (P3.7 batch 1a). packPerspectiveQuads assigns pIdx in command order,
+// buffer. packPerspectiveQuads assigns pIdx in command order
 // but a command that lost its perspective pipeline is re-emitted as affine and
 // keeps pIdx -1: drawing across that gap would read a neighbour's vertices.
 func perspRunEnd(cmds []ImageDrawCommand, perspIdx []int32, i, j int) int {
@@ -5197,7 +5197,7 @@ func perspRunEnd(cmds []ImageDrawCommand, perspIdx []int32, i, j int) int {
 }
 
 // packPerspectiveQuads fills the dedicated 36-byte perspective vertex buffer
-// (P3.5 batch 3) and records each perspective command's index into it via
+// and records each perspective command's index into it via
 // perspIdx. Commands whose perspective pipeline cannot be created re-emit as
 // affine planar quads (Perspective cleared, bytes written into allVertData at
 // the historic i*6 offset) rather than dropping the draw. Returns the
@@ -5458,7 +5458,7 @@ func (s *GPURenderSession) submitWithLeading(cmd hal.CommandBuffer) error {
 		return serr
 	})
 	if subIdx > 0 {
-		// P6: retain the submission index for fence alignment / diagnostics.
+		// retain the submission index for fence alignment / diagnostics.
 		s.lastSubmissionIndex = subIdx
 	}
 	// Free leading CBs immediately (not tracked in prevCmdBufs).
@@ -5777,7 +5777,7 @@ func (s *GPURenderSession) buildGPUTextureResources(cmds []GPUTextureDrawCommand
 	} else {
 		s.gpuTexVertexStaging = s.gpuTexVertexStaging[:totalVertBytes]
 	}
-	// R6-2: record this frame's peak need for the shrink hysteresis.
+	// record this frame's peak need for the shrink hysteresis.
 	s.texLastStagingNeed = uint64(totalVertBytes) //nolint:gosec // bounded
 	if isBaseLayer {
 		s.texLastBaseNeed = uint64(totalVertBytes) //nolint:gosec // bounded
@@ -5824,7 +5824,7 @@ func (s *GPURenderSession) buildGPUTextureResources(cmds []GPUTextureDrawCommand
 	}
 	if *vertBufPtr == nil || *vertCapPtr < needed {
 		if *vertBufPtr != nil {
-			s.RetireBuffer(*vertBufPtr) // P6 grow fix
+			s.RetireBuffer(*vertBufPtr) // grow fix
 		}
 		buf, err := s.device.CreateBuffer(&hal.BufferDescriptor{
 			Label: label,
@@ -5910,12 +5910,12 @@ func (s *GPURenderSession) buildGPUTextureResources(cmds []GPUTextureDrawCommand
 
 	nSlot := len(slots)
 	needSlab := uint64(nSlot) * imageUniformSlotStride
-	// R6-2: record this frame's peak need for the shrink hysteresis.
+	// record this frame's peak need for the shrink hysteresis.
 	s.texLastSlabNeed = needSlab
 	slabRecreated := false
 	if nSlot > 0 && (s.gpuTexUniformSlab == nil || s.gpuTexUniformSlabCap < needSlab) {
 		if s.gpuTexUniformSlab != nil {
-			s.RetireBuffer(s.gpuTexUniformSlab) // P6 grow fix (old BG cache dropped below)
+			s.RetireBuffer(s.gpuTexUniformSlab) // grow fix (old BG cache dropped below)
 			s.gpuTexUniformSlab = nil
 		}
 		alloc := needSlab * 2
@@ -6069,7 +6069,7 @@ func (s *GPURenderSession) sliceImageResources(
 	}
 	return &imageFrameResources{
 		vertBuf: combined.vertBuf,
-		// P3.7 批 3a/3b：材质命令的 36B 顶点缓冲随切片携带——丢它会让我们在
+		// 3b：材质命令的 36B 顶点缓冲随切片携带——丢它会让我们在
 		// RecordDraws 退回 32B 仿射缓冲，firstVertex（材质索引）读错区间，
 		// 整格消失（本批 Identity 像素钉首跑抓到）。
 		materialVertBuf: combined.materialVertBuf,
@@ -6156,7 +6156,7 @@ func (s *GPURenderSession) buildGlyphMaskResources(batches []GlyphMaskBatch) (*g
 		// Note: no bind group invalidation needed here — glyph mask bind groups
 		// reference (uniform, atlas texture, sampler), not vertex/index buffers.
 		if s.glyphMaskVertBuf != nil {
-			s.RetireBuffer(s.glyphMaskVertBuf) // P6 grow fix
+			s.RetireBuffer(s.glyphMaskVertBuf) // grow fix
 		}
 		allocSize := vertSize * 2
 		buf, err := s.device.CreateBuffer(&hal.BufferDescriptor{
@@ -6180,7 +6180,7 @@ func (s *GPURenderSession) buildGlyphMaskResources(batches []GlyphMaskBatch) (*g
 	idxSize := uint64(totalQuads * 6 * 2) //nolint:gosec // bounded
 	if s.glyphMaskIdxBuf == nil || s.glyphMaskIdxBufCap < idxSize {
 		if s.glyphMaskIdxBuf != nil {
-			s.RetireBuffer(s.glyphMaskIdxBuf) // P6 grow fix
+			s.RetireBuffer(s.glyphMaskIdxBuf) // grow fix
 		}
 		allocSize := idxSize * 2
 		if allocSize < 256 {
@@ -7168,7 +7168,7 @@ func (s *GPURenderSession) encodeSubmitReadbackGrouped(
 // layer and/or overlay GPU textures) with zero vector shapes that need MSAA.
 // Allows overlay-only frames (no base layer) for damage-aware compositing:
 // LoadOpLoad preserves previous content, overlays blit only the changed region.
-// compositeFullReason is the pure P0 reason classifier for the surface
+// compositeFullReason is the pure reason classifier for the surface
 // composite decision. It mirrors the encoding gates exactly: no damage →
 // no_damage; MSAA cannot preserve the pre-resolve surface → msaa; a target
 // that never held a full composite → fresh_target; otherwise the frame is
@@ -7242,7 +7242,7 @@ func (s *GPURenderSession) encodeBlitOnlyPass(
 	}()
 
 	// Preserve prior content when this view already has a resolved frame.
-	// Damage rects force LoadOpLoad (partial update). F1 advanced-blend
+	// Damage rects force LoadOpLoad (partial update). advanced-blend
 	// resolve also needs LoadOpLoad: base+HUD were already painted into
 	// frameScratch via MSAA resolve; overlay-only dual-tex blits must not
 	// clear the whole scratch (was wiping FPS text to black).
@@ -7301,7 +7301,7 @@ func (s *GPURenderSession) encodeBlitOnlyPass(
 	}
 
 	// Draw GPU texture overlays (e.g., RepaintBoundary cached textures).
-	// R7.4/ADR-028: per-overlay scissor from group-relevant damage only.
+	// ADR-028: per-overlay scissor from group-relevant damage only.
 	// Distant multi-rect damage no longer inflates one global AABB.
 	// Layer clip always applies (same as the grouped pass, which sets the
 	// group scissor unconditionally): fullSurface only skips the damage
@@ -7734,7 +7734,7 @@ func (s *GPURenderSession) ConvexRendererRef() *ConvexRenderer {
 // sessions: production sessions receive it from GPUShared
 // (gpu_render_context.go hands sharedMask over); tests building sessions
 // without a shared must inject it or pipelines needing the mask layout fail
-// validation (J5 campaign, P2.4e).
+// validation (campaign).
 func (s *GPURenderSession) SetMaskBindLayout(layout hal.BindGroupLayout) {
 	if s == nil || layout == nil {
 		return

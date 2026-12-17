@@ -46,15 +46,15 @@ type GPURenderContext struct {
 	shared *GPUShared
 
 	// colorFormat is the render-pass color attachment format these pipelines are
-	// built for. Zero means the historical BGRA8 session target (M5 P1); a float
+	// built for. Zero means the historical BGRA8 session target; a float
 	// target sets it before the pipelines are created.
 	colorFormat types.TextureFormat
 
 	// offscreenFormatFalls counts float-format offscreen requests that fell
-	// back to the 8-bit target (M5 P2 observability, no silent degradation).
+	// back to the 8-bit target (observability, no silent degradation).
 	offscreenFormatFalls atomic.Uint64
 
-	// tonemapPipe lazily builds the 16F→8bit tonemap pass for TonemapView (P4).
+	// tonemapPipe lazily builds the 16F→8bit tonemap pass for TonemapView.
 	// Guarded by tonemapMu; destroyed in Close.
 	tonemapMu   sync.Mutex
 	tonemapPipe *tonemapPipeline
@@ -101,7 +101,7 @@ type GPURenderContext struct {
 	baseLayer          *GPUTextureDrawCommand
 	pendingTarget      render.GPURenderTarget
 	hasPendingTarget   bool
-	// presentStash holds View-nil parent draws deferred across layer RT work (F1).
+	// presentStash holds View-nil parent draws deferred across layer RT work.
 	// Avoids mid-frame offscreen Flush of the whole base scene when entering a layer.
 	presentStash presentPendingStash
 	// offscreen suspends the main command stream during an isolated sub-pass
@@ -138,7 +138,7 @@ type GPURenderContext struct {
 	// Per-context scene stats (for Auto pipeline mode).
 	sceneStats render.SceneStats
 
-	// G.04 / residual brush bootstrap diagnostic (ColorAt stage + GPU blit).
+	// residual brush bootstrap diagnostic (ColorAt stage + GPU blit).
 	brushBootstrapReason string
 	// lastBrushPathKind: session-inline (true GPU) vs GPU* bootstrap (v3.9).
 	lastBrushPathKind brushPathKind
@@ -165,7 +165,7 @@ type GPURenderContext struct {
 	// surface; they stay queued until the parent/present flush.
 	offscreenFlush bool
 	// offscreenBase marks a FlushOffscreen whose RT stands in for the base
-	// surface (F14 effect publish). Base-destined advanced pops must resolve
+	// surface (effect publish). Base-destined advanced pops must resolve
 	// into that RT instead of waiting for a later base flush.
 	offscreenBase bool
 
@@ -177,19 +177,19 @@ type GPURenderContext struct {
 	frameScratchW    int
 	frameScratchH    int
 
-	// compSurface (P6 P3) is the persistent composite surface for backends
+	// compSurface is the persistent composite surface for backends
 	// whose swapchain does not preserve its back buffer (wgpu-native rotates
-	// images): the frame composites into it with P1 carry semantics (color
-	// loads across frames, stencil cleared per pass, P2 damage scissors) and
+	// images): the frame composites into it with carry semantics (color
+	// loads across frames, stencil cleared per pass, damage scissors) and
 	// the present blits it full-screen onto the acquired swapchain view.
-	// Separate from frameScratch — the F1 advanced-pop scratch is forced
+	// Separate from frameScratch — the advanced-pop scratch is forced
 	// clear per use and its LoadOpClear contract is pixel-locked by tests.
 	compSurfaceTex   hal.Texture
 	compSurfaceView  hal.TextureView
 	compSurfaceW     int
 	compSurfaceH     int
 	layerReleaseHold []func()
-	// dual-tex resolve scratch (avoid per-resolve make on L3 blend path).
+	// dual-tex resolve scratch (avoid per-resolve make on the layer blend path).
 	dualTexViewOpsScratch []dualTexViewBlendOp
 
 	// offscreenCache pools layer/effect RTs by size through res.Cache
@@ -226,7 +226,7 @@ func (o *offscreenRT) Release() {
 
 // offscreenRTBytes is the real per-entry byte size for the key's format
 // (RGBA16Float = 8 B/px, 8-bit = 4 B/px), so the layer-offscreen budget and the
-// hal VRAM ledger charge the same number (M5 P2).
+// hal VRAM ledger charge the same number.
 func offscreenRTBytes(k res.CacheKey) uint64 {
 	f := types.TextureFormat(k.Format)
 	if f == types.TextureFormatUndefined {
@@ -243,7 +243,7 @@ type pendingAdvancedLayer struct {
 	damage  image.Rectangle
 	mode    render.BlendMode
 	opacity float64
-	// linear: composite this pop in linear light (深审 D4; the layer route
+	// linear: composite this pop in linear light (the layer route
 	// used to be hardcoded sRGB on both blend legs).
 	linear bool
 	// dstView is the parent surface the layer must blend into. Zero means the
@@ -271,7 +271,7 @@ func (rc *GPURenderContext) StagedWriteOverlaps() int64 {
 }
 
 // ImageBatchStats / ResetImageBatchStats expose the session's cumulative image
-// batching census to render.Context (P3.7 batch 6 ①).
+// batching census to render.Context.
 func (rc *GPURenderContext) ImageBatchStats() render.ImageBatchStats {
 	if rc == nil || rc.session == nil {
 		return render.ImageBatchStats{}
@@ -423,7 +423,7 @@ func (rc *GPURenderContext) drainLayerReleaseHold() {
 // BeginFrame resets per-frame state so the first render pass clears the surface.
 // HasPresentView reports whether this context is bound to a window/surface
 // present path (non-nil last surface view). Offscreen unit tests use View-nil
-// FlushGPU and should prefer immediate advanced-layer CPU composite (D05).
+// FlushGPU and should prefer immediate advanced-layer CPU composite.
 func (rc *GPURenderContext) HasPresentView() bool {
 	if rc == nil {
 		return false
@@ -466,7 +466,7 @@ func (rc *GPURenderContext) MarkSurfaceContent(view gpucontext.TextureView) {
 }
 
 // LastCompositeFullReason returns the last surface composite reason
-// ("" = damage-scissored). Nil-safe; P0 observation only.
+// ("" = damage-scissored). Nil-safe; observation only.
 func (rc *GPURenderContext) LastCompositeFullReason() string {
 	if rc == nil || rc.session == nil {
 		return ""
@@ -618,7 +618,7 @@ func (rc *GPURenderContext) noteBrushBootstrapIfGPUStar(reason string) {
 	rc.lastBrushPathKind = brushPathNone
 }
 
-// noteBrushBootstrap records an explicit ColorAt→GPU-blit bootstrap reason (G.04).
+// noteBrushBootstrap records an explicit ColorAt→GPU-blit bootstrap reason.
 func (rc *GPURenderContext) noteBrushBootstrap(reason string) {
 	if rc == nil || reason == "" {
 		return
@@ -626,7 +626,7 @@ func (rc *GPURenderContext) noteBrushBootstrap(reason string) {
 	rc.brushBootstrapReason = reason
 }
 
-// userShaderKnownRejected 问「这枚模块是不是早就被这台设备拒过了」（H23 填充腿）。
+// userShaderKnownRejected 问「这枚模块是不是早就被这台设备拒过了」（填充腿）。
 // 调用方据此分清首次发现（具名 + 打一次日志）与重复拒画（普通 CPU 回退，零计数零日志）。
 func (rc *GPURenderContext) userShaderKnownRejected(effect *render.ShaderEffect) bool {
 	if rc == nil || effect == nil {
@@ -639,7 +639,7 @@ func (rc *GPURenderContext) userShaderKnownRejected(effect *render.ShaderEffect)
 	return bad
 }
 
-// TakeMaterialRefusals 取走并清零本会话的 H23 拒收计数：skips=被整笔摘掉的材质绘制数，
+// TakeMaterialRefusals 取走并清零本会话的拒收计数：skips=被整笔摘掉的材质绘制数
 // freshFails=**首次**发现某模块被后端拒收的次数（重复拒画不再碰设备，也不再计数）。
 func (rc *GPURenderContext) TakeMaterialRefusals() (skips, freshFails int) {
 	if rc == nil || rc.session == nil {
@@ -691,7 +691,7 @@ type presentPendingStash struct {
 //
 // This is suspend-and-restore, NOT stash-merge: the main pass's queues are
 // swapped out wholesale and swapped back untouched, so the sub-pass can never
-// interleave, merge, or consume main-pass commands — the root cause of the C8
+// interleave, merge, or consume main-pass commands — the root cause of the
 // black-texture bug, where a mid-frame sub-pass flush triggered prepareTarget
 // to stash the mixed queue and swallow the layer being recorded. It mirrors
 // the per-surface GrRenderTargetContext.fOpsTask / the per-pass
@@ -934,7 +934,7 @@ func relocateConvexMeshData(cmds []ConvexDrawCommand, from int, dstPacked *[]byt
 	}
 }
 
-// HasPendingStash reports whether the F1 present-stash currently holds
+// HasPendingStash reports whether the present-stash currently holds
 // parent-surface draws. While active, stashed composite quads may still
 // reference held layer textures, so those textures must not be released.
 func (rc *GPURenderContext) HasPendingStash() bool {
@@ -1129,7 +1129,7 @@ func (rc *GPURenderContext) PrepareTarget(target render.GPURenderTarget) error {
 	return rc.prepareTarget(target)
 }
 
-// prepareTarget switches the active GPU target. F1: defer View-nil parent flushes
+// prepareTarget switches the active GPU target.: defer View-nil parent flushes
 // by stashing when entering a layer RT (avoids mid-frame full-scene offscreen encode).
 func (rc *GPURenderContext) prepareTarget(target render.GPURenderTarget) error {
 	if rc == nil {
@@ -1182,7 +1182,7 @@ func (rc *GPURenderContext) QueueConvex(target render.GPURenderTarget, cmd Conve
 // positions are pixel-space points; colors are straight RGBA (premultiplied here).
 // triangleList=true groups positions as independent triangles; false = fan.
 // blendMode rides ConvexDrawCommand.BlendMode so the flush picks the matching
-// fixed-function pipeline (P4.1 batch1); advanced modes are isolated upstream.
+// fixed-function pipeline; advanced modes are isolated upstream.
 //
 // Hot path (DrawMesh / 3D): ONE TriangleList command for the whole mesh
 // (not N tri-commands), backed by reusable scratch. SkipAA solid verts.
@@ -1314,7 +1314,7 @@ func (rc *GPURenderContext) QueueColoredMesh(target render.GPURenderTarget, posi
 // QueueColoredMeshIndexed queues a mesh with unique vertices + uint16 indices
 // . Avoids CPU expand of indexed DrawMesh (disc fans etc.) so WriteBuffer
 // uploads only unique verts. Indices are copied into convexMeshIdx scratch.
-// blendMode rides ConvexDrawCommand.BlendMode (P4.1 batch1); advanced modes
+// blendMode rides ConvexDrawCommand.BlendMode; advanced modes
 // are isolated upstream.
 //
 // hot path drops O(n) pre-validation (DrawMesh supplies in-range indices),
@@ -1462,7 +1462,7 @@ func (rc *GPURenderContext) QueueText(target render.GPURenderTarget, batch TextB
 // QueueImageDraw accumulates an image draw command for Tier 3 dispatch.
 // Destination is a CTM-transformed quad given as TL, TR, BR, BL corners in
 // device pixels. Parameters are kept primitive to avoid import cycles.
-// tintRGBA is the straight R4 tint (R,G,B,A); zero struct = identity white
+// tintRGBA is the straight tint (R,G,B,A); zero struct = identity white
 // (premultiplied on the CPU side into TintR/G/B/A so blending stays premul).
 // srcGenOf reports the content generation the queued pixels came from.
 func srcGenOf(src intImage.GenWatched, fallback uint64) uint64 {
@@ -1497,7 +1497,7 @@ func (rc *GPURenderContext) QueueImageDrawTint(target render.GPURenderTarget, pi
 }
 
 // QueueImageDrawBlend is QueueImageDrawTint plus a fixed-function Porter-Duff
-// blend mode (B.02): the quad composites with the mode's blend factors instead
+// blend mode: the quad composites with the mode's blend factors instead
 // of premultiplied SourceOver. Used by destination-dependent draws such as the
 // ApplyMask DestinationIn mask quad. Advanced (destination-sampling) modes are
 // not fixed-function and must stay on the CPU path; callers gate with
@@ -1568,12 +1568,12 @@ func (rc *GPURenderContext) newImageDrawCmd(target render.GPURenderTarget, pixel
 }
 
 // QueueImageDrawMaterial is QueueImageDrawTint plus the quad-material leg
-// (P3.7 batch 3b): the command rides the composed-module pipeline (per effect
+// the command rides the composed-module pipeline (per effect
 // × leg) with the sprite texture in the user's declared binding slots and the
 // engine transform/opacity block per draw. Tint always rides the 36-byte
 // vertex channel (zero struct = white); material must be non-nil and
 // Normal-blended (the queue guards reject other combinations by name).
-// QueueImageDrawMaterial queues a quad-material draw (P3.7 batch 3a) on the
+// QueueImageDrawMaterial queues a quad-material draw on the
 // composed-module pipeline. 材质×透视专项（2026-11-07）：perspLeg+weights 把
 // 自持透视/画布投影层的逐角齐次权重透传到 36B 材质缓冲（组合模块引擎顶点段
 // hom_w→真 clip-space w，透视正确插值）；affine 材质 perspLeg=false、权重全 1
@@ -1596,7 +1596,7 @@ func (rc *GPURenderContext) QueueImageDrawMaterial(target render.GPURenderTarget
 }
 
 // QueueImageDrawQuadW is QueueImageDraw plus per-corner homogeneous weights
-// (P3.5 batch 3 perspective quads): Perspective selects the 36-byte projective
+// (perspective quads): Perspective selects the 36-byte projective
 // vertex path so clip-space w rides the vertex and hardware interpolates UV
 // perspective-correctly. Weights are validated (finite, > 0) by the render
 // layer before queueing; this entry never carries tint, blend, or bicubic.
@@ -1860,7 +1860,7 @@ func (rc *GPURenderContext) queueBrushCoverTexture(
 
 // sourceSRGBForView reports whether a queued GPU texture view is an sRGB
 // format. Sampling such a view yields linear light, which the composite shader
-// must not decode again (P3.1b-3 boundary conversion).
+// must not decode again (boundary conversion).
 func sourceSRGBForView(view gpucontext.TextureView) bool {
 	if view.IsNil() {
 		return false
@@ -1896,7 +1896,7 @@ func (rc *GPURenderContext) QueueGPUTextureDraw(target render.GPURenderTarget, v
 }
 
 // QueueGPUTextureDrawBlend is QueueGPUTextureDraw with a fixed-function
-// compositing operator (P4.1 batch1): Porter-Duff layer composites blit the
+// compositing operator: Porter-Duff layer composites blit the
 // layer RT onto the parent with the paint's blend mode instead of the
 // implicit SourceOver. BlendNormal callers should use QueueGPUTextureDraw.
 func (rc *GPURenderContext) QueueGPUTextureDrawBlend(target render.GPURenderTarget, view gpucontext.TextureView,
@@ -1984,7 +1984,7 @@ func (rc *GPURenderContext) QueueGPUTextureDrawUV(target render.GPURenderTarget,
 }
 
 // QueueGPUVideoPlanesDraw queues one NV12 frame (Y + interleaved UV views)
-// for GPU-side YUV→RGB compositing (P3-A layer 4). Same tier, damage, and
+// for GPU-side YUV→RGB compositing (layer 4). Same tier, damage, and
 // fail-closed contract as QueueGPUTextureDraw: false draws nothing, the
 // caller keeps the CPU fallback. Nil views report false without queueing.
 func (rc *GPURenderContext) QueueGPUVideoPlanesDraw(target render.GPURenderTarget,
@@ -2211,7 +2211,7 @@ func (rc *GPURenderContext) DrawShapedGlyphMaskText(target render.GPURenderTarge
 // color atlas path. Same queueing as mask batches; IsColor batches sample
 // color pages with the color pipeline at flush time.
 // MaskPlaneStats reports the mask plane/readback allocation ledger
-// (calls, plane allocations, plane bytes, readback bytes) for P4.3 measurement.
+// (calls, plane allocations, plane bytes, readback bytes) for measurement.
 func (rc *GPURenderContext) MaskPlaneStats() (uint64, uint64, uint64, uint64, uint64) {
 	if rc == nil {
 		return 0, 0, 0, 0, 0
@@ -2261,8 +2261,8 @@ func (rc *GPURenderContext) DrawShapedColorGlyphs(target render.GPURenderTarget,
 // transform-independently, with matrix applied in the vertex shader.
 // Otherwise the path is used baked with identity.
 // noteLinearFixedFunctionFallback records a paint that requested linear
-// blending (P3.1) on a mode with only a fixed-function GPU path: the draw
-// proceeds in the sRGB domain by design until the P3.1b sRGB-target switch.
+// blending on a mode with only a fixed-function GPU path: the draw
+// proceeds in the sRGB domain by design until the sRGB-target switch.
 // The mode tables are re-checked here so the counter stays honest regardless
 // of call site — advanced modes own the dual-tex linear path and never count.
 //
@@ -2291,7 +2291,7 @@ func paintNeedsLinearFixedFunctionAccount(paint *render.Paint) bool {
 }
 
 func (rc *GPURenderContext) noteLinearFixedFunctionFallbackForTarget(paint *render.Paint, linearTarget bool) {
-	// Opt-in linear target (P3.1b): hardware sRGB blending already runs in
+	// Opt-in linear target: hardware sRGB blending already runs in
 	// linear light, so fixed-function modes no longer degrade.
 	if linearTarget || !paintNeedsLinearFixedFunctionAccount(paint) {
 		return
@@ -2325,17 +2325,17 @@ func (rc *GPURenderContext) isLinearTarget(target render.GPURenderTarget) bool {
 }
 
 func (rc *GPURenderContext) FillPath(target render.GPURenderTarget, path *render.Path, paint *render.Paint, matrix render.Matrix) error {
-	// P3.2: a user shader replaces the brush as the color source; clip, mask
+	// a user shader replaces the brush as the color source; clip, mask
 	// and AA still apply through the coverage chain.
 	if paint != nil && paint.Shader != nil {
 		return rc.fillShaderAsImage(target, path, paint)
 	}
-	// P3.4: paint-level filters take the filtered-paint path (content
+	// paint-level filters take the filtered-paint path (content
 	// raster → MaskFilter blur → ImageFilter graph → mask composite).
 	if paint != nil && (len(paint.ImageFilter) > 0 || paint.MaskFilterRadius > 0) {
 		return rc.fillPaintFilteredAsImage(target, path, paint)
 	}
-	// L.06: prefer cover-inline R8 (convex / stencil-then-cover) when MaskAware
+	// prefer cover-inline R8 (convex / stencil-then-cover) when MaskAware
 	// texture is live. Advanced paints fall back to fillMaskedAsImage.
 	if paint != nil && paint.MaskCoverage != nil {
 		if rc.tryFillMaskedConvexInline(target, path, paint) {
@@ -2360,9 +2360,9 @@ func (rc *GPURenderContext) FillPath(target render.GPURenderTarget, path *render
 		if paintSupportsGPUAdvancedBlend(paint) {
 			return rc.fillAdvancedBlendAsImage(target, path, paint)
 		}
-		// P0-2: native GPU gradient / image-pattern fill (no large-area ColorAt).
+		// native GPU gradient / image-pattern fill (no large-area ColorAt).
 		// Reaching here without the advanced gate means a fixed-function
-		// (SourceOver) domain: linear requests degrade until P3.1b.
+		// (SourceOver) domain: linear requests degrade until.
 		rc.noteLinearFixedFunctionFallback(target, paint)
 		if err := rc.fillBrushNative(target, path, paint); err == nil {
 			return nil
@@ -2375,7 +2375,7 @@ func (rc *GPURenderContext) FillPath(target render.GPURenderTarget, path *render
 		}
 		return render.ErrFallbackToCPU
 	}
-	// P3.1b: solid fixed-function fills also participate in the linear-space
+	// solid fixed-function fills also participate in the linear-space
 	// telemetry (the non-solid branch below already records its own). On an
 	// opt-in sRGB target the helper returns without counting: hardware blend
 	// is already linear.
@@ -2391,7 +2391,7 @@ func (rc *GPURenderContext) FillPath(target render.GPURenderTarget, path *render
 		}
 	}
 
-	// Q.03: when AA is off, snap path verts to device pixels.
+	// when AA is off, snap path verts to device pixels.
 	if !rc.antiAlias && path != nil {
 		path = snapPathToPixelGrid(path)
 	}
@@ -2474,10 +2474,10 @@ func (rc *GPURenderContext) FillPath(target render.GPURenderTarget, path *render
 }
 
 // stencilTess resolves stencil-tier geometry for a device-space path with its
-// total user→device matrix. F2 fast path: similarity matrix → tessellate the
+// total user→device matrix. fast path: similarity matrix → tessellate the
 // unbaked user-space path (cache hits across pure-transform animation) and
 // return matrix for the vertex shader; cover quad stays device-space.
-// Fallback: baked path + identity (pre-F2, bit-identical).
+// Fallback: baked path + identity (previous, bit-identical).
 func (rc *GPURenderContext) stencilTess(path *render.Path, matrix render.Matrix, fr render.FillRule, aaOff, useAA bool) (fan []float32, quad [12]float32, ba, iba []float32, outMatrix render.Matrix, ok bool) {
 	if path == nil || path.NumVerbs() == 0 {
 		return nil, quad, nil, nil, render.Identity(), false
@@ -2545,7 +2545,7 @@ func (rc *GPURenderContext) StrokePath(target render.GPURenderTarget, path *rend
 			return render.ErrFallbackToCPU
 		}
 		// Solid stroke with a fixed-function mode: linear requests degrade to
-		// the sRGB domain until the P3.1b sRGB-target switch (advanced strokes
+		// the sRGB domain until the sRGB-target switch (advanced strokes
 		// already went through the dual-tex linear path via FillPath).
 		rc.noteLinearFixedFunctionFallback(target, paint)
 	} else {
@@ -2576,7 +2576,7 @@ func (rc *GPURenderContext) StrokePath(target render.GPURenderTarget, path *rend
 		return nil
 	}
 
-	// Q.03: snap stroke geometry when AA disabled.
+	// snap stroke geometry when AA disabled.
 	pathToStroke := path
 	if !rc.antiAlias {
 		pathToStroke = snapPathToPixelGrid(path)
@@ -2606,7 +2606,7 @@ func (rc *GPURenderContext) StrokePath(target render.GPURenderTarget, path *rend
 	}
 	var dashHash uint64
 	if eff := paint.EffectivePathEffect(); eff != nil {
-		// P3.5 batch 4: a path effect takes precedence over the convenience
+		// a path effect takes precedence over the convenience
 		// Dash field (Skia's single effect slot). The transformed geometry is
 		// cached under path+effect+scale; dashHash carries the effect hash so
 		// the stroke geometry key distinguishes effects.
@@ -2630,7 +2630,7 @@ func (rc *GPURenderContext) StrokePath(target render.GPURenderTarget, path *rend
 		// Stamp prototypes of Path1D/Path2D effects can carry conics (the
 		// effect output inherits them from the prototype); the stroke
 		// expander only consumes quads — reduce exactly like the CPU legs do
-		// (L3-A1: this leg used to panic). Conic-free paths pass through
+		// (this leg used to panic). Conic-free paths pass through
 		// without a copy.
 		pathToStroke = pathToStroke.ExpandConicsToQuads(0.1)
 	} else if paint.IsDashed() {
@@ -2803,7 +2803,7 @@ func tessellateUser(raw *render.Path, userScale float64, useAA bool) (fan, ba, i
 
 // FillShape accumulates a filled shape for batch dispatch.
 func (rc *GPURenderContext) FillShape(target render.GPURenderTarget, shape render.DetectedShape, paint *render.Paint) error {
-	// P3.4: paint-level filters have no SDF shape path — the filtered-paint
+	// paint-level filters have no SDF shape path — the filtered-paint
 	// branch in FillPath owns them (content raster → MaskFilter blur →
 	// ImageFilter graph → composite). Letting the shape shortcut take a
 	// filtered paint silently drops the filter and paints a hard edge.
@@ -2814,7 +2814,7 @@ func (rc *GPURenderContext) FillShape(target render.GPURenderTarget, shape rende
 		}
 		return rc.FillPath(target, p, paint, render.Identity())
 	}
-	// L.06: prefer SDF cover-inline R8 when MaskAware texture is live.
+	// prefer SDF cover-inline R8 when MaskAware texture is live.
 	if paint != nil && paint.MaskCoverage != nil {
 		if rc.tryFillMaskedSDFInline(target, shape, paint) {
 			return nil
@@ -3039,7 +3039,7 @@ func (rc *GPURenderContext) FlushOffscreenBase(target render.GPURenderTarget) er
 // needs a live session for two things: replaying rc.seededViews via
 // MarkColorContent (so the effect RT's render pass LOADS the CPU-painted base
 // instead of clearing it) and enqueueing the dual-tex leading submit. Without
-// this, the F14 effect-publish path ran the entire resolve with session==nil:
+// this, the effect-publish path ran the entire resolve with session==nil
 // the seed mark was dropped (LoadOpClear wiped the red base → black RT) and
 // the dual-tex blend command buffer was discarded (multiply never landed).
 func (rc *GPURenderContext) ensureSessionForAdvancedResolve() {
@@ -3083,12 +3083,12 @@ func (rc *GPURenderContext) ensureSessionForAdvancedResolve() {
 
 func (rc *GPURenderContext) Flush(target render.GPURenderTarget) error { //nolint:cyclop,gocognit,gocyclo,funlen // sequential resource setup + group dispatch
 	// Track View-nil flushes that consume pending into pixmap Data so filter
-	// graphs can seed from the full surface (advanced blend mid-flush / D140).
+	// graphs can seed from the full surface (advanced blend mid-flush).
 	hadPending := rc.PendingCount() > 0
 	viewNil := target.View.IsNil()
-	// M5 P4: the render target's own texture format decides the session's
+	// the render target's own texture format decides the session's
 	// color attachment format (Skia: the surface color type drives the
-	// pipeline). A float target forces 1x (D5) and session-owned pipelines;
+	// pipeline). A float target forces 1x and session-owned pipelines
 	// 8-bit targets keep the historical shared-pipeline path byte-identical.
 	targetFormat := defaultColorFormat
 	if !target.View.IsNil() {
@@ -3117,9 +3117,9 @@ func (rc *GPURenderContext) Flush(target render.GPURenderTarget) error { //nolin
 			rc.flushedPendingToData = true
 		}
 	}()
-	// F1: restore present-deferred parent draws.
+	// restore present-deferred parent draws.
 	// Base/CPU FlushGPU uses View-nil targets — must unstash here or white/cyan
-	// base draws remain stashed forever and advanced layer resolve sees black (D05).
+	// base draws remain stashed forever and advanced layer resolve sees black.
 	if target.View.IsNil() && rc.presentStash.active {
 		rc.unstashPresentPending()
 	}
@@ -3143,7 +3143,7 @@ func (rc *GPURenderContext) Flush(target render.GPURenderTarget) error { //nolin
 		if len(rc.pendingAdvancedLayers) > 0 {
 			// Advanced-only flush returns before the main path creates the
 			// session. Build it here so the resolve can replay seededViews
-			// and enqueue its dual-tex leading submit (F14 effect publish).
+			// and enqueue its dual-tex leading submit (effect publish).
 			rc.ensureSessionForAdvancedResolve()
 			return rc.resolvePendingAdvancedLayers(target)
 		}
@@ -3152,14 +3152,14 @@ func (rc *GPURenderContext) Flush(target render.GPURenderTarget) error { //nolin
 		// the CPU rasterizer, so the window present uploads the pixmap instead
 		// of the GPU session — the swapchain no longer depends on the GPU
 		// raster pipelines (they may fail on CPU-only setups — black window).
-		// SeedFromData (O13 发现第五件): the caller marked pixmap as the sole
+		// SeedFromData: the caller marked pixmap as the sole
 		// surface truth (CPU filter / CPU direct-write after a present). The
 		// no-op present would otherwise leave a STALE view that later view-sync
 		// readbacks use to overwrite the filtered pixmap — upload the truth.
 		if !target.View.IsNil() && (rc.shared.strategy == strategyRasterAtlas || render.CPUOnlyMode() || target.SeedFromData) {
 			return rc.uploadPixmapToView(target)
 		}
-		// O13 第三件补充：viewRendered=false 的 no-op present 会全量重画
+		// 第三件补充：viewRendered=false 的 no-op present 会全量重画
 		// 旧 base（不含最新 damage flush 内容），覆盖掉刚种上的像素。视图
 		// 已持有真实内容（上一 damage flush 刚画完）时 no-op present 应为
 		// 纯 no-op —— 不重画不种子，保持视图现状。
@@ -3171,7 +3171,7 @@ func (rc *GPURenderContext) Flush(target render.GPURenderTarget) error { //nolin
 
 	rc.shared.mu.Lock()
 	// Lazy GPU initialization — also when the device is LOST/Released
-	// (J5 campaign): a released device wrapper is non-nil; ensureGPU's
+	// (campaign): a released device wrapper is non-nil; ensureGPU's
 	// IsLost check re-creates, and the locals below must read the fresh
 	// device (the stale wrapper SIGSEGVs on the next CreateTexture).
 	if rc.shared.device == nil || (func() bool {
@@ -3417,15 +3417,15 @@ func (rc *GPURenderContext) Flush(target render.GPURenderTarget) error { //nolin
 	baseLayer := rc.baseLayer
 	rc.baseLayer = nil
 
-	// L.06: bind full-surface R8 mask for convex cover-inline sampling when active.
+	// bind full-surface R8 mask for convex cover-inline sampling when active.
 	if err := rc.session.PrepareFrameMask(rc.shared); err != nil {
 		slogger().Warn("prepare frame mask failed", "err", err)
 	}
 
-	// F1: when advanced layer pops are pending, render the frame into frameScratch
+	// when advanced layer pops are pending, render the frame into frameScratch
 	// (CopySrc|TextureBinding|RenderAttachment) so dual-tex can sample dest.
 	// Swapchain views lack COPY_SRC and cannot be dual-tex destinations.
-	// P6 P3: when the target already IS the composite surface (non-persistent
+	// when the target already IS the composite surface (non-persistent
 	// present path), it has the dual-tex usage set — skip the redirect.
 	surfaceView := target.View
 	// Offscreen layer/effect self-flushes render into their own RT. They must
@@ -3455,10 +3455,10 @@ func (rc *GPURenderContext) Flush(target render.GPURenderTarget) error { //nolin
 		}
 	}
 
-	// F1: full-frame single-submit (base+dual-tex+surface blit one encoder) is
+	// full-frame single-submit (base+dual-tex+surface blit one encoder) is
 	// still disabled — enabling regressed TestF1_AdvancedLayerPresentView* pixels
 	// (Multiply white / Screen black). Live path remains multi-submit MultiInto
-	// out-RT + blit. Re-enable only with dest-correct proof + F1 green.
+	// out-RT + blit. Re-enable only with dest-correct proof +green.
 	singleSubmit := false && useScratch && rc.sharedEncoder == nil && len(rc.pendingAdvancedLayers) > 0 &&
 		rc.session != nil && rc.session.device != nil && rc.session.queue != nil
 	var frameEnc hal.CommandEncoder
@@ -3479,7 +3479,7 @@ func (rc *GPURenderContext) Flush(target render.GPURenderTarget) error { //nolin
 	}
 	// Pin the presentation target for this flush: in an offscreen session only
 	// this view may persist across frames. Layer/effect RT self-flushes
-	// (rc.offscreenFlush) and nested passes must not (O13 第一件 regression:
+	// (rc.offscreenFlush) and nested passes must not (第一件 regression
 	// persisting them made layer passes LoadOpLoad and double-blend).
 	if !rc.offscreenFlush && rc.session.IsOffscreenSession() && !target.View.IsNil() {
 		rc.session.SetPresentTargetView(extractTextureView(target.View))
@@ -3788,7 +3788,7 @@ func (rc *GPURenderContext) ensureFrameScratch(w, h int) error {
 	return nil
 }
 
-// EnsureCompositeSurface allocates/resizes the P6 P3 persistent composite
+// EnsureCompositeSurface allocates/resizes the persistent composite
 // surface for backends whose swapchain does not preserve its back buffer
 // (wgpu-native rotates images). recreated=true means the texture was
 // (re)allocated — content is undefined and the caller must clear the
@@ -3824,7 +3824,7 @@ func (rc *GPURenderContext) EnsureCompositeSurface(w, h int) (gpucontext.Texture
 		return gpucontext.TextureView{}, false, render.ErrFallbackToCPU
 	}
 	// Same usage set as frameScratch: the composite surface doubles as a
-	// dual-tex-capable target (F1 advanced pops need CopySrc|TextureBinding
+	// dual-tex-capable target (advanced pops need CopySrc|TextureBinding
 	// dest; swapchain views lack them) and is copied to the swapchain.
 	usage := types.TextureUsageRenderAttachment | types.TextureUsageCopySrc | types.TextureUsageCopyDst | types.TextureUsageTextureBinding
 	tex, err := device.CreateTexture(&hal.TextureDescriptor{
@@ -3870,7 +3870,7 @@ func (rc *GPURenderContext) compositeSurfaceTargets(view gpucontext.TextureView)
 // BlitCompositeSurface copies the composite surface onto dst (the acquired
 // swapchain view) as a full-screen textured quad with no damage scissor —
 // the swapchain image starts undefined and must be written everywhere
-// (wgpu-native has no incremental present). Mirrors the F1 scratch→surface
+// (wgpu-native has no incremental present). Mirrors the scratch→surface
 // blit (Flush's useScratch block) as a standalone flush.
 func (rc *GPURenderContext) BlitCompositeSurfaceTo(dst gpucontext.TextureView, w, h uint32) error {
 	if rc == nil || rc.compSurfaceView == nil || dst.IsNil() || w == 0 || h == 0 {
@@ -3913,14 +3913,14 @@ func (rc *GPURenderContext) BlitCompositeSurfaceTo(dst gpucontext.TextureView, w
 	// The swapchain view handle is per-frame; the pass-end markViewRendered
 	// registered it as persistent content (any stable handle on a present
 	// frame auto-persists). Drop it — per-frame handles must not accumulate
-	// in persistentContentViews (the P1 doc's per-frame leak warning).
+	// in persistentContentViews (the doc's per-frame leak warning).
 	if rc.session != nil {
 		rc.session.ForgetPersistentContent(extractTextureView(dst))
 	}
 	return err
 }
 
-// ReadCompositeSurfacePixels (P6 P3 diagnostic) reads the composite surface
+// ReadCompositeSurfacePixels (diagnostic) reads the composite surface
 // back as top-down RGBA — the same pixels the present blit pushes to the
 // swapchain. wgpu-native has no FBO readback (GL's Surface.ReadPixels), so
 // the live-surface capture path (SaveSurfacePNG / GPUI_SURFACE_SHOT) reads
@@ -4019,7 +4019,7 @@ func (rc *GPURenderContext) resolvePendingAdvancedLayersEnc(target render.GPURen
 	if rc == nil || len(rc.pendingAdvancedLayers) == 0 {
 		return nil
 	}
-	// Seed the destination BEFORE compositing (J5 campaign): the advanced
+	// Seed the destination BEFORE compositing (campaign): the advanced
 	// blend's dual-tex samples the dst view — on the effect-publish path the
 	// CPU base seed must land first, or the multiply reads an empty dst and
 	// the later seed overwrites the blended result (misc_draw red-fix).
@@ -4060,7 +4060,7 @@ func (rc *GPURenderContext) resolvePendingAdvancedLayersEnc(target render.GPURen
 	layers := ready
 
 	// View-nil Image/FlushGPU path: dual-tex Multiply with empty alpha was wiping
-	// base (D05 black outside). Materialize each layer RT and CPU-blend into
+	// base (black outside). Materialize each layer RT and CPU-blend into
 	// target.Data (base already flushed into Data by RenderFrameGrouped).
 	// Present FlushGPUWithView keeps dual-tex below.
 	if target.View.IsNil() && len(target.Data) >= target.Width*target.Height*4 && target.Width > 0 && target.Height > 0 {
@@ -4144,7 +4144,7 @@ func (rc *GPURenderContext) resolvePendingAdvancedLayersEnc(target render.GPURen
 	}
 	canDual := device != nil && queue != nil && dstTex != nil
 
-	// F1: batch advanced layers into one dual-tex Submit writing directly into
+	// batch advanced layers into one dual-tex Submit writing directly into
 	// frameScratch (dest). Falls back to opacity blit if dual-tex fails.
 	holds := rc.layerReleaseHold[:0]
 	viewOps := rc.dualTexViewOpsScratch[:0]
@@ -4210,17 +4210,17 @@ func (rc *GPURenderContext) resolvePendingAdvancedLayersEnc(target render.GPURen
 	// Live path: dualTexAdvancedBlendViewsRegionSized / multi bundle → out RT → blit.
 	// batch all layers into one dual-tex Submit when possible.
 	var outs []dualTexViewBlendOut
-	// F1: dual-tex passes must not share an encoder with the composite blit
+	// dual-tex passes must not share an encoder with the composite blit
 	// that samples their outputs. Recording both into one encoder resolved
 	// the blend outputs to transparent on wgpu-native (multiply stayed
 	// white, screen stayed black) with no submit error. An external enc
 	// (ADR-017 single-submit) still uses IntoEncoder per caller contract;
-	// otherwise use the R7.3 bundle path (separate dual-tex encoder,
+	// otherwise use the bundle path (separate dual-tex encoder
 	// coalesced via the lead queue), then per-op path.
 	if len(viewOps) > 0 {
 		dstView := unpackView(target.View)
 		recordEnc := enc
-		// Prefer IntoEncoder. Fall back to R7.3
+		// Prefer IntoEncoder. Fall back to
 		// separate dual-tex CB + leading coalesce, then per-op path.
 		var mout []dualTexViewBlendOut
 		var derr error
@@ -4333,7 +4333,7 @@ func (rc *GPURenderContext) resolvePendingAdvancedLayersEnc(target render.GPURen
 				err = ferr
 			}
 		} else {
-			// R7.3 path: Flush surface/blit CB; session coalesces deferred dual-tex multi.
+			// path: Flush surface/blit CB; session coalesces deferred dual-tex multi.
 			if ferr := rc.Flush(target); ferr != nil && err == nil {
 				err = ferr
 			}
@@ -4508,7 +4508,7 @@ func (rc *GPURenderContext) Device() hal.Device {
 // Reuses pooled textures by (w,h) through res.Cache (BudgetLayerOffscreen) to
 // avoid VRAM OOM from per-layer alloc.
 //
-// R6-3 quarantine by construction: the scene runs the returned release on its
+// quarantine by construction: the scene runs the returned release on its
 // deferred path (≥2 composite frames after last use), so a pooled entry is
 // always past any command buffer that sampled it — the exact case that forced
 // the old disable (RESOURCE-sampled by an earlier CB while a re-record takes
@@ -4560,7 +4560,7 @@ func (rc *GPURenderContext) CreateOffscreenTextureFormat(w, h int, format types.
 	}
 	// Capability probe runs only after the device is live: probing before
 	// ensureGPU would cache a false negative for the whole device generation
-	// (H20 regression, P5 full gate).
+	// (regression, full gate).
 	if !rc.shared.offscreenFormatRenderable(format) {
 		return gpucontext.TextureView{}, nil, unsupportedOffscreenFormat(format)
 	}
@@ -4616,7 +4616,7 @@ func (rc *GPURenderContext) CreateOffscreenTextureFormat(w, h int, format types.
 			}
 			// Pooled views may be handed to a different consumer on the next
 			// Acquire: drop this session's cross-frame tracking so the next
-			// owner does not inherit our rendered/persistent marks (O13 深挖批).
+			// owner does not inherit our rendered/persistent marks.
 			if rc.session != nil {
 				rc.session.ForgetPersistentContent(rt.view)
 			}
@@ -4662,7 +4662,7 @@ func (rc *GPURenderContext) OffscreenFormatFallbacks() uint64 {
 
 // offscreenKey maps (w,h,format) to the pooled layer-RT cache key. RoleLayerRT
 // keeps these entries distinct from same-size surface trios; Format keeps an
-// 8-bit target from being handed to a float request (M5 P2).
+// 8-bit target from being handed to a float request.
 func offscreenKey(w, h int, f types.TextureFormat) res.CacheKey {
 	return res.CacheKey{W: uint32(w), H: uint32(h), Format: uint32(f), Samples: 1, Role: res.RoleLayerRT}
 }
@@ -5232,24 +5232,24 @@ func (rc *GPURenderContext) syncGlyphMaskAtlases(batches []GlyphMaskBatch) error
 }
 
 // tryFillMaskedConvexInline routes solid convex fills through the convex cover
-// pipeline with L.06 R8 mask sampling in the fragment shader (true cover-inline).
+// pipeline withR8 mask sampling in the fragment shader (true cover-inline).
 // Returns true when the draw was queued (caller must not fall back).
 func (rc *GPURenderContext) tryFillMaskedConvexInline(target render.GPURenderTarget, path *render.Path, paint *render.Paint) bool {
 	// Temporarily prefer fillMaskedAsImage (SetMask+layer correctness).
 	// Cover-inline R8 path can skip mask sampling on layer RTs (WithSetMask).
-	// The inline body (convex cover pipeline + L.06 R8 mask sampling) stays
+	// The inline body (convex cover pipeline +R8 mask sampling) stays
 	// parked until that correctness gap closes — see git history for the
-	// full implementation (unreachable-code cleanup, P2.5 D3).
+	// full implementation (unreachable-code cleanup).
 	return false
 }
 
 // tryFillMaskedSDFInline routes solid SDF shapes through the SDF cover pipeline
-// with L.06 R8 mask sampling in the fragment shader (true cover-inline).
+// withR8 mask sampling in the fragment shader (true cover-inline).
 func (rc *GPURenderContext) tryFillMaskedSDFInline(target render.GPURenderTarget, shape render.DetectedShape, paint *render.Paint) bool {
 	// Temporarily prefer fillMaskedAsImage (SetMask+layer correctness).
 	// Cover-inline R8 path can skip mask sampling on layer RTs (WithSetMask).
-	// The inline body (SDF cover pipeline + L.06 R8 mask sampling) stays
+	// The inline body (SDF cover pipeline +R8 mask sampling) stays
 	// parked until that correctness gap closes — see git history for the
-	// full implementation (unreachable-code cleanup, P2.5 D3).
+	// full implementation (unreachable-code cleanup).
 	return false
 }

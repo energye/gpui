@@ -21,7 +21,7 @@ import (
 	"github.com/energye/gpui/gpu/types"
 )
 
-// PresentClear clears to RGBA (0–1) and presents one full frame (P0 path).
+// PresentClear clears to RGBA (0–1) and presents one full frame (path).
 func (t *PresentTarget) PresentClear(r, g, b, a float64) error {
 	return t.PresentWith(func(dc *Context) {
 		dc.SetRGBA(r, g, b, a)
@@ -49,7 +49,7 @@ func (t *PresentTarget) ReadSurfacePixels() ([]byte, int, int, bool) {
 	if t == nil {
 		return nil, 0, 0, false
 	}
-	// P6 P3: wgpu-native has no FBO readback — the live-surface capture reads
+	// wgpu-native has no FBO readback — the live-surface capture reads
 	// the render-owned composite surface instead (same pixels the present
 	// blit pushes to the swapchain). GL keeps the FBO path.
 	if t.dc != nil && t.dc.compositeSurfaceEnabled() {
@@ -221,7 +221,7 @@ func damageRectsAreaSum(rects []image.Rectangle) int64 {
 }
 
 // LastCompositeFullReason returns why the most recent composite was full
-// ("" = damage-scissored). P0 observation only; safely callable from the
+// ("" = damage-scissored). Observation only; safely callable from the
 // raster thread after PresentWith/PresentWithAuto.
 func (t *PresentTarget) LastCompositeFullReason() string {
 	if t == nil {
@@ -278,7 +278,7 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 		// repaint). Clear the validity gate before the flush.
 		t.dc.setSurfaceContentValid(false)
 	}
-	// P6 P3 composite surface: the scene gate inside the draw below reads
+	// composite surface: the scene gate inside the draw below reads
 	// compositeSurfaceValid, but the surface is only (re)created at the flush
 	// — after the draw encoded this frame's composite. When the recorded size
 	// no longer matches this frame's physical size, the flush WILL recreate
@@ -319,7 +319,7 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 	if t.lastDamageArea < 0 {
 		t.lastDamageArea = 0
 	}
-	// B4/P2.4e: ONE damage decision. PlanFramePresent clips, coalesces and
+	// ONE damage decision. PlanFramePresent clips, coalesces and
 	// picks the mode; plan.Rects feeds both the flush path and the OS
 	// compositor damage below. The parallel clipPresentDamage copy is gone —
 	// the presented mode and the presented rects can no longer disagree.
@@ -353,7 +353,7 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 		if os.Getenv("WR_RESIZE_DBG") == "1" {
 			fmt.Fprintf(os.Stderr, "DBG present BeginFrame err=%v (logic %dx%d)\n", err, t.logicW, t.logicH)
 		}
-		// R0-6: a lost shared device recovers once for ALL windows
+		// a lost shared device recovers once for ALL windows
 		// (abandon once + recreate once + reconfigure every swapchain)
 		// instead of each window racing its own recovery on a device it
 		// does not own. Drop t.mu across the slow recovery, then retry
@@ -371,7 +371,7 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 				return out, errors.New("render: PresentTarget closed during recovery")
 			}
 			// Device loss/recovery invalidates both the back-buffer pixels
-			// and our bookkeeping; the recovered frame must be full. The P3
+			// and our bookkeeping; the recovered frame must be full. The
 			// composite surface dies with the device (recreated + validity
 			// cleared by the next ensure).
 			t.dc.setSurfaceContentValid(false)
@@ -471,8 +471,8 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 	// hal frame carries the view as a word; rebuild the typed handle here
 	// (render boundary owns the gpucontext type, hal does not).
 	view := gpucontext.NewTextureView(frame.ViewHandle)
-	// P6 P3: on non-persistent surfaces (wgpu-native) the composite targets a
-	// render-owned composite surface (P1 carry semantics, P2 damage clip) and
+	// on non-persistent surfaces (wgpu-native) the composite targets a
+	// render-owned composite surface (carry semantics, damage clip) and
 	// the present blits it full-screen onto the acquired swapchain view — the
 	// swapchain image starts undefined, so the copy must cover every pixel.
 	// The redirect lives ONLY in this present path (never the shared flush
@@ -495,7 +495,7 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 		// Recovery/device-loss paths clear surfaceContentValid; the composite
 		// surface dies with the device, so its validity clears too.
 	}
-	// P6 P1/P3: this is the only site that may register a view as surface
+	// this is the only site that may register a view as surface
 	// carry — PresentTarget owns the persistent-back-buffer contract
 	// (validity gate, force/resize/recovery clears). The mark must land
 	// BEFORE the flush so the composite loads color and damage-scissors.
@@ -531,7 +531,7 @@ func (t *PresentTarget) present(draw func(dc *Context), forceFull bool) (Present
 		t.lastCompositeFullReason = "force"
 		return out, nil
 	}
-	// B4/P2.4e: dispatch the precomputed plan — mode and rects come from the
+	// dispatch the precomputed plan — mode and rects come from the
 	// same decision. Full coverage presents without a damage rect list
 	// (EndFrame), matching the pre-convergence full path.
 	out, err = t.dc.PresentFramePlan(presentView, frame.Width, frame.Height, plan, blitCompositeThrough(func() error {
@@ -609,9 +609,9 @@ func (t *PresentTarget) Close() error {
 		return nil
 	}
 	t.closed = true
-	// R0-6: drop the recovery-registry entry on every close path below.
+	// drop the recovery-registry entry on every close path below.
 	defer unregisterSharedTarget(t)
-	// R6 measurement: WR_MEMDIG=1 dumps the process VRAM ledger (live,
+	// measurement: WR_MEMDIG=1 dumps the process VRAM ledger (live
 	// peak, count, budget) at window close for post-fix comparison.
 	defer func() {
 		if os.Getenv("WR_MEMDIG") == "1" {
@@ -640,7 +640,7 @@ func (t *PresentTarget) Close() error {
 		releaseShared()
 		return nil
 	}
-	// R0-1: the owner window's device is the published share. Never Release
+	// the owner window's device is the published share. Never Release
 	// it directly while borrowers may hold refs — that leaves the share
 	// pointer (and every borrower's handle) wild while releaseShared keeps
 	// the non-nil pointer alive. Clear our aliases and let releaseShared
