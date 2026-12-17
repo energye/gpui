@@ -62,7 +62,7 @@ func (c *Context) compositeSurfaceEnabled() bool {
 	if c == nil || c.surfacePersistent || os.Getenv("GPUI_COMPOSITE_SURFACE") == "0" {
 		return false
 	}
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		_, ok := rc.(interface {
 			EnsureCompositeSurface(w, h int) (gpucontext.TextureView, bool, error)
 			BlitCompositeSurfaceTo(dst gpucontext.TextureView, w, h uint32) error
@@ -101,7 +101,7 @@ func (c *Context) markSurfaceContentForPresent(view gpucontext.TextureView) {
 		// the frame composites full.
 		return
 	}
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if m, ok := rc.(interface {
 			MarkSurfaceContent(gpucontext.TextureView)
 		}); ok {
@@ -136,7 +136,7 @@ func (c *Context) setCompositeSurfaceValid(valid bool) {
 // resize the composite surface. recreated=true → content undefined, the
 // caller clears the validity gate.
 func (c *Context) ensureCompositeSurface(w, h int) (gpucontext.TextureView, bool, error) {
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if p, ok := rc.(interface {
 			EnsureCompositeSurface(w, h int) (gpucontext.TextureView, bool, error)
 		}); ok {
@@ -170,7 +170,7 @@ func (c *Context) compositeSurfaceStale(physW, physH int) bool {
 // blitCompositeSurfaceTo forwards to the per-context GPU layer: copy the
 // composite surface onto the acquired swapchain view (full-screen quad).
 func (c *Context) blitCompositeSurfaceTo(dst gpucontext.TextureView, w, h uint32) error {
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if p, ok := rc.(interface {
 			BlitCompositeSurfaceTo(dst gpucontext.TextureView, w, h uint32) error
 		}); ok {
@@ -220,7 +220,7 @@ func (c *Context) CompositeSurfaceImage() (image.Image, bool) {
 // composite surface back as top-down RGBA (wgpu live-surface capture
 // GL uses the FBO path and never reaches here).
 func (c *Context) readCompositeSurfacePixels() ([]byte, int, int, bool) {
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if p, ok := rc.(interface {
 			ReadCompositeSurfacePixels() ([]byte, int, int, bool)
 		}); ok {

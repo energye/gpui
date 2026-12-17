@@ -56,10 +56,10 @@ func (c *Context) gpuPathAvailable() bool {
 	// it as available made installGPUClipMask / SetMaskTexture upload through
 	// the accelerator and lazily open a standalone Vulkan device even though
 	// every draw is routed to the software rasterizer.
-	if c != nil && (CPUOnlyMode() || c.cpuOnly) {
+	if c.cpuOnlyMode() {
 		return false
 	}
-	return c.gpuCtxOps() != nil || Accelerator() != nil
+	return c.gpuOps() != nil || Accelerator() != nil
 }
 
 // PixmapForTest exposes the live pixmap (scratch while a pass swap is

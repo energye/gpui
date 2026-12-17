@@ -79,7 +79,7 @@ func (c *Context) MemDigCmdBufs() (prev int, usedSurface bool) {
 	type dig interface {
 		DigCmdBufStats() (int, bool)
 	}
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if d, ok := rc.(dig); ok {
 			return d.DigCmdBufStats()
 		}
@@ -118,7 +118,7 @@ func gpuFlushOffscreenBaseTarget(rc gpuContextOps, t GPURenderTarget) error {
 
 func (c *Context) FlushGPU() error {
 	c.recordFrameFlush()
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	pending := 0
 	pendingAdvanced := false
 	if rc != nil {
@@ -171,7 +171,7 @@ func (c *Context) FlushGPU() error {
 		}
 	}
 
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if offscreen {
 			err = gpuFlushOffscreenTarget(rc, t)
 		} else {
@@ -253,7 +253,7 @@ func (c *Context) flushGPUWithViewCoreImpl(view gpucontext.TextureView, width, h
 		t.SeedFromData = true
 	}
 	var err error
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		// surface-content registration does NOT happen here. This core
 		// is shared by the real surface present AND layer/effect flushes
 		// (recordLocal → FlushGPUWithView); only the present path
@@ -387,7 +387,7 @@ func (c *Context) ensureGPUCtx() {
 	// rasterizer. Without this gate, offscreen layers, shaped glyphs and
 	// image/filter paths still create a GPU context and defer pixels until
 	// Image/Flush, so CPU contracts see an untouched pixmap.
-	if CPUOnlyMode() || c.cpuOnly {
+	if c.cpuOnlyMode() {
 		return
 	}
 	a := Accelerator()
@@ -489,6 +489,27 @@ func (c *Context) gpuCtxOps() gpuContextOps {
 	return c.gpuCtx
 }
 
+// cpuOnlyMode reports whether this context must stay on the software
+// rasterizer: the process-wide GOGPU_RENDER_MODE=cpu switch OR the per-context
+// WithCPUOnly pin. Single predicate for every CPU/GPU routing decision.
+func (c *Context) cpuOnlyMode() bool {
+	if c == nil {
+		return CPUOnlyMode()
+	}
+	return CPUOnlyMode() || c.cpuOnly
+}
+
+// gpuOps returns the per-context GPU ops interface, or nil when this context
+// is pinned to the CPU (cpuOnlyMode) or has no GPU context. This is the single
+// entry point for "may this draw take the GPU path" checks: prefer it over
+// combining gpuCtxOps() with CPUOnlyMode()/c.cpuOnly at each call site.
+func (c *Context) gpuOps() gpuContextOps {
+	if c.cpuOnlyMode() {
+		return nil
+	}
+	return c.gpuCtxOps()
+}
+
 // gpuRenderTarget returns the current context's pixel buffer as a GPU render target.
 // When the top PushLayer has a GPU offscreen RT, View is set so queued
 // fills/strokes resolve into the layer texture instead of the CPU pixmap.
@@ -554,7 +575,7 @@ func (c *Context) flushGPUAccelerator() {
 	// vertices/mesh fallbacks). The pixmap becomes base content the pending GPU
 	// queue no longer describes.
 	c.pixmapBaseContent = true
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		t := c.gpuRenderTarget()
 		if !t.View.IsNil() {
 			// Top isolated layer RT target: offscreen flush, transparent base.
@@ -579,7 +600,7 @@ func (c *Context) tryGPUFill() error {
 		return err
 	}
 	defer cleanup()
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		return c.tryGPUOpRC(rc.FillShape, rc.FillPath, c.totalMatrix())
 	}
 	a := Accelerator()
@@ -599,7 +620,7 @@ func (c *Context) tryGPUStroke() error {
 		return err
 	}
 	defer cleanup()
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		return c.tryGPUOpRC(rc.StrokeShape, rc.StrokePath, c.totalMatrix())
 	}
 	a := Accelerator()
@@ -699,7 +720,7 @@ func (c *Context) tryGPUFillWithMode(mode RasterizerMode) (bool, RasterizerMode)
 	// draw is skipped silently (same semantics as DrawGPUTexture; never a
 	// CPU fallback that would paint the ambient solid instead of the
 	// effect, and never counted as one).
-	if c.paint != nil && c.paint.Shader != nil && c.gpuCtxOps() == nil {
+	if c.paint != nil && c.paint.Shader != nil && c.gpuOps() == nil {
 		return true, mode
 	}
 	noteShaderBackend := func(err error) {

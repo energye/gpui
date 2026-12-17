@@ -47,7 +47,7 @@ func (c *Context) ImageBatchStats() ImageBatchStats {
 	if c == nil {
 		return ImageBatchStats{}
 	}
-	if r, ok := c.gpuCtxOps().(imageBatchReader); ok {
+	if r, ok := c.gpuOps().(imageBatchReader); ok {
 		return r.ImageBatchStats()
 	}
 	return ImageBatchStats{}
@@ -59,7 +59,7 @@ func (c *Context) ResetImageBatchStats() ImageBatchStats {
 	if c == nil {
 		return ImageBatchStats{}
 	}
-	if r, ok := c.gpuCtxOps().(imageBatchReader); ok {
+	if r, ok := c.gpuOps().(imageBatchReader); ok {
 		return r.ResetImageBatchStats()
 	}
 	return ImageBatchStats{}

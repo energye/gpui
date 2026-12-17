@@ -124,7 +124,7 @@ func (c *Context) Pop() {
 // Pass a zero-value CommandEncoder (IsNil() == true) to restore normal
 // per-context submit behavior.
 func (c *Context) SetSharedEncoder(encoder gpucontext.CommandEncoder) {
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		type encoderSetter interface {
 			SetSharedEncoder(encoder gpucontext.CommandEncoder)
 		}
@@ -140,7 +140,7 @@ func (c *Context) SetSharedEncoder(encoder gpucontext.CommandEncoder) {
 // have flushed to submit in one GPU call.
 // Returns a zero-value CommandEncoder (IsNil() == true) if GPU is not available.
 func (c *Context) CreateSharedEncoder() gpucontext.CommandEncoder {
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return gpucontext.CommandEncoder{}
 	}
@@ -158,7 +158,7 @@ func (c *Context) CreateSharedEncoder() gpucontext.CommandEncoder {
 // render passes into the encoder. Returns the command buffer submission
 // index for fence tracking, or error.
 func (c *Context) SubmitSharedEncoder(encoder gpucontext.CommandEncoder) error {
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return nil
 	}
@@ -188,7 +188,7 @@ func (c *Context) SubmitSharedEncoder(encoder gpucontext.CommandEncoder) error {
 // GrRecordingContext / Flutter EntityPass pass-ownership semantics). With no
 // GPU ops interface it returns a no-op func.
 func (c *Context) BeginOffscreenPass() func() {
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	bo, ok := rc.(interface {
 		BeginOffscreenPass(GPURenderTarget) func()
 	})

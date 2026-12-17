@@ -10,7 +10,7 @@ func (c *Context) MaskPlaneStats() (calls, planes, planeBytes, readbackBytes, hi
 	type maskStatReader interface {
 		MaskPlaneStats() (uint64, uint64, uint64, uint64, uint64)
 	}
-	if rc, ok := c.gpuCtxOps().(maskStatReader); ok {
+	if rc, ok := c.gpuOps().(maskStatReader); ok {
 		return rc.MaskPlaneStats()
 	}
 	return 0, 0, 0, 0, 0

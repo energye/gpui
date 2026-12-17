@@ -16,7 +16,7 @@ import (
 
 func (c *Context) SetPipelineMode(mode PipelineMode) {
 	c.pipelineMode = mode
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		rc.SetPipelineMode(mode)
 	} else if a := Accelerator(); a != nil {
 		if pma, ok := a.(PipelineModeAware); ok {

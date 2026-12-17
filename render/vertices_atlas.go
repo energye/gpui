@@ -34,7 +34,7 @@ func (c *Context) DrawAtlas(img *ImageBuf, sprites []AtlasSprite) {
 		return
 	}
 
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		pixelData := img.PremultipliedData()
 		if len(pixelData) == 0 {
 			if c.gpuPathAvailable() {
@@ -373,7 +373,7 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 	if len(drawIdx) == 0 {
 		return AtlasDrawResult{Skipped: true}, nil
 	}
-	useGPU := !CPUOnlyMode() && c.gpuCtxOps() != nil
+	useGPU := c.gpuOps() != nil
 	var pixelData []byte
 	var genID uint64
 	var stride int
@@ -462,7 +462,7 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 			// 按自带透视/投影层算好，权重透传到 36B 材质缓冲；材质+bicubic 纹素
 			// 契约已开（B 批），bicubic 位随命令走。
 			if sp.Material != nil {
-				c.gpuCtxOps().QueueImageDrawMaterial(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
+				c.gpuOps().QueueImageDrawMaterial(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
 					float32(dev[0].X), float32(dev[0].Y),
 					float32(dev[1].X), float32(dev[1].Y),
 					float32(dev[2].X), float32(dev[2].Y),
@@ -477,7 +477,7 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 			if perspSlot {
 				// 透视腿走 36B 透视槽（合批谓词自动覆盖图集透视精灵；
 				// 扩的 tint 形参在这里同式下发）。bicubic 已在校验拒绝。
-				c.gpuCtxOps().QueueImageDrawQuadW(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
+				c.gpuOps().QueueImageDrawQuadW(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
 					float32(dev[0].X), float32(dev[0].Y),
 					float32(dev[1].X), float32(dev[1].Y),
 					float32(dev[2].X), float32(dev[2].Y),
@@ -488,7 +488,7 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 					float32(tintR), float32(tintG), float32(tintB), float32(tintA),
 					nearest)
 			} else if tintIface {
-				c.gpuCtxOps().QueueImageDrawTint(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
+				c.gpuOps().QueueImageDrawTint(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
 					float32(dev[0].X), float32(dev[0].Y),
 					float32(dev[1].X), float32(dev[1].Y),
 					float32(dev[2].X), float32(dev[2].Y),
@@ -497,7 +497,7 @@ func (c *Context) DrawAtlasEx(img *ImageBuf, sprites []AtlasSprite, _ AtlasDrawO
 					float32(tintR), float32(tintG), float32(tintB), float32(tintA),
 					nearest, bicubic)
 			} else {
-				c.gpuCtxOps().QueueImageDraw(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
+				c.gpuOps().QueueImageDraw(target, pixelData, genID, img, sp.Mipmap, imgW, imgH, stride,
 					float32(dev[0].X), float32(dev[0].Y),
 					float32(dev[1].X), float32(dev[1].Y),
 					float32(dev[2].X), float32(dev[2].Y),

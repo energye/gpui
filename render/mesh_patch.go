@@ -335,7 +335,7 @@ func (c *Context) DrawMeshPatchEx(patch MeshPatch, _ VertDrawOptions) (VertDrawR
 	if !ok {
 		return VertDrawResult{Skipped: true}, nil
 	}
-	useGPU := !CPUOnlyMode() && c.gpuCtxOps() != nil
+	useGPU := c.gpuOps() != nil
 	c.DrawMesh(mesh)
 	return VertDrawResult{
 		Degraded:  !useGPU,

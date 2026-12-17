@@ -77,7 +77,7 @@ func (c *Context) BeginPassScratch(r image.Rectangle) (restore func(), ok bool) 
 	if c == nil || c.pixmap == nil || c.passMain != nil {
 		return noop, false
 	}
-	if CPUOnlyMode() || c.gpuCtxOps() == nil {
+	if c.gpuOps() == nil {
 		return noop, false
 	}
 	pw, ph := c.pixmap.Width(), c.pixmap.Height()
@@ -135,7 +135,7 @@ func (c *Context) CommitPassScratchToView(view gpucontext.TextureView) (committe
 		return false, nil
 	}
 	payload, bpr := extractSwizzledRows(c.passScratch, r)
-	rc, ok := c.gpuCtxOps().(passScratchBackend)
+	rc, ok := c.gpuOps().(passScratchBackend)
 	if !ok {
 		return false, fmt.Errorf("render: GPU backend cannot commit pass scratch (no CommitScratchRegion)")
 	}

@@ -162,7 +162,7 @@ func (c *Context) DrawShapedGlyphs(glyphs []text.ShapedGlyph, face text.Face, x,
 	col := FromColor(c.currentColor())
 	target := c.gpuRenderTarget()
 
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if sta, ok := rc.(GPUShapedTextAccelerator); ok {
 			if sta.DrawShapedGlyphMaskText(target, face, glyphs, x, y, col, c.totalMatrix(), c.DeviceScale()) == nil {
 				c.recordGPUOp()

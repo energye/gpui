@@ -86,7 +86,7 @@ func (c *Context) tryGPUColorGlyphText(s string, x, y float64) bool {
 // per-context accelerator exposes the color interface, so callers can
 // attribute a CPU fallback exactly as before.
 func (c *Context) submitColorGlyphs(target GPURenderTarget, face text.Face, glyphs []text.ShapedGlyph, x, y float64, col RGBA, matrix Matrix, ds float64) (submitted, rcHasColor bool) {
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if ca, ok := rc.(GPUColorGlyphAccelerator); ok {
 			rcHasColor = true
 			if ca.DrawShapedColorGlyphs(target, face, glyphs, x, y, col, matrix, ds) == nil {
@@ -130,7 +130,7 @@ func (c *Context) tryGPUText(s string, x, y float64) bool {
 	}
 	col := FromColor(c.currentColor())
 	target := c.gpuRenderTarget()
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if rc.DrawText(target, c.face, s, x, y, col, c.totalMatrix(), c.DeviceScale()) == nil {
 			c.recordGPUOp()
 			return true
@@ -188,7 +188,7 @@ func (c *Context) tryGPUGlyphMaskText(s string, x, y float64) bool {
 		}
 		return false
 	}
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if rc.DrawGlyphMaskText(target, c.face, s, x, y, col, c.totalMatrix(), c.DeviceScale()) == nil {
 			c.trackTextDamage(s, x, y)
 			c.recordGPUOp()
@@ -241,7 +241,7 @@ func (c *Context) tryGPUTransformMask(s string, x, y float64) bool {
 	target := c.gpuRenderTarget()
 	col := FromColor(c.currentColor())
 
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if ata, ok := rc.(GPUTransformMaskTextAccelerator); ok {
 			if ata.DrawGlyphMaskTransformText(target, c.face, s, x, y, col, c.totalMatrix(), c.DeviceScale(), devicePath) == nil {
 				c.trackTextDamage(s, x, y)
@@ -278,7 +278,7 @@ func (c *Context) tryGPUTransformMask(s string, x, y float64) bool {
 func (c *Context) tryGPUGlyphMaskTextAliased(s string, x, y float64) bool {
 	col := FromColor(c.currentColor())
 	target := c.gpuRenderTarget()
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		if rc.DrawGlyphMaskTextAliased(target, c.face, s, x, y, col, c.totalMatrix(), c.DeviceScale()) == nil {
 			// Same damage contract as every other GPU text path: without it a
 			// view-damage scissor can clip the aliased quads away entirely.

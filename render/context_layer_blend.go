@@ -745,7 +745,7 @@ func (c *Context) queueMaskedLayerGPU(layer *Layer) bool {
 	if op > 1 {
 		op = 1
 	}
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	before := 0
 	if rc != nil {
 		before = rc.PendingCount()
@@ -780,7 +780,7 @@ func (c *Context) drainLayerGPUReleases() {
 	if c == nil || len(c.layerGPUReleases) == 0 {
 		return
 	}
-	if rc := c.gpuCtxOps(); rc != nil && (rc.PendingCount() > 0 || rc.HasPendingStash()) {
+	if rc := c.gpuOps(); rc != nil && (rc.PendingCount() > 0 || rc.HasPendingStash()) {
 		return
 	}
 	for _, rel := range c.layerGPUReleases {

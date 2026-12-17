@@ -488,7 +488,7 @@ func (c *Context) DrawMeshGradientEx(g *MeshGradient, _ VertDrawOptions) (VertDr
 	if !ok || len(cells) == 0 {
 		return VertDrawResult{Skipped: true}, nil
 	}
-	useGPU := !CPUOnlyMode() && c.gpuCtxOps() != nil
+	useGPU := c.gpuOps() != nil
 	totalTris := 0
 	var pos []Point
 	var colors []RGBA

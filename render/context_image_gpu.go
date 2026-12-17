@@ -50,10 +50,7 @@ func (c *Context) tryGPUDrawImage(img *ImageBuf, opts DrawImageOptions, srcX, sr
 	// Claiming the textured quad here queues it on a GPU session CPU-only mode
 	// never executes, so the draw silently vanished — ApplyMask's DstIn became a
 	// no-op. Let the CPU image-pattern path paint it instead.
-	if CPUOnlyMode() {
-		return false
-	}
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		if c.gpuPathAvailable() {
 			c.recordCPUFallbackReason("image:tryGPUDrawImage")
@@ -199,7 +196,7 @@ func (c *Context) tryGPUDrawImage(img *ImageBuf, opts DrawImageOptions, srcX, sr
 // Returns ok=false when GPU is unavailable or view is nil.
 func (c *Context) prepareGPUTextureDraw(view gpucontext.TextureView, x, y float64, width, height int) (g gpuTextureDrawGeom, ok bool) {
 	c.syncPublishedFilterBeforeDraw()
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil || view.IsNil() {
 		return g, false
 	}
@@ -331,7 +328,7 @@ func (c *Context) DrawVideoPlanes(slot *VideoPlaneSlot, opts VideoDrawOptions) b
 		return false
 	}
 	c.syncPublishedFilterBeforeDraw()
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return false
 	}
@@ -422,7 +419,7 @@ func (c *Context) DrawVideoSlot(slot *VideoSlot, opts VideoDrawOptions) bool {
 		return false
 	}
 	c.syncPublishedFilterBeforeDraw()
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return false
 	}
@@ -572,7 +569,7 @@ type TextureView = gpucontext.TextureView
 //
 // Usage flags: RenderAttachment | CopySrc | TextureBinding.
 func (c *Context) CreateOffscreenTexture(width, height int) (gpucontext.TextureView, func()) {
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return gpucontext.TextureView{}, nil
 	}

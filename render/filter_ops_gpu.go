@@ -35,7 +35,7 @@ func (c *Context) tryApplyFilterGraphGPU(nodes ...ImageFilterNode) bool {
 	// WithCPUOnly 契约：整条链只走软件光栅。与 doFill/doStroke 的 c.cpuOnly
 	// 门同类——CPUOnly 离屏（SVG 烘焙的 tile/mask/filter 腿）不能把滤镜图
 	// 交给 GPU：pixmap 从未上传，GPU 结果回贴后滤镜等于没应用。
-	if CPUOnlyMode() || c.cpuOnly {
+	if c.cpuOnlyMode() {
 		return false
 	}
 	if gpuFilterGraphApplyTexture == nil && gpuFilterGraphApply == nil {
@@ -120,7 +120,7 @@ func (c *Context) tryApplyFilterGraphGPU(nodes ...ImageFilterNode) bool {
 	_ = c.materializeFilterGPU()
 
 	pending := 0
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		type pcounter interface{ PendingCount() int }
 		if pc, ok := rc.(pcounter); ok {
 			pending = pc.PendingCount()
@@ -205,7 +205,7 @@ func (c *Context) tryApplyFilterGraphGPU(nodes ...ImageFilterNode) bool {
 					// Mesh was submitted on recovery inside FlushAndFilterFromView when
 					// possible; try FromView/readback only.
 					pendingLeft := 0
-					if rc2 := c.gpuCtxOps(); rc2 != nil {
+					if rc2 := c.gpuOps(); rc2 != nil {
 						type pcounter interface{ PendingCount() int }
 						if pc, ok := rc2.(pcounter); ok {
 							pendingLeft = pc.PendingCount()
@@ -336,7 +336,7 @@ func (c *Context) foldPendingIntoPixmap() bool {
 	if c == nil || c.pixmap == nil {
 		return false
 	}
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		t := c.gpuRenderTarget()
 		if !t.View.IsNil() {
 			// Active layer RT: the layer-coherent path owns the flush target.
@@ -918,7 +918,7 @@ func (c *Context) ensureFilterSrcRT(w, h int) (gpucontext.TextureView, bool) {
 	type offscreenCreator interface {
 		CreateOffscreenTexture(w, h int) (gpucontext.TextureView, func())
 	}
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if !c.filterSrcView.IsNil() && c.filterSrcW == w && c.filterSrcH == h {
 		forgetFilterSourceContent(rc, c.filterSrcView)
 		return c.filterSrcView, true

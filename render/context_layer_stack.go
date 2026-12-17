@@ -231,7 +231,7 @@ func (c *Context) PopLayer() {
 	// Must happen before restoring the parent target so gpuRenderTarget still
 	// points at the layer view if FlushGPU is used as a fallback.
 	if !layer.gpuView.IsNil() {
-		if rc := c.gpuCtxOps(); rc != nil {
+		if rc := c.gpuOps(); rc != nil {
 			needFlush := rc.PendingCount() > 0
 			if !needFlush {
 				// A nested advanced child may be the only pending work left

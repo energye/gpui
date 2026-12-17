@@ -35,7 +35,7 @@ import (
 // Render into it with FlushGPUWithView (the session adapts its pipelines to the
 // target format; a float target runs 1x). Composite with DrawGPUTexture.
 func (c *Context) CreateOffscreenTextureFormat(width, height int, format types.TextureFormat) (gpucontext.TextureView, func(), error) {
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return gpucontext.TextureView{}, nil, fmt.Errorf("render: GPU context unavailable")
 	}
@@ -53,7 +53,7 @@ func (c *Context) CreateOffscreenTextureFormat(width, height int, format types.T
 // context fell back to the 8-bit target because the requested format was not
 // renderable (diagnostics; 0 means no silent degradation).
 func (c *Context) OffscreenFormatFallbacks() uint64 {
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return 0
 	}
@@ -71,7 +71,7 @@ func (c *Context) OffscreenFormatFallbacks() uint64 {
 // The destination is returned with its release; composite it with
 // DrawGPUTexture or hand it to the presenter. Callers own both views.
 func (c *Context) TonemapView(src gpucontext.TextureView, width, height int, exposure float64) (gpucontext.TextureView, func(), error) {
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return gpucontext.TextureView{}, nil, fmt.Errorf("render: GPU context unavailable")
 	}

@@ -101,7 +101,7 @@ func (c *Context) DrawImageQuad(img *ImageBuf, corners [4]Point, opts QuadDrawOp
 
 	// GOGPU_RENDER_MODE=cpu 强制走 CPU 双三角，供 C 两边齐离屏对比取 CPU 真值。
 	if !CPUOnlyMode() {
-		if rc := c.gpuCtxOps(); rc != nil {
+		if rc := c.gpuOps(); rc != nil {
 			pixelData := img.PremultipliedData()
 			if len(pixelData) == 0 {
 				if c.gpuPathAvailable() {

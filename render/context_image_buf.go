@@ -32,7 +32,7 @@ func (c *Context) ExportImageBuf(dst **ImageBuf) bool {
 	// is already GPU-filter-published (pixmapFilterStale), FlushGPU is a no-op
 	// for content and only adds queue overhead.
 	pending := 0
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		type pcounter interface{ PendingCount() int }
 		if pc, ok := rc.(pcounter); ok {
 			pending = pc.PendingCount()

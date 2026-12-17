@@ -500,7 +500,7 @@ func (c *Context) setGPUClipRect() func() {
 	// When the first draw inside a PushLayer ran under an active ClipRect, SetClip
 	// was recorded on the parent stream and then present-stashed without Clear —
 	// later unclipped HUD/FPS text inherited the layer clip and vanished.
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		_ = rc.PrepareTarget(c.gpuRenderTarget())
 	}
 	rectOnly := c.clipStack.IsRectOnly()
@@ -527,7 +527,7 @@ func (c *Context) setGPUClipRect() func() {
 		// draws join an empty scissor group that dispatch skips — without
 		// it they would join the unclipped group and paint with a stale or
 		// full scissor on full-surface presents.
-		if rc := c.gpuCtxOps(); rc != nil {
+		if rc := c.gpuOps(); rc != nil {
 			rc.SetClipRect(x0, y0, 0, 0)
 			return func() { rc.ClearClipRect() }
 		}
@@ -535,7 +535,7 @@ func (c *Context) setGPUClipRect() func() {
 	}
 
 	// Per-context path (GPURenderContext available)
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		rc.SetClipRect(x0, y0, x1-x0, y1-y0)
 		if !rectOnly {
 			rrBounds, radius, hasRRect := c.clipStack.RRectBounds()
@@ -591,7 +591,7 @@ func (c *Context) setGPUClipPath() func() {
 	if c.gpuClipPath == nil {
 		return func() {}
 	}
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return func() {}
 	}

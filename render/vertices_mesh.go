@@ -122,7 +122,7 @@ func (c *Context) queueVertices(dev []Point, colors []RGBA, mode VertexMode, ble
 		}
 	}
 
-	if rc := c.gpuCtxOps(); rc != nil && !CPUOnlyMode() {
+	if rc := c.gpuOps(); rc != nil {
 		defer c.setGPUClipRect()()
 		target := c.gpuRenderTarget()
 		triangleList := mode != VertexModeTriangleFan
@@ -441,7 +441,7 @@ func (c *Context) DrawVerticesEx(positions []Point, colors []RGBA, mode VertexMo
 			}
 		}
 	}
-	useGPU := !CPUOnlyMode() && c.gpuCtxOps() != nil
+	useGPU := c.gpuOps() != nil
 	c.DrawVertices(positions, colors, mode)
 	if len(positions) < 3 {
 		return VertDrawResult{Skipped: true}, nil
@@ -484,11 +484,11 @@ func (c *Context) DrawMeshEx(mesh Mesh, _ VertDrawOptions) (VertDrawResult, erro
 		if n < 3 {
 			return VertDrawResult{Skipped: true}, nil
 		}
-		useGPU := !CPUOnlyMode() && c.gpuCtxOps() != nil
+		useGPU := c.gpuOps() != nil
 		c.DrawMesh(mesh)
 		return VertDrawResult{Degraded: !useGPU, Reason: mapDegradedReason(!useGPU), Triangles: n / 3}, nil
 	}
-	useGPU := !CPUOnlyMode() && c.gpuCtxOps() != nil
+	useGPU := c.gpuOps() != nil
 	c.DrawMesh(mesh)
 	return VertDrawResult{Degraded: !useGPU, Reason: mapDegradedReason(!useGPU), Triangles: countVertTris(len(mesh.Positions), VertexModeTriangles)}, nil
 }
@@ -583,7 +583,7 @@ func (c *Context) DrawMesh(mesh Mesh) {
 		if len(mesh.Indices) < 3 {
 			return
 		}
-		if rc := c.gpuCtxOps(); rc != nil && !CPUOnlyMode() && meshIndicesInRange(mesh.Indices, len(positions)) {
+		if rc := c.gpuOps(); rc != nil && meshIndicesInRange(mesh.Indices, len(positions)) {
 			n := len(positions)
 			ctm := c.totalMatrix()
 			var dev []Point

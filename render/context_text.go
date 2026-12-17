@@ -13,7 +13,7 @@ package render
 import ()
 
 func (c *Context) takeBrushBootstrapIfAny() {
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return
 	}
@@ -52,7 +52,7 @@ func (c *Context) TextMode() TextMode {
 //
 // Returns a no-op cleanup for call-site defer compatibility.
 func (c *Context) setupGPUMask() (func(), error) {
-	if CPUOnlyMode() || c.cpuOnly {
+	if c.cpuOnlyMode() {
 		return func() {}, nil
 	}
 	a := Accelerator()

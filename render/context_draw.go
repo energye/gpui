@@ -150,7 +150,7 @@ func (c *Context) tryGPUWritePixels(dstX, dstY, width, height int, pixels []byte
 	if !c.gpuPathAvailable() {
 		return false
 	}
-	rc := c.gpuCtxOps()
+	rc := c.gpuOps()
 	if rc == nil {
 		return false
 	}
@@ -228,7 +228,7 @@ func (c *Context) doFillUnprojected() error {
 	devicePath := c.deviceSpacePath()
 
 	// Propagate anti-aliasing state to GPU render context.
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		rc.SetAntiAlias(c.antiAlias)
 	}
 
@@ -265,7 +265,7 @@ func (c *Context) doFillUnprojected() error {
 	} else if _, isSW := c.renderer.(*SoftwareRenderer); !isSW {
 		// Custom Renderer DI: never intercept with the global GPU accelerator.
 		ok, cpuMode = false, mode
-	} else if CPUOnlyMode() || c.cpuOnly {
+	} else if c.cpuOnlyMode() {
 		// GOGPU_RENDER_MODE=cpu: route shapes to the CPU rasterizer so the
 		// window present can upload the pixmap without the GPU session
 		// (window presents depend on the GPU session, which may fail on
@@ -386,7 +386,7 @@ func (c *Context) doStrokeUnprojected() error {
 	// opacity-group: match doFill alpha multiply for GPU stroke path.
 	defer c.applyLayerOpacityMul()()
 
-	if rc := c.gpuCtxOps(); rc != nil {
+	if rc := c.gpuOps(); rc != nil {
 		rc.SetAntiAlias(c.antiAlias)
 	}
 
@@ -409,7 +409,7 @@ func (c *Context) doStrokeUnprojected() error {
 		// Intentional CPU layer path (no GPU RT on this layer).
 	} else if !isSoftwareRenderer {
 		// Custom Renderer DI: never intercept with the global GPU accelerator.
-	} else if !forceCPUClip && !userSpaceStroke && !CPUOnlyMode() && !c.cpuOnly {
+	} else if !forceCPUClip && !userSpaceStroke && !c.cpuOnlyMode() {
 		// 批②/4f 同类：WithCPUOnly 的离屏烘焙（如 SVG）必须走 CPU 解析描边，
 		// 否则窗口进程（已 import render/gpu 注册 accelerator）里描边被 SDF/GPU
 		// 接单 → 粗线/合段（prod 与离线探针不一致的结构性假绿，同 doFill）。
