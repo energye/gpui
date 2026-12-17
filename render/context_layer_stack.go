@@ -208,18 +208,14 @@ func (c *Context) pushLayerSurface(blendMode BlendMode, space BlendSpace, opacit
 //	// ... draw operations ...
 //	dc.PopLayer() // Composite layer onto parent
 func (c *Context) PopLayer() {
-
 	if c.layerStack == nil || len(c.layerStack.layers) == 0 {
 		return
 	}
 
-	// Pop the current layer (keep fields for composite/release).
 	layers := c.layerStack.layers
 	layer := layers[len(layers)-1]
 	c.layerStack.layers = layers[:len(layers)-1]
 
-	// opacity-group: nothing to composite — draws already hit the parent
-	// with multiplied alpha.
 	if layer.opacityGroup {
 		if len(c.layerStack.layers) == 0 {
 			c.basePixmap = nil
@@ -227,9 +223,21 @@ func (c *Context) PopLayer() {
 		return
 	}
 
-	// Finish any pending draws that targeted this layer's GPU RT first.
-	// Must happen before restoring the parent target so gpuRenderTarget still
-	// points at the layer view if FlushGPU is used as a fallback.
+	c.finishLayerGPU(layer)
+	parentPixmap := c.parentPixmapForLayer(layer)
+	maskedGPUDone := c.applyLayerMask(layer, parentPixmap)
+	c.compositePoppedLayer(layer, parentPixmap, maskedGPUDone)
+
+	if c.layerStack.pool != nil {
+		c.layerStack.pool.Put(layer.pixmap)
+	}
+	layer.pixmap = nil
+	layer.mask = nil
+}
+
+// finishLayerGPU flushes pending draws that targeted the layer's GPU RT and
+// restores the parent GPU context before compositing.
+func (c *Context) finishLayerGPU(layer *Layer) {
 	if !layer.gpuView.IsNil() {
 		if rc := c.gpuOps(); rc != nil {
 			needFlush := rc.PendingCount() > 0
@@ -243,29 +251,7 @@ func (c *Context) PopLayer() {
 				}
 			}
 			if needFlush {
-				// damage-aware flush when dirty rect is a real subset of the layer.
-				// Near-full damage (e.g. particle mesh covering the stage) falls back to
-				// full flush — damage path has setup cost without reducing encode work.
-				if !layer.fullComposite && !layer.damage.Empty() && layer.gpuW > 0 && layer.gpuH > 0 {
-					const pad = 2
-					full := image.Rect(0, 0, layer.gpuW, layer.gpuH)
-					d := layer.damage.Inset(-pad).Intersect(full)
-					useDamage := !d.Empty()
-					if useDamage {
-						// area ratio; int math avoids float on hot path
-						fullA := layer.gpuW * layer.gpuH
-						if fullA > 0 && d.Dx()*d.Dy()*10 >= fullA*7 { // ≥70%
-							useDamage = false
-						}
-					}
-					if useDamage {
-						_ = c.flushLayerViewGPU(layer.gpuView, uint32(layer.gpuW), uint32(layer.gpuH), []image.Rectangle{d}) //nolint:gosec
-					} else {
-						_ = c.flushLayerViewGPU(layer.gpuView, uint32(layer.gpuW), uint32(layer.gpuH), nil) //nolint:gosec
-					}
-				} else {
-					_ = c.flushLayerViewGPU(layer.gpuView, uint32(layer.gpuW), uint32(layer.gpuH), nil) //nolint:gosec // bounded
-				}
+				c.flushLayerRT(layer)
 			}
 		}
 	}
@@ -285,9 +271,36 @@ func (c *Context) PopLayer() {
 	// CPU Normal layers already wrote into layer.pixmap via forceCPULayer.
 	// Do NOT FlushGPU here — parent/stage pending ops would be resolved into the
 	// layer pixmap and force full-surface submits every Pop (MULTI_LAYER ~10fps).
+}
 
-	// Get parent pixmap (previous isolation layer or base). Opacity-group
-	// ancestors keep pixmap==nil — walk past them to the real surface.
+// flushLayerRT flushes the layer's GPU RT, damage-tight when the dirty rect is
+// a real subset of the layer and falls back to full flush near-full.
+func (c *Context) flushLayerRT(layer *Layer) {
+	if !layer.fullComposite && !layer.damage.Empty() && layer.gpuW > 0 && layer.gpuH > 0 {
+		const pad = 2
+		full := image.Rect(0, 0, layer.gpuW, layer.gpuH)
+		d := layer.damage.Inset(-pad).Intersect(full)
+		useDamage := !d.Empty()
+		if useDamage {
+			// area ratio; int math avoids float on hot path
+			fullA := layer.gpuW * layer.gpuH
+			if fullA > 0 && d.Dx()*d.Dy()*10 >= fullA*7 { // ≥70%
+				useDamage = false
+			}
+		}
+		if useDamage {
+			_ = c.flushLayerViewGPU(layer.gpuView, uint32(layer.gpuW), uint32(layer.gpuH), []image.Rectangle{d}) //nolint:gosec
+		} else {
+			_ = c.flushLayerViewGPU(layer.gpuView, uint32(layer.gpuW), uint32(layer.gpuH), nil) //nolint:gosec
+		}
+	} else {
+		_ = c.flushLayerViewGPU(layer.gpuView, uint32(layer.gpuW), uint32(layer.gpuH), nil) //nolint:gosec // bounded
+	}
+}
+
+// parentPixmapForLayer resolves the parent surface pixmap (walking past
+// opacity-group ancestors) and restores it as the active drawing target.
+func (c *Context) parentPixmapForLayer(layer *Layer) *Pixmap {
 	var parentPixmap *Pixmap
 	if len(c.layerStack.layers) > 0 {
 		for i := len(c.layerStack.layers) - 1; i >= 0; i-- {
@@ -311,78 +324,73 @@ func (c *Context) PopLayer() {
 		parentPixmap = c.basePixmap
 		c.basePixmap = nil
 	}
-
-	// Restore parent as the active drawing target BEFORE compositing so
-	// DrawGPUTexture* / composite write into the parent, not the child.
 	if parentPixmap != nil {
 		c.pixmap = parentPixmap
 	}
+	return parentPixmap
+}
 
-	// Apply mask to layer content before compositing (PushMaskLayer).
-	// GPU path (Skia saveLayer-with-mask): modulate the layer RT by the mask on
-	// the GPU and queue a replayable composite draw onto the parent target — no
-	// CPU readback and no mid-frame nil-view flush, so PresentFrame still
-	// replays the whole frame. The CPU write-back variant materialized the
-	// frame into the pixmap mid-frame; everything drawn before the pop then
-	// never reached the presented frame (windowed GPU present showed only the
-	// tail).
-	maskedGPUDone := false
-	if layer.mask != nil {
-		layer.fullComposite = true
-		if !layer.gpuView.IsNil() && !layer.cpuDrew && parentPixmap != nil && c.queueMaskedLayerGPU(layer) {
-			maskedGPUDone = true
-			// The queued composite still samples the layer RT; hand its release
-			// to the deferred-release list (freed once the queue has flushed).
+// applyLayerMask applies the layer's alpha mask before compositing (PushMaskLayer).
+// Returns true when the GPU masked composite was queued (nothing else to do).
+func (c *Context) applyLayerMask(layer *Layer, parentPixmap *Pixmap) bool {
+	if layer.mask == nil {
+		return false
+	}
+	layer.fullComposite = true
+	if !layer.gpuView.IsNil() && !layer.cpuDrew && parentPixmap != nil && c.queueMaskedLayerGPU(layer) {
+		// The queued composite still samples the layer RT; hand its release
+		// to the deferred-release list (freed once the queue has flushed).
+		if layer.gpuRelease != nil {
+			c.layerGPUReleases = append(c.layerGPUReleases, layer.gpuRelease)
+			layer.gpuRelease = nil
+		}
+		layer.gpuView = gpucontext.TextureView{}
+		return true
+	}
+	// CPU fallback (no GPU session / CPU-drawn layer content).
+	// Parent draws may still be present-stashed (queued before PushMaskLayer).
+	// CompositeMaskedLayer / applyMask write into parent.Data — materialize
+	// the stashed base first so the final Image/Flush does not paint base over
+	// the mask.
+	if parentPixmap != nil {
+		_ = c.FlushGPU()
+	}
+	if !layer.gpuView.IsNil() && !layer.cpuDrew && parentPixmap != nil {
+		if c.compositeLayerMaskedGPU(layer, parentPixmap) {
+			// CompositeMaskedLayer writes parent.Data (CPU pixmap), not a
+			// parent GPU RT. Nested PushMaskLayer parents still hold an empty
+			// gpuView — mark them cpuDrew so the next Pop uses the pixmap + mask path.
+			if c.layerStack != nil {
+				for i := len(c.layerStack.layers) - 1; i >= 0; i-- {
+					L := c.layerStack.layers[i]
+					if L == nil || L.opacityGroup {
+						continue
+					}
+					if L.pixmap == parentPixmap {
+						L.cpuDrew = true
+						break
+					}
+				}
+			}
 			if layer.gpuRelease != nil {
-				c.layerGPUReleases = append(c.layerGPUReleases, layer.gpuRelease)
+				layer.gpuRelease()
 				layer.gpuRelease = nil
 			}
 			layer.gpuView = gpucontext.TextureView{}
-		} else {
-			// CPU fallback (no GPU session / CPU-drawn layer content).
-			// Parent draws may still be present-stashed (queued before
-			// PushMaskLayer). CompositeMaskedLayer / applyMask write into
-			// parent.Data — materialize the stashed base first so the final
-			// Image/Flush does not paint base over the mask.
-			if parentPixmap != nil {
-				_ = c.FlushGPU()
-			}
-			if !layer.gpuView.IsNil() && !layer.cpuDrew && parentPixmap != nil {
-				if c.compositeLayerMaskedGPU(layer, parentPixmap) {
-					maskedGPUDone = true
-					// CompositeMaskedLayer writes parent.Data (CPU pixmap), not a
-					// parent GPU RT. Nested PushMaskLayer parents still hold an
-					// empty gpuView — mark them cpuDrew so the next Pop uses the
-					// pixmap + mask path.
-					if c.layerStack != nil {
-						for i := len(c.layerStack.layers) - 1; i >= 0; i-- {
-							L := c.layerStack.layers[i]
-							if L == nil || L.opacityGroup {
-								continue
-							}
-							if L.pixmap == parentPixmap {
-								L.cpuDrew = true
-								break
-							}
-						}
-					}
-					if layer.gpuRelease != nil {
-						layer.gpuRelease()
-						layer.gpuRelease = nil
-					}
-					layer.gpuView = gpucontext.TextureView{}
-				}
-			}
-			if !maskedGPUDone {
-				// Materialize GPU content into pixmap, then CPU DestinationIn mask.
-				if !layer.gpuView.IsNil() && !layer.cpuDrew {
-					_ = c.materializeLayerGPUToPixmap(layer)
-				}
-				c.applyMaskToPixmap(layer.pixmap, layer.mask)
-			}
+			return true
 		}
 	}
+	// Materialize GPU content into pixmap, then CPU DestinationIn mask.
+	if !layer.gpuView.IsNil() && !layer.cpuDrew {
+		_ = c.materializeLayerGPUToPixmap(layer)
+	}
+	c.applyMaskToPixmap(layer.pixmap, layer.mask)
+	return false
+}
 
+// compositePoppedLayer composites the popped layer onto the parent: GPU
+// texture path for normal/copy/advanced/Porter-Duff blends, CPU fallback otherwise.
+func (c *Context) compositePoppedLayer(layer *Layer, parentPixmap *Pixmap, maskedGPUDone bool) {
 	// GPU composite path: no mask, no CPU writes into the layer pixmap.
 	// Content lives on layer.gpuView.
 	canGPUTexture := !layer.gpuView.IsNil() && !layer.cpuDrew && layer.mask == nil && !maskedGPUDone
@@ -399,159 +407,168 @@ func (c *Context) PopLayer() {
 		layer.blendMode != BlendNormal && layer.blendMode != BlendCopy &&
 		!IsAdvancedBlendMode(layer.blendMode) && layer.blendMode != BlendModulate
 
-	if canGPUAdvanced {
-		// defer dual-tex to Present Flush (keep layer RT until resolve).
-		if c.queueLayerAdvancedGPU(layer, parentPixmap) {
-			layer.gpuRelease = nil
-			layer.gpuView = gpucontext.TextureView{}
-		} else {
-			// Fallback: release GPU RT and composite empty/CPU pixmap.
+	switch {
+	case canGPUAdvanced:
+		c.compositeLayerAdvanced(layer, parentPixmap)
+	case canGPUComposite:
+		c.compositeLayerGPUTexture(layer)
+	case canGPUPorterDuff:
+		c.compositeLayerPorterDuff(layer)
+	default:
+		if maskedGPUDone {
+			// Masked GPU composite already queued (content lives in the queued
+			// draw); just drop any residual RT.
 			if layer.gpuRelease != nil {
 				layer.gpuRelease()
 				layer.gpuRelease = nil
 			}
 			layer.gpuView = gpucontext.TextureView{}
-			c.compositeLayer(layer, parentPixmap)
-		}
-	} else if canGPUComposite {
-		// Layer RT is already in device/pixel space. Temporarily clear CTM so
-		// the full-surface blit is not re-transformed by the user matrix.
-		savedMat := c.matrix
-		savedDev := c.deviceMatrix
-		c.matrix = Identity()
-		c.deviceMatrix = Identity()
-		op := float32(layer.opacity)
-		if op < 0 {
-			op = 0
-		}
-		if op > 1 {
-			op = 1
-		}
-		// damage-tight GPU composite — only blit the dirty UV rect instead
-		// of the full layer RT (800x600 full-surface was the MULTI_LAYER tax).
-		compositeRect := image.Rect(0, 0, layer.gpuW, layer.gpuH)
-		if !layer.fullComposite && !layer.damage.Empty() && layer.gpuW > 0 && layer.gpuH > 0 {
-			const pad = 2
-			d := layer.damage.Inset(-pad)
-			d = d.Intersect(image.Rect(0, 0, layer.gpuW, layer.gpuH))
-			if !d.Empty() {
-				compositeRect = d
-				c.DrawGPUTextureWithOpacityUV(layer.gpuView,
-					float64(d.Min.X), float64(d.Min.Y), d.Dx(), d.Dy(), op,
-					float32(d.Min.X)/float32(layer.gpuW),
-					float32(d.Min.Y)/float32(layer.gpuH),
-					float32(d.Max.X)/float32(layer.gpuW),
-					float32(d.Max.Y)/float32(layer.gpuH),
-				)
-			}
 		} else {
-			if layer.backdrop {
-				// Full-layer blit on purpose (see PopLayer notes): the layer is
-				// seeded with the parent's materialized content and a windowed
-				// present replays only the tail once a mid-frame materialize
-				// happened, so the whole-layer blit is what restores the
-				// surface. For a bounded backdrop layer the outside-bounds
-				// pixels are kept equal to the parent's (Skia crops the
-				// saveLayer filter output to the layer bounds —
-				// cropFilterOutputToLayerBounds), so blitting the whole layer
-				// stays pixel-correct without blanking the parent.
-				c.drawGPUTextureWithOpacityFullSurface(layer.gpuView, 0, 0, layer.gpuW, layer.gpuH, op)
-			} else {
-				c.DrawGPUTextureWithOpacity(layer.gpuView, 0, 0, layer.gpuW, layer.gpuH, op)
-			}
+			c.compositeLayerCPU(layer, parentPixmap)
 		}
-		c.noteParentCompositeDamage(compositeRect)
-		c.matrix = savedMat
-		c.deviceMatrix = savedDev
-		// Keep the texture alive until the composite command is flushed.
-		if layer.gpuRelease != nil {
-			c.layerGPUReleases = append(c.layerGPUReleases, layer.gpuRelease)
-			layer.gpuRelease = nil
-		}
-		layer.gpuView = gpucontext.TextureView{}
+	}
+}
 
-		// (or CPU parent). The GPU texture blit stays queued and materializes on
-		// the next FlushGPU / Image / PresentFrame — single submit per frame.
-		// Callers that sample pixmap.GetPixel without Flush must FlushGPU first
-		// (Image() already flushes). Nested GPU parents already batch.
-	} else if canGPUPorterDuff {
-		// engine hole #3 (Skia saveLayer/restore contract): draw the layer
-		// image back into the parent with the paint's blend mode as a queued GPU
-		// command. The previous CPU readback wrote the parent pixmap mid-frame —
-		// the windowed present only replays the queued tail, so the layer content
-		// never reached the presented frame (mesh B card = bare backdrop).
-		savedMat := c.matrix
-		savedDev := c.deviceMatrix
-		c.matrix = Identity()
-		c.deviceMatrix = Identity()
-		op := float32(layer.opacity)
-		if op < 0 {
-			op = 0
-		}
-		if op > 1 {
-			op = 1
-		}
-		// The blend blit samples the whole layer texture (no UV variant), so the
-		// layer bounds are enforced with a clip instead of a dst sub-rect: a
-		// damage-tight dst rect would squeeze the full layer into that rect.
-		// Bounding to the layer content also keeps the destructive Porter-Duff
-		// modes (SrcIn/Clear/...) from erasing the parent outside the layer,
-		// matching the CPU composite's content bounds.
-		compositeRect := image.Rect(0, 0, layer.gpuW, layer.gpuH)
-		bounded := false
-		if !layer.fullComposite && !layer.damage.Empty() {
-			const pad = 2
-			if d := layer.damage.Inset(-pad).Intersect(compositeRect); !d.Empty() {
-				compositeRect = d
-				bounded = true
-			}
-		}
-		if bounded {
-			c.Push()
-			c.ClipRect(float64(compositeRect.Min.X), float64(compositeRect.Min.Y),
-				float64(compositeRect.Dx()), float64(compositeRect.Dy()))
-		}
-		c.drawGPUTextureWithOpacityBlend(layer.gpuView, 0, 0, layer.gpuW, layer.gpuH, op, layer.blendMode)
-		if bounded {
-			c.Pop()
-		}
-		c.noteParentCompositeDamage(compositeRect)
-		c.matrix = savedMat
-		c.deviceMatrix = savedDev
-		if layer.gpuRelease != nil {
-			c.layerGPUReleases = append(c.layerGPUReleases, layer.gpuRelease)
-			layer.gpuRelease = nil
-		}
+// compositeLayerAdvanced defers the dual-texture composite to Present Flush
+// (keeping the layer RT until resolve), falling back to the CPU composite.
+func (c *Context) compositeLayerAdvanced(layer *Layer, parentPixmap *Pixmap) {
+	if c.queueLayerAdvancedGPU(layer, parentPixmap) {
+		layer.gpuRelease = nil
 		layer.gpuView = gpucontext.TextureView{}
-	} else if !maskedGPUDone {
-		// CPU composite (advanced blend, mask, CPU-drawn content, or no GPU).
-		if layer.gpuRelease != nil {
-			layer.gpuRelease()
-			layer.gpuRelease = nil
+		return
+	}
+	if layer.gpuRelease != nil {
+		layer.gpuRelease()
+		layer.gpuRelease = nil
+	}
+	layer.gpuView = gpucontext.TextureView{}
+	c.compositeLayer(layer, parentPixmap)
+}
+
+// compositeLayerGPUTexture blits the layer RT onto the parent (normal/copy blend),
+// damage-tight when the dirty rect is a real subset of the layer.
+func (c *Context) compositeLayerGPUTexture(layer *Layer) {
+	// Layer RT is already in device/pixel space. Temporarily clear CTM so
+	// the full-surface blit is not re-transformed by the user matrix.
+	savedMat := c.matrix
+	savedDev := c.deviceMatrix
+	c.matrix = Identity()
+	c.deviceMatrix = Identity()
+	op := layerOpacity(layer.opacity)
+	// damage-tight GPU composite — only blit the dirty UV rect instead
+	// of the full layer RT (800x600 full-surface was the MULTI_LAYER tax).
+	compositeRect := image.Rect(0, 0, layer.gpuW, layer.gpuH)
+	if !layer.fullComposite && !layer.damage.Empty() && layer.gpuW > 0 && layer.gpuH > 0 {
+		const pad = 2
+		d := layer.damage.Inset(-pad)
+		d = d.Intersect(image.Rect(0, 0, layer.gpuW, layer.gpuH))
+		if !d.Empty() {
+			compositeRect = d
+			c.DrawGPUTextureWithOpacityUV(layer.gpuView,
+				float64(d.Min.X), float64(d.Min.Y), d.Dx(), d.Dy(), op,
+				float32(d.Min.X)/float32(layer.gpuW),
+				float32(d.Min.Y)/float32(layer.gpuH),
+				float32(d.Max.X)/float32(layer.gpuW),
+				float32(d.Max.Y)/float32(layer.gpuH),
+			)
 		}
-		layer.gpuView = gpucontext.TextureView{}
-		c.compositeLayer(layer, parentPixmap)
-		r := image.Rect(0, 0, layer.pixmap.Width(), layer.pixmap.Height())
-		if !layer.fullComposite && !layer.damage.Empty() {
-			r = layer.damage.Inset(-2).Intersect(r)
-		}
-		c.noteParentCompositeDamage(r)
+	} else if layer.backdrop {
+		// Full-layer blit on purpose (see PopLayer notes): the layer is
+		// seeded with the parent's materialized content and a windowed
+		// present replays only the tail once a mid-frame materialize
+		// happened, so the whole-layer blit is what restores the
+		// surface. For a bounded backdrop layer the outside-bounds
+		// pixels are kept equal to the parent's (Skia crops the
+		// saveLayer filter output to the layer bounds —
+		// cropFilterOutputToLayerBounds), so blitting the whole layer
+		// stays pixel-correct without blanking the parent.
+		c.drawGPUTextureWithOpacityFullSurface(layer.gpuView, 0, 0, layer.gpuW, layer.gpuH, op)
 	} else {
-		// Masked GPU composite already queued (content lives in the queued
-		// draw); just drop any residual RT.
-		if layer.gpuRelease != nil {
-			layer.gpuRelease()
-			layer.gpuRelease = nil
-		}
-		layer.gpuView = gpucontext.TextureView{}
+		c.DrawGPUTextureWithOpacity(layer.gpuView, 0, 0, layer.gpuW, layer.gpuH, op)
 	}
+	c.noteParentCompositeDamage(compositeRect)
+	c.matrix = savedMat
+	c.deviceMatrix = savedDev
+	// Keep the texture alive until the composite command is flushed.
+	if layer.gpuRelease != nil {
+		c.layerGPUReleases = append(c.layerGPUReleases, layer.gpuRelease)
+		layer.gpuRelease = nil
+	}
+	layer.gpuView = gpucontext.TextureView{}
+}
 
-	// Return layer surface to pool.
-	if c.layerStack.pool != nil {
-		c.layerStack.pool.Put(layer.pixmap)
+// compositeLayerPorterDuff draws the layer image back into the parent with the
+// paint's Porter-Duff blend mode as a queued GPU command.
+func (c *Context) compositeLayerPorterDuff(layer *Layer) {
+	// engine hole #3 (Skia saveLayer/restore contract): draw the layer
+	// image back into the parent with the paint's blend mode as a queued GPU
+	// command. The previous CPU readback wrote the parent pixmap mid-frame —
+	// the windowed present only replays the queued tail, so the layer content
+	// never reached the presented frame (mesh B card = bare backdrop).
+	savedMat := c.matrix
+	savedDev := c.deviceMatrix
+	c.matrix = Identity()
+	c.deviceMatrix = Identity()
+	op := layerOpacity(layer.opacity)
+	// The blend blit samples the whole layer texture (no UV variant), so the
+	// layer bounds are enforced with a clip instead of a dst sub-rect: a
+	// damage-tight dst rect would squeeze the full layer into that rect.
+	// Bounding to the layer content also keeps the destructive Porter-Duff
+	// modes (SrcIn/Clear/...) from erasing the parent outside the layer,
+	// matching the CPU composite's content bounds.
+	compositeRect := image.Rect(0, 0, layer.gpuW, layer.gpuH)
+	bounded := false
+	if !layer.fullComposite && !layer.damage.Empty() {
+		const pad = 2
+		if d := layer.damage.Inset(-pad).Intersect(compositeRect); !d.Empty() {
+			compositeRect = d
+			bounded = true
+		}
 	}
-	layer.pixmap = nil
-	layer.mask = nil
+	if bounded {
+		c.Push()
+		c.ClipRect(float64(compositeRect.Min.X), float64(compositeRect.Min.Y),
+			float64(compositeRect.Dx()), float64(compositeRect.Dy()))
+	}
+	c.drawGPUTextureWithOpacityBlend(layer.gpuView, 0, 0, layer.gpuW, layer.gpuH, op, layer.blendMode)
+	if bounded {
+		c.Pop()
+	}
+	c.noteParentCompositeDamage(compositeRect)
+	c.matrix = savedMat
+	c.deviceMatrix = savedDev
+	if layer.gpuRelease != nil {
+		c.layerGPUReleases = append(c.layerGPUReleases, layer.gpuRelease)
+		layer.gpuRelease = nil
+	}
+	layer.gpuView = gpucontext.TextureView{}
+}
+
+// compositeLayerCPU is the CPU composite fallback (advanced blend, mask,
+// CPU-drawn content, or no GPU) and drops any residual GPU RT.
+func (c *Context) compositeLayerCPU(layer *Layer, parentPixmap *Pixmap) {
+	if layer.gpuRelease != nil {
+		layer.gpuRelease()
+		layer.gpuRelease = nil
+	}
+	layer.gpuView = gpucontext.TextureView{}
+	c.compositeLayer(layer, parentPixmap)
+	r := image.Rect(0, 0, layer.pixmap.Width(), layer.pixmap.Height())
+	if !layer.fullComposite && !layer.damage.Empty() {
+		r = layer.damage.Inset(-2).Intersect(r)
+	}
+	c.noteParentCompositeDamage(r)
+}
+
+func layerOpacity(o float64) float32 {
+	op := float32(o)
+	if op < 0 {
+		op = 0
+	}
+	if op > 1 {
+		op = 1
+	}
+	return op
 }
 
 // PushMaskLayer creates an isolated layer with an associated alpha mask.

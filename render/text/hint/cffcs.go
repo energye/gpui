@@ -233,122 +233,15 @@ func (ip *csInterp) exec(op int) error {
 	}
 	switch op {
 	case 1, 3, 18, 23: // hstem/vstem/hstemvm/hstemhm
-		if os.Getenv("CSDBG") != "" {
-			fmt.Printf("stem op=%d numArgs=%d hasWidth=%v stack=%v\n", op, numArgs, ip.out.hasWidth, ip.stack)
-		}
-		if numArgs > 0 && !ip.out.hasWidth && numArgs&1 == 1 {
-			ip.takeWidth()
-		}
-		args := ip.stack
-		if len(args)%2 != 0 {
-			return fmt.Errorf("cs: stem odd args %d", len(args))
-		}
-		// cf2_doStems（psintrp.c）语义：stem 坐标为相对前一对顶/右的
-		// 累积偏移（position 逐对累加，本次 op 从 0 开始）。
-		var pos float64
-		for i := 0; i+1 < len(args); i += 2 {
-			lo := pos + args[i]
-			hi := lo + args[i+1]
-			pos = hi
-			if hi < lo {
-				lo, hi = hi, lo
-			}
-			s := csStem{lo: lo, hi: hi}
-			if op == 1 || op == 18 {
-				ip.out.hstems = append(ip.out.hstems, s)
-			} else {
-				ip.out.vstems = append(ip.out.vstems, s)
-			}
-		}
-		ip.numHints += len(args) / 2
-		ip.stack = nil
+		return ip.execStem(op, numArgs)
 	case 19, 20: // hintmask / cntrmask
-		// FT psintrp.c:2608-2613：mask 已有效且栈上有隐含参数时，
-		// 直接 break——不再处理栈、不再消费 mask 字节（参数留给
-		// 后续操作符；字节流错位是 FT 原样行为，须对齐）。
-		if numArgs > 1 && ip.curMask != nil {
-			if os.Getenv("CSDBG") != "" {
-				fmt.Printf("mask-break atPos=%d numArgs=%d\n", ip.pos, numArgs)
-			}
-			break
-		}
-		if os.Getenv("CSDBG") != "" {
-			fmt.Printf("mask atPos=%d numArgs=%d numHints=%d hstems=%d vstems=%d stack=%v\n",
-				ip.pos, numArgs, ip.numHints, len(ip.out.hstems), len(ip.out.vstems), ip.stack)
-		}
-		// 栈上参数 = 隐含 vstemhm（psintrp.c:2615-2619 cf2_doStems）。
-		if numArgs > 0 && !ip.out.hasWidth && numArgs&1 == 1 {
-			ip.takeWidth()
-		}
-		var pos float64
-		for i := 0; i+1 < len(ip.stack); i += 2 {
-			lo := pos + ip.stack[i]
-			hi := lo + ip.stack[i+1]
-			pos = hi
-			if hi < lo {
-				lo, hi = hi, lo
-			}
-			ip.out.vstems = append(ip.out.vstems, csStem{lo: lo, hi: hi})
-		}
-		ip.numHints += len(ip.stack) / 2
-		ip.stack = nil
-		// mask 字节数 = (hStem + vStem + 7) >> 3（psintrp.c:2622-2625）
-		maskLen := (ip.numHints + 7) / 8
-		if ip.pos+maskLen > len(ip.data) {
-			return fmt.Errorf("cs: hintmask truncated")
-		}
-		ip.curMask = ip.data[ip.pos : ip.pos+maskLen]
-		ip.pos += maskLen
-		ip.out.hintmaskCount++
-		ip.out.maskEvents = append(ip.out.maskEvents, csMaskEvent{
-			cntr:     op == 20,
-			mask:     append([]byte(nil), ip.curMask...),
-			numHints: ip.numHints,
-			atPt:     len(ip.out.pts),
-		})
-		ip.curMaskIdx = len(ip.out.maskEvents) - 1
-		ip.maskSincePath = true
-		ip.stack = nil
+		return ip.execMask(op, numArgs)
 	case 21: // rmoveto
-		if numArgs > 0 && !ip.out.hasWidth && numArgs&1 == 1 {
-			ip.takeWidth()
-		}
-		if len(ip.stack) < 2 {
-			return fmt.Errorf("cs: rmoveto underflow")
-		}
-		ip.closeContour()
-		ip.pathBegun = false
-		ip.moveMaskIdx = ip.curMaskIdx
-		ip.maskSincePath = false
-		ip.x += ip.stack[len(ip.stack)-2]
-		ip.y += ip.stack[len(ip.stack)-1]
-		ip.stack = nil
+		return ip.execMoveTo(2, false, false)
 	case 22: // hmoveto
-		if numArgs > 0 && !ip.out.hasWidth && numArgs&2 != 0 {
-			ip.takeWidth()
-		}
-		if len(ip.stack) < 1 {
-			return fmt.Errorf("cs: hmoveto underflow")
-		}
-		ip.closeContour()
-		ip.pathBegun = false
-		ip.moveMaskIdx = ip.curMaskIdx
-		ip.maskSincePath = false
-		ip.x += ip.stack[len(ip.stack)-1]
-		ip.stack = nil
+		return ip.execMoveTo(1, true, false)
 	case 4: // vmoveto
-		if numArgs > 0 && !ip.out.hasWidth && numArgs&2 != 0 {
-			ip.takeWidth()
-		}
-		if len(ip.stack) < 1 {
-			return fmt.Errorf("cs: vmoveto underflow")
-		}
-		ip.closeContour()
-		ip.pathBegun = false
-		ip.moveMaskIdx = ip.curMaskIdx
-		ip.maskSincePath = false
-		ip.y += ip.stack[len(ip.stack)-1]
-		ip.stack = nil
+		return ip.execMoveTo(1, false, true)
 	case 5, 24, 25: // rlineto / rcurveline / rlinecurve
 		if err := ip.startPoint(); err != nil {
 			return err
@@ -358,18 +251,8 @@ func (ip *csInterp) exec(op int) error {
 		if err := ip.startPoint(); err != nil {
 			return err
 		}
-		phase := op == 6
-		for _, v := range ip.stack {
-			nx, ny := ip.x, ip.y
-			if phase {
-				nx += v
-			} else {
-				ny += v
-			}
-			ip.lineTo(nx, ny)
-			phase = !phase
-		}
-		ip.stack = nil
+		ip.execAlternatingLine(op == 6)
+		return nil
 	case 8, 26, 27: // rrcurveto / vvcurveto / hhcurveto
 		if err := ip.startPoint(); err != nil {
 			return err
@@ -381,248 +264,419 @@ func (ip *csInterp) exec(op int) error {
 		}
 		return ip.alternating(op)
 	case 10, 29: // callsubr / callgsubr
-		if len(ip.stack) < 1 {
-			return fmt.Errorf("cs: call underflow")
-		}
-		raw := int(ip.stack[len(ip.stack)-1])
-		ip.stack = ip.stack[:len(ip.stack)-1]
-		targets := ip.subrs
-		bias := csBias(targets.len())
-		if op == 29 {
-			targets = ip.gsubrs
-			bias = csBias(targets.len())
-		}
-		idx := raw + bias
-		if os.Getenv("CSDBG") != "" {
-			fmt.Printf("call op=%d raw=%d idx=%d stackBefore=%v\n", op, raw, idx, ip.stack)
-		}
-		if ip.depth >= maxCSDepth {
-			return fmt.Errorf("cs: call depth exceeded")
-		}
-		if idx < 0 || idx >= targets.len() {
-			return fmt.Errorf("cs: subr %d out of range", idx)
-		}
-		sub := csInterp{
-			data:          targets.at(idx),
-			subrs:         ip.subrs,
-			gsubrs:        ip.gsubrs,
-			nominalWidthX: ip.nominalWidthX,
-			stack:         ip.stack,
-			x:             ip.x,
-			y:             ip.y,
-			pathBegun:     ip.pathBegun,
-			numHints:      ip.numHints,
-			curMaskIdx:    ip.curMaskIdx,
-			moveMaskIdx:   ip.moveMaskIdx,
-			maskSincePath: ip.maskSincePath,
-			depth:         ip.depth + 1,
-			out:           ip.out,
-			isCFF2:        ip.isCFF2,
-			vsIndex:       ip.vsIndex,
-			blend:         ip.blend,
-		}
-		if err := sub.run(); err != nil && err != errCSReturn {
-			return err
-		}
-		ip.out = sub.out
-		ip.x, ip.y = sub.x, sub.y
-		ip.pathBegun = sub.pathBegun
-		ip.numHints = sub.numHints
-		ip.curMaskIdx = sub.curMaskIdx
-		ip.moveMaskIdx = sub.moveMaskIdx
-		ip.maskSincePath = sub.maskSincePath
-		ip.stack = sub.stack
-		ip.vsIndex = sub.vsIndex
+		return ip.execCall(op)
 	case 11: // return
 		return errCSReturn
 	case 14: // endchar
-		// FT：num_args==1 或 ==5 时首参数为宽度（cf2_intrp.c endchar 语义）。
-		if numArgs == 1 && !ip.out.hasWidth {
-			ip.takeWidth()
-		}
-		if numArgs >= 4 && numArgs != 1 {
-			// seac：5 参数（width 未消费时）+ 4 参数
-			if numArgs == 5 && !ip.out.hasWidth {
-				ip.takeWidth()
-				numArgs = len(ip.stack)
-			}
-			if len(ip.stack) >= 4 {
-				ip.out.seac = &csSeac{
-					adx:   ip.stack[0],
-					ady:   ip.stack[1],
-					bchar: uint32(int32(ip.stack[2])),
-					achar: uint32(int32(ip.stack[3])),
-				}
-				ip.stack = nil
-				return nil
-			}
-		}
-		ip.closeContour()
-		ip.stack = nil
-		return nil
+		return ip.execEndChar(numArgs)
 	case 1235: // flex
-		if err := ip.startPoint(); err != nil {
-			return err
-		}
-		// 6 点：off off on off off on（count==4 || count==1 为 on）
-		args := ip.stack
-		if len(args) < 12 {
-			return fmt.Errorf("cs: flex underflow")
-		}
-		for count := 6; count > 0; count-- {
-			ip.x += args[0]
-			ip.y += args[1]
-			ip.addPt(ip.x, ip.y, count == 4 || count == 1)
-			args = args[2:]
-		}
-		ip.stack = nil
+		return ip.execFlex()
 	case 1234: // hflex（7 参数）
-		if err := ip.startPoint(); err != nil {
-			return err
-		}
-		args := ip.stack
-		if len(args) < 7 {
-			return fmt.Errorf("cs: hflex underflow")
-		}
-		startY := ip.y
-		ip.x += args[0]
-		ip.addPt(ip.x, ip.y, false)
-		ip.x += args[1]
-		ip.y += args[2]
-		ip.addPt(ip.x, ip.y, false)
-		ip.x += args[3]
-		ip.addPt(ip.x, ip.y, true)
-		ip.x += args[4]
-		ip.addPt(ip.x, ip.y, false)
-		ip.x += args[5]
-		ip.y = startY
-		ip.addPt(ip.x, ip.y, false)
-		ip.x += args[6]
-		ip.addPt(ip.x, ip.y, true)
-		ip.stack = nil
+		return ip.execHFlex()
 	case 1236: // hflex1（9 参数）
-		if err := ip.startPoint(); err != nil {
-			return err
-		}
-		args := ip.stack
-		if len(args) < 9 {
-			return fmt.Errorf("cs: hflex1 underflow")
-		}
-		startY := ip.y
-		ip.x += args[0]
-		ip.y += args[1]
-		ip.addPt(ip.x, ip.y, false)
-		ip.x += args[2]
-		ip.y += args[3]
-		ip.addPt(ip.x, ip.y, false)
-		ip.x += args[4]
-		ip.addPt(ip.x, ip.y, true)
-		ip.x += args[5]
-		ip.addPt(ip.x, ip.y, false)
-		ip.x += args[6]
-		ip.y += args[7]
-		ip.addPt(ip.x, ip.y, false)
-		ip.x += args[8]
-		ip.y = startY
-		ip.addPt(ip.x, ip.y, true)
-		ip.stack = nil
+		return ip.execHFlex1()
 	case 1237: // flex1（11 参数）
-		if err := ip.startPoint(); err != nil {
-			return err
-		}
-		args := ip.stack
-		if len(args) < 11 {
-			return fmt.Errorf("cs: flex1 underflow")
-		}
-		startX, startY := ip.x, ip.y
-		var dx, dy float64
-		for i := 0; i < 10; i += 2 {
-			dx += args[i]
-			dy += args[i+1]
-		}
-		if dx < 0 {
-			dx = -dx
-		}
-		if dy < 0 {
-			dy = -dy
-		}
-		horizontal := dx > dy
-		for count := 5; count > 0; count-- {
-			ip.x += args[0]
-			ip.y += args[1]
-			ip.addPt(ip.x, ip.y, count == 3)
-			args = args[2:]
-		}
-		if horizontal {
-			ip.x += args[0]
-			ip.y = startY
-		} else {
-			ip.x = startX
-			ip.y += args[0]
-		}
-		ip.addPt(ip.x, ip.y, true)
-		ip.stack = nil
+		return ip.execFlex1()
 	case 12, 1201: // dotsection / vsindex（escape 形式）：忽略
 	case 15: // vsindex（CFF2；CFF1 未定义）
-		if !ip.isCFF2 {
-			return fmt.Errorf("cs: vsindex in non-CFF2")
-		}
-		if len(ip.stack) < 1 {
-			return fmt.Errorf("cs: vsindex underflow")
-		}
-		idx := int(ip.stack[len(ip.stack)-1])
-		ip.stack = nil
-		if idx < 0 || idx >= len(ip.blend.vstore.variationData) {
-			return fmt.Errorf("cs: vsindex %d out of range", idx)
-		}
-		ip.vsIndex = idx
-		ip.blend.setScalars(idx, ip.blend.coords)
+		return ip.execVsIndex()
 	case 16: // blend（CFF2；CFF1 未定义）
-		if !ip.isCFF2 {
-			return fmt.Errorf("cs: blend in non-CFF2")
-		}
-		if ip.blend == nil {
-			return fmt.Errorf("cs: blend without variation data")
-		}
-		if len(ip.stack) < 1 {
-			return fmt.Errorf("cs: blend underflow")
-		}
-		n := int(ip.stack[len(ip.stack)-1])
-		k := len(ip.blend.scalars)
-		if k == 0 {
-			// 无变体激活（default master）：blend 只消费 n 参数，
-			// 栈上剩余 n*(k+1) = n 个参数（k=0 时 deltas 为空）。
-			ip.stack = ip.stack[:len(ip.stack)-1]
-			break
-		}
-		need := n*(k+1) + 1
-		if len(ip.stack) < need {
-			return fmt.Errorf("cs: blend underflow need %d have %d", need, len(ip.stack))
-		}
-		// 栈尾 n*(k+1) 个 = n 个 base + n*k 个 delta（组序：base[i] 后跟 k 个
-		// delta[i][0..k)，FT psintrp.c:418-468 cf2_doBlend）。
-		// 计算语义对齐 FT 2.11 cf2_doBlend：16.16 定点累加，
-		// sum = base16 + Σ FT_MulFix(BV_j, delta_j)，结果保留 16.16 小数
-		// （不 round 回整数——FT CF2 栈值全程 16.16，hint:n 下 unity 输出
-		// sum16>>10，四舍五入回整数 FUnit 会引入 0.5 FUnit 级误差）。
-		args := ip.stack[len(ip.stack)-need : len(ip.stack)-1]
-		for i := 0; i < n; i++ {
-			sum := int64(args[i] * 65536)
-			for j := 0; j < k; j++ {
-				// FT_MulFix(BV_j, delta16_j) = (BV_j*delta16_j + 0x8000)>>16
-				// （FT psintrp.c cf2_doBlend：BV 与 delta 均 16.16，乘积回 16.16）。
-				sum += (int64(args[n+i*k+j]*65536)*ip.blend.scalars[j] + 0x8000) >> 16
-			}
-			args[i] = float64(sum) / 65536
-		}
-		// 保留 n 个 blended 结果，丢弃 n*k 个 delta 与 n 参数
-		copy(ip.stack[len(ip.stack)-need:], args[:n])
-		ip.stack = ip.stack[:len(ip.stack)-need+n]
+		return ip.execBlend()
 	case 1202: // blend（escape 形式）：非可变 CFF 不应出现，忽略
 		return fmt.Errorf("cs: blend not supported (variable CFF2)")
 	default:
 		return fmt.Errorf("cs: unsupported op %d", op)
 	}
+	return nil
+}
+
+func (ip *csInterp) execStem(op, numArgs int) error {
+	if os.Getenv("CSDBG") != "" {
+		fmt.Printf("stem op=%d numArgs=%d hasWidth=%v stack=%v\n", op, numArgs, ip.out.hasWidth, ip.stack)
+	}
+	if numArgs > 0 && !ip.out.hasWidth && numArgs&1 == 1 {
+		ip.takeWidth()
+	}
+	args := ip.stack
+	if len(args)%2 != 0 {
+		return fmt.Errorf("cs: stem odd args %d", len(args))
+	}
+	// cf2_doStems（psintrp.c）语义：stem 坐标为相对前一对顶/右的
+	// 累积偏移（position 逐对累加，本次 op 从 0 开始）。
+	var pos float64
+	for i := 0; i+1 < len(args); i += 2 {
+		lo := pos + args[i]
+		hi := lo + args[i+1]
+		pos = hi
+		if hi < lo {
+			lo, hi = hi, lo
+		}
+		s := csStem{lo: lo, hi: hi}
+		if op == 1 || op == 18 {
+			ip.out.hstems = append(ip.out.hstems, s)
+		} else {
+			ip.out.vstems = append(ip.out.vstems, s)
+		}
+	}
+	ip.numHints += len(args) / 2
+	ip.stack = nil
+	return nil
+}
+
+func (ip *csInterp) execMask(op, numArgs int) error {
+	// FT psintrp.c:2608-2613：mask 已有效且栈上有隐含参数时，
+	// 直接 break——不再处理栈、不再消费 mask 字节（参数留给
+	// 后续操作符；字节流错位是 FT 原样行为，须对齐）。
+	if numArgs > 1 && ip.curMask != nil {
+		if os.Getenv("CSDBG") != "" {
+			fmt.Printf("mask-break atPos=%d numArgs=%d\n", ip.pos, numArgs)
+		}
+		return nil
+	}
+	if os.Getenv("CSDBG") != "" {
+		fmt.Printf("mask atPos=%d numArgs=%d numHints=%d hstems=%d vstems=%d stack=%v\n",
+			ip.pos, numArgs, ip.numHints, len(ip.out.hstems), len(ip.out.vstems), ip.stack)
+	}
+	// 栈上参数 = 隐含 vstemhm（psintrp.c:2615-2619 cf2_doStems）。
+	if numArgs > 0 && !ip.out.hasWidth && numArgs&1 == 1 {
+		ip.takeWidth()
+	}
+	var pos float64
+	for i := 0; i+1 < len(ip.stack); i += 2 {
+		lo := pos + ip.stack[i]
+		hi := lo + ip.stack[i+1]
+		pos = hi
+		if hi < lo {
+			lo, hi = hi, lo
+		}
+		ip.out.vstems = append(ip.out.vstems, csStem{lo: lo, hi: hi})
+	}
+	ip.numHints += len(ip.stack) / 2
+	ip.stack = nil
+	// mask 字节数 = (hStem + vStem + 7) >> 3（psintrp.c:2622-2625）
+	maskLen := (ip.numHints + 7) / 8
+	if ip.pos+maskLen > len(ip.data) {
+		return fmt.Errorf("cs: hintmask truncated")
+	}
+	ip.curMask = ip.data[ip.pos : ip.pos+maskLen]
+	ip.pos += maskLen
+	ip.out.hintmaskCount++
+	ip.out.maskEvents = append(ip.out.maskEvents, csMaskEvent{
+		cntr:     op == 20,
+		mask:     append([]byte(nil), ip.curMask...),
+		numHints: ip.numHints,
+		atPt:     len(ip.out.pts),
+	})
+	ip.curMaskIdx = len(ip.out.maskEvents) - 1
+	ip.maskSincePath = true
+	ip.stack = nil
+	return nil
+}
+
+// execMoveTo handles rmoveto (n=2), hmoveto (n=1, horiz) and vmoveto (n=1, vert).
+func (ip *csInterp) execMoveTo(n int, horiz, vert bool) error {
+	numArgs := len(ip.stack)
+	if numArgs > 0 && !ip.out.hasWidth && numArgs&2 != 0 && n == 1 {
+		ip.takeWidth()
+	}
+	if n == 2 && numArgs > 0 && !ip.out.hasWidth && numArgs&1 == 1 {
+		ip.takeWidth()
+	}
+	if len(ip.stack) < n {
+		if horiz {
+			return fmt.Errorf("cs: hmoveto underflow")
+		}
+		if vert {
+			return fmt.Errorf("cs: vmoveto underflow")
+		}
+		return fmt.Errorf("cs: rmoveto underflow")
+	}
+	ip.closeContour()
+	ip.pathBegun = false
+	ip.moveMaskIdx = ip.curMaskIdx
+	ip.maskSincePath = false
+	if n == 2 {
+		ip.x += ip.stack[len(ip.stack)-2]
+		ip.y += ip.stack[len(ip.stack)-1]
+	} else if horiz {
+		ip.x += ip.stack[len(ip.stack)-1]
+	} else {
+		ip.y += ip.stack[len(ip.stack)-1]
+	}
+	ip.stack = nil
+	return nil
+}
+
+func (ip *csInterp) execAlternatingLine(startHoriz bool) {
+	phase := startHoriz
+	for _, v := range ip.stack {
+		nx, ny := ip.x, ip.y
+		if phase {
+			nx += v
+		} else {
+			ny += v
+		}
+		ip.lineTo(nx, ny)
+		phase = !phase
+	}
+	ip.stack = nil
+}
+
+func (ip *csInterp) execCall(op int) error {
+	if len(ip.stack) < 1 {
+		return fmt.Errorf("cs: call underflow")
+	}
+	raw := int(ip.stack[len(ip.stack)-1])
+	ip.stack = ip.stack[:len(ip.stack)-1]
+	targets := ip.subrs
+	bias := csBias(targets.len())
+	if op == 29 {
+		targets = ip.gsubrs
+		bias = csBias(targets.len())
+	}
+	idx := raw + bias
+	if os.Getenv("CSDBG") != "" {
+		fmt.Printf("call op=%d raw=%d idx=%d stackBefore=%v\n", op, raw, idx, ip.stack)
+	}
+	if ip.depth >= maxCSDepth {
+		return fmt.Errorf("cs: call depth exceeded")
+	}
+	if idx < 0 || idx >= targets.len() {
+		return fmt.Errorf("cs: subr %d out of range", idx)
+	}
+	sub := csInterp{
+		data:          targets.at(idx),
+		subrs:         ip.subrs,
+		gsubrs:        ip.gsubrs,
+		nominalWidthX: ip.nominalWidthX,
+		stack:         ip.stack,
+		x:             ip.x,
+		y:             ip.y,
+		pathBegun:     ip.pathBegun,
+		numHints:      ip.numHints,
+		curMaskIdx:    ip.curMaskIdx,
+		moveMaskIdx:   ip.moveMaskIdx,
+		maskSincePath: ip.maskSincePath,
+		depth:         ip.depth + 1,
+		out:           ip.out,
+		isCFF2:        ip.isCFF2,
+		vsIndex:       ip.vsIndex,
+		blend:         ip.blend,
+	}
+	if err := sub.run(); err != nil && err != errCSReturn {
+		return err
+	}
+	ip.out = sub.out
+	ip.x, ip.y = sub.x, sub.y
+	ip.pathBegun = sub.pathBegun
+	ip.numHints = sub.numHints
+	ip.curMaskIdx = sub.curMaskIdx
+	ip.moveMaskIdx = sub.moveMaskIdx
+	ip.maskSincePath = sub.maskSincePath
+	ip.stack = sub.stack
+	ip.vsIndex = sub.vsIndex
+	return nil
+}
+
+func (ip *csInterp) execEndChar(numArgs int) error {
+	// FT：num_args==1 或 ==5 时首参数为宽度（cf2_intrp.c endchar 语义）。
+	if numArgs == 1 && !ip.out.hasWidth {
+		ip.takeWidth()
+	}
+	if numArgs >= 4 && numArgs != 1 {
+		// seac：5 参数（width 未消费时）+ 4 参数
+		if numArgs == 5 && !ip.out.hasWidth {
+			ip.takeWidth()
+			numArgs = len(ip.stack)
+		}
+		if len(ip.stack) >= 4 {
+			ip.out.seac = &csSeac{
+				adx:   ip.stack[0],
+				ady:   ip.stack[1],
+				bchar: uint32(int32(ip.stack[2])),
+				achar: uint32(int32(ip.stack[3])),
+			}
+			ip.stack = nil
+			return nil
+		}
+	}
+	ip.closeContour()
+	ip.stack = nil
+	return nil
+}
+
+func (ip *csInterp) execFlex() error {
+	if err := ip.startPoint(); err != nil {
+		return err
+	}
+	// 6 点：off off on off off on（count==4 || count==1 为 on）
+	args := ip.stack
+	if len(args) < 12 {
+		return fmt.Errorf("cs: flex underflow")
+	}
+	for count := 6; count > 0; count-- {
+		ip.x += args[0]
+		ip.y += args[1]
+		ip.addPt(ip.x, ip.y, count == 4 || count == 1)
+		args = args[2:]
+	}
+	ip.stack = nil
+	return nil
+}
+
+func (ip *csInterp) execHFlex() error {
+	if err := ip.startPoint(); err != nil {
+		return err
+	}
+	args := ip.stack
+	if len(args) < 7 {
+		return fmt.Errorf("cs: hflex underflow")
+	}
+	startY := ip.y
+	ip.x += args[0]
+	ip.addPt(ip.x, ip.y, false)
+	ip.x += args[1]
+	ip.y += args[2]
+	ip.addPt(ip.x, ip.y, false)
+	ip.x += args[3]
+	ip.addPt(ip.x, ip.y, true)
+	ip.x += args[4]
+	ip.addPt(ip.x, ip.y, false)
+	ip.x += args[5]
+	ip.y = startY
+	ip.addPt(ip.x, ip.y, false)
+	ip.x += args[6]
+	ip.addPt(ip.x, ip.y, true)
+	ip.stack = nil
+	return nil
+}
+
+func (ip *csInterp) execHFlex1() error {
+	if err := ip.startPoint(); err != nil {
+		return err
+	}
+	args := ip.stack
+	if len(args) < 9 {
+		return fmt.Errorf("cs: hflex1 underflow")
+	}
+	startY := ip.y
+	ip.x += args[0]
+	ip.y += args[1]
+	ip.addPt(ip.x, ip.y, false)
+	ip.x += args[2]
+	ip.y += args[3]
+	ip.addPt(ip.x, ip.y, false)
+	ip.x += args[4]
+	ip.addPt(ip.x, ip.y, true)
+	ip.x += args[5]
+	ip.addPt(ip.x, ip.y, false)
+	ip.x += args[6]
+	ip.y += args[7]
+	ip.addPt(ip.x, ip.y, false)
+	ip.x += args[8]
+	ip.y = startY
+	ip.addPt(ip.x, ip.y, true)
+	ip.stack = nil
+	return nil
+}
+
+func (ip *csInterp) execFlex1() error {
+	if err := ip.startPoint(); err != nil {
+		return err
+	}
+	args := ip.stack
+	if len(args) < 11 {
+		return fmt.Errorf("cs: flex1 underflow")
+	}
+	startX, startY := ip.x, ip.y
+	var dx, dy float64
+	for i := 0; i < 10; i += 2 {
+		dx += args[i]
+		dy += args[i+1]
+	}
+	if dx < 0 {
+		dx = -dx
+	}
+	if dy < 0 {
+		dy = -dy
+	}
+	horizontal := dx > dy
+	for count := 5; count > 0; count-- {
+		ip.x += args[0]
+		ip.y += args[1]
+		ip.addPt(ip.x, ip.y, count == 3)
+		args = args[2:]
+	}
+	if horizontal {
+		ip.x += args[0]
+		ip.y = startY
+	} else {
+		ip.x = startX
+		ip.y += args[0]
+	}
+	ip.addPt(ip.x, ip.y, true)
+	ip.stack = nil
+	return nil
+}
+
+func (ip *csInterp) execVsIndex() error {
+	if !ip.isCFF2 {
+		return fmt.Errorf("cs: vsindex in non-CFF2")
+	}
+	if len(ip.stack) < 1 {
+		return fmt.Errorf("cs: vsindex underflow")
+	}
+	idx := int(ip.stack[len(ip.stack)-1])
+	ip.stack = nil
+	if idx < 0 || idx >= len(ip.blend.vstore.variationData) {
+		return fmt.Errorf("cs: vsindex %d out of range", idx)
+	}
+	ip.vsIndex = idx
+	ip.blend.setScalars(idx, ip.blend.coords)
+	return nil
+}
+
+func (ip *csInterp) execBlend() error {
+	if !ip.isCFF2 {
+		return fmt.Errorf("cs: blend in non-CFF2")
+	}
+	if ip.blend == nil {
+		return fmt.Errorf("cs: blend without variation data")
+	}
+	if len(ip.stack) < 1 {
+		return fmt.Errorf("cs: blend underflow")
+	}
+	n := int(ip.stack[len(ip.stack)-1])
+	k := len(ip.blend.scalars)
+	if k == 0 {
+		// 无变体激活（default master）：blend 只消费 n 参数，
+		// 栈上剩余 n*(k+1) = n 个参数（k=0 时 deltas 为空）。
+		ip.stack = ip.stack[:len(ip.stack)-1]
+		return nil
+	}
+	need := n*(k+1) + 1
+	if len(ip.stack) < need {
+		return fmt.Errorf("cs: blend underflow need %d have %d", need, len(ip.stack))
+	}
+	// 栈尾 n*(k+1) 个 = n 个 base + n*k 个 delta（组序：base[i] 后跟 k 个
+	// delta[i][0..k)，FT psintrp.c:418-468 cf2_doBlend）。
+	// 计算语义对齐 FT 2.11 cf2_doBlend：16.16 定点累加，
+	// sum = base16 + Σ FT_MulFix(BV_j, delta_j)，结果保留 16.16 小数
+	// （不 round 回整数——FT CF2 栈值全程 16.16，hint:n 下 unity 输出
+	// sum16>>10，四舍五入回整数 FUnit 会引入 0.5 FUnit 级误差）。
+	args := ip.stack[len(ip.stack)-need : len(ip.stack)-1]
+	for i := 0; i < n; i++ {
+		sum := int64(args[i] * 65536)
+		for j := 0; j < k; j++ {
+			// FT_MulFix(BV_j, delta16_j) = (BV_j*delta16_j + 0x8000)>>16
+			// （FT psintrp.c cf2_doBlend：BV 与 delta 均 16.16，乘积回 16.16）。
+			sum += (int64(args[n+i*k+j]*65536)*ip.blend.scalars[j] + 0x8000) >> 16
+		}
+		args[i] = float64(sum) / 65536
+	}
+	// 保留 n 个 blended 结果，丢弃 n*k 个 delta 与 n 参数
+	copy(ip.stack[len(ip.stack)-need:], args[:n])
+	ip.stack = ip.stack[:len(ip.stack)-need+n]
 	return nil
 }
 

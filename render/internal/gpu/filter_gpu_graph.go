@@ -1177,25 +1177,6 @@ func runGPUFilterGraphEx(
 		tm.Upload = fgSince(tU)
 	}
 
-	type passArgs struct {
-		mode                   uint32
-		radius                 uint32
-		dirX, dirY             float32
-		offX, offY             float32
-		colR, colG, colB, colA float32
-		matrix                 [20]float32
-		lightX, lightY, lightZ float32
-		lightKD, lightKS       float32
-		lightR, lightG, lightB float32
-		shininess, surfScale   float32
-		tileX0, tileY0         float32
-		tileX1, tileY1         float32
-		morphRadiusY           float32
-		auxView                hal.TextureView
-		dstView                hal.TextureView
-		srcView                hal.TextureView
-	}
-
 	// One command encoder for all passes + publish copy (single queue submit).
 	// pass uniforms share one slab (distinct offsets). Pack into CPU
 	// scratch during encode; single WriteBuffer before Finish/Submit so each
@@ -1302,48 +1283,7 @@ func runGPUFilterGraphEx(
 		}
 		off := slot * filterPassUniformSlotStride
 		slotBuf := passScratch[off : off+filterGPUUniformSize]
-		// all 128B Params fields written below (no clear needed).
-		// Direct LE store (same bits as prior byte-wise pack).
-		putF32 := func(o int, v float32) {
-			*(*uint32)(unsafe.Pointer(&slotBuf[o])) = math.Float32bits(v) //nolint:gosec
-		}
-		putU32 := func(o int, v uint32) {
-			*(*uint32)(unsafe.Pointer(&slotBuf[o])) = v //nolint:gosec
-		}
-		putF32(128, a.lightX)
-		putF32(132, a.lightY)
-		putF32(136, a.lightZ)
-		putF32(140, a.lightKD)
-		putF32(144, a.lightR)
-		putF32(148, a.lightG)
-		putF32(152, a.lightB)
-		putF32(156, a.lightKS)
-		putF32(160, a.shininess)
-		putF32(164, a.surfScale)
-		putF32(168, a.tileX0)
-		putF32(172, a.tileY0)
-		putF32(176, a.tileX1)
-		putF32(180, a.tileY1)
-		putF32(184, a.morphRadiusY)
-		putF32(0, float32(w))
-		putF32(4, float32(h))
-		putF32(8, a.dirX)
-		putF32(12, a.dirY)
-		putU32(16, a.mode)
-		putU32(20, a.radius)
-		putF32(24, a.offX)
-		putF32(28, a.offY)
-		putF32(32, a.colR)
-		putF32(36, a.colG)
-		putF32(40, a.colB)
-		putF32(44, a.colA)
-		for i := 0; i < 20; i++ {
-			v := a.matrix[i]
-			if i == 4 || i == 9 || i == 14 || i == 19 {
-				v = v / 255.0
-			}
-			putF32(48+i*4, v)
-		}
+		packFilterPassUniform(slotBuf, w, h, a)
 
 		srcV := a.srcView
 		if srcV == nil {
@@ -1397,198 +1337,13 @@ func runGPUFilterGraphEx(
 	}
 
 	tE := fgNow()
-	for i := range nodes {
-		n := nodes[i]
-		switch n.Kind {
-		case render.ImageFilterGrayscale:
-			if err := doPass(passArgs{mode: 1}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterInvert:
-			if err := doPass(passArgs{mode: 2}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterErode:
-			// resvg caps the window at the surface size; with OOB samples
-			// skipped, capping is behavior-identical and bounds the loop.
-			rx := minInt(n.MorphRadius, w)
-			ry := minInt(morphRadiusYOf(n), h)
-			if err := doPass(passArgs{mode: 7, radius: uint32(rx), morphRadiusY: float32(ry)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterDilate:
-			rx := minInt(n.MorphRadius, w)
-			ry := minInt(morphRadiusYOf(n), h)
-			if err := doPass(passArgs{mode: 8, radius: uint32(rx), morphRadiusY: float32(ry)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterOffset:
-			if err := doPass(passArgs{mode: 9, offX: float32(n.IntOffsetX), offY: float32(n.IntOffsetY)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterAlphaThreshold:
-			if err := doPass(passArgs{mode: 10, colA: float32(n.AlphaThreshold) / 255.0}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterLighting:
-			if err := doPass(passArgs{mode: 11,
-				lightX: n.LightPos[0], lightY: n.LightPos[1], lightZ: n.LightPos[2],
-				lightKD: n.LightKD, lightKS: 0,
-				lightR: float32(n.LightColor.R), lightG: float32(n.LightColor.G), lightB: float32(n.LightColor.B),
-				surfScale: n.SurfaceScale,
-			}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterTile:
-			if err := doPass(passArgs{mode: 12,
-				tileX0: n.TileSrcRect[0], tileY0: n.TileSrcRect[1],
-				tileX1: n.TileSrcRect[2], tileY1: n.TileSrcRect[3],
-			}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterBlur:
-			sigma := math.Max(0.01, n.Radius)
-			r := uint32(math.Max(1, math.Ceil(sigma*3)))
-			if err := doPass(passArgs{mode: 0, radius: r, dirX: 1, dirY: 0, offX: float32(sigma)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-			if err := doPass(passArgs{mode: 0, radius: r, dirX: 0, dirY: 1, offX: float32(sigma)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterBlurXY:
-			sx := math.Max(0, n.RadiusX)
-			sy := math.Max(0, n.RadiusY)
-			if sx > 0 {
-				rx := uint32(math.Max(1, math.Ceil(sx*3)))
-				if err := doPass(passArgs{mode: 0, radius: rx, dirX: 1, dirY: 0, offX: float32(sx)}); err != nil {
-					return nil, gpucontext.TextureView{}, nil, err
-				}
-				swap()
-			}
-			if sy > 0 {
-				ry := uint32(math.Max(1, math.Ceil(sy*3)))
-				if err := doPass(passArgs{mode: 0, radius: ry, dirX: 0, dirY: 1, offX: float32(sy)}); err != nil {
-					return nil, gpucontext.TextureView{}, nil, err
-				}
-				swap()
-			}
-		case render.ImageFilterColorMatrix:
-			if err := doPass(passArgs{mode: 3, matrix: n.Matrix}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterDropShadow:
-			if err := doPass(passArgs{mode: 6, srcView: curView, dstView: viewH}); err != nil {
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			if err := doPass(passArgs{
-				mode:    4,
-				srcView: viewH,
-				dstView: nxtView,
-				offX:    float32(n.OffsetX),
-				offY:    float32(n.OffsetY),
-				colR:    float32(n.ShadowColor.R),
-				colG:    float32(n.ShadowColor.G),
-				colB:    float32(n.ShadowColor.B),
-				colA:    float32(n.ShadowColor.A),
-			}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-			if n.ShadowBlur > 0 {
-				sigma := math.Max(0.01, n.ShadowBlur)
-				r := uint32(math.Max(1, math.Ceil(sigma*3)))
-				if err := doPass(passArgs{mode: 0, radius: r, dirX: 1, dirY: 0, offX: float32(sigma)}); err != nil {
-					return nil, gpucontext.TextureView{}, nil, err
-				}
-				swap()
-				if err := doPass(passArgs{mode: 0, radius: r, dirX: 0, dirY: 1, offX: float32(sigma)}); err != nil {
-					return nil, gpucontext.TextureView{}, nil, err
-				}
-				swap()
-			}
-			if err := doPass(passArgs{mode: 5, srcView: curView, auxView: viewH, dstView: nxtView}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		case render.ImageFilterBloom:
-			// Four passes in one encoder: hold the original in H, bright pass
-			// + separable Gaussian over the ping-pong pair, then add the glow
-			// back onto H. Same radius rule as the blur leg
-			// (half = ceil(3*sigma)), so the CPU node and this leg agree.
-			bloomSigma := math.Max(0.01, n.Bloom.Sigma)
-			bloomR := uint32(math.Max(1, math.Ceil(bloomSigma*3)))
-			if err := doPass(passArgs{mode: 6, srcView: curView, dstView: viewH}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			if err := doPass(passArgs{mode: 13, colR: float32(n.Bloom.Threshold)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-			if err := doPass(passArgs{mode: 0, radius: bloomR, dirX: 1, dirY: 0, offX: float32(bloomSigma)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-			if err := doPass(passArgs{mode: 0, radius: bloomR, dirX: 0, dirY: 1, offX: float32(bloomSigma)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-			if err := doPass(passArgs{mode: 14, srcView: viewH, auxView: curView,
-				colR: float32(n.Bloom.Intensity)}); err != nil {
-				discardOnErr()
-				cleanupPasses()
-				return nil, gpucontext.TextureView{}, nil, err
-			}
-			swap()
-		default:
-			discardOnErr()
-			cleanupPasses()
-			return nil, gpucontext.TextureView{}, nil, fmt.Errorf("filter gpu unsupported node %v", n.Kind)
-		}
+	if nerr := (&filterNodeRun{
+		nodes: nodes, w: w, h: h, viewH: viewH,
+		curView: &curView, nxtView: &nxtView,
+		doPass: doPass, swap: swap,
+		discardOnErr: discardOnErr, cleanupPasses: cleanupPasses,
+	}).run(); nerr != nil {
+		return nil, gpucontext.TextureView{}, nil, nerr
 	}
 
 	// Finish graph: the result's own pool ref travels into the publish slot —
@@ -1762,4 +1517,280 @@ func runGPUFilterGraphEx(
 	_ = device.UnmapBuffer(staging)
 	tm.Map = fgSince(tM)
 	return out, gpucontext.TextureView{}, nil, nil
+}
+
+// passArgs carries the per-pass uniform inputs for one filter node.
+type passArgs struct {
+	mode                   uint32
+	radius                 uint32
+	dirX, dirY             float32
+	offX, offY             float32
+	colR, colG, colB, colA float32
+	matrix                 [20]float32
+	lightX, lightY, lightZ float32
+	lightKD, lightKS       float32
+	lightR, lightG, lightB float32
+	shininess, surfScale   float32
+	tileX0, tileY0         float32
+	tileX1, tileY1         float32
+	morphRadiusY           float32
+	auxView                hal.TextureView
+	dstView                hal.TextureView
+	srcView                hal.TextureView
+}
+
+// packFilterPassUniform writes the 128-byte filter pass params into slotBuf
+// (direct LE store, same bits as the prior byte-wise pack).
+func packFilterPassUniform(slotBuf []byte, w, h int, a passArgs) {
+	putF32 := func(o int, v float32) {
+		*(*uint32)(unsafe.Pointer(&slotBuf[o])) = math.Float32bits(v) //nolint:gosec
+	}
+	putU32 := func(o int, v uint32) {
+		*(*uint32)(unsafe.Pointer(&slotBuf[o])) = v //nolint:gosec
+	}
+	putF32(128, a.lightX)
+	putF32(132, a.lightY)
+	putF32(136, a.lightZ)
+	putF32(140, a.lightKD)
+	putF32(144, a.lightR)
+	putF32(148, a.lightG)
+	putF32(152, a.lightB)
+	putF32(156, a.lightKS)
+	putF32(160, a.shininess)
+	putF32(164, a.surfScale)
+	putF32(168, a.tileX0)
+	putF32(172, a.tileY0)
+	putF32(176, a.tileX1)
+	putF32(180, a.tileY1)
+	putF32(184, a.morphRadiusY)
+	putF32(0, float32(w))
+	putF32(4, float32(h))
+	putF32(8, a.dirX)
+	putF32(12, a.dirY)
+	putU32(16, a.mode)
+	putU32(20, a.radius)
+	putF32(24, a.offX)
+	putF32(28, a.offY)
+	putF32(32, a.colR)
+	putF32(36, a.colG)
+	putF32(40, a.colB)
+	putF32(44, a.colA)
+	for i := 0; i < 20; i++ {
+		v := a.matrix[i]
+		if i == 4 || i == 9 || i == 14 || i == 19 {
+			v = v / 255.0
+		}
+		putF32(48+i*4, v)
+	}
+}
+
+// filterNodeRun drives the per-node filter pass loop over the ping-pong targets.
+type filterNodeRun struct {
+	nodes         []render.ImageFilterNode
+	w, h          int
+	viewH         hal.TextureView
+	curView       *hal.TextureView
+	nxtView       *hal.TextureView
+	doPass        func(passArgs) error
+	swap          func()
+	discardOnErr  func()
+	cleanupPasses func()
+}
+
+// run executes every filter node in order, swapping ping-pong targets per pass.
+func (fr *filterNodeRun) run() error {
+	for i := range fr.nodes {
+		n := fr.nodes[i]
+		switch n.Kind {
+		case render.ImageFilterGrayscale:
+			if err := fr.doPass(passArgs{mode: 1}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterInvert:
+			if err := fr.doPass(passArgs{mode: 2}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterErode:
+			// resvg caps the window at the surface size; with OOB samples
+			// skipped, capping is behavior-identical and bounds the loop.
+			rx := minInt(n.MorphRadius, fr.w)
+			ry := minInt(morphRadiusYOf(n), fr.h)
+			if err := fr.doPass(passArgs{mode: 7, radius: uint32(rx), morphRadiusY: float32(ry)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterDilate:
+			rx := minInt(n.MorphRadius, fr.w)
+			ry := minInt(morphRadiusYOf(n), fr.h)
+			if err := fr.doPass(passArgs{mode: 8, radius: uint32(rx), morphRadiusY: float32(ry)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterOffset:
+			if err := fr.doPass(passArgs{mode: 9, offX: float32(n.IntOffsetX), offY: float32(n.IntOffsetY)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterAlphaThreshold:
+			if err := fr.doPass(passArgs{mode: 10, colA: float32(n.AlphaThreshold) / 255.0}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterLighting:
+			if err := fr.doPass(passArgs{mode: 11,
+				lightX: n.LightPos[0], lightY: n.LightPos[1], lightZ: n.LightPos[2],
+				lightKD: n.LightKD, lightKS: 0,
+				lightR: float32(n.LightColor.R), lightG: float32(n.LightColor.G), lightB: float32(n.LightColor.B),
+				surfScale: n.SurfaceScale,
+			}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterTile:
+			if err := fr.doPass(passArgs{mode: 12,
+				tileX0: n.TileSrcRect[0], tileY0: n.TileSrcRect[1],
+				tileX1: n.TileSrcRect[2], tileY1: n.TileSrcRect[3],
+			}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterBlur:
+			sigma := math.Max(0.01, n.Radius)
+			r := uint32(math.Max(1, math.Ceil(sigma*3)))
+			if err := fr.doPass(passArgs{mode: 0, radius: r, dirX: 1, dirY: 0, offX: float32(sigma)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+			if err := fr.doPass(passArgs{mode: 0, radius: r, dirX: 0, dirY: 1, offX: float32(sigma)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterBlurXY:
+			sx := math.Max(0, n.RadiusX)
+			sy := math.Max(0, n.RadiusY)
+			if sx > 0 {
+				rx := uint32(math.Max(1, math.Ceil(sx*3)))
+				if err := fr.doPass(passArgs{mode: 0, radius: rx, dirX: 1, dirY: 0, offX: float32(sx)}); err != nil {
+					return err
+				}
+				fr.swap()
+			}
+			if sy > 0 {
+				ry := uint32(math.Max(1, math.Ceil(sy*3)))
+				if err := fr.doPass(passArgs{mode: 0, radius: ry, dirX: 0, dirY: 1, offX: float32(sy)}); err != nil {
+					return err
+				}
+				fr.swap()
+			}
+		case render.ImageFilterColorMatrix:
+			if err := fr.doPass(passArgs{mode: 3, matrix: n.Matrix}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterDropShadow:
+			if err := fr.doPass(passArgs{mode: 6, srcView: *fr.curView, dstView: fr.viewH}); err != nil {
+				return err
+			}
+			if err := fr.doPass(passArgs{
+				mode:    4,
+				srcView: fr.viewH,
+				dstView: *fr.nxtView,
+				offX:    float32(n.OffsetX),
+				offY:    float32(n.OffsetY),
+				colR:    float32(n.ShadowColor.R),
+				colG:    float32(n.ShadowColor.G),
+				colB:    float32(n.ShadowColor.B),
+				colA:    float32(n.ShadowColor.A),
+			}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+			if n.ShadowBlur > 0 {
+				sigma := math.Max(0.01, n.ShadowBlur)
+				r := uint32(math.Max(1, math.Ceil(sigma*3)))
+				if err := fr.doPass(passArgs{mode: 0, radius: r, dirX: 1, dirY: 0, offX: float32(sigma)}); err != nil {
+					return err
+				}
+				fr.swap()
+				if err := fr.doPass(passArgs{mode: 0, radius: r, dirX: 0, dirY: 1, offX: float32(sigma)}); err != nil {
+					return err
+				}
+				fr.swap()
+			}
+			if err := fr.doPass(passArgs{mode: 5, srcView: *fr.curView, auxView: fr.viewH, dstView: *fr.nxtView}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		case render.ImageFilterBloom:
+			// Four passes in one encoder: hold the original in H, bright pass
+			// + separable Gaussian over the ping-pong pair, then add the glow
+			// back onto H. Same radius rule as the blur leg
+			// (half = ceil(3*sigma)), so the CPU node and this leg agree.
+			bloomSigma := math.Max(0.01, n.Bloom.Sigma)
+			bloomR := uint32(math.Max(1, math.Ceil(bloomSigma*3)))
+			if err := fr.doPass(passArgs{mode: 6, srcView: *fr.curView, dstView: fr.viewH}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			if err := fr.doPass(passArgs{mode: 13, colR: float32(n.Bloom.Threshold)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+			if err := fr.doPass(passArgs{mode: 0, radius: bloomR, dirX: 1, dirY: 0, offX: float32(bloomSigma)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+			if err := fr.doPass(passArgs{mode: 0, radius: bloomR, dirX: 0, dirY: 1, offX: float32(bloomSigma)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+			if err := fr.doPass(passArgs{mode: 14, srcView: fr.viewH, auxView: *fr.curView,
+				colR: float32(n.Bloom.Intensity)}); err != nil {
+				fr.discardOnErr()
+				fr.cleanupPasses()
+				return err
+			}
+			fr.swap()
+		default:
+			fr.discardOnErr()
+			fr.cleanupPasses()
+			return fmt.Errorf("filter gpu unsupported node %v", n.Kind)
+		}
+	}
+	return nil
 }

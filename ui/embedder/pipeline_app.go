@@ -1540,119 +1540,7 @@ func (a *PipelineApp) Run() error {
 		// loop so output/mode changes (e.g. window moved to a 120Hz monitor)
 		// update the scheduler baseline. Unknown (0) keeps the last good.
 		a.refreshSeeded = a.seedRefreshFromHost() || a.refreshSeeded
-		for _, ev := range evs {
-			// Resize/Expose/ResizeSync keep raw handling below (relayout and
-			// frame scheduling); the rest goes through the router (dedicated
-			// paths for pointer/key/text/IME, OnEvent observer for window
-			// Move/Scale/Focus/StateChanged/Drop/Drag/Touch/Device/Stylus/Modifiers).
-			if os.Getenv("GPUI_FRAME_DBG") == "1" && (ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventResize) {
-				fmt.Fprintf(os.Stderr, "GPUI input type=%v pointer=%v key=%d x=%.1f y=%.1f resize=%dx%d scale=%.3f scroll=(%.3f,%.3f)\n",
-					ev.Type, ev.Pointer, ev.KeyCode, ev.X, ev.Y, ev.Width, ev.Height, ev.Scale, ev.ScrollX, ev.ScrollY)
-			}
-			if a.input != nil && (ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventIME ||
-				ev.Type == platform.EventTouch || ev.Type == platform.EventStateChanged ||
-				ev.Type == platform.EventMove || ev.Type == platform.EventScale ||
-				ev.Type == platform.EventFocus || ev.Type == platform.EventDrop ||
-				ev.Type == platform.EventDragEnter || ev.Type == platform.EventDragOver || ev.Type == platform.EventDragLeave ||
-				ev.Type == platform.EventDeviceAdded || ev.Type == platform.EventDeviceRemoved ||
-				ev.Type == platform.EventStylus || ev.Type == platform.EventModifiersChanged) {
-				// Minimized must still reach the lifecycle latch even when
-				// the router owns the event: the router forwards to
-				// observers, the latch stops/resumes frame demand.
-				if ev.Type == platform.EventStateChanged {
-					a.handleLifecycle(input.FromPlatform(ev, input.Modifiers{}))
-				}
-				// G9: stamp every routed input sample with a stream number so
-				// raster completion can measure input-to-present frames.
-				if ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventTouch {
-					a.NoteInputEvent()
-				}
-				a.input.RoutePlatform(ev)
-				continue
-			}
-			if a.opts.OnEvent != nil {
-				a.opts.OnEvent(ev)
-			}
-			if ev.Type == platform.EventCloseRequested && a.opts.CloseRequested != nil && !a.opts.CloseRequested() {
-				continue
-			}
-			if EventQuits(ev) {
-				a.quit.Store(true)
-				continue
-			}
-			// Forwarded to the router as well so OnEvent observers see them.
-			// StateChanged joins the trio for the minimized latch.
-			if unified := input.FromPlatform(ev, input.Modifiers{}); unified.Kind == input.KindOccluded ||
-				unified.Kind == input.KindHidden || unified.Kind == input.KindFramePresented ||
-				unified.Kind == input.KindStateChanged {
-				a.handleLifecycle(unified)
-				if a.input != nil {
-					a.input.Route(unified)
-				}
-				continue
-			}
-			switch ev.Type {
-			case platform.EventResize:
-				if ev.Width > 0 && ev.Height > 0 {
-					sc := ev.Scale
-					if sc <= 0 {
-						sc = a.host.ScaleFactor()
-					}
-					// Coalesced WM resize requests repeat the final size many
-					// times while dragging; a full relayout + full present per
-					// request collapses fps (measured ~4x on X11/Mutter). Skip
-					// requests where neither size nor DPR actually changed.
-					if ev.Width == a.lastResizeW && ev.Height == a.lastResizeH && sc == a.lastResizeScale {
-						continue
-					}
-					// Boundary Pictures survive a pure size change: tryReplay
-					// re-checks each boundary's current size and content
-					// fingerprint (boundary_cache.go) and only mismatches
-					// re-record. DPR change is the exception (physical pixels
-					// differ → old textures stale) → invalidate then.
-					if sc != a.lastResizeScale {
-						if cache := a.pipe.BoundaryCache(); cache != nil {
-							cache.Clear()
-						}
-					}
-					a.lastResizeW, a.lastResizeH = ev.Width, ev.Height
-					a.lastResizeScale = sc
-					if os.Getenv("WR_RESIZE_DBG") == "1" {
-						fmt.Fprintf(os.Stderr, "DBG ev resize %dx%d sc=%v\n", ev.Width, ev.Height, sc)
-					}
-					// Defer the actual relayout to the render frame boundary:
-					// a resize drag storm floods ConfigureNotify events; applying
-					// each one synchronously here would monopolize the event
-					// loop. One application per rendered frame tracks the latest
-					// size while keeping frame pacing (the frame boundary reads
-					// the current host size, so the swapchain is sized to the
-					// window, not to a stale event).
-					a.pendingResize = true
-					a.lastResizeAt = time.Now()
-					a.ScheduleFrame()
-					if a.input != nil {
-						a.input.Route(input.FromPlatform(ev, input.Modifiers{}))
-					}
-				}
-			case platform.EventExpose:
-				// Damage/full present redraws on demand. Reacting to every Expose
-				// after Present causes a busy loop on X11.
-				if !a.sched.Pending() {
-					a.ScheduleFrame()
-				}
-			case platform.EventResizeSync:
-				// Flutter/Skia: the WM's resize-sync request is a promise to
-				// deliver a painted frame; schedule one now (the counter
-				// advances when the frame is presented via FrameSync).
-				// Forwarded to the router as well so KindResizeSync observers fire.
-				if !a.sched.Pending() {
-					a.ScheduleFrame()
-				}
-				if a.input != nil {
-					a.input.Route(input.FromPlatform(ev, input.Modifiers{}))
-				}
-			}
-		}
+		a.processEvents(evs)
 
 		if a.sched.Mode() == scheduler.ModePersistent || a.sched.Tickers().HasActive() {
 			a.sched.WaitFramePace(a.host)
@@ -1924,166 +1812,17 @@ func (a *PipelineApp) Run() error {
 		// 58-layer re-record wave per resize step while dragging — re-record
 		// frames stall 60ms–1.5s because every layer submits independently.
 		jobFrameID := a.frameID.Load()
+		fr := &rasterFrameState{
+			jobFrameID: jobFrameID, pkt: pkt, packetPath: packetPath,
+			target: target, pipe: pipe, root: root, ov: ov,
+			clearR: clearR, clearG: clearG, clearB: clearB, clearA: clearA,
+			force: force, frameRec: frameRec, frameBoundary: frameBoundary,
+			opts: opts, frameDraws: &frameDraws, frameVisits: &frameVisits,
+			dbgAccum: dbgAccum, metrics: metrics,
+		}
 		job := raster.FrameJob{
 			Run: func() error {
-				// T2 G5: raster-only section asserts its thread.
-				if a.loop != nil {
-					a.loop.AssertRasterThread()
-				}
-				if os.Getenv("HITCH_DIAG") == "1" {
-					HitchSpanMark(jobFrameID, "run_start")
-				}
-				// T2 G10 raster stamps: bracket draw and present on this thread
-				// (build stamps were taken on UI at BuildPacket; T1 left these
-				// zero until wired here).
-				if pkt != nil {
-					pkt.MarkRasterBegin()
-				}
-				// T2 main move: dirty walk plus NeedsRaster clear on raster only
-				// (D2/D12 single writer — UI never touches NeedsRaster now,
-				// shared layers stay read-only except here, serialized).
-				var stats scene.RasterStats
-				if pkt != nil {
-					stats = scene.RasterizeDirty(pkt)
-					a.noteRasterStats(stats)
-				}
-				if m := a.sched.Metrics(); m != nil {
-					m.SetRasterLayerCount(int64(stats.RasterLayerCount))
-					m.SetFilterLayerCount(lastFiltersApplied.Load())
-				}
-				// Per-frame texture-cache reset for the retained path,
-				// serialized here with the composite below (see above).
-				if packetPath && pkt != nil && a.pictureTex != nil && target != nil {
-					a.pictureTex.EndFrame()
-				}
-				var out render.PresentOutcome
-				var err error
-				// X12 fault-injection seam (GPUI_FAULT_OOM="after:count"):
-				// substitute a synthetic OOM-class error for this submit so
-				// the real Note→threshold→quit→RunErr chain is exercised in
-				// tests (X12 was previously stub-only). Default off.
-				fault := gpuFaultOOM.injectOOM(a.submitted.Load())
-				if fault != nil {
-					err = fault
-					out = render.PresentOutcome{}
-				} else if packetPath && pkt != nil {
-					// Retained frame: composite the UI-thread recording. Force
-					// retained frames clear first and present the full surface
-					// (see presentPacketTextured); either way the raster job
-					// never reads or clears RenderObject state.
-					out, err = presentPacketTextured(target, pkt, a, clearR, clearG, clearB, clearA, force, opts)
-				} else if frameRec != nil {
-					// FullPaint frame: replay the display list recorded on the
-					// UI thread (see recordFullFrame).
-					out, err = presentRecordedFrame(target, frameRec, clearR, clearG, clearB, clearA, force, frameBoundary)
-				} else {
-					out, err = presentTreeOpts(target, pipe, root, ov, clearR, clearG, clearB, clearA, force, opts)
-				}
-				// FrameSync (X11 _NET_WM_SYNC_REQUEST): the counter must advance
-				// only when a frame was actually presented — the compositor
-				// unstretches on the counter, so advancing it on submit
-				// (while the raster thread is still rendering a previous size)
-				// would release the stretched placeholder against stale
-				// content. The X property write itself is deferred to the
-				// event pump thread (Xlib is not thread-safe).
-				if err == nil {
-					if fs, ok := a.host.(platform.FrameSync); ok {
-						fs.NotifyFrameDrawn(out.Idle)
-					}
-					// Compositor frame-presented notice (块2): request the
-					// next "frame shown" notice so pacing follows the display
-					// server instead of a client-side waiter. No demand → no
-					// next frame → no next request → fully idle (块1).
-					if fn := platform.HostFrameNotifier(a.host); fn != nil {
-						fn.RequestFrameNotify()
-					}
-				}
-				if frameDraws > 0 {
-					dbgAccum.Add(frameDraws)
-				}
-				if metrics != nil {
-					// Boundary/shell/save-stats accumulation does not depend on a
-					// resolved PresentTarget: bootstrap warm-up frames paint into
-					// the surface but may not have issued a present yet. Sampling
-					// here keeps the very first cold shell record honest.
-					rr, sk := LastBoundaryFrame()
-					metrics.NoteBoundaryFrame(rr, sk)
-					srr, ssk := LastShellBoundaryFrame()
-					metrics.NoteShellBoundaryFrame(srr, ssk)
-					if bind, items := rendering.LastVirtualBind(); bind > 0 || items > 0 {
-						metrics.SetVirtualBind(bind, items)
-					}
-					metrics.SetScrollRerecord(rendering.ScrollRerecordTotal())
-					metrics.SetCacheBudget(a.cacheEntryCount(), a.cacheEvictions())
-					metrics.SetBudgetRefusals(a.cacheBudgetRefusals())
-					if a.saveStats != nil {
-						al, rj := a.saveStats.Allow.Load(), a.saveStats.Reject.Load()
-						metrics.NoteSaveLayer(al-a.lastSaveAllow, rj-a.lastSaveReject)
-						a.lastSaveAllow, a.lastSaveReject = al, rj
-					}
-					// R16 H-family: first loop present (warm-up path already
-					// recorded). Idle plans present nothing: do not let one
-					// publish a first-present timestamp.
-					if a.presents.Load() == 0 && !out.Idle {
-						a.recordFirstPresent()
-					}
-				}
-				if metrics != nil && target != nil {
-					mode := out.Mode.String()
-					area := target.LastDamageAreaPx()
-					metrics.NotePresentOutcome(mode, area)
-					metrics.SetPaintVisits(frameVisits)
-					a.noteDamage(area, target.LastDamageRectSumPx(), mode)
-					// Dirty-region P1: OS-present counters (④ evidence) +
-					// cumulative re-record texture bytes (② upload proxy).
-					a.noteOSPresentStats(target)
-					// M-GPU-*: float render path routing into UI JSON (no ui→gpu).
-					if dc := target.Context(); dc != nil {
-						st := dc.RenderPathStats()
-						metrics.NoteGPUPathStats(st.GPUOps, st.CPUFallbackOps, st.FrameFlushes, st.LastCPUFallbackReason)
-						// Upload guard: must stay 0 (see the CPU-1% replay plan §4).
-						metrics.NoteStagedWriteOverlaps(st.StagedWriteOverlaps)
-					}
-				}
-				a.drainSnapshots()
-				// T2 G10/G12/D5: close raster stamps, run EndFrame hooks on
-				// raster, then publish the D5 completion receipt (G9 channel)
-				// so UI gates MaxFrames on completed presents, not submits.
-				if pkt != nil {
-					pkt.MarkRasterEnd()
-					for _, h := range pkt.PostFrameHooks {
-						if h != nil {
-							h(jobFrameID)
-						}
-					}
-				}
-				a.completedFrame.Store(jobFrameID)
-				a.frames.Add(1)
-				// Display interval (standard): sample at present completion,
-				// not submit. Submit-time sampling splits one 34ms stall
-				// into two ~17ms samples and hides judder.
-				// err == nil only: failed presents display nothing, and
-				// coalesced jobs never run (no sample, interval spans).
-				// Idle plans present nothing: counting them would report a
-				// healthy 60fps for a frozen window (L1 spinner regression).
-				// F期尺子：Flush(干活)/Acquire(等缓冲)/PresentWait(等显示)分开记。
-				if err == nil && !out.Idle {
-					a.presents.Add(1)
-					m := a.sched.Metrics()
-					m.NoteFrameInterval(time.Now())
-					m.NoteFlushMs(render.FrameFlushMs)
-					m.NotePresentWaitMs(render.FramePresentWaitMs)
-					m.NoteAcquireWaitMs(render.FrameAcquireWaitMs)
-				}
-				if os.Getenv("HITCH_DIAG") == "1" {
-					FrameDone(jobFrameID)
-				}
-				// Persistent GPU exhaustion exits via Run instead of black-looping
-				// (multiwindow 1.3: never black-screen, never crash).
-				if a.oom.note(err) {
-					a.quit.Store(true)
-				}
-				return err
+				return a.runRasterFrame(fr)
 			},
 		}
 		// Async: never block UI on Present.
@@ -2105,44 +1844,8 @@ func (a *PipelineApp) Run() error {
 		a.sched.RecomputeMode()
 	}
 
-	// Final-frame snapshot (AA/pixel verification): xwd reads the X11 backing
-	// store which can lag/diverge from composited GPU content, and window
-	// presents are zero-readback (the context pixmap stays stale after
-	// FlushGPUWithView + EndFrame releases the view). Drain the raster loop,
-	// repaint the tree into the same context (the offscreen nil-view flush
-	// path reads back into the pixmap with the same GPU session/MSAA), then
-	// SavePNG the CPU pixmap.
 	if a.opts.SnapshotPath != "" {
-		// Snapshot repaint + readback run on the GL thread, queued behind
-		// every present already submitted (RunSync): the readback needs the
-		// context current, and it is current there. Stopping the loop first and
-		// painting from the UI thread would bind-fail (0x3002) and silently
-		// return a stale pixmap.
-		a.runOnGL(func() {
-			if a.target == nil {
-				fmt.Fprintf(os.Stderr, "snapshot: target unavailable (window closed before snapshot): %s\n", a.opts.SnapshotPath)
-				return
-			}
-			dc := a.target.Context()
-			if dc == nil {
-				fmt.Fprintf(os.Stderr, "snapshot: context unavailable: %s\n", a.opts.SnapshotPath)
-				return
-			}
-			dc.BeginFrame()
-			// Snapshot repaint must honor the same per-frame SaveLayer
-			// budget/stats as loop frames — otherwise the captured "final
-			// frame" diverges from what actually presented (C6: budgetless
-			// repaint wrongly allowed the second offscreen group).
-			paintPresentTreeWithOpts(dc, a.pipe, a.root, a.opts.Overlay,
-				a.opts.ClearR, a.opts.ClearG, a.opts.ClearB, a.opts.ClearA, true, false,
-				a.snapshotPaintOpts())
-			if err := dc.SavePNG(a.opts.SnapshotPath); err != nil {
-				fmt.Fprintf(os.Stderr, "snapshot: %v\n", err)
-			} else {
-				fmt.Fprintf(os.Stderr, "snapshot: %s\n", a.opts.SnapshotPath)
-			}
-		})
-		a.loop.Stop() // snapshot taken: this window presents no more frames
+		a.snapshotFinalFrame()
 	}
 	if err := a.oom.runErr(); err != nil {
 		return err
@@ -2595,4 +2298,351 @@ func (a *PipelineApp) CacheInvalidations() int64 {
 		return 0
 	}
 	return a.cacheInvalidations.Load()
+}
+
+// processEvents handles one WaitEvents batch: router-owned input events,
+// lifecycle latches, close requests, and raw Resize/Expose/ResizeSync.
+func (a *PipelineApp) processEvents(evs []platform.Event) {
+	for _, ev := range evs {
+		// Resize/Expose/ResizeSync keep raw handling below (relayout and
+		// frame scheduling); the rest goes through the router (dedicated
+		// paths for pointer/key/text/IME, OnEvent observer for window
+		// Move/Scale/Focus/StateChanged/Drop/Drag/Touch/Device/Stylus/Modifiers).
+		if os.Getenv("GPUI_FRAME_DBG") == "1" && (ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventResize) {
+			fmt.Fprintf(os.Stderr, "GPUI input type=%v pointer=%v key=%d x=%.1f y=%.1f resize=%dx%d scale=%.3f scroll=(%.3f,%.3f)\n",
+				ev.Type, ev.Pointer, ev.KeyCode, ev.X, ev.Y, ev.Width, ev.Height, ev.Scale, ev.ScrollX, ev.ScrollY)
+		}
+		if a.input != nil && (ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventIME ||
+			ev.Type == platform.EventTouch || ev.Type == platform.EventStateChanged ||
+			ev.Type == platform.EventMove || ev.Type == platform.EventScale ||
+			ev.Type == platform.EventFocus || ev.Type == platform.EventDrop ||
+			ev.Type == platform.EventDragEnter || ev.Type == platform.EventDragOver || ev.Type == platform.EventDragLeave ||
+			ev.Type == platform.EventDeviceAdded || ev.Type == platform.EventDeviceRemoved ||
+			ev.Type == platform.EventStylus || ev.Type == platform.EventModifiersChanged) {
+			// Minimized must still reach the lifecycle latch even when
+			// the router owns the event: the router forwards to
+			// observers, the latch stops/resumes frame demand.
+			if ev.Type == platform.EventStateChanged {
+				a.handleLifecycle(input.FromPlatform(ev, input.Modifiers{}))
+			}
+			// G9: stamp every routed input sample with a stream number so
+			// raster completion can measure input-to-present frames.
+			if ev.Type == platform.EventPointer || ev.Type == platform.EventKey || ev.Type == platform.EventTouch {
+				a.NoteInputEvent()
+			}
+			a.input.RoutePlatform(ev)
+			continue
+		}
+		if a.opts.OnEvent != nil {
+			a.opts.OnEvent(ev)
+		}
+		if ev.Type == platform.EventCloseRequested && a.opts.CloseRequested != nil && !a.opts.CloseRequested() {
+			continue
+		}
+		if EventQuits(ev) {
+			a.quit.Store(true)
+			continue
+		}
+		// Forwarded to the router as well so OnEvent observers see them.
+		// StateChanged joins the trio for the minimized latch.
+		if unified := input.FromPlatform(ev, input.Modifiers{}); unified.Kind == input.KindOccluded ||
+			unified.Kind == input.KindHidden || unified.Kind == input.KindFramePresented ||
+			unified.Kind == input.KindStateChanged {
+			a.handleLifecycle(unified)
+			if a.input != nil {
+				a.input.Route(unified)
+			}
+			continue
+		}
+		switch ev.Type {
+		case platform.EventResize:
+			if ev.Width > 0 && ev.Height > 0 {
+				sc := ev.Scale
+				if sc <= 0 {
+					sc = a.host.ScaleFactor()
+				}
+				// Coalesced WM resize requests repeat the final size many
+				// times while dragging; a full relayout + full present per
+				// request collapses fps (measured ~4x on X11/Mutter). Skip
+				// requests where neither size nor DPR actually changed.
+				if ev.Width == a.lastResizeW && ev.Height == a.lastResizeH && sc == a.lastResizeScale {
+					continue
+				}
+				// Boundary Pictures survive a pure size change: tryReplay
+				// re-checks each boundary's current size and content
+				// fingerprint (boundary_cache.go) and only mismatches
+				// re-record. DPR change is the exception (physical pixels
+				// differ → old textures stale) → invalidate then.
+				if sc != a.lastResizeScale {
+					if cache := a.pipe.BoundaryCache(); cache != nil {
+						cache.Clear()
+					}
+				}
+				a.lastResizeW, a.lastResizeH = ev.Width, ev.Height
+				a.lastResizeScale = sc
+				if os.Getenv("WR_RESIZE_DBG") == "1" {
+					fmt.Fprintf(os.Stderr, "DBG ev resize %dx%d sc=%v\n", ev.Width, ev.Height, sc)
+				}
+				// Defer the actual relayout to the render frame boundary:
+				// a resize drag storm floods ConfigureNotify events; applying
+				// each one synchronously here would monopolize the event
+				// loop. One application per rendered frame tracks the latest
+				// size while keeping frame pacing (the frame boundary reads
+				// the current host size, so the swapchain is sized to the
+				// window, not to a stale event).
+				a.pendingResize = true
+				a.lastResizeAt = time.Now()
+				a.ScheduleFrame()
+				if a.input != nil {
+					a.input.Route(input.FromPlatform(ev, input.Modifiers{}))
+				}
+			}
+		case platform.EventExpose:
+			// Damage/full present redraws on demand. Reacting to every Expose
+			// after Present causes a busy loop on X11.
+			if !a.sched.Pending() {
+				a.ScheduleFrame()
+			}
+		case platform.EventResizeSync:
+			// Flutter/Skia: the WM's resize-sync request is a promise to
+			// deliver a painted frame; schedule one now (the counter
+			// advances when the frame is presented via FrameSync).
+			// Forwarded to the router as well so KindResizeSync observers fire.
+			if !a.sched.Pending() {
+				a.ScheduleFrame()
+			}
+			if a.input != nil {
+				a.input.Route(input.FromPlatform(ev, input.Modifiers{}))
+			}
+		}
+	}
+}
+
+// snapshotFinalFrame repaints the tree into the offscreen context and writes
+// the PNG snapshot (AA/pixel verification path), then stops the frame loop.
+func (a *PipelineApp) snapshotFinalFrame() {
+	// Final-frame snapshot (AA/pixel verification): xwd reads the X11 backing
+	// store which can lag/diverge from composited GPU content, and window
+	// presents are zero-readback (the context pixmap stays stale after
+	// FlushGPUWithView + EndFrame releases the view). Drain the raster loop,
+	// repaint the tree into the same context (the offscreen nil-view flush
+	// path reads back into the pixmap with the same GPU session/MSAA), then
+	// SavePNG the CPU pixmap.
+	if a.opts.SnapshotPath != "" {
+		// Snapshot repaint + readback run on the GL thread, queued behind
+		// every present already submitted (RunSync): the readback needs the
+		// context current, and it is current there. Stopping the loop first and
+		// painting from the UI thread would bind-fail (0x3002) and silently
+		// return a stale pixmap.
+		a.runOnGL(func() {
+			if a.target == nil {
+				fmt.Fprintf(os.Stderr, "snapshot: target unavailable (window closed before snapshot): %s\n", a.opts.SnapshotPath)
+				return
+			}
+			dc := a.target.Context()
+			if dc == nil {
+				fmt.Fprintf(os.Stderr, "snapshot: context unavailable: %s\n", a.opts.SnapshotPath)
+				return
+			}
+			dc.BeginFrame()
+			// Snapshot repaint must honor the same per-frame SaveLayer
+			// budget/stats as loop frames — otherwise the captured "final
+			// frame" diverges from what actually presented (C6: budgetless
+			// repaint wrongly allowed the second offscreen group).
+			paintPresentTreeWithOpts(dc, a.pipe, a.root, a.opts.Overlay,
+				a.opts.ClearR, a.opts.ClearG, a.opts.ClearB, a.opts.ClearA, true, false,
+				a.snapshotPaintOpts())
+			if err := dc.SavePNG(a.opts.SnapshotPath); err != nil {
+				fmt.Fprintf(os.Stderr, "snapshot: %v\n", err)
+			} else {
+				fmt.Fprintf(os.Stderr, "snapshot: %s\n", a.opts.SnapshotPath)
+			}
+		})
+		a.loop.Stop() // snapshot taken: this window presents no more frames
+	}
+}
+
+// rasterFrameState carries the per-frame UI-thread state handed to the async
+// raster job (the job only plays immutable recordings and never touches live
+// render-tree objects).
+type rasterFrameState struct {
+	jobFrameID                     uint64
+	pkt                            *scene.FramePacket
+	packetPath                     bool
+	target                         *render.PresentTarget
+	pipe                           *rendering.PipelineOwner
+	root                           rendering.RenderObject
+	ov                             *overlay.State
+	clearR, clearG, clearB, clearA float64
+	force                          bool
+	frameRec                       *recording.Recording
+	frameBoundary                  boundaryFrameSnap
+	opts                           paintPresentTreeOpts
+	frameDraws                     *int64
+	frameVisits                    *int64
+	dbgAccum                       *atomic.Int64
+	metrics                        *scheduler.MetricsStore
+}
+
+// runRasterFrame executes one frame on the raster thread: dirty rasterize,
+// retained composite/present, frame-sync notify, metrics, and OOM exit.
+func (a *PipelineApp) runRasterFrame(fr *rasterFrameState) error {
+	// T2 G5: raster-only section asserts its thread.
+	if a.loop != nil {
+		a.loop.AssertRasterThread()
+	}
+	if os.Getenv("HITCH_DIAG") == "1" {
+		HitchSpanMark(fr.jobFrameID, "run_start")
+	}
+	// T2 G10 raster stamps: bracket draw and present on this thread
+	// (build stamps were taken on UI at BuildPacket; T1 left these
+	// zero until wired here).
+	if fr.pkt != nil {
+		fr.pkt.MarkRasterBegin()
+	}
+	// T2 main move: dirty walk plus NeedsRaster clear on raster only
+	// (D2/D12 single writer — UI never touches NeedsRaster now,
+	// shared layers stay read-only except here, serialized).
+	var stats scene.RasterStats
+	if fr.pkt != nil {
+		stats = scene.RasterizeDirty(fr.pkt)
+		a.noteRasterStats(stats)
+	}
+	if m := a.sched.Metrics(); m != nil {
+		m.SetRasterLayerCount(int64(stats.RasterLayerCount))
+		m.SetFilterLayerCount(lastFiltersApplied.Load())
+	}
+	// Per-frame texture-cache reset for the retained path,
+	// serialized here with the composite below (see above).
+	if fr.packetPath && fr.pkt != nil && a.pictureTex != nil && fr.target != nil {
+		a.pictureTex.EndFrame()
+	}
+	var out render.PresentOutcome
+	var err error
+	// X12 fault-injection seam (GPUI_FAULT_OOM="after:count"):
+	// substitute a synthetic OOM-class error for this submit so
+	// the real Note→threshold→quit→RunErr chain is exercised in
+	// tests (X12 was previously stub-only). Default off.
+	fault := gpuFaultOOM.injectOOM(a.submitted.Load())
+	if fault != nil {
+		err = fault
+		out = render.PresentOutcome{}
+	} else if fr.packetPath && fr.pkt != nil {
+		// Retained frame: composite the UI-thread recording. Force
+		// retained frames clear first and present the full surface
+		// (see presentPacketTextured); either way the raster job
+		// never reads or clears RenderObject state.
+		out, err = presentPacketTextured(fr.target, fr.pkt, a, fr.clearR, fr.clearG, fr.clearB, fr.clearA, fr.force, fr.opts)
+	} else if fr.frameRec != nil {
+		// FullPaint frame: replay the display list recorded on the
+		// UI thread (see recordFullFrame).
+		out, err = presentRecordedFrame(fr.target, fr.frameRec, fr.clearR, fr.clearG, fr.clearB, fr.clearA, fr.force, fr.frameBoundary)
+	} else {
+		out, err = presentTreeOpts(fr.target, fr.pipe, fr.root, fr.ov, fr.clearR, fr.clearG, fr.clearB, fr.clearA, fr.force, fr.opts)
+	}
+	// FrameSync (X11 _NET_WM_SYNC_REQUEST): the counter must advance
+	// only when a frame was actually presented — the compositor
+	// unstretches on the counter, so advancing it on submit
+	// (while the raster thread is still rendering a previous size)
+	// would release the stretched placeholder against stale
+	// content. The X property write itself is deferred to the
+	// event pump thread (Xlib is not thread-safe).
+	if err == nil {
+		if fs, ok := a.host.(platform.FrameSync); ok {
+			fs.NotifyFrameDrawn(out.Idle)
+		}
+		// Compositor frame-presented notice (块2): request the
+		// next "frame shown" notice so pacing follows the display
+		// server instead of a client-side waiter. No demand → no
+		// next frame → no next request → fully idle (块1).
+		if fn := platform.HostFrameNotifier(a.host); fn != nil {
+			fn.RequestFrameNotify()
+		}
+	}
+	if *fr.frameDraws > 0 {
+		fr.dbgAccum.Add(*fr.frameDraws)
+	}
+	if fr.metrics != nil {
+		// Boundary/shell/save-stats accumulation does not depend on a
+		// resolved PresentTarget: bootstrap warm-up frames paint into
+		// the surface but may not have issued a present yet. Sampling
+		// here keeps the very first cold shell record honest.
+		rr, sk := LastBoundaryFrame()
+		fr.metrics.NoteBoundaryFrame(rr, sk)
+		srr, ssk := LastShellBoundaryFrame()
+		fr.metrics.NoteShellBoundaryFrame(srr, ssk)
+		if bind, items := rendering.LastVirtualBind(); bind > 0 || items > 0 {
+			fr.metrics.SetVirtualBind(bind, items)
+		}
+		fr.metrics.SetScrollRerecord(rendering.ScrollRerecordTotal())
+		fr.metrics.SetCacheBudget(a.cacheEntryCount(), a.cacheEvictions())
+		fr.metrics.SetBudgetRefusals(a.cacheBudgetRefusals())
+		if a.saveStats != nil {
+			al, rj := a.saveStats.Allow.Load(), a.saveStats.Reject.Load()
+			fr.metrics.NoteSaveLayer(al-a.lastSaveAllow, rj-a.lastSaveReject)
+			a.lastSaveAllow, a.lastSaveReject = al, rj
+		}
+		// R16 H-family: first loop present (warm-up path already
+		// recorded). Idle plans present nothing: do not let one
+		// publish a first-present timestamp.
+		if a.presents.Load() == 0 && !out.Idle {
+			a.recordFirstPresent()
+		}
+	}
+	if fr.metrics != nil && fr.target != nil {
+		mode := out.Mode.String()
+		area := fr.target.LastDamageAreaPx()
+		fr.metrics.NotePresentOutcome(mode, area)
+		fr.metrics.SetPaintVisits(*fr.frameVisits)
+		a.noteDamage(area, fr.target.LastDamageRectSumPx(), mode)
+		// Dirty-region P1: OS-present counters (④ evidence) +
+		// cumulative re-record texture bytes (② upload proxy).
+		a.noteOSPresentStats(fr.target)
+		// M-GPU-*: float render path routing into UI JSON (no ui→gpu).
+		if dc := fr.target.Context(); dc != nil {
+			st := dc.RenderPathStats()
+			fr.metrics.NoteGPUPathStats(st.GPUOps, st.CPUFallbackOps, st.FrameFlushes, st.LastCPUFallbackReason)
+			// Upload guard: must stay 0 (see the CPU-1% replay plan §4).
+			fr.metrics.NoteStagedWriteOverlaps(st.StagedWriteOverlaps)
+		}
+	}
+	a.drainSnapshots()
+	// T2 G10/G12/D5: close raster stamps, run EndFrame hooks on
+	// raster, then publish the D5 completion receipt (G9 channel)
+	// so UI gates MaxFrames on completed presents, not submits.
+	if fr.pkt != nil {
+		fr.pkt.MarkRasterEnd()
+		for _, h := range fr.pkt.PostFrameHooks {
+			if h != nil {
+				h(fr.jobFrameID)
+			}
+		}
+	}
+	a.completedFrame.Store(fr.jobFrameID)
+	a.frames.Add(1)
+	// Display interval (standard): sample at present completion,
+	// not submit. Submit-time sampling splits one 34ms stall
+	// into two ~17ms samples and hides judder.
+	// err == nil only: failed presents display nothing, and
+	// coalesced jobs never run (no sample, interval spans).
+	// Idle plans present nothing: counting them would report a
+	// healthy 60fps for a frozen window (L1 spinner regression).
+	// F期尺子：Flush(干活)/Acquire(等缓冲)/PresentWait(等显示)分开记。
+	if err == nil && !out.Idle {
+		a.presents.Add(1)
+		m := a.sched.Metrics()
+		m.NoteFrameInterval(time.Now())
+		m.NoteFlushMs(render.FrameFlushMs)
+		m.NotePresentWaitMs(render.FramePresentWaitMs)
+		m.NoteAcquireWaitMs(render.FrameAcquireWaitMs)
+	}
+	if os.Getenv("HITCH_DIAG") == "1" {
+		FrameDone(fr.jobFrameID)
+	}
+	// Persistent GPU exhaustion exits via Run instead of black-looping
+	// (multiwindow 1.3: never black-screen, never crash).
+	if a.oom.note(err) {
+		a.quit.Store(true)
+	}
+	return err
 }

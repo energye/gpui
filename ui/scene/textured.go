@@ -2119,65 +2119,8 @@ func compositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 			// subtrees re-pay the CPU filter pass. Transform subtrees keep
 			// the honest per-frame isolated path (bounds under rotation is
 			// not approximated here).
-			if fc := tex.filterCache; fc != nil && l.LayerID() != 0 {
-				if cf, ok := l.(*ColorFilterLayer); ok && cf.CacheKey != 0 && !subtreeHasTransform(l) {
-					key := cf.CacheKey
-					fp := filterFingerprint(l, dirty, fc.seed)
-					if e := fc.get(key, fp); e != nil {
-						dc.DrawImage(e.buf, float64(e.offX), float64(e.offY))
-						break
-					}
-					if b, okB := filterSubtreeBounds(l); okB {
-						const pad = 16
-						w, h := b.Dx()+2*pad, b.Dy()+2*pad
-						tmp := render.NewContext(w, h)
-						tmp.Translate(float64(-b.Min.X+pad), float64(-b.Min.Y+pad))
-						fst := CompositeStats{}
-						for _, ch := range l.Children() {
-							compositeLayer(ch, tmp, &fst)
-						}
-						tmp.ApplyColorMatrix(cf.Matrix)
-						var buf *render.ImageBuf
-						exported := tmp.ExportImageBuf(&buf)
-						tmp.Close()
-						if exported {
-							fc.put(key, fp, buf, b.Min.X-pad, b.Min.Y-pad, w, h)
-							dc.DrawImage(buf, float64(b.Min.X-pad), float64(b.Min.Y-pad))
-							st.FiltersApplied += fst.FiltersApplied + 1
-							break
-						}
-						// Export failed: fall through to the isolated path.
-					}
-				} else if imf, ok := l.(*ImageFilterLayer); ok && imf.CacheKey != 0 && !subtreeHasTransform(l) {
-					key := imf.CacheKey
-					fp := filterFingerprint(l, dirty, fc.seed)
-					if e := fc.get(key, fp); e != nil {
-						dc.DrawImage(e.buf, float64(e.offX), float64(e.offY))
-						break
-					}
-					if b, okB := filterSubtreeBounds(l); okB {
-						const pad = 16
-						w, h := b.Dx()+2*pad, b.Dy()+2*pad
-						tmp := render.NewContext(w, h)
-						tmp.Translate(float64(-b.Min.X+pad), float64(-b.Min.Y+pad))
-						fst := CompositeStats{}
-						for _, ch := range l.Children() {
-							compositeLayer(ch, tmp, &fst)
-						}
-						if imf.BlurRadius > 0 {
-							tmp.ApplyBlur(imf.BlurRadius)
-						}
-						var buf *render.ImageBuf
-						exported := tmp.ExportImageBuf(&buf)
-						tmp.Close()
-						if exported {
-							fc.put(key, fp, buf, b.Min.X-pad, b.Min.Y-pad, w, h)
-							dc.DrawImage(buf, float64(b.Min.X-pad), float64(b.Min.Y-pad))
-							st.FiltersApplied += fst.FiltersApplied + 1
-							break
-						}
-					}
-				}
+			if compositeFilterCached(l, dc, tex, dirty, &st) {
+				break
 			}
 			// Filter layers on the cache-miss / unsupported path, plus
 			// backdrop / unknown layers: isolated vector path (honest
@@ -2488,4 +2431,86 @@ func (c *PictureTextureCache) DebugEntrySlot(id uint64) (w, h int, ok bool) {
 	}
 	s := &e.slots[e.contentSlot]
 	return s.w, s.h, !s.view.IsNil()
+}
+
+// compositeFilterCached handles a ColorFilterLayer/ImageFilterLayer through
+// the R20 filtered-subtree result cache: cache hit or freshly rendered subtree
+// result is blitted via DrawImage and reports true; otherwise returns false
+// (caller falls through to the isolated vector path).
+func compositeFilterCached(l Layer, dc *render.Context, tex *PictureTextureCache, dirty map[uint64]struct{}, st *TexturedStats) bool {
+	fc := tex.filterCache
+	if fc == nil || l.LayerID() == 0 {
+		return false
+	}
+	switch fl := l.(type) {
+	case *ColorFilterLayer:
+		if fl.CacheKey == 0 || subtreeHasTransform(l) {
+			return false
+		}
+		key := fl.CacheKey
+		fp := filterFingerprint(l, dirty, fc.seed)
+		if e := fc.get(key, fp); e != nil {
+			dc.DrawImage(e.buf, float64(e.offX), float64(e.offY))
+			return true
+		}
+		b, okB := filterSubtreeBounds(l)
+		if !okB {
+			return false
+		}
+		const pad = 16
+		w, h := b.Dx()+2*pad, b.Dy()+2*pad
+		tmp := render.NewContext(w, h)
+		tmp.Translate(float64(-b.Min.X+pad), float64(-b.Min.Y+pad))
+		fst := CompositeStats{}
+		for _, ch := range l.Children() {
+			compositeLayer(ch, tmp, &fst)
+		}
+		tmp.ApplyColorMatrix(fl.Matrix)
+		var buf *render.ImageBuf
+		exported := tmp.ExportImageBuf(&buf)
+		tmp.Close()
+		if !exported {
+			return false
+		}
+		fc.put(key, fp, buf, b.Min.X-pad, b.Min.Y-pad, w, h)
+		dc.DrawImage(buf, float64(b.Min.X-pad), float64(b.Min.Y-pad))
+		st.FiltersApplied += fst.FiltersApplied + 1
+		return true
+	case *ImageFilterLayer:
+		if fl.CacheKey == 0 || subtreeHasTransform(l) {
+			return false
+		}
+		key := fl.CacheKey
+		fp := filterFingerprint(l, dirty, fc.seed)
+		if e := fc.get(key, fp); e != nil {
+			dc.DrawImage(e.buf, float64(e.offX), float64(e.offY))
+			return true
+		}
+		b, okB := filterSubtreeBounds(l)
+		if !okB {
+			return false
+		}
+		const pad = 16
+		w, h := b.Dx()+2*pad, b.Dy()+2*pad
+		tmp := render.NewContext(w, h)
+		tmp.Translate(float64(-b.Min.X+pad), float64(-b.Min.Y+pad))
+		fst := CompositeStats{}
+		for _, ch := range l.Children() {
+			compositeLayer(ch, tmp, &fst)
+		}
+		if fl.BlurRadius > 0 {
+			tmp.ApplyBlur(fl.BlurRadius)
+		}
+		var buf *render.ImageBuf
+		exported := tmp.ExportImageBuf(&buf)
+		tmp.Close()
+		if !exported {
+			return false
+		}
+		fc.put(key, fp, buf, b.Min.X-pad, b.Min.Y-pad, w, h)
+		dc.DrawImage(buf, float64(b.Min.X-pad), float64(b.Min.Y-pad))
+		st.FiltersApplied += fst.FiltersApplied + 1
+		return true
+	}
+	return false
 }
