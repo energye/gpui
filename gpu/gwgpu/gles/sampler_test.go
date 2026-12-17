@@ -80,7 +80,7 @@ func TestMapCompareFunction(t *testing.T) {
 	tests := []struct {
 		name string
 		fn   gputypes.CompareFunction
-		want int32
+		want uint32
 	}{
 		{"Never", gputypes.CompareFunctionNever, gl.NEVER},
 		{"Less", gputypes.CompareFunctionLess, gl.LESS},
@@ -94,9 +94,9 @@ func TestMapCompareFunction(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := mapCompareFunction(tt.fn)
+			got := compareFunctionToGL(tt.fn)
 			if got != tt.want {
-				t.Errorf("mapCompareFunction(%v) = %v, want %v", tt.fn, got, tt.want)
+				t.Errorf("compareFunctionToGL(%v) = %v, want %v", tt.fn, got, tt.want)
 			}
 		})
 	}

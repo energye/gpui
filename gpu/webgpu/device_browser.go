@@ -531,33 +531,9 @@ func convertDepthStencilState(ds *DepthStencilState) *browser.DepthStencilStateJ
 func convertStencilFaceState(s *StencilFaceState) *browser.StencilFaceStateJS {
 	return &browser.StencilFaceStateJS{
 		Compare:     browser.CompareFunctionToJS(s.Compare),
-		FailOp:      stencilOpToJS(s.FailOp),
-		DepthFailOp: stencilOpToJS(s.DepthFailOp),
-		PassOp:      stencilOpToJS(s.PassOp),
-	}
-}
-
-// stencilOpToJS converts StencilOperation to WebGPU JS string.
-func stencilOpToJS(op types.StencilOperation) string {
-	switch op {
-	case types.StencilOperationKeep:
-		return "keep"
-	case types.StencilOperationZero:
-		return "zero"
-	case types.StencilOperationReplace:
-		return "replace"
-	case types.StencilOperationInvert:
-		return "invert"
-	case types.StencilOperationIncrementClamp:
-		return "increment-clamp"
-	case types.StencilOperationDecrementClamp:
-		return "decrement-clamp"
-	case types.StencilOperationIncrementWrap:
-		return "increment-wrap"
-	case types.StencilOperationDecrementWrap:
-		return "decrement-wrap"
-	default:
-		return "keep"
+		FailOp:      browser.StencilOperationToJS(s.FailOp),
+		DepthFailOp: browser.StencilOperationToJS(s.DepthFailOp),
+		PassOp:      browser.StencilOperationToJS(s.PassOp),
 	}
 }
 

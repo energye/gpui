@@ -30,7 +30,7 @@ type Origin3D = types.Origin3D
 // Note: MapMode is already defined as a native type in buffer.go (uint64).
 
 // Texture types.
-// TextureAspect is defined as a native enum in enums.go.
+// TextureAspect is aliased to types.TextureAspect in enums.go.
 type TextureFormat = types.TextureFormat
 type TextureDimension = types.TextureDimension
 type TextureViewDimension = types.TextureViewDimension

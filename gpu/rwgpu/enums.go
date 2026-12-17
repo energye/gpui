@@ -10,6 +10,8 @@
 
 package rwgpu
 
+import "github.com/energye/gpui/gpu/types"
+
 // RequestAdapterStatus is the status returned by RequestAdapter callback.
 type RequestAdapterStatus uint32
 
@@ -163,17 +165,19 @@ const (
 )
 
 // TextureAspect describes which aspect of a texture to access.
-type TextureAspect uint32
+// Aliased to the shared gputypes definition: wgpu-native v29 keeps the same
+// numbering, so one definition serves both wire and public API.
+type TextureAspect = types.TextureAspect
 
 const (
 	// TextureAspectUndefined leaves the texture aspect unspecified.
-	TextureAspectUndefined TextureAspect = 0x00
+	TextureAspectUndefined = types.TextureAspectUndefined
 	// TextureAspectAll accesses all aspects of the texture.
-	TextureAspectAll TextureAspect = 0x01
+	TextureAspectAll = types.TextureAspectAll
 	// TextureAspectStencilOnly accesses only the stencil aspect of a depth-stencil texture.
-	TextureAspectStencilOnly TextureAspect = 0x02
+	TextureAspectStencilOnly = types.TextureAspectStencilOnly
 	// TextureAspectDepthOnly accesses only the depth aspect of a depth-stencil texture.
-	TextureAspectDepthOnly TextureAspect = 0x03
+	TextureAspectDepthOnly = types.TextureAspectDepthOnly
 )
 
 // OptionalBool is a tri-state boolean for WebGPU.

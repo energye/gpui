@@ -63,7 +63,7 @@ func configureSampler(glCtx *gl.Context, desc *hal.SamplerDescriptor) uint32 {
 	// Comparison function (for depth/shadow samplers).
 	if desc.Compare != gputypes.CompareFunctionUndefined {
 		glCtx.SamplerParameteri(id, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
-		glCtx.SamplerParameteri(id, gl.TEXTURE_COMPARE_FUNC, mapCompareFunction(desc.Compare))
+		glCtx.SamplerParameteri(id, gl.TEXTURE_COMPARE_FUNC, int32(compareFunctionToGL(desc.Compare))) //nolint:gosec // GL enum fits int32
 	}
 
 	hal.Logger().Debug("gles: sampler created",
@@ -118,30 +118,6 @@ func mapAddressMode(mode gputypes.AddressMode) int32 {
 	default:
 		// WebGPU default is ClampToEdge.
 		return gl.CLAMP_TO_EDGE
-	}
-}
-
-// mapCompareFunction maps a WebGPU CompareFunction to a GL compare function constant.
-func mapCompareFunction(fn gputypes.CompareFunction) int32 {
-	switch fn {
-	case gputypes.CompareFunctionNever:
-		return gl.NEVER
-	case gputypes.CompareFunctionLess:
-		return gl.LESS
-	case gputypes.CompareFunctionEqual:
-		return gl.EQUAL
-	case gputypes.CompareFunctionLessEqual:
-		return gl.LEQUAL
-	case gputypes.CompareFunctionGreater:
-		return gl.GREATER
-	case gputypes.CompareFunctionNotEqual:
-		return gl.NOTEQUAL
-	case gputypes.CompareFunctionGreaterEqual:
-		return gl.GEQUAL
-	case gputypes.CompareFunctionAlways:
-		return gl.ALWAYS
-	default:
-		return gl.ALWAYS
 	}
 }
 
