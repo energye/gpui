@@ -48,7 +48,12 @@ type transferState struct {
 	leftWin, rightWin *ScrollWindow
 	ctrl              TransferController
 	wake              func()
+
+	ctxDisabled bool
 }
+
+// disabled reports the effective disabled state (props OR ConfigProvider ctx).
+func (s *transferState) disabled() bool { return s.props.Disabled || s.ctxDisabled }
 
 func (s *transferState) DidUpdateWidget(old, next Widget) {
 	if w, ok := next.(transferWidget); ok {
@@ -205,6 +210,9 @@ func (s *transferState) visibleItems(dir string) []TransferItem {
 }
 
 func (s *transferState) toggleSelect(dir, key string, selected bool) {
+	if s.disabled() {
+		return
+	}
 	sel := s.leftSel
 	if dir == "right" {
 		sel = s.rightSel
@@ -219,6 +227,9 @@ func (s *transferState) toggleSelect(dir, key string, selected bool) {
 }
 
 func (s *transferState) toggleAll(dir string, selected bool) {
+	if s.disabled() {
+		return
+	}
 	items := s.filtered(dir)
 	for _, it := range items {
 		if it.Disabled {
@@ -261,6 +272,9 @@ func (s *transferState) headerState(dir string) (bool, bool) {
 }
 
 func (s *transferState) move(dir string) {
+	if s.disabled() {
+		return
+	}
 	src := "left"
 	if dir == "left" {
 		src = "right"
@@ -301,6 +315,7 @@ func (s *transferState) move(dir string) {
 }
 
 func (s *transferState) Build(ctx BuildContext) Widget {
+	s.ctxDisabled = ctx.Disabled()
 	s.wake = func() { s.SetState(func() {}) }
 	s.init()
 	s.ctrl.state = s
@@ -352,7 +367,7 @@ func (s *transferState) buildRoot(ctx BuildContext) Widget {
 		if dir == "left" {
 			src = "right"
 		}
-		enabled := len(s.sideSelected(src)) > 0 && !p.Disabled
+		enabled := len(s.sideSelected(src)) > 0 && !s.disabled()
 		bp := ButtonProps{Icon: icon, Title: label, Size: ButtonSizeSmall, Color: ButtonColorPrimary, Variant: ButtonVariantSolid,
 			OnTap: func() {
 				if enabled {
@@ -388,7 +403,7 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 		border = r.StatusColor
 	}
 	bg := r.Bg
-	if p.Disabled {
+	if s.disabled() {
 		bg = r.DisabledBg
 	}
 	lw := seed.LineWidth
@@ -402,7 +417,7 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 			Direction: dir,
 			Items:     items,
 			Selected:  s.sideSelected(dir),
-			Disabled:  p.Disabled,
+			Disabled:  s.disabled(),
 			OnItemSelect: func(key string, selected bool) {
 				s.toggleSelect(dir, key, selected)
 			},
@@ -439,7 +454,7 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 			}
 			ip := tbAnchor(p.TrackID, "#search-"+dir, Input(InputProps{Value: val, ValueSet: true, Width: contentW - 2*seed.PaddingSM,
 				Placeholder: localePlaceholder(p, ctx.Locale()),
-				Disabled:    p.Disabled,
+				Disabled:    s.disabled(),
 				OnChange: func(v string) {
 					if dir == "right" {
 						s.rightSearch = v
@@ -485,7 +500,11 @@ func (s *transferState) panel(ctx BuildContext, r TransferResolved, dir string, 
 			}
 		}, nil))
 		if len(items) == 0 {
-			list = SizedBox(contentW, contentH, Center(Text(TransferLocaleResolved(p, ctx.Locale()).NotFoundContent, TextSize(seed.FontSizeSM), TextColor(r.DescColor))))
+			emptyTxt := TransferLocaleResolved(p, ctx.Locale()).NotFoundContent
+			if sc := ctx.ScopeCtx(); sc.RenderEmptySet && sc.RenderEmpty != nil {
+				emptyTxt = sc.RenderEmpty("Transfer")
+			}
+			list = SizedBox(contentW, contentH, Center(Text(emptyTxt, TextSize(seed.FontSizeSM), TextColor(r.DescColor))))
 		}
 		kids = append(kids, list)
 		if p.Footer != nil {
@@ -537,7 +556,7 @@ func (s *transferState) buildHeader(ctx BuildContext, r TransferResolved, dir, t
 	}
 	if TransferShowSelectAll(p) {
 		all, ind := s.headerState(dir)
-		cb := tbAnchor(p.TrackID, "#all-"+dir, Checkbox(CheckboxProps{Checked: all, CheckedSet: true, Indeterminate: ind, Disabled: p.Disabled,
+		cb := tbAnchor(p.TrackID, "#all-"+dir, Checkbox(CheckboxProps{Checked: all, CheckedSet: true, Indeterminate: ind, Disabled: s.disabled(),
 			OnChange: func(v bool) { s.toggleAll(dir, v) }}))
 		add(cb, 16)
 		var dd Widget = Icon(IconProps{Name: "down", Variant: "outlined", Size: seed.FontSizeIcon, SizeSet: true, Color: colorString(r.Text), ColorSet: true, Decorative: true})
@@ -607,7 +626,7 @@ func (s *transferItemState) Build(ctx BuildContext) Widget {
 	bg := theme.RGBA(0, 0, 0, 0)
 	if checked {
 		bg = r.ItemHoverBg
-	} else if s.hover && !it.Disabled && !t.props.Disabled {
+	} else if s.hover && !it.Disabled && !t.disabled() {
 		bg = r.ItemHoverBg
 	}
 	var content Widget
@@ -617,7 +636,7 @@ func (s *transferItemState) Build(ctx BuildContext) Widget {
 		content = Text(it.Title, TextSize(seed.FontSize), TextColor(r.Text))
 	}
 	row := RowMin(
-		Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Disabled: it.Disabled || t.props.Disabled,
+		Checkbox(CheckboxProps{Checked: checked, CheckedSet: true, Disabled: it.Disabled || t.disabled(),
 			OnChange: func(v bool) { t.toggleSelect(w.dir, it.Key, v) }}),
 		SizedBox(seed.MarginXS, 0, nil),
 		content,
@@ -631,7 +650,7 @@ func (s *transferItemState) Build(ctx BuildContext) Widget {
 			s.SetState(func() {})
 		}
 	}, OnTap: func() {
-		if it.Disabled || t.props.Disabled {
+		if it.Disabled || t.disabled() {
 			return
 		}
 		t.toggleSelect(w.dir, it.Key, !checked)

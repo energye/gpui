@@ -359,7 +359,7 @@
       "table": "Select props",
       "parent": "select props",
       "desc": "自定义渲染下拉选项",
-      "kit": "diff:DIFF-005"
+      "kit": "SelectProps.OptionRender"
     },
     {
       "name": "placeholder",

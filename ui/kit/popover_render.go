@@ -38,6 +38,7 @@ type PopoverInstance struct {
 	bubbleW, bubbleH   float64
 	contentLines       []string
 	contentW, contentH float64
+	titleW, titleH     float64
 
 	actual             overlay.Placement
 	originX, originY   float64
@@ -120,18 +121,32 @@ func (in *PopoverInstance) measureBubble() {
 		}
 		contentH = in.contentH
 	}
+	hasTitle := in.props.Title != "" || in.props.TitleWidget != nil
+	titleBoxW, titleBoxH := 0.0, 0.0
+	if in.props.TitleWidget != nil {
+		titleBoxW, titleBoxH = in.titleW, in.titleH
+		if titleBoxW > inner {
+			inner = titleBoxW
+		}
+	}
 	if in.props.Wireframe {
 		titleH := 0.0
-		if in.props.Title != "" {
+		if hasTitle {
 			titleH = in.r.TitlePadTop + lineH + in.r.TitlePadBottom + in.r.BorderWidth
+			if titleBoxH > lineH {
+				titleH += titleBoxH - lineH
+			}
 		}
 		in.bubbleW = inner + in.r.TitlePadH*2
 		in.bubbleH = titleH + in.r.ContentPadV*2 + contentH
 		return
 	}
 	titleH := 0.0
-	if in.props.Title != "" {
+	if hasTitle {
 		titleH = lineH + in.r.TitleMarginBottom
+		if titleBoxH > lineH {
+			titleH += titleBoxH - lineH
+		}
 	}
 	in.bubbleW = inner + in.r.InnerPadding*2
 	in.bubbleH = in.r.InnerPadding*2 + titleH + contentH
@@ -181,32 +196,74 @@ func (in *PopoverInstance) SetContentSize(w, h float64) {
 	in.syncPopup()
 }
 
+// SetTitleSize feeds the measured custom title extent into bubble math.
+func (in *PopoverInstance) SetTitleSize(w, h float64) {
+	if w == in.titleW && h == in.titleH {
+		return
+	}
+	in.titleW, in.titleH = w, h
+	in.measureBubble()
+	if in.face != nil {
+		in.face.MarkNeedsPaint()
+	}
+	in.syncPopup()
+}
+
+// titleRect returns the card header area in bubble-local coordinates.
+func (in *PopoverInstance) titleRect() (x, y, w, h float64) {
+	r := in.r
+	lineH := r.ContentFontSize * r.LineHeight
+	if in.props.Wireframe {
+		return r.TitlePadH, r.TitlePadTop, in.bubbleW - r.TitlePadH*2, lineH
+	}
+	return r.InnerPadding, r.InnerPadding, in.bubbleW - r.InnerPadding*2, lineH
+}
+
 // contentRect returns the card body area in bubble-local coordinates.
 func (in *PopoverInstance) contentRect() (x, y, w, h float64) {
 	r := in.r
 	lineH := r.ContentFontSize * r.LineHeight
+	hasTitle := in.props.Title != "" || in.props.TitleWidget != nil
+	titleBoxH := 0.0
+	if in.props.TitleWidget != nil {
+		titleBoxH = in.titleH
+	}
 	if in.props.Wireframe {
 		titleH := 0.0
-		if in.props.Title != "" {
+		if hasTitle {
 			titleH = r.TitlePadTop + lineH + r.TitlePadBottom + r.BorderWidth
+			if titleBoxH > lineH {
+				titleH += titleBoxH - lineH
+			}
 		}
 		return r.ContentPadH, titleH + r.ContentPadV, in.bubbleW - r.ContentPadH*2, in.bubbleH - titleH - r.ContentPadV*2
 	}
 	titleH := 0.0
-	if in.props.Title != "" {
+	if hasTitle {
 		titleH = lineH + r.TitleMarginBottom
+		if titleBoxH > lineH {
+			titleH += titleBoxH - lineH
+		}
 	}
 	return r.InnerPadding, r.InnerPadding + titleH, in.bubbleW - r.InnerPadding*2, in.bubbleH - r.InnerPadding*2 - titleH
 }
 
-// popupContentWidget composes the painted card with an optional content slot.
+// popupContentWidget composes the painted card with optional title/content slots.
 func (in *PopoverInstance) popupContentWidget() Widget {
 	base := popupZoomContent(in.face, in.motion.Progress)
-	if in.props.ContentWidget == nil {
+	if in.props.TitleWidget == nil && in.props.ContentWidget == nil {
 		return base
 	}
-	x, y, w, h := in.contentRect()
-	return Stack(base, PositionedSize(x, y, w, h, in.props.ContentWidget))
+	layers := []Widget{base}
+	if in.props.TitleWidget != nil {
+		x, y, w, h := in.titleRect()
+		layers = append(layers, PositionedSize(x, y, w, h, in.props.TitleWidget))
+	}
+	if in.props.ContentWidget != nil {
+		x, y, w, h := in.contentRect()
+		layers = append(layers, PositionedSize(x, y, w, h, in.props.ContentWidget))
+	}
+	return Stack(layers...)
 }
 
 // dismiss closes the bubble (outside click via window popup hook).
@@ -295,8 +352,17 @@ func (in *PopoverInstance) paintBubble(pc *rendering.PaintContext, size renderin
 		in.paintArrow(pc)
 	}
 	lineH := r.ContentFontSize * r.LineHeight
+	hasTitle := in.props.Title != "" || in.props.TitleWidget != nil
+	titleBoxH := 0.0
+	if in.props.TitleWidget != nil {
+		titleBoxH = in.titleH
+	}
+	titleExtra := 0.0
+	if titleBoxH > lineH {
+		titleExtra = titleBoxH - lineH
+	}
 	if in.props.Wireframe {
-		if in.props.Title != "" {
+		if in.props.Title != "" && in.props.TitleWidget == nil {
 			lbl := prim.NewLabel(prim.LabelProps{
 				Text:  in.props.Title,
 				Style: prim.TextStyle{FontSize: r.TitleFontSize, Color: r.TitleColor, HasColor: true, Weight: 600},
@@ -305,8 +371,8 @@ func (in *PopoverInstance) paintBubble(pc *rendering.PaintContext, size renderin
 			pc.PaintChildAt(lbl, r.TitlePadH, r.TitlePadTop)
 		}
 		titleH := 0.0
-		if in.props.Title != "" {
-			titleH = r.TitlePadTop + lineH + r.TitlePadBottom
+		if hasTitle {
+			titleH = r.TitlePadTop + lineH + r.TitlePadBottom + titleExtra
 			if r.Border.A > 0 {
 				rendering.FillRect(pc, 0, titleH, size.Width, r.BorderWidth, r.Border.R, r.Border.G, r.Border.B, r.Border.A)
 			}
@@ -328,14 +394,16 @@ func (in *PopoverInstance) paintBubble(pc *rendering.PaintContext, size renderin
 		return
 	}
 	y := r.InnerPadding
-	if in.props.Title != "" {
+	if in.props.Title != "" && in.props.TitleWidget == nil {
 		lbl := prim.NewLabel(prim.LabelProps{
 			Text:  in.props.Title,
 			Style: prim.TextStyle{FontSize: r.TitleFontSize, Color: r.TitleColor, HasColor: true, Weight: 600},
 			Seed:  in.ctx.Theme, Face: in.ctx.Face,
 		})
 		pc.PaintChildAt(lbl, r.InnerPadding, y)
-		y += lineH + r.TitleMarginBottom
+	}
+	if hasTitle {
+		y += lineH + r.TitleMarginBottom + titleExtra
 	}
 	if in.props.ContentWidget != nil {
 		return

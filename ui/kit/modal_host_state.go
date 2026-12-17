@@ -176,6 +176,7 @@ func (in *ModalHostInstance) openLocked(cfg ModalHostConfirmConfig) *ModalHostHa
 	if cfg.Kind == "" {
 		cfg.Kind = ModalHostKindConfirm
 	}
+	cfg.OkText, cfg.CancelText = ResolveModalHostConfirmText(cfg, in.ctx.Locale)
 	e := &ModalHostEntry{
 		ID:          id,
 		Kind:        cfg.Kind,
@@ -303,6 +304,7 @@ func (in *ModalHostInstance) updateEntry(id uint64, next ModalHostConfirmConfig)
 	if next.Kind == "" {
 		next.Kind = e.Kind
 	}
+	next.OkText, next.CancelText = ResolveModalHostConfirmText(next, in.ctx.Locale)
 	e.Config = next
 }
 

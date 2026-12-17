@@ -79,6 +79,9 @@ type SelectInstance struct {
 	popups     *PopupRegistry
 	popupID    string
 	triggerAbs rendering.Rect
+	// optionOverlay holds the state-built optionRender Widget rows (official
+	// optionRender; painted above the list by the popup host).
+	optionOverlay Widget
 }
 
 // BuildSelect constructs one Select render subtree.
@@ -163,8 +166,41 @@ func selectPlacement(p SelectPlacement) overlay.Placement {
 }
 
 func (in *SelectInstance) popupContent() Widget {
-	return GestureBox(renderObjectWidget{ro: in.list},
+	base := GestureBox(renderObjectWidget{ro: in.list},
 		GestureProps{Label: in.popupID, OnTapAt: in.onPanelTapAt, OnWheel: in.onWheel})
+	if in.optionOverlay != nil {
+		return Stack(base, in.optionOverlay)
+	}
+	return base
+}
+
+// OptionOverlayRects computes visible optionRender slots from live rows/scroll.
+func (in *SelectInstance) OptionOverlayRects() []OptionOverlayRect {
+	if in.props.OptionRender == nil || !in.open || in.list == nil || in.listH <= 0 {
+		return nil
+	}
+	h := in.r.OptionHeight
+	w := in.popupWidth()
+	out := make([]OptionOverlayRect, 0, len(in.rows))
+	flatIndex := 0
+	for _, row := range in.rows {
+		if row.kind != selRowOption {
+			continue
+		}
+		idx := flatIndex
+		flatIndex++
+		oy := row.y - in.scrollTop
+		if oy+h <= 0 || oy >= in.listH {
+			continue
+		}
+		out = append(out, OptionOverlayRect{Option: row.opt, Index: idx, X: 0, Y: oy, W: w, H: h})
+	}
+	return out
+}
+
+// SetOptionOverlay installs the state-built optionRender layer.
+func (in *SelectInstance) SetOptionOverlay(w Widget) {
+	in.optionOverlay = w
 }
 
 // dismiss closes the dropdown on outside-click (official popup dismiss).
@@ -739,6 +775,9 @@ func (in *SelectInstance) paintList(pc *rendering.PaintContext, size rendering.S
 			rendering.FillRect(pc, 0, oy, w, h, r.OptionSelectedBg.R, r.OptionSelectedBg.G, r.OptionSelectedBg.B, r.OptionSelectedBg.A)
 		case active:
 			rendering.FillRect(pc, 0, oy, w, h, r.OptionActiveBg.R, r.OptionActiveBg.G, r.OptionActiveBg.B, r.OptionActiveBg.A)
+		}
+		if in.props.OptionRender != nil {
+			continue
 		}
 		col := r.TextColor
 		if row.opt.Disabled {

@@ -49,8 +49,14 @@ func run() int {
 		return cmdOfficialRect(os.Args[2:])
 	case "styletruth":
 		return cmdStyleTruth(os.Args[2:])
+	case "domtruth":
+		return cmdDomTruth(os.Args[2:])
+	case "typegen":
+		return cmdTypegen(os.Args[2:])
+	case "seqgen":
+		return cmdSeqgen(os.Args[2:])
 	default:
-		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest|regression|gcase|specgen|api-audit|officialcheck|officialrect|styletruth)\n", os.Args[1])
+		fmt.Fprintf(os.Stderr, "unknown subcommand %q (want validate|coverage|ingest|regression|gcase|specgen|api-audit|officialcheck|officialrect|styletruth|domtruth|typegen|seqgen)\n", os.Args[1])
 		return 2
 	}
 }

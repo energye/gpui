@@ -35,10 +35,14 @@ func (s *rateState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *rateState) Build(ctx BuildContext) Widget {
+	p := s.props
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
 	if s.inst == nil {
-		s.inst = BuildRate(ctx.ScopeCtx(), s.props)
+		s.inst = BuildRate(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
 	s.syncMotionTicker(ctx)

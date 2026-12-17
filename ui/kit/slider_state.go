@@ -39,10 +39,14 @@ func (s *sliderState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *sliderState) Build(ctx BuildContext) Widget {
+	p := s.props
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
 	if s.inst == nil {
-		s.inst = BuildSlider(ctx.ScopeCtx(), s.props)
+		s.inst = BuildSlider(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	s.registerFocus(ctx)
 	// hover/focus 放大过渡 ticker：实例目标翻转时启停（motionDurationMid）。

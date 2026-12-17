@@ -31,13 +31,17 @@ type floatButtonGroupState struct {
 
 	// 官方 list-motion：opacity + transform translate(start offset)
 	// motionDurationSlow，默认 CSS ease；首次挂载不播 appear（保持静态基线）。
-	motion    popupMotionState
-	motionOn  bool
-	motionDur float64
-	lastWant  bool
-	seeded    bool
-	ticker    *kitMotionTicker
+	motion      popupMotionState
+	motionOn    bool
+	motionDur   float64
+	lastWant    bool
+	seeded      bool
+	ticker      *kitMotionTicker
+	ctxDisabled bool
 }
+
+// disabled reports the effective disabled state (props OR ConfigProvider ctx).
+func (s *floatButtonGroupState) disabled() bool { return s.props.Disabled || s.ctxDisabled }
 
 func (s *floatButtonGroupState) DidUpdateWidget(old, next Widget) {
 	if w, ok := next.(floatButtonGroupWidget); ok {
@@ -53,7 +57,7 @@ func (s *floatButtonGroupState) isOpen() bool {
 }
 
 func (s *floatButtonGroupState) toggle() {
-	if s.props.Disabled {
+	if s.disabled() {
 		return
 	}
 	if s.props.OpenSet {
@@ -72,6 +76,10 @@ func (s *floatButtonGroupState) toggle() {
 
 func (s *floatButtonGroupState) Build(ctx BuildContext) Widget {
 	p := s.props
+	s.ctxDisabled = ctx.Disabled()
+	if s.ctxDisabled {
+		p.Disabled = true
+	}
 	s.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
 	s.motionDur = motionSeconds(ctx.Theme().MotionDurationSlow)
 	if s.motionDur <= 0 {
@@ -105,6 +113,7 @@ func (s *floatButtonGroupState) Build(ctx BuildContext) Widget {
 	triggerProps.Shape = p.Shape
 	triggerProps.TrackID = p.TrackID + "-trigger"
 	triggerProps.OnClick = s.toggle
+	triggerProps.Disabled = p.Disabled
 	if s.isOpen() {
 		triggerProps.Icon = p.CloseIcon
 		if triggerProps.Icon == "" {
@@ -192,6 +201,9 @@ func floatButtonMotionDelta(place FloatButtonGroupPlacement, size, eased float64
 
 // setOpen applies an open change (controlled: callback only; else state).
 func (s *floatButtonGroupState) setOpen(v bool) {
+	if s.disabled() {
+		return
+	}
 	if s.props.OpenSet {
 		if s.props.OnOpenChange != nil {
 			s.props.OnOpenChange(v)

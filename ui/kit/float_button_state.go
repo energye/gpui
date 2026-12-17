@@ -39,10 +39,14 @@ func (s *floatButtonState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *floatButtonState) Build(ctx BuildContext) Widget {
+	p := s.props
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
 	if s.inst == nil {
-		s.inst = BuildFloatButton(ctx.ScopeCtx(), s.props)
+		s.inst = BuildFloatButton(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	w, h := s.inst.Size()
 	return SizedBox(w, h, renderObjectWidget{ro: s.inst.Outer()})

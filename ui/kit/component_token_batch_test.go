@@ -246,3 +246,55 @@ func TestCheckboxFocusBinding(t *testing.T) {
 		t.Fatalf("focus/blur = %d/%d", focusN, blurN)
 	}
 }
+
+// TestRenderEmptyConsumers proves the official renderEmpty consumers beyond
+// Empty/List/Select (table/tree-select/cascader/mentions/transfer) read the
+// ConfigProvider override when their own empty copy is unset.
+func TestRenderEmptyConsumers(t *testing.T) {
+	emptyFn := func(name string) string { return "empty:" + name }
+	wrap := func(w Widget) Widget {
+		return ConfigProvider(ConfigProviderProps{Child: w, RenderEmpty: emptyFn})
+	}
+	// TreeSelect empty panel text.
+	{
+		p := DefaultTreeSelectProps()
+		p.TrackID = "re-ts"
+		p.TreeData = nil
+		p.Open, p.OpenSet = true, true
+		tree := newElementTree(scope.DefaultCtx(), wrap(TreeSelect(p)))
+		_ = tree.RenderObject()
+		st := findStateInElement(tree.root, func(s State) bool { _, ok := s.(*treeSelectState); return ok }).(*treeSelectState)
+		if got := st.inst.emptyText(); got != "empty:Select" {
+			t.Fatalf("tree-select empty text = %q want empty:Select", got)
+		}
+		tree.Unmount()
+	}
+	// Mentions empty panel text.
+	{
+		p := DefaultMentionsProps()
+		p.TrackID = "re-mentions"
+		p.Options = nil
+		in := BuildMentions(DefaultScopeCtx(), p)
+		in.ctx.RenderEmptySet = true
+		in.ctx.RenderEmpty = emptyFn
+		if got := in.mentionsNotFoundText(); got != "empty:Select" {
+			t.Fatalf("mentions empty text = %q want empty:Select", got)
+		}
+	}
+	// Cascader search list empty text.
+	{
+		p := DefaultCascaderProps()
+		p.TrackID = "re-cascader"
+		p.ShowSearch = true
+		p.SearchValue, p.SearchValueSet = "zzz", true
+		p.Options = []CascaderOption{{Value: "a", Label: "Alpha"}}
+		in := BuildCascader(DefaultScopeCtx(), p)
+		in.ctx.RenderEmptySet = true
+		in.ctx.RenderEmpty = emptyFn
+		in.open = true
+		in.refresh()
+		if got := in.emptyText(); got != "empty:Cascader" {
+			t.Fatalf("cascader empty text = %q want empty:Cascader", got)
+		}
+	}
+}

@@ -45,7 +45,7 @@
       "table": "API",
       "parent": "",
       "desc": "卡片标题",
-      "kit": "PopoverProps.Title"
+      "kit": "PopoverProps.Title/TitleWidget"
     },
     {
       "name": "styles",

@@ -86,3 +86,23 @@ func TestPopoverContentWidget(t *testing.T) {
 		t.Fatalf("bubble size = %vx%v, want at least content 60x24", w, h)
 	}
 }
+
+// TitleWidget 槽：自定义标题进入气泡标题区树，并参与气泡尺寸测量。
+func TestPopoverTitleWidget(t *testing.T) {
+	p := DefaultPopoverProps()
+	p.TrackID = "pop-title-test"
+	p.TitleWidget = TrackedRect("pop-title-node", Text("custom title"))
+	p.Open = true
+	p.OpenSet = true
+	in := BuildPopover(DefaultScopeCtx(), p)
+	in.SetTitleSize(80, 20)
+	ro, release := HeadlessTree(in.popupContentWidget(), 300, 200)
+	defer release()
+	if _, ok := TrackedRects(ro)["pop-title-node"]; !ok {
+		t.Fatal("title widget node missing from popup content tree")
+	}
+	w, h := in.BubbleSize()
+	if w < 80 || h < 20 {
+		t.Fatalf("bubble size = %vx%v, want at least title 80x20", w, h)
+	}
+}

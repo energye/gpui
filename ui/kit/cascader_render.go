@@ -784,17 +784,25 @@ func (in *CascaderInstance) paintList(pc *rendering.PaintContext, size rendering
 	in.paintColumns(pc, size)
 }
 
+// emptyText resolves the empty-panel copy: explicit NotFoundContent wins over
+// ConfigProvider renderEmpty('Cascader') and the builtin "No data".
+func (in *CascaderInstance) emptyText() string {
+	if in.props.NotFoundContentSet && in.props.NotFoundContent != "" {
+		return in.props.NotFoundContent
+	}
+	if in.ctx.RenderEmptySet && in.ctx.RenderEmpty != nil {
+		return in.ctx.RenderEmpty("Cascader")
+	}
+	return "No data"
+}
+
 // paintSearchList draws the flat filtered path rows (showSearch).
 func (in *CascaderInstance) paintSearchList(pc *rendering.PaintContext, size rendering.Size) {
 	r := in.r
 	rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, r.Radius, r.SelectorBg.R, r.SelectorBg.G, r.SelectorBg.B, r.SelectorBg.A)
 	res := in.searchResults()
 	if len(res) == 0 {
-		txt := in.props.NotFoundContent
-		if !in.props.NotFoundContentSet || txt == "" {
-			txt = "No data"
-		}
-		in.paintText(pc, txt, r.OptionPadH, r.MenuPadding+r.OptionHeight/2, r.FontSize, r.PlaceholderColor)
+		in.paintText(pc, in.emptyText(), r.OptionPadH, r.MenuPadding+r.OptionHeight/2, r.FontSize, r.PlaceholderColor)
 		return
 	}
 	for i, p := range res {

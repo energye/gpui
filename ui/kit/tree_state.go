@@ -33,10 +33,14 @@ func (s *treeState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *treeState) Build(ctx BuildContext) Widget {
+	p := s.props
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
 	if s.inst == nil {
-		s.inst = BuildTree(ctx.ScopeCtx(), s.props)
+		s.inst = BuildTree(ctx.ScopeCtx(), p)
 	} else {
-		s.inst.updateProps(s.props)
+		s.inst.updateProps(p)
 	}
 	s.inst.onMotionStart = func() { s.syncMotionTicker(ctx) }
 	s.syncMotionTicker(ctx)

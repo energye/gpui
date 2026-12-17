@@ -81,15 +81,21 @@ func (s *popoverState) Build(ctx BuildContext) Widget {
 	return popoverTriggerWidget{child: child, inst: s.inst}
 }
 
-// measureContent measures a custom content Widget in a detached tree so the
-// bubble reserves the official content area before PopupHost renders it.
+// measureContent measures a custom content/title Widget in a detached tree so
+// the bubble reserves the official content/title area before PopupHost renders it.
 func (s *popoverState) measureContent(ctx BuildContext) {
 	if s.props.ContentWidget == nil {
 		s.inst.SetContentSize(0, 0)
-		return
+	} else {
+		w, h := measureDetachedWidget(ctx, s.props.ContentWidget)
+		s.inst.SetContentSize(w, h)
 	}
-	w, h := measureDetachedWidget(ctx, s.props.ContentWidget)
-	s.inst.SetContentSize(w, h)
+	if s.props.TitleWidget == nil {
+		s.inst.SetTitleSize(0, 0)
+	} else {
+		w, h := measureDetachedWidget(ctx, s.props.TitleWidget)
+		s.inst.SetTitleSize(w, h)
+	}
 }
 
 func (s *popoverState) syncMotionTicker(ctx BuildContext) {

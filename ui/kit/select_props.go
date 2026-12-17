@@ -107,6 +107,10 @@ type SelectProps struct {
 	Placement SelectPlacement
 	// OnPopupScroll fires when the dropdown is scrolled (official onPopupScroll).
 	OnPopupScroll func()
+	// OptionRender renders one dropdown option row as a Widget (official
+	// optionRender; the row text/icon come from the caller, hit routing still
+	// goes to the option list).
+	OptionRender func(option SelectOption, index int) Widget
 	// Virtual disables windowed rendering when VirtualSet && !Virtual
 	// (official virtual; default true).
 	Virtual      bool

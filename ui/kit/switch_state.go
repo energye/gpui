@@ -41,6 +41,9 @@ func (s *switchState) DidUpdateWidget(old, next Widget) {
 func (s *switchState) scopeProps(ctx BuildContext) SwitchProps {
 	p := s.props
 	p.Size = scopeSize(ctx, p.Size)
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
 	return p
 }
 

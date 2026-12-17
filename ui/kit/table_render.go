@@ -436,9 +436,13 @@ func (s *tableState) bodySection(ctx BuildContext, r TableResolved, width float6
 	if len(s.model.rows) == 0 && !p.Loading {
 		empty := p.EmptyWidget
 		if empty == nil {
-			if p.Locale != nil && p.Locale.EmptyText != "" {
+			sc := ctx.ScopeCtx()
+			switch {
+			case p.Locale != nil && p.Locale.EmptyText != "":
 				empty = Empty(EmptyProps{Description: p.Locale.EmptyText, DescriptionSet: true})
-			} else {
+			case sc.RenderEmptySet && sc.RenderEmpty != nil:
+				empty = Empty(EmptyProps{Description: sc.RenderEmpty("Table"), DescriptionSet: true})
+			default:
 				empty = Empty(DefaultEmptyProps())
 			}
 		}

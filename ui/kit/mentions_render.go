@@ -643,6 +643,9 @@ func (in *MentionsInstance) mentionsNotFoundText() string {
 	if in.props.NotFoundContentSet {
 		return in.props.NotFoundContent
 	}
+	if in.ctx.RenderEmptySet && in.ctx.RenderEmpty != nil {
+		return in.ctx.RenderEmpty("Select")
+	}
 	return LocaleText(in.ctx.Locale, "Empty.description")
 }
 

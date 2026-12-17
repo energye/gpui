@@ -16,6 +16,9 @@ package kit
 type PopoverProps struct {
 	Title   string
 	Content string // 卡片内容（禁图资产：文本等价）
+	// TitleWidget is a custom title node（official title ReactNode）；
+	// when set it replaces Title text in the card header.
+	TitleWidget Widget
 	// ContentWidget is a custom content node（official content ReactNode）；
 	// when set it replaces Content text in the card body.
 	ContentWidget      Widget

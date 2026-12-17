@@ -203,3 +203,16 @@ func TestTableControllerScrollTo(t *testing.T) {
 		t.Fatalf("scroll top = %v want 50", got)
 	}
 }
+
+func TestSelectOptionRenderRects(t *testing.T) {
+	p := DefaultSelectProps()
+	p.TrackID = "sel-or"
+	p.Options = []SelectOption{{Label: "Alpha", Value: "a"}, {Label: "Beta", Value: "b"}}
+	p.OptionRender = func(option SelectOption, index int) Widget { return Text(option.Label) }
+	in := BuildSelect(DefaultScopeCtx(), p)
+	in.open = true
+	in.refresh()
+	if got := len(in.OptionOverlayRects()); got != 2 {
+		t.Fatalf("option render rects = %d want 2", got)
+	}
+}

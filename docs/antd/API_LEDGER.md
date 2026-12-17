@@ -2584,3 +2584,14 @@
 | 窗口平台 | `ui/embedder/pipeline_app.go`、`ui/kit/window.go` | `FrameCounters`/`FrameStats` +`Built`/`Completed`（最后 UI 构建帧 ID / 最后栅格完成帧 ID） | 调用方据此做因果等待：操作之后构建的帧完成才取快照（K31） |
 | 测试机器 | `uitest/run.go` | `waitForCausalFrame`/`injectSynced`/`waitFreshFrame`（替代 `waitForPresents`）；`waitForFrames` 因果计数；`WaitFor ms:N` 后补泵帧 | 注入与快照因果同步，杜绝操作前在途帧满足等待 |
 | 测试机器 | `uitest/audit/runner.go` | colorDelta 失败 `Diag` +`anchor_pixel_diff`/`anchor_rect_assert`/`anchor_rect_baseline` | 失败帧与基线锚点区像素差诊断 |
+
+## 2026-12-17 修订（缺口补齐：ctx.Disabled 级联 / Popover TitleWidget / Select optionRender / locale 回退 / renderEmpty 扩展）
+
+| 域 | 包 | 新增/变更 | 说明 |
+| --- | --- | --- | --- |
+| kit | `ui/kit/checkbox_state.go`、`radio_state.go`、`switch_state.go`、`slider_state.go`、`rate_state.go`、`tree_state.go`、`transfer_render.go`、`float_button_state.go`、`float_button_group.go` | 各组件 Build 合并 `ctx.Disabled()` 到 props（Transfer/FloatButtonGroup 增内部 `disabled()` 合并态） | 官方 antd `DisabledContext` 消费方补齐：ConfigProvider `componentDisabled` 级联（8 组件） |
+| kit | `ui/kit/popover_props.go` / `popover_render.go` / `popover_state.go` | `PopoverProps` +`TitleWidget Widget`；`PopoverInstance.SetTitleSize/titleRect`；`popupContentWidget` 标题槽；state detached measure | 官方 `title?: ReactNode` 等价 Widget 槽；Title 文本仍兼容 |
+| kit | `ui/kit/select_props.go` / `select_render.go` / `select_state.go` | `SelectProps` +`OptionRender func(option SelectOption, index int) Widget`；`SelectInstance.OptionOverlayRects/SetOptionOverlay`；state `buildOptionOverlay` | 官方 `optionRender` 下拉行 Widget 槽（与 AutoComplete 同模式） |
+| kit | `ui/kit/calendar_widget.go`、`tour_props.go` / `tour_render.go`、`modal_host_state.go` | Calendar `localeName(ctx)` 回退 `ctx.Locale`；Tour `Locale` 默认空 + `TourInstance.locale` 回退；ModalHost `openLocked/updateEntry` 调 `ResolveModalHostConfirmText` 填 OK/Cancel | ConfigProvider locale 级联补齐（3 组件） |
+| kit | `ui/kit/table_render.go`、`tree_select_render.go`、`cascader_render.go`、`mentions_render.go`、`transfer_render.go` | 空态文案读 `ctx.RenderEmpty("Table"/"Select"/"Cascader"/"Transfer")`；TreeSelect/Cascader 新增 `emptyText()` 解析口 | 官方 `renderEmpty` 消费方补齐（5 组件） |
+| 工具 | `scripts/spectools/domtruth.go` / `typegen.go` / `seqgen.go` / `main.go` | 新增三子命令：官方 `__snapshots__`→结构骨架、antd `.d.ts`→Props 字段清单（`--check` 对账 spec.api）、官方 tests fireEvent→when[] 步骤骨架 | COMPONENT_DEV_MODE §6.8 剩余三工具落地 |

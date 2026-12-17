@@ -37,6 +37,7 @@ type TourInstance struct {
 	props   TourProps
 	steps   []TourStepProps
 	ctx     ScopeCtx
+	locale  string
 	host    *TourMaskInstance
 	open    bool
 	current int
@@ -318,12 +319,17 @@ func (in *TourInstance) advanceMotion(dt float64) bool {
 // refresh recomputes geometry and rebuilds the overlay face.
 func (in *TourInstance) refresh() {
 	in.chrome = ResolveTourChrome(in.ctx.Theme)
+	locale := in.props.Locale
+	if locale == "" {
+		locale = in.ctx.Locale
+	}
+	in.locale = locale
 	step, _ := in.effectiveStep()
 	in.motionOn = in.ctx.Motion.MotionEnabled() && !in.ctx.Motion.ReducedMotion
 	gap := TourMaskGap{OffsetX: in.effectiveGap().OffsetX, OffsetY: in.effectiveGap().OffsetY, Radius: in.effectiveGap().Radius}
 	in.hole = ComputeTourMaskHole(step.Target, gap)
 	in.syncHoleMotion()
-	prevText, nextText := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.props.Locale)
+	prevText, nextText := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.locale)
 	w, h := in.measurePanel(step, prevText, nextText)
 	in.panel = ComputeTourPanelFit(in.props.ViewportW, in.props.ViewportH, in.hole, step.Target, in.effectivePlacement(), ResolveTourMaskZ(TourToMaskProps(in.props)), w, h, in.chrome.PanelGap)
 
@@ -501,7 +507,7 @@ func (in *TourInstance) paint(pc *rendering.PaintContext, size rendering.Size) {
 		}
 	}
 	// actions: prev (when past first) + next/finish.
-	prevText, nextLabel := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.props.Locale)
+	prevText, nextLabel := ResolveTourMaskStepButtons(step.PrevButtonProps.Children, step.NextButtonProps.Children, in.current >= len(in.steps)-1, in.locale)
 	if in.current > 0 {
 		in.paintButton(pc, in.prevRect, prevText, textCol, theme.RGBA(0, 0, 0, 0), in.ctx.Theme.ColorBorder, ch)
 	}

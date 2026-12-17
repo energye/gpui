@@ -39,6 +39,9 @@ func (s *checkboxState) DidUpdateWidget(old, next Widget) {
 
 func (s *checkboxState) Build(ctx BuildContext) Widget {
 	p := s.props
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
 	if p.Controller != nil {
 		p.Controller.state = s
 	}
@@ -143,6 +146,7 @@ func (s *checkboxGroupState) Build(ctx BuildContext) Widget {
 	if s.values == nil && !s.props.ValueSet {
 		s.values = append([]string{}, s.props.DefaultCheckedValues...)
 	}
+	groupDisabled := s.props.Disabled || ctx.Disabled()
 	seed := ctx.Theme()
 	checked := map[string]bool{}
 	for _, v := range s.groupValues() {
@@ -158,7 +162,7 @@ func (s *checkboxGroupState) Build(ctx BuildContext) Widget {
 		p := CheckboxProps{
 			Checked:    checked[o.Value],
 			CheckedSet: true,
-			Disabled:   s.props.Disabled || o.Disabled,
+			Disabled:   groupDisabled || o.Disabled,
 			Label:      o.Label,
 			Value:      o.Value,
 			groupName:  s.props.Name,

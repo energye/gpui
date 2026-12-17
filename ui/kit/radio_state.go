@@ -39,10 +39,14 @@ func (s *radioState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *radioState) Build(ctx BuildContext) Widget {
+	p := s.props
+	if ctx.Disabled() {
+		p.Disabled = true
+	}
 	if s.inst == nil {
-		s.inst = BuildRadio(ctx.ScopeCtx(), s.props, RadioGroupProps{})
+		s.inst = BuildRadio(ctx.ScopeCtx(), p, RadioGroupProps{})
 	} else {
-		s.inst.updateProps(s.props, RadioGroupProps{})
+		s.inst.updateProps(p, RadioGroupProps{})
 	}
 	s.inst.onWaveStart = func() { s.syncWaveTicker(ctx) }
 	s.syncWaveTicker(ctx)
@@ -130,7 +134,8 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 			break
 		}
 	}
-	if s.props.Disabled {
+	groupDisabled := s.props.Disabled || ctx.Disabled()
+	if groupDisabled {
 		tabVal = ""
 	}
 	asButton := s.props.OptionType == "button"
@@ -146,7 +151,7 @@ func (s *radioGroupState) Build(ctx BuildContext) Widget {
 		p := RadioProps{
 			Checked:    s.groupValue() == o.Value,
 			CheckedSet: true,
-			Disabled:   s.props.Disabled || o.Disabled,
+			Disabled:   groupDisabled || o.Disabled,
 			Label:      o.Label,
 			Icon:       o.Icon,
 			Value:      o.Value,

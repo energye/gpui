@@ -130,7 +130,7 @@ func DefaultTourProps() TourProps {
 		ZIndex:                1001,
 		ZIndexSet:             false,
 		ScrollIntoViewOptions: true,
-		Locale:                "zh-CN",
+		Locale:                "", // empty = follow ConfigProvider ctx.Locale
 		ViewportW:             1200,
 		ViewportH:             800,
 	}

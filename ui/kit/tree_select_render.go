@@ -884,8 +884,9 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 	r := in.r.Tree
 	rendering.FillRoundRect(pc, 0, 0, size.Width, size.Height, in.ctx.Theme.Radius, in.r.SelectorBg.R, in.r.SelectorBg.G, in.r.SelectorBg.B, in.r.SelectorBg.A)
 	if len(in.rows) == 0 {
-		// 空态（官方 notFoundContent / locale 默认 "No data"）。
-		if txt := TreeSelectNotFound(in.props); txt != "" {
+		// 空态（官方 notFoundContent / locale 默认 "No data"；ConfigProvider renderEmpty('Select') 覆盖）。
+		txt := in.emptyText()
+		if txt != "" {
 			in.paintText(pc, txt, r.NodePadInline+4, size.Height/2, in.ctx.Theme.FontSize, in.r.PlaceholderColor)
 		}
 		return
@@ -953,6 +954,18 @@ func (in *TreeSelectInstance) paintList(pc *rendering.PaintContext, size renderi
 			in.paintText(pc, row.node.Title, tx, row.y+row.h/2, in.ctx.Theme.FontSize, col)
 		}
 	}
+}
+
+// emptyText resolves the empty-panel copy: explicit NotFoundContent wins over
+// ConfigProvider renderEmpty('Select') and the builtin "No data".
+func (in *TreeSelectInstance) emptyText() string {
+	if in.props.NotFoundContentSet {
+		return in.props.NotFoundContent
+	}
+	if in.ctx.RenderEmptySet && in.ctx.RenderEmpty != nil {
+		return in.ctx.RenderEmpty("Select")
+	}
+	return TreeSelectNotFound(in.props)
 }
 
 // paintSpinner draws a static loading arc (official loadData spinner).

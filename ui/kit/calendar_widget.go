@@ -136,6 +136,15 @@ func (s *calendarState) Build(ctx BuildContext) Widget {
 	return SizedBox(r.Width, totalH, DecoratedBox(deco, ColumnMin(s.header(ctx, r, headerH), body)))
 }
 
+// localeName resolves the calendar locale: explicit LocaleName wins over
+// ConfigProvider ctx.Locale (empty falls back to zh-CN via the locale table).
+func (s *calendarState) localeName(ctx BuildContext) string {
+	if s.props.LocaleName != "" {
+		return s.props.LocaleName
+	}
+	return ctx.Locale()
+}
+
 // ---- 头部 ----
 
 func (s *calendarState) header(ctx BuildContext, r CalendarResolved, headerH float64) Widget {
@@ -158,10 +167,11 @@ func (s *calendarState) header(ctx BuildContext, r CalendarResolved, headerH flo
 		segSize = SegmentedSizeSmall
 	}
 	cur := s.displayValue()
-	loc := ResolveDateEngineLocale(s.props.LocaleName)
+	localeName := s.localeName(ctx)
+	loc := ResolveDateEngineLocale(localeName)
 	toggle := CalendarLocaleResolved(s.props)
 	yearSuffix := ""
-	if len(s.props.LocaleName) >= 2 && (s.props.LocaleName[0] == 'z' || s.props.LocaleName[0] == 'Z') {
+	if len(localeName) >= 2 && (localeName[0] == 'z' || localeName[0] == 'Z') {
 		yearSuffix = "年"
 	}
 
@@ -247,8 +257,9 @@ func (s *calendarState) header(ctx BuildContext, r CalendarResolved, headerH flo
 // ---- 日面板（mode=month）----
 
 func (s *calendarState) datePanel(ctx BuildContext, r CalendarResolved) (Widget, float64) {
+	localeName := s.localeName(ctx)
 	gen := DefaultDateEngineGenerateConfig()
-	ws := CalendarWeekStart(s.props)
+	ws := ResolveDateEngineWeekStart(DefaultDateEngineProps(), localeName)
 	matrix := MonthDateEngineMatrix(gen, s.panel.Year, s.panel.Month, ws)
 	cellH := CalendarCellHeight(r)
 	weekW := 0.0
@@ -256,7 +267,7 @@ func (s *calendarState) datePanel(ctx BuildContext, r CalendarResolved) (Widget,
 		weekW = r.WeekColW
 	}
 	cellW := (r.Width - weekW) / 7.0
-	loc := ResolveDateEngineLocale(s.props.LocaleName)
+	loc := ResolveDateEngineLocale(localeName)
 	wh := loc.WeekHeader(ws)
 
 	var hdr []Widget
@@ -291,7 +302,7 @@ func (s *calendarState) monthPanel(ctx BuildContext, r CalendarResolved) (Widget
 	cellH := CalendarCellHeight(r)
 	gen := DefaultDateEngineGenerateConfig()
 	today := DateEngineToday(gen)
-	loc := ResolveDateEngineLocale(s.props.LocaleName)
+	loc := ResolveDateEngineLocale(s.localeName(ctx))
 	var rows []Widget
 	for ri := 0; ri < 4; ri++ {
 		var cells []Widget
