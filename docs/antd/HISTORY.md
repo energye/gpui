@@ -6107,3 +6107,14 @@ E5 图标闲占注册表（`ui/kit/icon/icon.go`，图标线，影响小，已�
 - **验收证据**：`/tmp/repro_leak_size2.go`（修前 10 次未命中 gpuCtx +10、+9.62MB；修后 +0、60 次稳定 +2.3MB）；`/tmp/repro_tmpctx.go`（修前 GPUContextCount 1→21，修后恒为 1）；`go test ./ui/scene -run TestFilterCacheMissClosesTempContext` 先红后绿；`go build ./...` ALL_BUILD_OK；headless 回归 `mode=headless windows=92 build_fail=0 run_fail=0 skipped=1 pass=true`（`/tmp/regression-filterctx.json`）。
 - **未做（如实标注）**：临时 Context 每次未命中仍新建（未复用 scratch Context，可作后续优化）；filter 结果缓存 `FilterResultCache` 仍无字节上限（未量化，未动）。
 - **提交**：本提交（`[渲染] filter 缓存未命中临时 Context 泄漏修复`）。
+
+### 内存整改轮：剩余优化项归位登记（2026-12-17）
+
+- **实现**：把前两轮内存整改后仍留在对话里、未落真源的剩余优化项按实测数据登记成待办（不改代码）：① go-text `font.NewFont` 构造时提前解析轮廓表（glyf 全字形点 / CFF charstring 索引）——空闲窗堆 ~5.8MB（`cff.parseIndexContent` 3.2MB + `glyph.parseData` 2.0MB + `parsePoints` 0.5MB）、kit/button ~8.7MB；HarfBuzz 整形只用 cmap/hmtx/GSUB/GPOS，轮廓表仅 `GlyphExtents`（组合字符 fallback）与渲染器 `LoadGlyph` 需要，而渲染走自研 `ownParsedFont`；② hint 层 CFF 解析缓存 `hint.readIndex`——空闲窗 2.5MB、kit/button 4.2MB（每字体 6.5 万字形存 `[][]byte`，24B 切片头）；③ go-text `NewFace` 的 `extentsCache` 按字形数预分配——空闲窗 1.4MB、kit/button 3.4MB；④ `warmHbFonts` 预热整条 fallback 链——仅 ~0.43MB（Garuda+Lohit 两字面预热未用），收益小不建议单独做；⑤ 未复现量化的卫生项：GLES `Buffer.data`/`mapped` 销毁不清、`glExecState` 每次 Submit 新建 3 个 map、`fieldCache`/`maskR8.planes` 关闭不清、`fontIDCache` 不清。
+- **冗余复盘**：纯文档登记，不新增文档/工具；数据复用前两轮与设计审查轮已采集的 pprof 快照（`/tmp/heapprof_idle3`、`/tmp/heapprof_kb4`、`/tmp/prof_mmap.go`、`/tmp/chain_split.go`），不重复测量。
+- **根因与修复层**：根因=前两轮只修了已复现的大项、把「设计审查清单」留在对话里未按 AGENTS「新问题归位」落真源；修复落在 HISTORY 真源文档层。
+- **方案取舍**：只登记不排序动手——按 AGENTS「动手修门槛」，②③⑤ 中未复现量化的项在量化前不作动手依据；① 收益最大但需改 `third_party/go-text` 的 `NewFont` 做惰性加载并验证 `GlyphExtents`/`LoadGlyph` 按需可用，列下一轮首选；④ 收益过小不做。
+- **完美形态四象限**：逻辑=每条带实测数字与代码位置；视觉/官方数值/回归=纯文档改动，不涉代码与门禁；`roundgate.sh`/`dockey.sh` 退出 0。
+- **验收证据**：实测数据来自 `/tmp/heapprof_idle3/heap_004s.pprof`（空闲窗 19.75MB 堆：parseIndexContent 3.2 + glyph.parseData 2.0 + hint.readIndex 2.5 + NewFace 1.4 + parsePoints 0.5）、`/tmp/heapprof_kb4/heap_005s.pprof`（kit/button 37.1MB 堆：parseIndexContent 5.1 + hint.readIndex 4.2 + NewFace 3.4 + parsePoints 1.5）、`/tmp/prof_mmap.go`（单字面 NewFont+NewFace 增量：DejaVu 1.91MB / NotoSansCJK 4.04MB）、`/tmp/chain_split.go`（链各字面独立增量）、hbFont 构建/使用计数（空闲窗 2/2、kit/button 6/4）。
+- **未做（如实标注）**：本轮只登记不动手；下一轮从 ①（go-text 轮廓表惰性解析）开始，先写复现再改；②③ 视收益与改动面排后；⑤ 先量再定。
+- **提交**：本提交（`[台账] 内存剩余优化项归位登记`）。
