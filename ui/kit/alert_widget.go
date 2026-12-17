@@ -195,7 +195,7 @@ func (s *alertState) startClose(ctx BuildContext, onClose func()) {
 	if onClose != nil {
 		onClose()
 	}
-	motion := ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	motion := ctx.Motion().MotionEnabled() && !ctx.Motion().ReducedMotion
 	if !motion {
 		s.closed = true
 		s.fireAfterClose()

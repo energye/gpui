@@ -67,7 +67,7 @@ func (s *emptyState) Build(ctx BuildContext) Widget {
 	p := s.props
 	seed := ctx.Theme()
 	scopeCtx := ctx.ScopeCtx()
-	r := ResolveEmpty(seed, p, scopeCtx.Locale)
+	r := ResolveEmpty(seed, p, ctx.Locale())
 	if scopeCtx.RenderEmptySet && scopeCtx.RenderEmpty != nil && !p.DescriptionSet && p.Description == "" {
 		r.DescText = scopeCtx.RenderEmpty("Empty")
 	}

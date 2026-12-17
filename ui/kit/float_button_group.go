@@ -80,7 +80,7 @@ func (s *floatButtonGroupState) Build(ctx BuildContext) Widget {
 	if s.ctxDisabled {
 		p.Disabled = true
 	}
-	s.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	s.motionOn = ctx.Motion().MotionEnabled() && !ctx.Motion().ReducedMotion
 	s.motionDur = motionSeconds(ctx.Theme().MotionDurationSlow)
 	if s.motionDur <= 0 {
 		s.motionDur = 0.3

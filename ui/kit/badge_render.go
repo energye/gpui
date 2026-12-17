@@ -145,7 +145,7 @@ func (s *processingDotState) Build(ctx BuildContext) Widget {
 	if s.inst == nil {
 		s.inst = buildProcessingDot(ctx.ScopeCtx(), s.props)
 	}
-	if s.ticker == nil && ctx.ScopeCtx().Motion.MotionEnabled() {
+	if s.ticker == nil && ctx.Motion().MotionEnabled() {
 		s.ticker = &processingTicker{state: s}
 		ctx.Window().AddTicker(s.ticker)
 	}
@@ -235,7 +235,7 @@ type badgeZoomState struct {
 }
 
 func (s *badgeZoomState) Build(ctx BuildContext) Widget {
-	s.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	s.motionOn = ctx.Motion().MotionEnabled() && !ctx.Motion().ReducedMotion
 	s.dur = motionSeconds(ctx.Theme().MotionDurationSlow)
 	if s.dur <= 0 {
 		s.dur = 0.3

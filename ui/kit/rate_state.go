@@ -55,7 +55,7 @@ func (s *rateState) Build(ctx BuildContext) Widget {
 
 // syncMotionTicker starts/stops the star hover-scale ticker.
 func (s *rateState) syncMotionTicker(ctx BuildContext) {
-	syncKitMotionTicker(ctx, &s.motionTicker, s.inst != nil && s.inst.motionRunning() && ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion, s.inst.advanceMotion)
+	syncKitMotionTicker(ctx, &s.motionTicker, s.inst != nil && s.inst.motionRunning() && ctx.Motion().MotionEnabled() && !ctx.Motion().ReducedMotion, s.inst.advanceMotion)
 }
 
 func (s *rateState) registerFocus(ctx BuildContext) {

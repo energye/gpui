@@ -46,7 +46,7 @@ func (s *borderBeamState) Build(ctx BuildContext) Widget {
 	if s.props.Controller != nil {
 		s.props.Controller.st = s
 	}
-	enabled := ctx.ScopeCtx().Motion.MotionEnabled()
+	enabled := ctx.Motion().MotionEnabled()
 	if enabled && s.ticker == nil {
 		if w := ctx.Window(); w != nil {
 			s.ticker = &beamTicker{st: s}
@@ -82,7 +82,7 @@ func (w beamHostWidget) renderWithChild(ctx BuildContext, child rendering.Render
 	node.Radius = r.Radius
 	node.Stops = r.Stops
 	node.Phase = st.phase
-	node.Visible = ctx.ScopeCtx().Motion.MotionEnabled()
+	node.Visible = ctx.Motion().MotionEnabled()
 	if child != nil {
 		node.SetChild(child)
 	}

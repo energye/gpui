@@ -62,15 +62,10 @@ func inkRGBA(r, g, b, a float64) theme.Color {
 	return theme.Color{R: r / 255, G: g / 255, B: b / 255, A: a}
 }
 
-func (s *imageProgressState) motionOn() bool {
-	m := s.scope.Motion
-	return m.MotionEnabled() && !m.ReducedMotion
-}
-
 func (s *imageProgressState) Build(ctx BuildContext) Widget {
 	s.scope = ctx.ScopeCtx()
-	s.seed = s.scope.Theme
-	s.motion = s.motionOn()
+	s.seed = ctx.Theme()
+	s.motion = ctx.Motion().MotionEnabled()
 	w, h := s.props.W, s.props.H
 	if w <= 0 {
 		w = 200

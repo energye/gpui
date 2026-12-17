@@ -51,7 +51,7 @@ func (s *mentionsState) Build(ctx BuildContext) Widget {
 		s.inst.updateProps(p)
 	}
 	s.inst.onChanged = func() { s.SetState(func() {}) }
-	s.inst.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	s.inst.motionOn = ctx.Motion().MotionEnabled() && !ctx.Motion().ReducedMotion
 	syncKitMotionTicker(ctx, &s.ticker, s.inst.loadingRunning(), s.inst.advanceLoading)
 	s.inst.popups = nil
 	if w := ctx.Window(); w != nil {

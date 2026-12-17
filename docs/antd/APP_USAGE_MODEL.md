@@ -416,6 +416,9 @@ type BuildContext interface {
     Invalidate()
 
     // 组件内部使用：把 kit 上下文投影成 scope.Ctx。
+    // 约定：七个继承字段（Theme/Size/Disabled/Dir/Motion/Locale/Face）一律
+    // 走上方访问器读取；ScopeCtx() 只用于 scope 独有字段（Variant、
+    // PopupContainer、RenderEmpty 等）或把整份 scope 传给 Build* 构造器。
     ScopeCtx() ScopeCtx
 }
 ```

@@ -62,7 +62,7 @@ func (s *iconState) updateBox(ctx BuildContext) {
 }
 
 func (s *iconState) syncTicker(ctx BuildContext) {
-	spin := IconSpins(s.props, ctx.ScopeCtx().Motion)
+	spin := IconSpins(s.props, ctx.Motion())
 	if spin && s.ticker == nil {
 		s.ticker = &iconSpinTicker{state: s}
 		ctx.Window().AddTicker(s.ticker)

@@ -232,7 +232,7 @@ func (s *formState) ensure(ctx BuildContext) {
 	m.rootID = p.TrackID
 	m.scrollToFirstError = p.ScrollToFirstError
 	m.window = ctx.Window()
-	m.msgs = FormValidateMessagesForLocale(ctx.ScopeCtx().Locale)
+	m.msgs = FormValidateMessagesForLocale(ctx.Locale())
 	if p.ValidateMessages != nil {
 		formOverlayMessages(&m.msgs, *p.ValidateMessages)
 	}

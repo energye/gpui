@@ -134,7 +134,7 @@ func (s *formFeedbackIconState) DidUpdateWidget(old, next Widget) {
 }
 
 func (s *formFeedbackIconState) motionOn(ctx BuildContext) bool {
-	m := ctx.ScopeCtx().Motion
+	m := ctx.Motion()
 	return m.MotionEnabled() && !m.ReducedMotion
 }
 

@@ -112,7 +112,7 @@ func (s *popupHostState) Build(ctx BuildContext) Widget {
 		}
 	}
 	// 动效时钟参数（主题 motionDurationMid）.
-	s.motionOn = ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion
+	s.motionOn = ctx.Motion().MotionEnabled() && !ctx.Motion().ReducedMotion
 	s.motionDur = motionSeconds(ctx.Theme().MotionDurationMid)
 	if s.motionDur <= 0 {
 		s.motionDur = 0.2

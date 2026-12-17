@@ -43,7 +43,11 @@ type BuildContext interface {
 	Window() *Window
 	App() *App
 
-	// ScopeCtx projects this context into the component-layer Ctx.
+	// ScopeCtx projects this context into the component-layer Ctx. Use the
+	// accessors above for the seven inherited fields (Theme/Size/Disabled/
+	// Dir/Motion/Locale/Face); read ScopeCtx only for scope-only fields
+	// (Variant, PopupContainer, RenderEmpty, ...) or to pass the whole value
+	// to a Build* constructor.
 	ScopeCtx() ScopeCtx
 
 	// ScheduleFrame / Invalidate request a UI frame.

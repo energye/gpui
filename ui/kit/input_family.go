@@ -135,7 +135,7 @@ func (s *inputSearchState) Build(ctx BuildContext) Widget {
 		ip.Spin = true
 		ip.Suffix = ""
 		// 真转圈仅在有动效时；reduced-motion/静态车道保留静态 spinner（fp 稳定）。
-		if ctx.ScopeCtx().Motion.MotionEnabled() {
+		if ctx.Motion().MotionEnabled() {
 			s.startSpin(ctx)
 		} else {
 			s.stopSpin(ctx)

@@ -55,7 +55,7 @@ func (s *tagState) Build(ctx BuildContext) Widget {
 	if s.inst == nil {
 		s.inst = BuildTag(ctx.ScopeCtx(), s.props)
 		s.inst.onCloseRequest = s.startClose
-		if s.props.MotionEntrance && ctx.ScopeCtx().Motion.MotionEnabled() {
+		if s.props.MotionEntrance && ctx.Motion().MotionEnabled() {
 			s.entering = true
 			s.phase = 0
 			s.inst.SetAnim(0, false)
@@ -89,7 +89,7 @@ func (s *tagState) startClose() {
 }
 
 func (s *tagState) syncTicker(ctx BuildContext) {
-	want := s.closing || s.entering || (s.props.IconSpin && ctx.ScopeCtx().Motion.MotionEnabled() && !ctx.ScopeCtx().Motion.ReducedMotion)
+	want := s.closing || s.entering || (s.props.IconSpin && ctx.Motion().MotionEnabled() && !ctx.Motion().ReducedMotion)
 	if want && s.ticker == nil {
 		s.ticker = &tagTicker{state: s}
 		ctx.Window().AddTicker(s.ticker)
@@ -206,8 +206,9 @@ func (s *groupState) Build(ctx BuildContext) Widget {
 		s.value = append([]string{}, s.props.DefaultValue...)
 		values = ResolveGroupValues(s.props, s.value)
 	}
-	gap := c.Theme.PaddingXS // official group gap = paddingXS (8)
-	h := c.Theme.LineHeightSM * c.Theme.FontSizeSM
+	seed := ctx.Theme()
+	gap := seed.PaddingXS // official group gap = paddingXS (8)
+	h := seed.LineHeightSM * seed.FontSizeSM
 
 	// 实例池跨重建持有（C1）：options 不变时复用，checked 翻指针只 repaint。
 	if len(s.insts) != len(s.props.Options) {

@@ -69,7 +69,7 @@ func (s *switchState) syncWaveTicker(ctx BuildContext) {
 // syncSpinTicker runs the loading spinner only while loading and motion is
 // enabled (reduced-motion keeps the static glyph, fingerprint lane stable).
 func (s *switchState) syncSpinTicker(ctx BuildContext, p SwitchProps) {
-	motion := ctx.ScopeCtx().Motion
+	motion := ctx.Motion()
 	run := p.Loading && motion.MotionEnabled() && !motion.ReducedMotion && ctx.Window() != nil
 	if run && s.ticker == nil {
 		s.ticker = &switchSpinTicker{state: s}
