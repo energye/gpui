@@ -25,6 +25,7 @@ type pixelCheck struct {
 	want [3]float64
 	tol  float64
 	kind string
+	text *rect // region text-ink count (kindNotBG): ink is a region property, not one sample point
 }
 
 func runPixelChecks(img image.Image, checks []pixelCheck, result map[string]bool) {
@@ -33,6 +34,14 @@ func runPixelChecks(img image.Image, checks []pixelCheck, result map[string]bool
 		dpr = float64(img.Bounds().Dx()) / winW
 	}
 	for _, c := range checks {
+		if c.text != nil {
+			n := textPixels(img, dpr, *c.text, [3]float64{0.10, 0.11, 0.13})
+			ok := img != nil && n >= 120
+			fmt.Fprintf(os.Stderr, "ui_wr_r5_picture: pixel %-16s ink  region=%v text_px=%d (want >=120) ok=%v\n",
+				c.desc, *c.text, n, ok)
+			result[c.desc] = ok
+			continue
+		}
 		r, g, b, valid := sampleLogical(img, dpr, c.x, c.y)
 		kind := "fg"
 		ok := false
@@ -50,6 +59,27 @@ func runPixelChecks(img image.Image, checks []pixelCheck, result map[string]bool
 			c.desc, kind, c.x, c.y, r, g, b, c.want[0], c.want[1], c.want[2], ok)
 		result[c.desc] = ok
 	}
+}
+
+// textPixels counts pixels in box farther than 24/255 from the panel base
+// color — the region ink-density check (same rule as ui_wr_r1_layout).
+func textPixels(img image.Image, dpr float64, box rect, base [3]float64) int {
+	if img == nil {
+		return 0
+	}
+	x0, y0 := int(box.x*dpr), int(box.y*dpr)
+	x1, y1 := int((box.x+box.w)*dpr), int((box.y+box.h)*dpr)
+	n := 0
+	for py := y0; py < y1 && py < img.Bounds().Dy(); py++ {
+		for px := x0; px < x1 && px < img.Bounds().Dx(); px++ {
+			r32, g32, b32, _ := img.At(px, py).RGBA()
+			r, g, b := float64(r32>>8)/255, float64(g32>>8)/255, float64(b32>>8)/255
+			if math.Abs(r-base[0]) > 24.0/255 || math.Abs(g-base[1]) > 24.0/255 || math.Abs(b-base[2]) > 24.0/255 {
+				n++
+			}
+		}
+	}
+	return n
 }
 
 type pairCheck struct {

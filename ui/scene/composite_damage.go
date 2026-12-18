@@ -270,6 +270,12 @@ func compositeLayerMatrix(compM render.Matrix, l Layer) render.Matrix {
 type compositeClipGate struct {
 	active bool
 	union  image.Rectangle
+	// slices are the per-rect damage slices the slice-repaint writes and
+	// reports (coalesced predicted damage rects). They are the present's
+	// damage set: tracking them instead of union keeps disjoint dirty
+	// regions disjoint, so PlanFramePresent can still pick damage_multi
+	// (two distant hot spots must not collapse to one union scissor).
+	slices []image.Rectangle
 }
 
 // planCompositeClip applies the P2 clip gate. Culling activates only when
@@ -297,18 +303,38 @@ func planCompositeClip(dc *render.Context, acc *damageAccumulator) compositeClip
 	if w <= 0 || h <= 0 {
 		return compositeClipGate{}
 	}
-	surface := int64(w) * int64(h)
-	var sum int64
-	for _, r := range acc.rects {
-		r = r.Intersect(image.Rect(0, 0, w, h))
-		if !r.Empty() {
-			sum += int64(r.Dx()) * int64(r.Dy())
-		}
-	}
-	if surface > 0 && float64(sum) >= render.DamageFullCoverageThreshold*float64(surface) {
+	slices, sum := clipDamageSlices(acc.rects, w, h)
+	if len(slices) == 0 {
 		return compositeClipGate{}
 	}
-	return compositeClipGate{active: true, union: acc.union}
+	if surface := int64(w) * int64(h); surface > 0 && float64(sum) >= render.DamageFullCoverageThreshold*float64(surface) {
+		return compositeClipGate{}
+	}
+	return compositeClipGate{active: true, union: acc.union, slices: slices}
+}
+
+// clipDamageSlices clips predicted damage rects to the surface and coalesces
+// them into independent repaint slices. Disjoint dirty regions stay separate
+// (two distant hot spots must not collapse into one union scissor); the
+// returned sum is Σ slice area, the same口径 PlanFramePresent uses to decide
+// full coverage.
+func clipDamageSlices(rects []image.Rectangle, w, h int) (slices []image.Rectangle, sum int64) {
+	if w <= 0 || h <= 0 || len(rects) == 0 {
+		return nil, 0
+	}
+	surfaceRect := image.Rect(0, 0, w, h)
+	clipped := make([]image.Rectangle, 0, len(rects))
+	for _, r := range rects {
+		r = r.Intersect(surfaceRect)
+		if !r.Empty() {
+			clipped = append(clipped, r)
+		}
+	}
+	slices = render.CoalesceDamageRects(clipped, render.MaxTrackedDamageRects)
+	for _, s := range slices {
+		sum += int64(s.Dx()) * int64(s.Dy())
+	}
+	return slices, sum
 }
 
 // compositeCullable reports whether phase 2 may skip the layer entirely: its

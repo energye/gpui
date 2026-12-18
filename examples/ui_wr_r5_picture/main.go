@@ -294,7 +294,7 @@ func main() {
 		{desc: "direct_srect", x: dx + 150, y: dy + 190, want: [3]float64{0.90, 0.80, 0.30}, tol: 0.06},
 		{desc: "replay_srect", x: rx + 150, y: ry + 190, want: [3]float64{0.90, 0.80, 0.30}, tol: 0.06},
 		{desc: "static_grid", x: bx + 700, y: by + 40, want: [3]float64{0.25, 0.50, 0.70}, tol: 0.06},
-		{desc: "text_ink", x: dx + 50, y: dy + 255, tol: 0.04, kind: kindNotBG},
+		{desc: "text_ink", kind: kindNotBG, text: &rect{x: dx + 15, y: dy + 243, w: 125, h: 22}},
 		{desc: "body_bg", x: bx + 400, y: by + 600, want: [3]float64{0.10, 0.11, 0.13}, tol: 0.05, kind: kindBG},
 		{desc: "legend_bg", x: shell.Legend.X + 20, y: shell.Legend.Y + 620, want: [3]float64{0.11, 0.12, 0.15}, tol: 0.05, kind: kindBG},
 		{desc: "top_bg", x: 1000, y: 24, want: [3]float64{0.12, 0.14, 0.18}, tol: 0.05, kind: kindBG},

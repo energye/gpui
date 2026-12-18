@@ -82,7 +82,7 @@ func buildRot(ox, oy float64) *render.SweepGradientBrush {
 // buildNeg is card C2: negative full turn (end = -2π) red→blue.
 func buildNeg(ox, oy float64) *render.SweepGradientBrush {
 	return render.NewSweepGradientBrush(ox+c2CX, oy+c2CY, 0).
-		SetEndAngle(-2 * math.Pi).
+		SetEndAngle(-2*math.Pi).
 		AddColorStop(0, render.Red).
 		AddColorStop(1, render.Blue)
 }
@@ -91,7 +91,7 @@ func buildNeg(ox, oy float64) *render.SweepGradientBrush {
 // Pad / Repeat / Reflect. Non-pad modes must fold t in-shader (2026-10-19 fix).
 func buildPartial(ox, oy float64, i int) *render.SweepGradientBrush {
 	return render.NewSweepGradientBrush(ox+dCenters[i][0], oy+dCenters[i][1], 0).
-		SetEndAngle(math.Pi / 2).
+		SetEndAngle(math.Pi/2).
 		SetExtend(dExtend[i]).
 		AddColorStop(0, render.Red).
 		AddColorStop(1, render.Blue)
@@ -156,21 +156,21 @@ func init() {
 		buildWheel, b8(2, 240, 255), b8(0, 0, 40), b8(1, 0, 30))
 	add("a_300", "A 300° = stop magenta", 0, ptAt(aCX, aCY, aProbeR, 300),
 		buildWheel, b8(0, 240, 255), b8(2, 240, 255), b8(1, 0, 30))
-	add("a_90", "A 90° = yellow→green linear mid", 0, ptAt(aCX, aCY, aProbeR, 90),
-		buildWheel, b8(1, 240, 255), b8(0, 176, 200), b8(2, 0, 30))
-	add("a_270", "A 270° = blue→magenta linear mid", 0, ptAt(aCX, aCY, aProbeR, 270),
-		buildWheel, b8(2, 240, 255), b8(0, 176, 200), b8(1, 0, 30))
+	add("a_90", "A 90° = yellow→green sRGB mid", 0, ptAt(aCX, aCY, aProbeR, 90),
+		buildWheel, b8(1, 240, 255), b8(0, 110, 146), b8(2, 0, 30))
+	add("a_270", "A 270° = blue→magenta sRGB mid", 0, ptAt(aCX, aCY, aProbeR, 270),
+		buildWheel, b8(2, 240, 255), b8(0, 110, 146), b8(1, 0, 30))
 
 	// B: facade rect fill, 2 stops red→blue. 15° keeps clear of the east seam
 	// (hard wrap between t=1 and t=0).
 	add("b_90", "B 90° = t 0.25", 1, ptAt(bCX, bCY, bProbeR, 90),
-		buildFacadeMirror, b8(0, 207, 243), b8(2, 119, 155), b8(1, 0, 30))
-	add("b_180", "B 180° = t 0.5 linear mid", 1, ptAt(bCX, bCY, bProbeR, 180),
-		buildFacadeMirror, b8(0, 176, 200), b8(2, 176, 200), b8(1, 0, 30))
+		buildFacadeMirror, b8(0, 170, 212), b8(2, 45, 85), b8(1, 0, 30))
+	add("b_180", "B 180° = t 0.5 sRGB mid", 1, ptAt(bCX, bCY, bProbeR, 180),
+		buildFacadeMirror, b8(0, 110, 146), b8(2, 110, 146), b8(1, 0, 30))
 	add("b_270", "B 270° = t 0.75", 1, ptAt(bCX, bCY, bProbeR, 270),
-		buildFacadeMirror, b8(0, 119, 155), b8(2, 207, 243), b8(1, 0, 30))
+		buildFacadeMirror, b8(0, 45, 85), b8(2, 170, 212), b8(1, 0, 30))
 	add("b_15", "B 15° = t 0.042 red side", 1, ptAt(bCX, bCY, bProbeR, 15),
-		buildFacadeMirror, b8(0, 235, 255), b8(2, 40, 80), b8(1, 0, 30))
+		buildFacadeMirror, b8(0, 225, 255), b8(2, 0, 32), b8(1, 0, 30))
 
 	// C: start angle π/2 (down) and negative full turn. C1's start seam runs
 	// down the center column, so the green-side sample is shifted 1px west
@@ -178,9 +178,9 @@ func init() {
 	add("c1_down", "C1 90° = start angle 0 → green", 2, render.Pt(c1CX-1, c1CY+cProbeR),
 		buildRot, b8(1, 240, 255), b8(0, 0, 30), b8(2, 0, 30))
 	add("c1_east", "C1 0° = t 0.75 (rotated start)", 2, ptAt(c1CX, c1CY, cProbeR, 0),
-		buildRot, b8(0, 207, 243), b8(1, 119, 155), b8(2, 0, 30))
+		buildRot, b8(0, 170, 212), b8(1, 45, 85), b8(2, 0, 30))
 	add("c2_down", "C2 90° = t 0.75 (negative turn)", 2, ptAt(c2CX, c2CY, cProbeR, 90),
-		buildNeg, b8(0, 119, 155), b8(2, 207, 243), b8(1, 0, 30))
+		buildNeg, b8(0, 45, 85), b8(2, 170, 212), b8(1, 0, 30))
 	add("c2_east", "C2 0° = t≈1 → blue near seam", 2, ptAt(c2CX, c2CY, cProbeR, 0),
 		buildNeg, b8(2, 235, 255), b8(0, 0, 40), b8(1, 0, 30))
 
@@ -191,39 +191,26 @@ func init() {
 		return func(ox, oy float64) *render.SweepGradientBrush { return buildPartial(ox, oy, i) }
 	}
 	add("d_pad_in", "D Pad 45° = t 0.5 in range", 3, ptAt(dCenters[0][0], dCenters[0][1], dProbeR, 45),
-		part(0), b8(0, 176, 200), b8(2, 176, 200), b8(1, 0, 30))
+		part(0), b8(0, 110, 146), b8(2, 110, 146), b8(1, 0, 30))
 	add("d_pad_out", "D Pad 112.5° = clamp to end blue", 3, ptAt(dCenters[0][0], dCenters[0][1], dProbeR, 112.5),
 		part(0), b8(2, 240, 255), b8(0, 0, 30), b8(1, 0, 30))
 	add("d_repeat_out", "D Repeat 112.5° = frac 0.25", 3, ptAt(dCenters[1][0], dCenters[1][1], dProbeR, 112.5),
-		part(1), b8(0, 207, 243), b8(2, 119, 155), b8(1, 0, 30))
+		part(1), b8(0, 170, 212), b8(2, 45, 85), b8(1, 0, 30))
 	add("d_repeat_out157", "D Repeat 157.5° = frac 0.75", 3, ptAt(dCenters[1][0], dCenters[1][1], dProbeR, 157.5),
-		part(1), b8(0, 119, 155), b8(2, 207, 243), b8(1, 0, 30))
+		part(1), b8(0, 45, 85), b8(2, 170, 212), b8(1, 0, 30))
 	add("d_reflect_out", "D Reflect 112.5° = triangle 0.75", 3, ptAt(dCenters[2][0], dCenters[2][1], dProbeR, 112.5),
-		part(2), b8(0, 119, 155), b8(2, 207, 243), b8(1, 0, 30))
+		part(2), b8(0, 45, 85), b8(2, 170, 212), b8(1, 0, 30))
 	add("d_reflect_out157", "D Reflect 157.5° = triangle 0.25", 3, ptAt(dCenters[2][0], dCenters[2][1], dProbeR, 157.5),
-		part(2), b8(0, 207, 243), b8(2, 119, 155), b8(1, 0, 30))
+		part(2), b8(0, 170, 212), b8(2, 45, 85), b8(1, 0, 30))
 }
 
-// ---- CPU-model independent math (standard sRGB transfer, re-implemented) ----
+// ---- CPU-model independent math (sRGB stop interpolation, re-implemented) ----
 
-func srgbToLin(c float64) float64 {
-	if c <= 0.04045 {
-		return c / 12.92
-	}
-	return math.Pow((c+0.055)/1.055, 2.4)
-}
-
-func linToSrgb(l float64) float64 {
-	if l <= 0.0031308 {
-		return l * 12.92
-	}
-	return 1.055*math.Pow(l, 1.0/2.4) - 0.055
-}
-
-// mixSRGB interpolates two sRGB channel values in linear light (the documented
-// gradient model) and returns the sRGB result.
+// mixSRGB interpolates two sRGB channel values directly in sRGB space — the
+// gradient model the renderer implements (SVG color-interpolation=sRGB default
+// and Skia/tiny-skia PremultipliedColorU8 stop lerp).
 func mixSRGB(c1, c2, f float64) float64 {
-	return linToSrgb(srgbToLin(c1)*(1-f) + srgbToLin(c2)*f)
+	return c1*(1-f) + c2*f
 }
 
 func chClose(v, want, tol float64) bool { return math.Abs(v-want) <= tol }
@@ -231,7 +218,7 @@ func chClose(v, want, tol float64) bool { return math.Abs(v-want) <= tol }
 // ---- logic probes (value-level, run once at startup) ----
 
 // runLogicProbes checks the sweep-gradient contract against independent math
-// (documented sRGB transfer + linear-light interpolation + the extend folds).
+// (sRGB stop interpolation + the extend folds).
 func runLogicProbes() (probes, failed []string) {
 	check := func(key string, pass bool) {
 		probes = append(probes, key)
@@ -253,11 +240,11 @@ func runLogicProbes() (probes, failed []string) {
 		check("full_stop0_east", chClose(c.R, 1, 1e-6) && chClose(c.G, 0, 1e-6) && chClose(c.B, 0, 1e-6))
 	}
 
-	// Full turn: t=0.5 interpolates in linear light → 0.7354 sRGB, not 0.5.
+	// Full turn: t=0.5 interpolates in sRGB (not linear light) → 0.5.
 	{
 		c := rb().ColorAt(400, 500)
 		mid := mixSRGB(1, 0, 0.5)
-		check("full_mid_linear", chClose(c.R, mid, tolMid) && chClose(c.G, 0, 1e-6) && chClose(c.B, mid, tolMid))
+		check("full_mid_srgb", chClose(c.R, mid, tolMid) && chClose(c.G, 0, 1e-6) && chClose(c.B, mid, tolMid))
 	}
 
 	// 7-stop wheel: 60° lands exactly on the yellow stop.
@@ -299,7 +286,7 @@ func runLogicProbes() (probes, failed []string) {
 	// diverge. Raw t at 112.5° = 1.25, at 157.5° = 1.75.
 	partAt := func(ext render.ExtendMode, deg float64) render.RGBA {
 		br := render.NewSweepGradientBrush(500, 500, 0).
-			SetEndAngle(math.Pi / 2).
+			SetEndAngle(math.Pi/2).
 			SetExtend(ext).
 			AddColorStop(0, render.Red).
 			AddColorStop(1, render.Blue)

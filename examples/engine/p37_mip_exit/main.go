@@ -345,10 +345,11 @@ func (p *probeReport) add(name string, ok bool, got string) {
 }
 
 func regionBytes(dc *render.Context, x, y, w, h int) []byte {
+	img := dc.Image()
 	out := make([]byte, 0, w*h*4)
 	for py := y; py < y+h; py++ {
 		for px := x; px < x+w; px++ {
-			r, g, b, a := dc.Image().At(px, py).RGBA()
+			r, g, b, a := img.At(px, py).RGBA()
 			out = append(out, uint8(r>>8), uint8(g>>8), uint8(b>>8), uint8(a>>8))
 		}
 	}

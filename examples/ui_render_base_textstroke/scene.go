@@ -163,9 +163,9 @@ func buildTextLayout() error {
 	if err != nil {
 		return fmt.Errorf("default face @%v: %w", anchorSize, err)
 	}
-	src, err := text.NewFontSourceFromFile(path)
-	if err != nil {
-		return fmt.Errorf("font source %s: %w", path, err)
+	src := face64.Source()
+	if src == nil {
+		return fmt.Errorf("default face has no FontSource (%s)", path)
 	}
 	lay.fontPath = path
 	lay.face64 = face64
@@ -435,9 +435,9 @@ func runLogicProbes() (probes, failed []string) {
 		fmt.Fprintf(os.Stderr, "logic: font: %v\n", err)
 		return nil, nil
 	}
-	src, err := text.NewFontSourceFromFile(path)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "logic: font source: %v\n", err)
+	src := face64.Source()
+	if src == nil {
+		fmt.Fprintf(os.Stderr, "logic: font source missing (%s)\n", path)
 		return nil, nil
 	}
 	probeInk := func(size float64, draw func(*render.Context, text.Face)) (int, image.Rectangle) {

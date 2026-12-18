@@ -74,6 +74,9 @@ func main() {
 
 func loadVariableFont() *text.FontSource {
 	candidates := []string{
+		// Repo testdata — checked in so the example runs on any machine.
+		"render/text/testdata/source-sans/VF/SourceSans3VF-Upright.ttf",
+		"render/text/testdata/cantarell_vf_trimmed.ttf",
 		// Windows — Bahnschrift is a variable font (wght, wdth axes)
 		`C:\Windows\Fonts\bahnschrift.ttf`,
 		// macOS — SF Pro is variable (requires download from Apple)

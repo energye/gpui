@@ -107,6 +107,37 @@ func TestPlanCompositeClip_Gates(t *testing.T) {
 	}
 }
 
+func TestClipDamageSlices_KeepsDisjointRectsSeparate(t *testing.T) {
+	// Two distant hot spots must stay two independent slices — collapsing them
+	// into one union bbox would make the present plan pick damage_union instead
+	// of damage_multi (R4b).
+	a := image.Rect(304, 80, 394, 170)
+	b := image.Rect(1038, 566, 1128, 656)
+	slices, sum := clipDamageSlices([]image.Rectangle{a, b}, 1200, 800)
+	if len(slices) != 2 {
+		t.Fatalf("slices=%v want 2 (disjoint rects must not merge)", slices)
+	}
+	if slices[0] != a || slices[1] != b {
+		t.Fatalf("slices=%v want [%v %v]", slices, a, b)
+	}
+	wantSum := int64(a.Dx()*a.Dy() + b.Dx()*b.Dy())
+	if sum != wantSum {
+		t.Fatalf("sum=%d want %d", sum, wantSum)
+	}
+
+	// Rects are clipped to the surface (off-surface damage presents nothing).
+	off, offSum := clipDamageSlices([]image.Rectangle{image.Rect(1190, 790, 1300, 900)}, 1200, 800)
+	if len(off) != 1 || off[0] != image.Rect(1190, 790, 1200, 800) {
+		t.Fatalf("off-surface slice=%v want clipped to surface", off)
+	}
+	if offSum != 10*10 {
+		t.Fatalf("off-surface sum=%d want 100", offSum)
+	}
+	if got, _ := clipDamageSlices([]image.Rectangle{image.Rect(1300, 900, 1400, 1000)}, 1200, 800); len(got) != 0 {
+		t.Fatalf("fully off-surface damage must drop: %v", got)
+	}
+}
+
 func TestCompositeCullable_PictureAndClip(t *testing.T) {
 	dc := render.NewContext(200, 100)
 	defer dc.Close()

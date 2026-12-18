@@ -45,7 +45,7 @@ var pixelResult = map[string]bool{}
 // probeKeys are the logical contract probes that must all run and pass.
 var probeKeys = []string{
 	"full_stop0_east",
-	"full_mid_linear",
+	"full_mid_srgb",
 	"full_stop_frac",
 	"full_center_first",
 	"startangle_rotate",

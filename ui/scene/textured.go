@@ -1922,8 +1922,20 @@ func compositeFramePacketTextured(pkt *FramePacket, dc *render.Context, tex *Pic
 		// translucent: BlendCopy) so the slice never blends against stale
 		// content. Embedder windows set the color via SetSliceBackdrop;
 		// unset (snapshot replays) keeps the old persistence semantics.
+		//
+		// The repaint covers the union bbox (clip below is the union), but the
+		// present damage is reported per predicted rect: disjoint dirty regions
+		// (two distant hot spots) keep independent slices, so the present plan
+		// can still pick damage_multi instead of collapsing them into one union
+		// scissor. The backdrop Fill itself would auto-track the union bbox, so
+		// damage tracking is suspended across it (same pattern as recordLocal)
+		// and the slices are reported explicitly.
+		dc.SetDamageTracking(false)
 		tex.writeSliceBackdrop(dc, gate.union)
-		dc.TrackDamageRect(gate.union)
+		dc.SetDamageTracking(true)
+		for _, s := range gate.slices {
+			dc.TrackDamageRect(s)
+		}
 	}
 	if os.Getenv("WR_P2DBG") == "1" {
 		fmt.Fprintf(os.Stderr, "P2DBG unbounded=%v rects=%d union=%v clipSafe=%v projId=%v win=%dx%d gate=%v\n",

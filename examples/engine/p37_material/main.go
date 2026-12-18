@@ -505,9 +505,8 @@ func paintAll(dc render.Canvas, w, h float64) error {
 		return err
 	}
 	// 恒等材质对照段（图像口）。
-	effID := mustEffect(effIdentityWGSL)
 	dc.DrawImageEx(texIdent, render.DrawImageOptions{X: idImgX, Y: idImgY})
-	dc.DrawImageEx(texIdent, render.DrawImageOptions{X: idImgX + idImgW + 16, Y: idImgY, Material: effID})
+	dc.DrawImageEx(texIdent, render.DrawImageOptions{X: idImgX + idImgW + 16, Y: idImgY, Material: effIdentity})
 	// 臂 d：描边吃 shader。
 	dc.SetRGB(1, 0, 0)
 	resetD := setShader(dc, effStroke)
@@ -654,10 +653,11 @@ func expectBlend(dc *render.Context, x, y int, sr, sg, sb, sa float64, tol int) 
 }
 
 func regionBytes(dc *render.Context, x, y, w, h int) []byte {
+	img := dc.Image()
 	out := make([]byte, 0, w*h*4)
 	for py := y; py < y+h; py++ {
 		for px := x; px < x+w; px++ {
-			r, g, b, a := dc.Image().At(px, py).RGBA()
+			r, g, b, a := img.At(px, py).RGBA()
 			out = append(out, uint8(r>>8), uint8(g>>8), uint8(b>>8), uint8(a>>8))
 		}
 	}
